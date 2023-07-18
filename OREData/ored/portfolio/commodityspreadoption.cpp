@@ -35,6 +35,10 @@ void CommoditySpreadOption::build(const boost::shared_ptr<ore::data::EngineFacto
 
     DLOG("CommoditySpreadOption::build() called for trade " << id());
     reset();
+    auto legData_ = csoData_.legData();
+    auto optionData_ = csoData_.optionData();
+    auto strike_ = csoData_.strike();
+
     QL_REQUIRE(legData_.size() == 2, "Only two legs supported");
     QL_REQUIRE(legData_[0].currency() == legData_[1].currency(), "Both legs must have same currency");
     QL_REQUIRE(legData_[0].isPayer() != legData_[1].isPayer(), "Need one payer and one receiver leg");
@@ -214,9 +218,17 @@ void CommoditySpreadOption::build(const boost::shared_ptr<ore::data::EngineFacto
 
 void CommoditySpreadOption::fromXML(XMLNode* node) {
     Trade::fromXML(node);
-
     XMLNode* csoNode = XMLUtils::getChildNode(node, "CommoditySpreadOptionData");
-    QL_REQUIRE(csoNode, "No CommoditySpreadOptionData Node");
+    csoData_.fromXML(csoNode);
+}
+XMLNode* CommoditySpreadOption::toXML(XMLDocument& doc) { XMLNode* node = Trade::toXML(doc); 
+    auto csoNode = csoData_.toXML(doc);
+    XMLUtils::appendNode(node, csoNode);
+    return node;
+}
+
+void CommoditySpreadOptionData::fromXML(XMLNode* csoNode) {
+    XMLUtils::checkNode(csoNode, "CommoditySpreadOptionData");
 
     XMLNode* optionDataNode = XMLUtils::getChildNode(csoNode, "OptionData");
     QL_REQUIRE(optionDataNode, "Invalid CommmoditySpreadOption trade xml: found no OptionData Node");
@@ -231,23 +243,19 @@ void CommoditySpreadOption::fromXML(XMLNode* node) {
         ld->fromXML(node);
         legData_.push_back(*ld);
     }
+
     QL_REQUIRE(legData_[0].isPayer() != legData_[1].isPayer(),
                "CommoditySpreadOption: both a long and a short Assets are required.");
-    // settlementCcy_ = XMLUtils::getChildValue(csoNode, "Currency", true);
 }
 
-XMLNode* CommoditySpreadOption::toXML(XMLDocument& doc) {
-    XMLNode* node = Trade::toXML(doc);
-
+XMLNode* CommoditySpreadOptionData::toXML(XMLDocument& doc) {
     XMLNode* csoNode = doc.allocNode("CommoditySpreadOptionData");
-
-    XMLUtils::appendNode(node, csoNode);
     for (size_t i = 0; i < legData_.size(); ++i) {
         XMLUtils::appendNode(csoNode, legData_[i].toXML(doc));
     }
     XMLUtils::appendNode(csoNode, optionData_.toXML(doc));
     XMLUtils::addChild(doc, csoNode, "SpreadStrike", strike_);
-    return node;
+    return csoNode;
 }
 
 } // namespace ore::data
