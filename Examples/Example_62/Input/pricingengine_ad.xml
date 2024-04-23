@@ -34,6 +34,8 @@
     <Engine>Generic</Engine>
     <EngineParameters>
       <Parameter name="Engine">MC</Parameter>
+      <Parameter name="SequenceType">MersenneTwister</Parameter>
+      <Parameter name="Seed">42</Parameter>
       <Parameter name="Samples">10000</Parameter>
       <Parameter name="StateGridPoints">100</Parameter>
       <Parameter name="RegressionOrder">6</Parameter>
