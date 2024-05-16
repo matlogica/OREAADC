@@ -18,7 +18,7 @@
     <Parameter name="nThreads">2</Parameter>
   </Setup>
   <Markets>
-    <Parameter name="lgmcalibration">collateral_inccy</Parameter>
+    <Parameter name="lgmcalibration">xois_eur</Parameter>
     <Parameter name="fxcalibration">xois_eur</Parameter>
     <Parameter name="pricing">xois_eur</Parameter>
     <Parameter name="simulation">xois_eur</Parameter>
@@ -94,6 +94,7 @@
       <Parameter name="active">Y</Parameter>
       <Parameter name="marketConfigFile">simulation.xml</Parameter>
       <Parameter name="stressConfigFile">stresstest.xml</Parameter>
+      <Parameter name="sensitivityConfigFile">sensitivity_stress.xml</Parameter>
       <Parameter name="writeCubes">N</Parameter>
     </Analytic>
   </Analytics>
