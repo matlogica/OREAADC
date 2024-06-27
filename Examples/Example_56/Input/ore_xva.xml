@@ -44,6 +44,8 @@
     <Analytic type="simulation">
       <Parameter name="active">Y</Parameter>
       <Parameter name="amc">Y</Parameter>
+      <!-- Disabled (legacy AMC), CubeGeneration (AMC-CG, classic PP), Full (AMC-CG, cg PP) -->
+      <Parameter name="amcCg">Disabled</Parameter>
       <Parameter name="amcTradeTypes">Swap,ScriptedTrade</Parameter>
       <Parameter name="simulationConfigFile">simulation_xva.xml</Parameter>
       <Parameter name="pricingEnginesFile">pricingengine.xml</Parameter>
