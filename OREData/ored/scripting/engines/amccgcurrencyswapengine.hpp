@@ -34,14 +34,13 @@ namespace data {
 
 class AmcCgCurrencySwapEngine : public QuantExt::CurrencySwap::engine, public AmcCgBaseEngine {
 public:
-    AmcCgCurrencySwapEngine(const std::vector<std::string>& ccys, const std::string& base,
-                            const QuantLib::ext::shared_ptr<ModelCG>& modelCg, const std::vector<Date>& simulationDates,
-                            const std::vector<Date>& stickyCloseOutDates,
+    AmcCgCurrencySwapEngine(const std::vector<std::string>& ccys, const QuantLib::ext::shared_ptr<ModelCG>& modelCg,
+                            const std::vector<Date>& simulationDates, const std::vector<Date>& stickyCloseOutDates,
                             const bool recalibrateOnStickyCloseOutDates = false,
                             const bool reevaluateExerciseInStickyRun = false)
         : AmcCgBaseEngine(modelCg, simulationDates, stickyCloseOutDates, recalibrateOnStickyCloseOutDates,
                           reevaluateExerciseInStickyRun),
-          ccys_(ccys), base_(base) {
+          ccys_(ccys) {
         registerWith(modelCg);
     }
 
@@ -50,7 +49,6 @@ public:
 
 private:
     std::vector<std::string> ccys_;
-    std::string base_;
 };
 
 } // namespace data
