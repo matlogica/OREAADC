@@ -18,14 +18,22 @@
 
 #pragma once
 
+#include <ql/pricingengine.hpp>
 #include <ql/qldefines.hpp>
 #include <ql/time/date.hpp>
 
 namespace QuantExt {
 
 struct ForwardEnabledBondEngine {
-    QuantLib::Real forwardCleanPrice(const QuantLib::Date& forwardDate) const = 0;
-    QuantLib::Real forwardDirtyPrice(const QuantLib::Date& forwardDate) const = 0;
+    virtual ~ForwardEnabledBondEngine() {}
+    // npv are always w.r.t. settlementDate, excluding flows between forward and settlement date
+    QuantLib::Real virtual forwardPrice(const QuantLib::Date& forwardDate,
+                                                  const QuantLib::Date& settlementDate, const bool clean = true,
+                                                  const bool conditionalOnSurvival = true) const = 0;
 };
+
+QuantLib::Real forwardPrice(const QuantLib::ext::shared_ptr<QuantLib::Instrument>& instrument,
+                            const QuantLib::Date& forwardDate, const QuantLib::Date& settlementDate,
+                            const bool clean = true, const bool conditionalOnSurvival = true);
 
 } // namespace QuantExt
