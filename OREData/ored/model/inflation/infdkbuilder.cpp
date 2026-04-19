@@ -265,7 +265,7 @@ bool InfDkBuilder::volSurfaceChanged(const bool updateCache) const {
         Real price = h->NPV();
         if (!close_enough(infPriceCache_[optionCounter], price)) {
             if (updateCache)
-                infPriceCache_[optionCounter] = price;
+                infPriceCache_[optionCounter] = AAD_PASSIVE(price);
             hasUpdated = true;
         }
         optionCounter++;

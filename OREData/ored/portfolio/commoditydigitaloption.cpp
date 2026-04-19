@@ -149,7 +149,7 @@ void CommodityDigitalOption::build(const QuantLib::ext::shared_ptr<EngineFactory
         new VanillaInstrument(composite, multiplier, additionalInstruments, additionalMultipliers));
 
     npvCurrency_ = currency_;
-    notional_ = payoff_;
+    notional_ = AAD_PASSIVE(payoff_);
     notionalCurrency_ = currency_;
     
     // LOG the volatility if the trade expiry date is in the future.

@@ -90,16 +90,16 @@ SensitivityRecord SensitivityCubeStream::next() {
     sr.isPar = false;
     sr.currency = currency_;
     sr.tradeCurrency = currentTradeCurrency_;
-    sr.baseNpv = cubes_[currentCubeIdx_]->npv(tradeIdx);
+    sr.baseNpv = AAD_PASSIVE(cubes_[currentCubeIdx_]->npv(tradeIdx));
 
     if (currentDeltaKey_ != currentDeltaKeys_.end()) {
         auto const& fd = cubes_[currentCubeIdx_]->upThenDownFactorData(*currentDeltaKey_);
         sr.key_1 = *currentDeltaKey_;
         sr.desc_1 = fd.factorDesc;
-        sr.shift_1 = fd.targetShiftSize;
-        sr.delta = cubes_[currentCubeIdx_]->delta(tradeIdx_->first, *currentDeltaKey_);
+        sr.shift_1 = AAD_PASSIVE(fd.targetShiftSize);
+        sr.delta = AAD_PASSIVE(cubes_[currentCubeIdx_]->delta(tradeIdx_->first, *currentDeltaKey_));
         if (canComputeGamma_)
-            sr.gamma = cubes_[currentCubeIdx_]->gamma(tradeIdx_->first, *currentDeltaKey_);
+            sr.gamma = AAD_PASSIVE(cubes_[currentCubeIdx_]->gamma(tradeIdx_->first, *currentDeltaKey_));
         else
             sr.gamma = Null<Real>();
         ++currentDeltaKey_;
@@ -107,11 +107,11 @@ SensitivityRecord SensitivityCubeStream::next() {
         auto const& fd = cubes_[currentCubeIdx_]->crossFactors().at(*currentCrossGammaKey_);
         sr.key_1 = currentCrossGammaKey_->first;
         sr.desc_1 = std::get<0>(fd).factorDesc;
-        sr.shift_1 = std::get<0>(fd).targetShiftSize;
+        sr.shift_1 = AAD_PASSIVE(std::get<0>(fd).targetShiftSize);
         sr.key_2 = currentCrossGammaKey_->second;
         sr.desc_2 = std::get<1>(fd).factorDesc;
-        sr.shift_2 = std::get<1>(fd).targetShiftSize;
-        sr.gamma = cubes_[currentCubeIdx_]->crossGamma(tradeIdx_->first, *currentCrossGammaKey_);
+        sr.shift_2 = AAD_PASSIVE(std::get<1>(fd).targetShiftSize);
+        sr.gamma = AAD_PASSIVE(cubes_[currentCubeIdx_]->crossGamma(tradeIdx_->first, *currentCrossGammaKey_));
         ++currentCrossGammaKey_;
     }
     TLOG("Next record is: " << sr);

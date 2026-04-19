@@ -200,18 +200,18 @@ void ScriptedInstrumentPricingEngine::calculate() const {
             // with the T0 FX Spot and compounded back to the pay date on T0 curves
             Real fx = 1.0;
             Real discount = 0.0;
-            cashFlowResults[i].amount = model_->extractT0Result(paylog->amounts().at(i));
+            cashFlowResults[i].amount = AAD_PASSIVE(model_->extractT0Result(paylog->amounts().at(i)));
             if (paylog->dates().at(i) > model_->referenceDate()) {
                 fx = model_->fxSpotT0(paylog->currencies().at(i), model_->baseCcy());
                 discount = model_->discount(referenceDate, paylog->dates().at(i), paylog->currencies().at(i)).at(0);
-                cashFlowResults[i].amount /= fx * discount;
+                cashFlowResults[i].amount /= AAD_PASSIVE(fx * discount);
             }
             cashFlowResults[i].fixingDate = paylog->obsDates().at(i);
             cashFlowResults[i].payDate = paylog->dates().at(i);
             cashFlowResults[i].currency = paylog->currencies().at(i);
             cashFlowResults[i].legNumber = paylog->legNos().at(i);
             cashFlowResults[i].type = paylog->cashflowTypes().at(i);
-            cashFlowResults[i].discountFactor = discount;
+            cashFlowResults[i].discountFactor = AAD_PASSIVE(discount);
             DLOG("got cashflow " << QuantLib::io::iso_date(cashFlowResults[i].payDate) << " "
                                  << cashFlowResults[i].currency << cashFlowResults[i].amount << " "
                                  << cashFlowResults[i].currency << "-" << model_->baseCcy() << " " << fx << " discount("

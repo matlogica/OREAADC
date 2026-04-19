@@ -95,7 +95,7 @@ public:
         InstrumentConventions::instance().setConventions(conventions);
 
         // build fx vols
-        fxVols_[make_pair(Market::defaultConfiguration, "EURJPY")] = flatRateFxv(vol);
+        fxVols_[make_pair(Market::defaultConfiguration, "EURJPY")] = flatRateFxv(AAD_PASSIVE(vol));
 
         if (withFixings) {
             // add fixings
@@ -105,8 +105,8 @@ public:
             QL_DEPRECATED_DISABLE_WARNING
             IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
             TimeSeries<Real> pastFixingsInverted;
-            pastFixingsInverted[Date(1, Feb, 2016)] = 1.0 / pastFixings[Date(1, Feb, 2016)];
-            pastFixingsInverted[Date(2, Feb, 2016)] = 1.0 / pastFixings[Date(2, Feb, 2016)];
+            pastFixingsInverted[Date(1, Feb, 2016)] = AAD_PASSIVE(1.0 / pastFixings[Date(1, Feb, 2016)]);
+            pastFixingsInverted[Date(2, Feb, 2016)] = AAD_PASSIVE(1.0 / pastFixings[Date(2, Feb, 2016)]);
             IndexManager::instance().setHistory("Reuters JPY/EUR", pastFixingsInverted);
             QL_DEPRECATED_ENABLE_WARNING
         }
@@ -1105,13 +1105,13 @@ BOOST_AUTO_TEST_CASE(testFXTouchOptionTouched) {
         Date today = Settings::instance().evaluationDate();
         Settings::instance().evaluationDate() = market->asofDate();
         TimeSeries<Real> pastFixings;
-        pastFixings[market->asofDate() - 1 * Days] = f.s_1;
-        pastFixings[market->asofDate() - 2 * Days] = f.s_2;
+        pastFixings[market->asofDate() - 1 * Days] = AAD_PASSIVE(f.s_1);
+        pastFixings[market->asofDate() - 2 * Days] = AAD_PASSIVE(f.s_2);
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
         TimeSeries<Real> pastFixingsInverted;
-        pastFixingsInverted[market->asofDate() - 1 * Days] = 1.0 / pastFixings[market->asofDate() - 1 * Days];
-        pastFixingsInverted[market->asofDate() - 2 * Days] = 1.0 / pastFixings[market->asofDate() - 2 * Days];
+        pastFixingsInverted[market->asofDate() - 1 * Days] = AAD_PASSIVE(1.0 / pastFixings[market->asofDate() - 1 * Days]);
+        pastFixingsInverted[market->asofDate() - 2 * Days] = AAD_PASSIVE(1.0 / pastFixings[market->asofDate() - 2 * Days]);
         IndexManager::instance().setHistory("Reuters JPY/EUR", pastFixingsInverted);
         QL_DEPRECATED_ENABLE_WARNING
         for (auto& payoutCcy : payoutCcys) {
@@ -1460,13 +1460,13 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionTouched) {
         Date today = Settings::instance().evaluationDate();
         Settings::instance().evaluationDate() = market->asofDate();
         TimeSeries<Real> pastFixings;
-        pastFixings[market->asofDate() - 1 * Days] = f.s_1;
-        pastFixings[market->asofDate() - 2 * Days] = f.s_2;
+        pastFixings[market->asofDate() - 1 * Days] = AAD_PASSIVE(f.s_1);
+        pastFixings[market->asofDate() - 2 * Days] = AAD_PASSIVE(f.s_2);
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
         TimeSeries<Real> pastFixingsInverted;
-        pastFixingsInverted[market->asofDate() - 1 * Days] = 1.0 / pastFixings[market->asofDate() - 1 * Days];
-        pastFixingsInverted[market->asofDate() - 2 * Days] = 1.0 / pastFixings[market->asofDate() - 2 * Days];
+        pastFixingsInverted[market->asofDate() - 1 * Days] = AAD_PASSIVE(1.0 / pastFixings[market->asofDate() - 1 * Days]);
+        pastFixingsInverted[market->asofDate() - 2 * Days] = AAD_PASSIVE(1.0 / pastFixings[market->asofDate() - 2 * Days]);
         IndexManager::instance().setHistory("Reuters JPY/EUR", pastFixingsInverted);
         QL_DEPRECATED_ENABLE_WARNING
         // build FXBarrierOption - expiry in 6 months
@@ -1669,13 +1669,13 @@ BOOST_AUTO_TEST_CASE(testFXDoubleTouchOptionTouched) {
         Date today = Settings::instance().evaluationDate();
         Settings::instance().evaluationDate() = market->asofDate();
         TimeSeries<Real> pastFixings;
-        pastFixings[market->asofDate() - 1 * Days] = f.s_1;
-        pastFixings[market->asofDate() - 2 * Days] = f.s_2;
+        pastFixings[market->asofDate() - 1 * Days] = AAD_PASSIVE(f.s_1);
+        pastFixings[market->asofDate() - 2 * Days] = AAD_PASSIVE(f.s_2);
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
         TimeSeries<Real> pastFixingsInverted;
-        pastFixingsInverted[market->asofDate() - 1 * Days] = 1.0 / pastFixings[market->asofDate() - 1 * Days];
-        pastFixingsInverted[market->asofDate() - 2 * Days] = 1.0 / pastFixings[market->asofDate() - 2 * Days];
+        pastFixingsInverted[market->asofDate() - 1 * Days] = AAD_PASSIVE(1.0 / pastFixings[market->asofDate() - 1 * Days]);
+        pastFixingsInverted[market->asofDate() - 2 * Days] = AAD_PASSIVE(1.0 / pastFixings[market->asofDate() - 2 * Days]);
         IndexManager::instance().setHistory("Reuters JPY/EUR", pastFixingsInverted);
         QL_DEPRECATED_ENABLE_WARNING
         for (auto& payoutCcy : payoutCcys) {
@@ -1958,7 +1958,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
 
         // knocked in npv = knockOut npv
         TimeSeries<Real> pastFixings;
-        pastFixings[market->asofDate() - 1 * Days] = f.barrierKnockIn;
+        pastFixings[market->asofDate() - 1 * Days] = AAD_PASSIVE(f.barrierKnockIn);
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
         QL_DEPRECATED_ENABLE_WARNING
@@ -1969,8 +1969,8 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         // knocked out npv = 0
         IndexManager::instance().clearHistories(); // reset
         TimeSeries<Real> pastFixings2;
-        pastFixings2[market->asofDate() - 1 * Days] = f.barrierKnockIn;
-        pastFixings2[market->asofDate() - 2 * Days] = f.barrierKnockOut;
+        pastFixings2[market->asofDate() - 1 * Days] = AAD_PASSIVE(f.barrierKnockIn);
+        pastFixings2[market->asofDate() - 2 * Days] = AAD_PASSIVE(f.barrierKnockOut);
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings2);
         QL_DEPRECATED_ENABLE_WARNING
@@ -2172,7 +2172,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), kiBarrierOption.instrument()->NPV(), Real(0.01));
 
         // knocked in  kiko_npv = knocked in ki_npv
-        pastFixings[market->asofDate() - 1 * Days] = f.barrierKnockIn;
+        pastFixings[market->asofDate() - 1 * Days] = AAD_PASSIVE(f.barrierKnockIn);
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
         QL_DEPRECATED_ENABLE_WARNING

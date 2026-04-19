@@ -843,7 +843,7 @@ bool InfJyBuilder::pricesChanged(bool updateCache) const {
         auto mp = marketPrice(ci);
         if (!close_enough(priceCache_[ctr], mp)) {
             if (updateCache)
-                priceCache_[ctr] = mp;
+                priceCache_[ctr] = AAD_PASSIVE(mp);
             result = true;
         }
         ctr++;

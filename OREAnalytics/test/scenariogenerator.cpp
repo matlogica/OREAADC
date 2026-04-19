@@ -559,18 +559,18 @@ BOOST_AUTO_TEST_CASE(testCrossAssetSimMarket) {
                 Real numeraire = simMarket->numeraire();
                 Real usdeurFX = simMarket->fxRate("USDEUR")->value();
                 Real gbpeurFX = simMarket->fxRate("GBPEUR")->value();
-                Real eurDiscount = simMarket->discountCurve("EUR")->discount(1.0 * horizon);
-                Real gbpDiscount = simMarket->discountCurve("GBP")->discount(1.0 * horizon);
+                Real eurDiscount = simMarket->discountCurve("EUR")->discount(AAD_PASSIVE(1.0 * horizon));
+                Real gbpDiscount = simMarket->discountCurve("GBP")->discount(AAD_PASSIVE(1.0 * horizon));
                 ;
-                Real usdDiscount = simMarket->discountCurve("USD")->discount(1.0 * horizon);
+                Real usdDiscount = simMarket->discountCurve("USD")->discount(AAD_PASSIVE(1.0 * horizon));
                 ;
                 Real eurIndex =
-                    simMarket->iborIndex("EUR-EURIBOR-6M")->forwardingTermStructure()->discount(1.0 * horizon);
+                    simMarket->iborIndex("EUR-EURIBOR-6M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
                 Real gbpIndex =
-                    simMarket->iborIndex("GBP-LIBOR-6M")->forwardingTermStructure()->discount(1.0 * horizon);
+                    simMarket->iborIndex("GBP-LIBOR-6M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
                 ;
                 Real usdIndex =
-                    simMarket->iborIndex("USD-LIBOR-3M")->forwardingTermStructure()->discount(1.0 * horizon);
+                    simMarket->iborIndex("USD-LIBOR-3M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
                 ;
                 eur += eurDiscount / numeraire;
                 gbp += gbpDiscount * gbpeurFX / numeraire;
@@ -710,15 +710,15 @@ BOOST_AUTO_TEST_CASE(testCrossAssetSimMarket2) {
             Real numeraire = simMarket->numeraire();
             Real usdeurFX = simMarket->fxRate("USDEUR")->value();
             Real gbpeurFX = simMarket->fxRate("GBPEUR")->value();
-            Real eurDiscount = simMarket->discountCurve("EUR")->discount(1.0 * horizon);
-            Real gbpDiscount = simMarket->discountCurve("GBP")->discount(1.0 * horizon);
+            Real eurDiscount = simMarket->discountCurve("EUR")->discount(AAD_PASSIVE(1.0 * horizon));
+            Real gbpDiscount = simMarket->discountCurve("GBP")->discount(AAD_PASSIVE(1.0 * horizon));
             ;
-            Real usdDiscount = simMarket->discountCurve("USD")->discount(1.0 * horizon);
+            Real usdDiscount = simMarket->discountCurve("USD")->discount(AAD_PASSIVE(1.0 * horizon));
             ;
-            Real eurIndex = simMarket->iborIndex("EUR-EURIBOR-6M")->forwardingTermStructure()->discount(1.0 * horizon);
-            Real gbpIndex = simMarket->iborIndex("GBP-LIBOR-6M")->forwardingTermStructure()->discount(1.0 * horizon);
+            Real eurIndex = simMarket->iborIndex("EUR-EURIBOR-6M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
+            Real gbpIndex = simMarket->iborIndex("GBP-LIBOR-6M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
             ;
-            Real usdIndex = simMarket->iborIndex("USD-LIBOR-3M")->forwardingTermStructure()->discount(1.0 * horizon);
+            Real usdIndex = simMarket->iborIndex("USD-LIBOR-3M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
             ;
             // model based values
             idx++;
@@ -879,8 +879,8 @@ BOOST_AUTO_TEST_CASE(testVanillaSwapExposure) {
             Real numeraire = simMarket->numeraire();
             Real usdeurFX = simMarket->fxRate("USDEUR")->value();
             // swap
-            swap_eur_epe[idx] += std::max(swap_eur->NPV(), 0.0) / numeraire;
-            swap_usd_epe[idx] += std::max(swap_usd->NPV(), 0.0) * usdeurFX / numeraire;
+            swap_eur_epe[idx] += AAD_PASSIVE(std::max(swap_eur->NPV(), 0.0) / numeraire);
+            swap_usd_epe[idx] += AAD_PASSIVE(std::max(swap_usd->NPV(), 0.0) * usdeurFX / numeraire);
             idx++;
         }
     }
@@ -890,8 +890,8 @@ BOOST_AUTO_TEST_CASE(testVanillaSwapExposure) {
     Real tol_eur = 4.0E-4, tol_usd = 13.0E-4;
     for (Size i = 0; i < swap_eur_epe.size(); ++i) {
         Real t = grid->timeGrid()[i + 1];
-        swap_eur_epe[i] /= samples;
-        swap_usd_epe[i] /= samples;
+        swap_eur_epe[i] /= AAD_PASSIVE(samples);
+        swap_usd_epe[i] /= AAD_PASSIVE(samples);
         // BOOST_TEST_MESSAGE(t << " " << swap_eur_epe[i] << " "
         //                      << swaptions_eur[i] << " " << swap_usd_epe[i]
         //                      << " " << swaptions_usd[i]);
@@ -1121,7 +1121,7 @@ BOOST_AUTO_TEST_CASE(testFxForwardExposureZeroIrVol) {
             // take care of the instrument update ourselves
             fxfwd->update();
             Real numeraire = simMarket->numeraire();
-            fxfwd_epe[idx++] += std::max(fxfwd->NPV(), 0.0) / numeraire; // NPV is in EUR already by engine construction
+            fxfwd_epe[idx++] += AAD_PASSIVE(std::max(fxfwd->NPV(), 0.0) / numeraire); // NPV is in EUR already by engine construction
         }
     }
     BOOST_TEST_MESSAGE("Simulation time " << timer.format(default_places, "%w"));
@@ -1129,7 +1129,7 @@ BOOST_AUTO_TEST_CASE(testFxForwardExposureZeroIrVol) {
     // compute summary statistics for swap
     Real tol = 3.0E-4;
     for (Size i = 0; i < fxfwd_epe.size(); ++i) {
-        fxfwd_epe[i] /= samples;
+        fxfwd_epe[i] /= AAD_PASSIVE(samples);
         BOOST_TEST_MESSAGE("FxForward at t=" << grid->times()[i] << " depe = " << fxfwd_epe[i] << " FxOption npv = "
                                              << refNpv[i] << " difference is " << (fxfwd_epe[i] - refNpv[i]));
         BOOST_CHECK_MESSAGE(fabs(fxfwd_epe[i] - refNpv[i]) < tol,

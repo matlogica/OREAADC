@@ -392,14 +392,14 @@ std::vector<QuantLib::ext::shared_ptr<Scenario>> CrossAssetModelScenarioGenerato
         for (Size k = 0; k < n_fx_; ++k) {
             for (Size j = 0; j < timeGrid_.size(); ++j) {
                 pathData_.fxBuffer[k][j][currentSample_ - 1] =
-                    std::exp(sample.value[model_->pIdx(CrossAssetModel::AssetType::FX, k)][j]);
+                    AAD_PASSIVE(std::exp(sample.value[model_->pIdx(CrossAssetModel::AssetType::FX, k)][j]));
             }
         }
 
         for (Size k = 0; k < n_ccy_; ++k) {
             for (Size j = 0; j < timeGrid_.size(); ++j) {
                 pathData_.irStateBuffer[k][j][currentSample_ - 1] =
-                    sample.value[model_->pIdx(CrossAssetModel::AssetType::IR, k)][j];
+                    AAD_PASSIVE(sample.value[model_->pIdx(CrossAssetModel::AssetType::IR, k)][j]);
             }
         }
 

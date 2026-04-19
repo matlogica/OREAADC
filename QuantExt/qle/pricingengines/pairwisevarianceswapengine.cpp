@@ -189,12 +189,12 @@ Variances PairwiseVarianceSwapEngine::calculateVariances(const Schedule& valuati
             // Calculate future variance
             Real t = ActualActual(ActualActual::ISDA).yearFraction(evalDate, accrEndDate);
             Real F1 =
-                process1_->x0() / process1_->riskFreeRate()->discount(t) * process1_->dividendYield()->discount(t);
+                process1_->x0() / process1_->riskFreeRate()->discount(AAD_PASSIVE(t)) * process1_->dividendYield()->discount(AAD_PASSIVE(t));
             Real F2 =
-                process2_->x0() / process2_->riskFreeRate()->discount(t) * process2_->dividendYield()->discount(t);
+                process2_->x0() / process2_->riskFreeRate()->discount(AAD_PASSIVE(t)) * process2_->dividendYield()->discount(AAD_PASSIVE(t));
 
-            Real variance1 = process1_->blackVolatility()->blackVariance(t, F1);
-            Real variance2 = process2_->blackVolatility()->blackVariance(t, F2);
+            Real variance1 = process1_->blackVolatility()->blackVariance(AAD_PASSIVE(t), F1);
+            Real variance2 = process2_->blackVolatility()->blackVariance(AAD_PASSIVE(t), F2);
             Real basketVariance =
                 variance1 + variance2 + 2.0 * std::sqrt(variance1) * std::sqrt(variance2) * correlation_->value();
 

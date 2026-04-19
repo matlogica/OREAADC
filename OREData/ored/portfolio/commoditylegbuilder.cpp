@@ -145,7 +145,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
                             Real newQuantity = oldQuantity / unrealisedFraction;
                             DLOG("old quantity: " << oldQuantity);
                             DLOG("new quantity: " << newQuantity);
-                            ccf->setPeriodQuantity(newQuantity);
+                            ccf->setPeriodQuantity(AAD_PASSIVE(newQuantity));
                         } else {
                             DLOG("UnrealisedQuantity is true but cannot update the quantity because" <<
                                 " value of unrealised is 0.");
@@ -179,7 +179,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
                 ", expected a valid CommodityIndexedCashFlow.");
             Real newQuantity = ccf->quantity() * ((end - start - 1.0) +
                 (!excludeStart ? 1.0 : 0.0) + (includeEnd ? 1.0 : 0.0));
-            ccf->setPeriodQuantity(newQuantity);
+            ccf->setPeriodQuantity(AAD_PASSIVE(newQuantity));
             DLOG("updateQuantities: updating quantity for pricing date " << ccf->pricingDate() << " from " <<
                 ccf->quantity() << " to " << newQuantity);
         }
@@ -200,7 +200,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
             QL_REQUIRE(ccf, "Updating " << io::ordinal(i + 1) << " quantity for commodity " << commName <<
                 ", expected a valid CommodityIndexedCashFlow.");
             ccfs[i] = ccf;
-            quantities[i] = ccf->quantity();
+            quantities[i] = AAD_PASSIVE(ccf->quantity());
         }
 
         if (!isAveragingFuture) {
@@ -219,7 +219,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
                     Real offPeakHours = offPeakPowerData->second;
                     for (Size i = 0; i < numberCashflows; ++i) {
                         Real numHours = peakCalendar.isHoliday(ccfs[i]->pricingDate()) ? Real(24.0) : offPeakHours;
-                        ccfs[i]->setPeriodQuantity(quantities[i] * numHours);
+                        ccfs[i]->setPeriodQuantity(AAD_PASSIVE(quantities[i] * numHours));
                         DLOG("updateQuantities: updating quantity for pricing date " << ccfs[i]->pricingDate() <<
                             " from " << quantities[i] << " to " << (quantities[i] * numHours));
                     }
@@ -242,7 +242,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
                                 quantities[i] * static_cast<Real>(hoursPerDay) * static_cast<Real>(numberOfDays) +
                                 static_cast<Real>(daylightSavingCorrection(daylightSavingLocation, start, end));
                         }
-                        ccfs[i]->setPeriodQuantity(newQuantity);
+                        ccfs[i]->setPeriodQuantity(AAD_PASSIVE(newQuantity));
                         DLOG("updateQuantities: updating quantity for pricing date "
                              << ccfs[i]->pricingDate() << " from " << quantities[i] << " to "
                              << (quantities[i] * hoursPerDay));
@@ -284,7 +284,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
                             for (const auto& pd : pds) {
                                 newQuantity += quantities[i] * (peakCalendar.isHoliday(pd) ? Real(24.0) : offPeakHours);
                             }
-                            ccfs[i]->setPeriodQuantity(newQuantity);
+                            ccfs[i]->setPeriodQuantity(AAD_PASSIVE(newQuantity));
                             DLOG("updateQuantities: updating quantity for pricing date " << ccfs[i]->pricingDate() <<
                                 " from " << quantities[i] << " to " << newQuantity);
                         } else {
@@ -307,7 +307,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
                                     (static_cast<Real>(hoursPerDay) * static_cast<Real>(numberOfDays) +
                                      static_cast<Real>(daylightSavingCorrection(daylightSavingLocation, start, end)));
                             }
-                            ccfs[i]->setPeriodQuantity(newQuantity);
+                            ccfs[i]->setPeriodQuantity(AAD_PASSIVE(newQuantity));
                             DLOG("updateQuantities: updating quantity for pricing date " << ccfs[i]->pricingDate() <<
                                 " from " << quantities[i] << " to " << newQuantity);
                         }

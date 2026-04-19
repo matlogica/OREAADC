@@ -288,7 +288,7 @@ namespace QuantExt {
                         cf[ccy][k].flow_ += cashflows_[name][j]->amount();
                         cf[ccy][k].discountedFlow_
                             += cashflows_[name][j]->amount()
-                            * yts(name)->discount(t);
+                            * yts(name)->discount(AAD_PASSIVE(t));
                     }
                 }
                 else break;
@@ -302,7 +302,7 @@ namespace QuantExt {
                             += recoveryRate(name) * bond.second->notional(dates[k-1]) * multiplier(name);
                         cf[ccy][k].discountedFlow_
                             += recoveryRate(name) * bond.second->notional(dates[k-1]) * multiplier(name)
-                            * yts(name)->discount(defaultTime);
+                            * yts(name)->discount(AAD_PASSIVE(defaultTime));
                     }
                 }
             }
@@ -332,7 +332,7 @@ namespace QuantExt {
                         cf[ccy][k].flow_ += interestFlows_[name][j]->amount();
                         cf[ccy][k].discountedFlow_
                             += interestFlows_[name][j]->amount()
-                            * yts(name)->discount(t);
+                            * yts(name)->discount(AAD_PASSIVE(t));
                     }
                 }
                 else break;
@@ -364,7 +364,7 @@ namespace QuantExt {
                         cf[ccy][k].flow_ += notionalFlows_[name][j]->amount();
                         cf[ccy][k].discountedFlow_
                             += notionalFlows_[name][j]->amount()
-                            * yts(name)->discount(t);
+                            * yts(name)->discount(AAD_PASSIVE(t));
                     }
                 }
                 else break;
@@ -379,7 +379,7 @@ namespace QuantExt {
                             += recoveryRate(name) * bond.second->notional(dates[k-1]) * multiplier(name);
                         cf[ccy][k].discountedFlow_
                             += recoveryRate(name) * bond.second->notional(dates[k-1]) * multiplier(name)
-                            * yts(name)->discount(defaultTime);
+                            * yts(name)->discount(AAD_PASSIVE(defaultTime));
                     }
                 }
             }
@@ -406,7 +406,7 @@ namespace QuantExt {
                     if (k < dates.size()) {
                         cf[ccy][k].flow_ += feeFlows_[name][j]->amount();
                         cf[ccy][k].discountedFlow_
-                        += feeFlows_[name][j]->amount() * yts(name)->discount(t);
+                        += feeFlows_[name][j]->amount() * yts(name)->discount(AAD_PASSIVE(t));
 
                     }
                 }
@@ -439,7 +439,7 @@ namespace QuantExt {
                         += (1.0 - recoveryRate(name)) * bond.second->notional(dates[k-1]) * multiplier(name);
                         cf[ccy][k].discountedFlow_
                         += (1.0 - recoveryRate(name)) * bond.second->notional(dates[k-1]) * multiplier(name)
-                        * yts(name)->discount(defaultTime);
+                        * yts(name)->discount(AAD_PASSIVE(defaultTime));
                     }
                 }
             }

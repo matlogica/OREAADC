@@ -90,8 +90,8 @@ SensitivityRecord SensitivityInputStream::processRecord(const vector<string>& en
     tryParseReal(entries[5], sr.shift_2);
 
     sr.currency = entries[6];
-    sr.baseNpv = parseReal(entries[7]);
-    sr.delta = parseReal(entries[8]);
+    sr.baseNpv = AAD_PASSIVE(parseReal(entries[7]));
+    sr.delta = AAD_PASSIVE(parseReal(entries[8]));
     tryParseReal(entries[9], sr.gamma); // might be #N/A, if not computed
 
     return sr;

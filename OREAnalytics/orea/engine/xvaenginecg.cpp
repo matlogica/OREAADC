@@ -650,7 +650,7 @@ void XvaEngineCG::doForwardEvaluation() {
         gradsExternal_ = getExternalRandomVariableGradients();
     } else {
         ops_ = getRandomVariableOps(model_->size(), regressionOrder_, QuantLib::LsmBasisSystem::Monomial,
-                                    (sensitivityData_ && bumpCvaSensis_) ? eps : Real(0.0), regressionVarianceCutoff_,
+                                    (sensitivityData_ && bumpCvaSensis_) ? eps : Real(0.0), AAD_PASSIVE(regressionVarianceCutoff_),
                                     pfRegressorPosGroups_, usePythonIntegration_);
         grads_ = getRandomVariableGradients(model_->size(), regressionOrder_, QuantLib::LsmBasisSystem::Monomial, eps);
     }
@@ -1148,7 +1148,7 @@ RandomVariable XvaEngineCG::dynamicImCombineComponents(const std::vector<const R
 
     auto localOps =
         getRandomVariableOps(model_->size(), regressionOrderDynamicIm_, QuantLib::LsmBasisSystem::Monomial, 0.0,
-                             regressionVarianceCutoffDynamicIm_, pfRegressorPosGroups_, usePythonIntegrationDynamicIm_);
+                             AAD_PASSIVE(regressionVarianceCutoffDynamicIm_), pfRegressorPosGroups_, usePythonIntegrationDynamicIm_);
     forwardEvaluation(*g, tmp, localOps, RandomVariable::deleter, false, {}, keepNodes, startNode, endNode + 1);
 
     // populate regression report data (if requested)
@@ -1322,7 +1322,7 @@ void XvaEngineCG::calculateDynamicIM() {
                                                    const std::string& label) {
             auto result = randomVariableOpConditionalExpectation(
                 model_->size(), regressionOrderDynamicIm_, QuantLib::LsmBasisSystem::Monomial,
-                regressionVarianceCutoffDynamicIm_, regressorGroups, usePythonIntegrationDynamicIm_, args);
+                AAD_PASSIVE(regressionVarianceCutoffDynamicIm_), regressorGroups, usePythonIntegrationDynamicIm_, args);
 
             if (std::find(regressionReportTimeStepsDynamicIM_.begin(), regressionReportTimeStepsDynamicIM_.end(), i) !=
                     regressionReportTimeStepsDynamicIM_.end() &&
@@ -1556,7 +1556,7 @@ void XvaEngineCG::calculateSensitivities() {
 
             Size i = 0;
             for (auto const& [n, v] : baseModelParams_) {
-                modelParamDerivatives[i++] = expectation(xvaDerivatives_[n]).at(0);
+                modelParamDerivatives[i++] = AAD_PASSIVE(expectation(xvaDerivatives_[n]).at(0));
             }
 
             // get mem consumption

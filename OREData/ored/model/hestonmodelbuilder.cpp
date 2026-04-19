@@ -75,7 +75,7 @@ std::vector<std::vector<std::pair<Real, Real>>> HestonModelBuilder::getVolTimesS
         volTimesStrikes.push_back(std::vector<std::pair<Real, Real>>());
         for (auto const t : times) {
             Real atmLevel = atmForward(p->x0(), p->riskFreeRate(), p->dividendYield(), t);
-            Real atmMarketVol = std::max(1e-4, p->blackVolatility()->blackVol(t, atmLevel));
+            Real atmMarketVol = std::max(1e-4, p->blackVolatility()->blackVol(AAD_PASSIVE(t), atmLevel));
             for (auto const m : calibrationMoneyness_) {
                 Real strike = atmLevel * std::exp(m * atmMarketVol * std::sqrt(t));
                 volTimesStrikes.back().push_back(std::make_pair(t, strike));

@@ -88,13 +88,13 @@ FdmBlackScholesMesher::FdmBlackScholesMesher(Size size, const ext::shared_ptr<Ge
         mi = std::min(mi, fwd);
         ma = std::max(ma, fwd);
 
-        lastDivTime = divTime;
+        lastDivTime = AAD_PASSIVE(divTime);
     }
 
     // Set the grid boundaries, avoid too narrow grid due to vol close to zero (floor vol at 1%)
     const Real normInvEps = InverseCumulativeNormal()(1.0 - eps);
     const Real sigmaSqrtT =
-        std::max(1.0E-2, process->blackVolatility()->blackVol(maturity, strike) * std::sqrt(maturity));
+        std::max(1.0E-2, process->blackVolatility()->blackVol(AAD_PASSIVE(maturity), strike) * std::sqrt(maturity));
 
     Real xMin = std::log(mi) - sigmaSqrtT * normInvEps * scaleFactor;
     Real xMax = std::log(ma) + sigmaSqrtT * normInvEps * scaleFactor;
@@ -127,8 +127,8 @@ FdmBlackScholesMesher::FdmBlackScholesMesher(Size size, const ext::shared_ptr<Ge
 
     locations_ = helper->locations();
     for (Size i = 0; i < locations_.size(); ++i) {
-        dplus_[i] = helper->dplus(i);
-        dminus_[i] = helper->dminus(i);
+        dplus_[i] = AAD_PASSIVE(helper->dplus(i));
+        dminus_[i] = AAD_PASSIVE(helper->dminus(i));
     }
 }
 

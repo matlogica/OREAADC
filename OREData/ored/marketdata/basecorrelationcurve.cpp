@@ -145,7 +145,7 @@ BaseCorrelationCurve::QuoteData BaseCorrelationCurve::loadQuotes(const Date& aso
             res.dps.insert(q->detachmentPoint());
 
         // Add to the data that we will use.
-        res.atp[q->detachmentPoint()] = q->attachmentPoint();
+        res.atp[q->detachmentPoint()] = AAD_PASSIVE(q->attachmentPoint());
         res.data[key] = q->quote();
 
         TLOG("Added quote " << q->name() << ": (" << q->term() << "," << fixed << setprecision(9)
@@ -591,7 +591,19 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
                 auto baseCorrelQuote = QuantLib::ext::make_shared<SimpleQuote>(Real(0.5));
                 RelinkableHandle<Quote> baseCorrelation = RelinkableHandle<Quote>(baseCorrelQuote);
                 GaussCopulaBucketingLossModelBuilder modelBuilder{-5., 5.0, 64, false, 372, false, true};
-                auto lossModel = modelBuilder.lossModel(recoveryRates, baseCorrelation, false, rrGrids, rrProbs, true);
+                std::vector<std::vector<double>> rrGridsPassive(rrGrids.size());
+                std::vector<std::vector<double>> rrProbsPassive(rrProbs.size());
+                for (size_t k = 0; k < rrGrids.size(); ++k) {
+                    rrGridsPassive[k].reserve(rrGrids[k].size());
+                    for (const auto& v : rrGrids[k])
+                        rrGridsPassive[k].push_back(AAD_PASSIVE(v));
+                }
+                for (size_t k = 0; k < rrProbs.size(); ++k) {
+                    rrProbsPassive[k].reserve(rrProbs[k].size());
+                    for (const auto& v : rrProbs[k])
+                        rrProbsPassive[k].push_back(AAD_PASSIVE(v));
+                }
+                auto lossModel = modelBuilder.lossModel(recoveryRates, baseCorrelation, false, rrGridsPassive, rrProbsPassive, true);
 
                 Date basketRefDate = schedule.dates().empty() ? config.startDate() : schedule.dates().front();
                 auto basket = QuantLib::ext::make_shared<QuantExt::Basket>(

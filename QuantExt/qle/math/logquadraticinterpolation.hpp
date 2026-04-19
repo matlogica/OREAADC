@@ -122,7 +122,7 @@
                      QL_REQUIRE(this->yBegin_[i]>0.0,
                                 "invalid value (" << this->yBegin_[i]
                                 << ") at index " << i);
-                     logY_[i] = std::log(this->yBegin_[i]);
+                     logY_[i] = AAD_PASSIVE(std::log(this->yBegin_[i]));
                  }
                  interpolation_->update();
              }

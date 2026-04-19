@@ -81,7 +81,7 @@ public:
 
     // update with new guess
     static void updateGuess(std::vector<QuantLib::Rate>& data, QuantLib::Rate level, QuantLib::Size i) {
-        data[i] = level;
+        data[i] = AAD_PASSIVE(level);
     }
     // upper bound for convergence loop
     // calibration is trivial, should be immediate

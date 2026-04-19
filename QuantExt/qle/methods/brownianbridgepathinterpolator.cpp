@@ -90,7 +90,7 @@ void interpolateVariatesWithBrownianBridge(const std::vector<QuantLib::Real>& ti
     for (Size i = 0; i < times.size(); ++i) {
         if (variates[i].empty())
             continue;
-        standardisedTimes[i] = static_cast<Real>(++counter);
+        standardisedTimes[i] = AAD_PASSIVE(static_cast<Real>(++counter));
         for (Size j = 0; j < d; ++j) {
             paths[i][j] = lastTimeStep == Null<Size>() ? variates[i][j] : paths[lastTimeStep][j] + variates[i][j];
         }
@@ -121,7 +121,7 @@ void interpolateVariatesWithBrownianBridge(const std::vector<QuantLib::Real>& ti
                 for (Size j = 0; j < d; ++j) {
                     paths[k][j] = paths[k - 1][j] + createNewVariate(p, mt);
                 }
-                standardisedTimes[k] = standardisedTimes[k - 1] + 1.0;
+                standardisedTimes[k] = AAD_PASSIVE(standardisedTimes[k - 1] + 1.0);
                 initialised[k] = true;
             }
         } else {
@@ -132,11 +132,11 @@ void interpolateVariatesWithBrownianBridge(const std::vector<QuantLib::Real>& ti
             if (variates[l].empty()) {
                 QL_REQUIRE(l == 0, "interpolateVariatesWithBrownianBridge(): internal error, expected l==0, got " << l);
                 for (Size k = l; k < r; ++k) {
-                    standardisedTimes[k] = times[k] / times[r];
+                    standardisedTimes[k] = AAD_PASSIVE(times[k] / times[r]);
                 }
             } else {
                 for (Size k = l; k < r; ++k) {
-                    standardisedTimes[k] = standardisedTimes[l] + (times[k] - times[l]) / (times[r] - times[l]);
+                    standardisedTimes[k] = AAD_PASSIVE(standardisedTimes[l] + (times[k] - times[l]) / (times[r] - times[l]));
                 }
             }
             // now interpolate the path

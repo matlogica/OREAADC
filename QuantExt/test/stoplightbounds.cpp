@@ -114,13 +114,13 @@ BOOST_AUTO_TEST_CASE(testIidBoundsAgainstReferenceResults) {
        INTERNAL MODELS APPROACH TO MARKET RISK CAPITAL REQUIREMENTS,
        Basle Committee on Banking Supervision January 1996
        http://www.bis.org/publ/bcbs22.pdf */
-    auto bounds = stopLightBounds({0.95, 0.9999}, 250, 0.99);
+    auto bounds = stopLightBounds({0.95, 0.9999}, 250, Real(0.99));
     BOOST_CHECK_EQUAL(bounds[0], 4);
     BOOST_CHECK_EQUAL(bounds[1], 9);
     Real cumProb = 0.0;
     std::vector<Real> exp = {0.0811, 0.2858, 0.5432, 0.7581, 0.8922, 0.9588, 0.9863, 0.9960, 0.9989, 0.9997, 0.9999};
     for (Size i = 0; i <= 10; ++i) {
-        stopLightBounds({0.95, 0.99}, 250, 0.99, i, &cumProb);
+        stopLightBounds({0.95, 0.99}, 250, Real(0.99), i, &cumProb);
         BOOST_CHECK_SMALL(cumProb - exp[i], Real(0.0001));
     }
 } // testIidBoundsAgainstReferenceResults
@@ -260,12 +260,12 @@ BOOST_AUTO_TEST_CASE(testDecorrelateOverlappingPnl) {
         // compute the 10d PL only once ...
         tenDayPls[0] = 0.0;
         for (Size dd = 0; dd < numberOfDays; ++dd) {
-            tenDayPls[0] += seq[dd];
+            tenDayPls[0] += AAD_PASSIVE(seq[dd]);
         }
 
         for (Size l = 0; l < observations - 1; ++l) {
             // and only correct for the tail and head
-            tenDayPls[l + 1] = tenDayPls[l] + seq[l + numberOfDays] - seq[l];
+            tenDayPls[l + 1] = AAD_PASSIVE(tenDayPls[l] + seq[l + numberOfDays] - seq[l]);
         }
 
         auto decorrelatedPnl = decorrelateOverlappingPnls(tenDayPls, numberOfDays);
@@ -336,12 +336,12 @@ BOOST_AUTO_TEST_CASE(testExceedanceTestsOverlappingPnl, *boost::unit_test::disab
         // compute the 10d PL only once ...
         pnl[0] = 0.0;
         for (Size dd = 0; dd < numberOfDays; ++dd) {
-            pnl[0] += seq[dd];
+            pnl[0] += AAD_PASSIVE(seq[dd]);
         }
 
         for (Size l = 0; l < observations - 1; ++l) {
             // and only correct for the tail and head
-            pnl[l + 1] = pnl[l] + seq[l + numberOfDays] - seq[l];
+            pnl[l + 1] = AAD_PASSIVE(pnl[l] + seq[l + numberOfDays] - seq[l]);
         }
 
         auto pnlDecorrelated = decorrelateOverlappingPnls(pnl, numberOfDays);

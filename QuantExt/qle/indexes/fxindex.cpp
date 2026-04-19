@@ -217,8 +217,8 @@ Real FxIndex::forecastFixing(const Time& fixingTime) const {
                                           << name());
 
     // compute the forecast applying the usual no arbitrage principle
-    Real forward = rate * sourceYts_->discount(forwardTime) * targetYts_->discount(spotTime) /
-                   (targetYts_->discount(forwardTime) * sourceYts_->discount(spotTime));
+    Real forward = rate * sourceYts_->discount(AAD_PASSIVE(forwardTime)) * targetYts_->discount(AAD_PASSIVE(spotTime)) /
+                   (targetYts_->discount(AAD_PASSIVE(forwardTime)) * sourceYts_->discount(AAD_PASSIVE(spotTime)));
     return forward;
 }
 

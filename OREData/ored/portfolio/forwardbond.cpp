@@ -118,9 +118,9 @@ void ForwardBond::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFa
             } catch (...) {
             }
             if (!d.notionals().empty())
-                notional_ = d.notionals().front();
+                notional_ = AAD_PASSIVE(d.notionals().front());
         }
-        notional_ *= bondNotional;
+        notional_ *= AAD_PASSIVE(bondNotional);
         throw;
     }
 
@@ -177,7 +177,7 @@ void ForwardBond::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFa
     Currency currency = parseCurrency(currency_);
     maturity_ = bond->cashflows().back()->date();
     maturityType_ = "Bond Cashflow Date";
-    notional_ = currentNotional(bond->cashflows()) * bondNotional;
+    notional_ = AAD_PASSIVE(currentNotional(bond->cashflows()) * bondNotional);
 
     auto fwdBondBuilder = QuantLib::ext::dynamic_pointer_cast<FwdBondEngineBuilder>(builder_fwd);
     QL_REQUIRE(fwdBondBuilder, "ForwardBond::build(): could not cast builder to FwdBondEngineBuilder: " << id());
@@ -197,7 +197,7 @@ void ForwardBond::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFa
     fwdBond->setPricingEngine(fwdBondBuilder->engine(
         id(), currency, bondData_.securityId(), envelope().additionalField("discount_curve", false, std::string()),
         bondData_.creditCurveId(), bondData_.securityId(), bondData_.referenceCurveId(), bondData_.incomeCurveId(),
-        settlementDirty, Real(Real())));
+        settlementDirty, AAD_PASSIVE(Real(Real()))));
 
     setSensitivityTemplate(*fwdBondBuilder);
     addProductModelEngine(*fwdBondBuilder);

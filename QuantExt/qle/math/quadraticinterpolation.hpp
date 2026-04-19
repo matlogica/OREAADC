@@ -124,10 +124,10 @@
              void update() override {
 
                  for(Size i=0; i < n_; ++i) {
-                     x_[i] = this->xBegin_[i] * x_mul_ + x_offset_;
-                     y_[i] = this->yBegin_[i] * y_mul_ + y_offset_;
+                     x_[i] = AAD_PASSIVE(this->xBegin_[i] * x_mul_ + x_offset_);
+                     y_[i] = AAD_PASSIVE(this->yBegin_[i] * y_mul_ + y_offset_);
                  }
-                 y_[n_] = 0.0;
+                 y_[n_] = AAD_PASSIVE(0.0);
 
                  // Return if x <= 0 or y = 0
                  // Error will be thrown when calling value or

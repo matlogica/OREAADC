@@ -714,8 +714,8 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
     std::set<pair<string, string>> coveredSensis;
     for (Size i = 0; i < cachedResults.size(); ++i) {
         pair<string, string> p(cachedResults[i].id, cachedResults[i].label);
-        npvMap[p] = cachedResults[i].npv;
-        sensiMap[p] = cachedResults[i].sensi;
+        npvMap[p] = AAD_PASSIVE(cachedResults[i].npv);
+        sensiMap[p] = AAD_PASSIVE(cachedResults[i].sensi);
     }
 
     Real tiny = 1.0e-10;
@@ -772,8 +772,8 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
         sensiTrades.insert(pid);
         for (const auto& f : sa->sensiCube()->factors()) {
             auto des = sa->sensiCube()->factorDescription(f);
-            deltaMap[make_pair(pid, des)] = sa->sensiCube()->delta(pid, f);
-            gammaMap[make_pair(pid, des)] = sa->sensiCube()->gamma(pid, f);
+            deltaMap[make_pair(pid, des)] = AAD_PASSIVE(sa->sensiCube()->delta(pid, f));
+            gammaMap[make_pair(pid, des)] = AAD_PASSIVE(sa->sensiCube()->gamma(pid, f));
         }
     }
 
@@ -906,7 +906,7 @@ void test1dShifts(bool granular) {
     vector<Period> shiftTenors = sensiData->discountCurveShiftData()["EUR"]->shiftTenors;
     vector<Time> shiftTimes(shiftTenors.size());
     for (Size i = 0; i < shiftTenors.size(); ++i)
-        shiftTimes[i] = dc.yearFraction(today, today + shiftTenors[i]);
+        shiftTimes[i] = AAD_PASSIVE(dc.yearFraction(today, today + shiftTenors[i]));
 
     vector<Real> shiftedZeros(tenors.size());
     vector<Real> diffAbsolute(tenors.size(), 0.0);
@@ -918,11 +918,11 @@ void test1dShifts(bool granular) {
         scenarioGenerator->applyShift(i, shiftSize, true, shiftTypeAbsolute, shiftTimes, initialZeros, times,
                                       shiftedZeros, true);
         for (Size j = 0; j < tenors.size(); ++j)
-            diffAbsolute[j] += shiftedZeros[j] - initialZeros[j];
+            diffAbsolute[j] += AAD_PASSIVE(shiftedZeros[j] - initialZeros[j]);
         scenarioGenerator->applyShift(i, shiftSize, true, shiftTypeRelative, shiftTimes, initialZeros, times,
                                       shiftedZeros, true);
         for (Size j = 0; j < tenors.size(); ++j)
-            diffRelative[j] += shiftedZeros[j] / initialZeros[j] - 1.0;
+            diffRelative[j] += AAD_PASSIVE(shiftedZeros[j] / initialZeros[j] - 1.0);
     }
 
     Real tolerance = 1.0e-10;
@@ -992,12 +992,12 @@ BOOST_AUTO_TEST_CASE(test2dShifts) {
     Handle<SwaptionVolatilityStructure> ts = initMarket->swaptionVol(ccy);
     DayCounter dc = ts->dayCounter();
     for (Size i = 0; i < expiries.size(); ++i)
-        expiryTimes[i] = dc.yearFraction(today, today + expiries[i]);
+        expiryTimes[i] = AAD_PASSIVE(dc.yearFraction(today, today + expiries[i]));
     for (Size j = 0; j < terms.size(); ++j)
-        termTimes[j] = dc.yearFraction(today, today + terms[j]);
+        termTimes[j] = AAD_PASSIVE(dc.yearFraction(today, today + terms[j]));
     for (Size i = 0; i < expiries.size(); ++i) {
         for (Size j = 0; j < terms.size(); ++j)
-            initialData[i][j] = ts->volatility(expiries[i], terms[j], Null<Real>()); // ATM
+            initialData[i][j] = AAD_PASSIVE(ts->volatility(expiries[i], terms[j], Null<Real>())); // ATM
     }
 
     // apply shifts for tenors on the 2d shift grid
@@ -1009,9 +1009,9 @@ BOOST_AUTO_TEST_CASE(test2dShifts) {
     vector<Real> shiftExpiryTimes(expiryShiftTenors.size());
     vector<Real> shiftTermTimes(termShiftTenors.size());
     for (Size i = 0; i < expiryShiftTenors.size(); ++i)
-        shiftExpiryTimes[i] = dc.yearFraction(today, today + expiryShiftTenors[i]);
+        shiftExpiryTimes[i] = AAD_PASSIVE(dc.yearFraction(today, today + expiryShiftTenors[i]));
     for (Size j = 0; j < termShiftTenors.size(); ++j)
-        shiftTermTimes[j] = dc.yearFraction(today, today + termShiftTenors[j]);
+        shiftTermTimes[j] = AAD_PASSIVE(dc.yearFraction(today, today + termShiftTenors[j]));
 
     vector<vector<Real>> shiftedData(expiries.size(), vector<Real>(terms.size(), 0.0));
     vector<vector<Real>> diffAbsolute(expiries.size(), vector<Real>(terms.size(), 0.0));
@@ -1025,13 +1025,13 @@ BOOST_AUTO_TEST_CASE(test2dShifts) {
                                           expiryTimes, termTimes, initialData, shiftedData, true);
             for (Size k = 0; k < expiries.size(); ++k) {
                 for (Size l = 0; l < terms.size(); ++l)
-                    diffAbsolute[k][l] += shiftedData[k][l] - initialData[k][l];
+                    diffAbsolute[k][l] += AAD_PASSIVE(shiftedData[k][l] - initialData[k][l]);
             }
             scenarioGenerator->applyShift(i, j, shiftSize, true, shiftTypeRelative, shiftExpiryTimes, shiftTermTimes,
                                           expiryTimes, termTimes, initialData, shiftedData, true);
             for (Size k = 0; k < expiries.size(); ++k) {
                 for (Size l = 0; l < terms.size(); ++l)
-                    diffRelative[k][l] += shiftedData[k][l] / initialData[k][l] - 1.0;
+                    diffRelative[k][l] += AAD_PASSIVE(shiftedData[k][l] / initialData[k][l] - 1.0);
             }
         }
     }
@@ -1173,8 +1173,8 @@ BOOST_AUTO_TEST_CASE(testEquityOptionDeltaGamma) {
         sensiTrades.insert(pid);
         for (const auto& f : sa->sensiCube()->factors()) {
             auto des = sa->sensiCube()->factorDescription(f);
-            deltaMap[make_pair(pid, des)] = sa->sensiCube()->delta(pid, f);
-            gammaMap[make_pair(pid, des)] = sa->sensiCube()->gamma(pid, f);
+            deltaMap[make_pair(pid, des)] = AAD_PASSIVE(sa->sensiCube()->delta(pid, f));
+            gammaMap[make_pair(pid, des)] = AAD_PASSIVE(sa->sensiCube()->gamma(pid, f));
         }
     }
 
@@ -1388,8 +1388,8 @@ BOOST_AUTO_TEST_CASE(testFxOptionDeltaGamma) {
         sensiTrades.insert(pid);
         for (const auto& f : sa->sensiCube()->factors()) {
             auto des = sa->sensiCube()->factorDescription(f);
-            deltaMap[make_pair(pid, des)] = sa->sensiCube()->delta(pid, f);
-            gammaMap[make_pair(pid, des)] = sa->sensiCube()->gamma(pid, f);
+            deltaMap[make_pair(pid, des)] = AAD_PASSIVE(sa->sensiCube()->delta(pid, f));
+            gammaMap[make_pair(pid, des)] = AAD_PASSIVE(sa->sensiCube()->gamma(pid, f));
         }
     }
 
@@ -1970,7 +1970,7 @@ BOOST_AUTO_TEST_CASE(testCrossGamma) {
     map<tuple<string, string, string>, Real> cachedMap;
     for (Size i = 0; i < cachedResults.size(); ++i) {
         tuple<string, string, string> p(cachedResults[i].id, cachedResults[i].factor1, cachedResults[i].factor2);
-        cachedMap[p] = cachedResults[i].crossgamma;
+        cachedMap[p] = AAD_PASSIVE(cachedResults[i].crossgamma);
     }
 
     vector<tuple<string, string, string>> ids;

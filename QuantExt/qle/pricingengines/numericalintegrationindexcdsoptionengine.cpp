@@ -298,12 +298,12 @@ void NumericalIntegrationIndexCdsOptionEngine::doCalc() const {
             constexpr Size gridPoints = 100;
             std::vector<Real> integrationGrid(gridPoints), defaultAdjustedIndexValue(gridPoints);
             for (Size i = 0; i < gridPoints; ++i) {
-                integrationGrid[i] = lowerIntegrationBound + (upperIntegrationBound - lowerIntegrationBound) /
+                integrationGrid[i] = AAD_PASSIVE(lowerIntegrationBound + (upperIntegrationBound - lowerIntegrationBound) /
                                                                  static_cast<Real>(gridPoints - 1) *
-                                                                 static_cast<Real>(i);
+                                                                 static_cast<Real>(i));
                 defaultAdjustedIndexValue[i] =
-                    Vc(exerciseTime, maturityTime, averageInterestRate, indexRecovery_,
-                       arguments_.swap->runningSpread(), stdDev, fepAdjustedForwardSpread, integrationGrid[i]);
+                    AAD_PASSIVE(Vc(exerciseTime, maturityTime, averageInterestRate, indexRecovery_,
+                       arguments_.swap->runningSpread(), stdDev, fepAdjustedForwardSpread, integrationGrid[i]));
             }
             results_.additionalResults["integrationGrid"] = integrationGrid;
             results_.additionalResults["defaultAdjustedIndexValue"] = defaultAdjustedIndexValue;

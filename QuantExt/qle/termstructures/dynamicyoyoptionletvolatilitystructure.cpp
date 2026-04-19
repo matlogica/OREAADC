@@ -58,7 +58,7 @@ Volatility DynamicYoYOptionletVolatilitySurface::volatilityImpl(Time optionTime,
     if (decayMode_ == ForwardForwardVariance) {
         // FIXME
         Real t0 = timeFromBase(referenceDate());
-        Volatility varToRef = source_->volatility(t0, strike) * source_->volatility(t0, strike) * t0;
+        Volatility varToRef = source_->volatility(AAD_PASSIVE(t0), AAD_PASSIVE(strike)) * source_->volatility(AAD_PASSIVE(t0), AAD_PASSIVE(strike)) * t0;
         Volatility varToOptTime =
             source_->volatility(optionTime, strike) * source_->volatility(optionTime, strike) * optionTime;
         return std::sqrt((varToOptTime - varToRef) / (optionTime - t0));

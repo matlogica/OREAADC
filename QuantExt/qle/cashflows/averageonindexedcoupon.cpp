@@ -117,7 +117,7 @@ AverageONIndexedCoupon::AverageONIndexedCoupon(const Date& paymentDate, Real nom
     dt_.resize(numPeriods_);
     const DayCounter& dc = overnightIndex->dayCounter();
     for (Size i = 0; i < numPeriods_; ++i)
-        dt_[i] = dc.yearFraction(valueDates_[i], valueDates_[i + 1]);
+        dt_[i] = AAD_PASSIVE(dc.yearFraction(valueDates_[i], valueDates_[i + 1]));
 
     // check that rate cutoff is < number of fixing dates
     QL_REQUIRE(rateCutoff_ < numPeriods_, "rate cutoff (" << rateCutoff_
@@ -131,12 +131,12 @@ const std::vector<Rate>& AverageONIndexedCoupon::indexFixings() const {
     Size i;
 
     for (i = 0; i < numPeriods_ - rateCutoff_; ++i) {
-        fixings_[i] = index_->fixing(fixingDates_[i]);
+        fixings_[i] = AAD_PASSIVE(index_->fixing(fixingDates_[i]));
     }
 
     Rate cutoffFixing = fixings_[i - 1];
     while (i < numPeriods_) {
-        fixings_[i] = cutoffFixing;
+        fixings_[i] = AAD_PASSIVE(cutoffFixing);
         i++;
     }
 

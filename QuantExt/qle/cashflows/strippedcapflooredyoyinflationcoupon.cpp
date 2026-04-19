@@ -40,10 +40,10 @@ Rate StrippedCappedFlooredYoYInflationCoupon::rate() const {
     underlying_->pricer()->initialize(*underlying_);
     Rate floorletRate = 0.0;
     if (underlying_->isFloored())
-        floorletRate = underlying_->pricer()->floorletRate(underlying_->effectiveFloor());
+        floorletRate = AAD_PASSIVE(underlying_->pricer()->floorletRate(underlying_->effectiveFloor()));
     Rate capletRate = 0.0;
     if (underlying_->isCapped())
-        capletRate = underlying_->pricer()->capletRate(underlying_->effectiveCap());
+        capletRate = AAD_PASSIVE(underlying_->pricer()->capletRate(underlying_->effectiveCap()));
 
     // if the underlying is collared we return the value of the embedded
     // collar, otherwise the value of a long floor or a long cap respectively

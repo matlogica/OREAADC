@@ -64,7 +64,7 @@ Real CommoditySchwartzStateProcess::ExactDiscretization::variance(const Stochast
 
 Real CommoditySchwartzStateProcess::ExactDiscretization::diffusion(const StochasticProcess1D& p, Time t0, Real x0,
                                                                    Time dt) const {
-    return std::sqrt(variance(p, t0, x0, dt));
+    return std::sqrt(variance(p, AAD_PASSIVE(t0), x0, AAD_PASSIVE(dt)));
 }
 
 } // namespace QuantExt

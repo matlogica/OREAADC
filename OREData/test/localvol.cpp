@@ -126,7 +126,7 @@ void testCalibrationInstrumentRepricing(const Model::Type type, const std::vecto
             // check the market price and the script price are close
             BOOST_TEST_MESSAGE("type=" << (type == Model::Type::MC ? "MC" : "FD") << " expiry="
                                        << QuantLib::io::iso_date(expiries[i]) << " moneyness=" << moneyness[j]
-                                       << " marketVol = " << process->blackVolatility()->blackVol(t, strike, true)
+                                       << " marketVol = " << process->blackVolatility()->blackVol(AAD_PASSIVE(t), strike, true)
                                        << " marketPrice=" << marketPrice << " mcPrice=" << scriptPrice
                                        << " error=" << (scriptPrice - marketPrice));
             BOOST_CHECK_SMALL(scriptPrice - marketPrice, tol);
@@ -194,7 +194,7 @@ BOOST_AUTO_TEST_CASE(testSabrVols) {
             Real beta = 0.99;
             Real nu = 0.3 * w1 + 0.05 * w2;
             Real rho = -0.2;
-            return sabrVolatility(strike, forward, maturity, alpha, beta, nu, rho);
+            return sabrVolatility(AAD_PASSIVE(strike), AAD_PASSIVE(forward), AAD_PASSIVE(maturity), alpha, beta, nu, rho);
         }
         Handle<Quote> spot_;
         Handle<YieldTermStructure> r_, q_;

@@ -101,7 +101,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
         QL_REQUIRE(!ovs.empty(), "VolatilityDataCrif: need non-empty optionlet structure "
                                      << "handle for currency " << rfName << ".");
         QL_REQUIRE(*ovs, "VolatilityDataCrif: need valid optionlet structure for currency " << rfName << ".");
-        vol = ovs->volatility(parsePeriod(expiryTenor), Null<Real>());
+        vol = AAD_PASSIVE(ovs->volatility(parsePeriod(expiryTenor), Null<Real>()));
         break;
     }
     case RiskFactorKey::KeyType::SwaptionVolatility: {
@@ -109,7 +109,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
         QL_REQUIRE(!svs.empty(), "VolatilityDataCrif: need non-empty swaption volatility structure "
                                      << "handle for currency " << rfName << ".");
         QL_REQUIRE(*svs, "VolatilityDataCrif: need valid swaption volatility structure for currency " << rfName << ".");
-        vol = svs->volatility(parsePeriod(expiryTenor), parsePeriod(underlyingTerm), Null<Real>());
+        vol = AAD_PASSIVE(svs->volatility(parsePeriod(expiryTenor), parsePeriod(underlyingTerm), Null<Real>()));
         break;
     }
     case RiskFactorKey::KeyType::ZeroInflationCapFloorVolatility: {
@@ -133,7 +133,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
                                            cpivs->baseDate(), maturity - cpivs->observationLag());
         Real atmStrike = std::pow(forwardCPI / baseCPI, 1. / ttm) - 1.0;
 
-        vol = cpivs->volatility(parsePeriod(expiryTenor), atmStrike);
+        vol = AAD_PASSIVE(cpivs->volatility(parsePeriod(expiryTenor), atmStrike));
         break;
     }
     case RiskFactorKey::KeyType::YoYInflationCapFloorVolatility: {
@@ -155,7 +155,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
             fixingDate = inflationPeriod(fixingDate, yoyvs->frequency()).first;
         }
         Real forwardYoY = index->fixing(fixingDate);
-        vol = yoyvs->volatility(fixingDate, forwardYoY, 0 * Days);
+        vol = AAD_PASSIVE(yoyvs->volatility(fixingDate, forwardYoY, 0 * Days));
         break;
     }
     case RiskFactorKey::KeyType::FXVolatility: {
@@ -170,7 +170,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
             auto domesticDiscountCurve = crifMarket_->simMarket()->discountCurve(domCcy);
             QuantLib::Date optionExpiryDate = fxVolSurface->optionDateFromTenor(parsePeriod(expiryTenor));
             Real forward = spot * foreignDiscountCurve->discount(optionExpiryDate) / domesticDiscountCurve->discount(optionExpiryDate);
-            vol = fxVolSurface->blackVol(optionExpiryDate, forward);
+            vol = AAD_PASSIVE(fxVolSurface->blackVol(optionExpiryDate, forward));
             break;
     } case RiskFactorKey::KeyType::EquityVolatility: {
             QL_REQUIRE(crifMarket_, "VolatilityDataCrif: need non-empty crifMarket");
@@ -179,7 +179,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
             auto eqVolSurface = crifMarket_->simMarket()->equityVol(rfName);
             QuantLib::Date optionExpiryDate = eqVolSurface->optionDateFromTenor(parsePeriod(expiryTenor));
             Real forward = equityCurve->forecastFixing(optionExpiryDate);
-            vol = eqVolSurface->blackVol(optionExpiryDate, forward);
+            vol = AAD_PASSIVE(eqVolSurface->blackVol(optionExpiryDate, forward));
             break;
     }case RiskFactorKey::KeyType::CommodityVolatility: {
             QL_REQUIRE(crifMarket_, "VolatilityDataCrif: need non-empty crifMarket");
@@ -188,21 +188,21 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
             auto commVolSurface = crifMarket_->simMarket()->commodityVolatility(rfName);
             QuantLib::Date optionExpiryDate = commVolSurface->optionDateFromTenor(parsePeriod(expiryTenor));
             Real forward = commodityCurve->price(optionExpiryDate);
-            vol = commVolSurface->blackVol(optionExpiryDate, forward);
+            vol = AAD_PASSIVE(commVolSurface->blackVol(optionExpiryDate, forward));
             break;
     } case RiskFactorKey::KeyType::YieldVolatility: {
             QL_REQUIRE(crifMarket_, "VolatilityDataCrif: need non-empty crifMarket");
             QL_REQUIRE(crifMarket_->simMarket(), "VolatilityDataCrif: crifMarket need non-empty simMarket");
             auto commodityCurve = crifMarket_->simMarket()->yieldVol(rfName);
             auto yieldVolSurface = crifMarket_->simMarket()->yieldVol(rfName);
-            vol = yieldVolSurface->volatility(parsePeriod(expiryTenor), parsePeriod(underlyingTerm), Null<Real>());
+            vol = AAD_PASSIVE(yieldVolSurface->volatility(parsePeriod(expiryTenor), parsePeriod(underlyingTerm), Null<Real>()));
             break;
     }
     default:
         QL_FAIL("VolatilityDataCrif: risk factor key type " << rfType << " not supported.");
     }
 
-    volatilities_[key] = vol;
+    volatilities_[key] = AAD_PASSIVE(vol);
     TLOG("VolatilityDataCrif: cached volatility for key: " << key << ".");
 
     return vol;
@@ -544,9 +544,9 @@ CrifRecordData CrifRecordGenerator::irVolatilityImpl(const ore::analytics::Sensi
         if (swaptionVol) {
             QL_REQUIRE(rfTokens.size() > 1, "rfTokens doesnt have a underlying maturity");
             const string& swapMaturity = rfTokens[1];
-            vol = volatilityData_.getVolatility(sr.key_1.keytype, volKey, tenor, swapMaturity);
+            vol = AAD_PASSIVE(volatilityData_.getVolatility(sr.key_1.keytype, volKey, tenor, swapMaturity));
         } else {
-            vol = volatilityData_.getVolatility(sr.key_1.keytype, volKey, tenor);
+            vol = AAD_PASSIVE(volatilityData_.getVolatility(sr.key_1.keytype, volKey, tenor));
         }
 
         // Update the sensitivity to give the optionlet vega expected in the CRIF (before summing at the expiry

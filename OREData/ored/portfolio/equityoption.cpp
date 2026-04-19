@@ -55,7 +55,7 @@ void EquityOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
 
     // Notional - we really need todays spot to get the correct notional.
     // But rather than having it move around we use strike * quantity
-    notional_ = strike_.value() * quantity_;
+    notional_ = AAD_PASSIVE(strike_.value() * quantity_);
 
     QL_REQUIRE(option_.exerciseDates().size() == 1, "Invalid number of exercise dates");
     expiryDate_ = parseDate(option_.exerciseDates().front());

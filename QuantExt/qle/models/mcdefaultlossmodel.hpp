@@ -97,11 +97,11 @@ protected:
         TLOG("DefaultThresholdholds");
         for (size_t id = 0; id < pds.size(); id++) {
             thresholds.push_back(std::vector<Real>(recoveryRates_[id].size(), 0.0));
-            thresholds[id][0] = (ICN(pds[id]));
+            thresholds[id][0] = AAD_PASSIVE((ICN(pds[id])));
             Real cumRecoveryProb = 0.0;
             for (size_t j = 0; j < recoveryProbabilities_[id].size() - 1; ++j) {
                 cumRecoveryProb += recoveryProbabilities_[id][j];
-                thresholds[id][j + 1] = (ICN(pds[id] * (1.0 - cumRecoveryProb)));
+                thresholds[id][j + 1] = AAD_PASSIVE((ICN(pds[id] * (1.0 - cumRecoveryProb))));
             }
             thresholds[id].push_back(QL_MIN_REAL);
             for (size_t j = 0; j < recoveryProbabilities_[id].size(); ++j) {

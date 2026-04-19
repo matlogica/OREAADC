@@ -111,9 +111,9 @@ void DiscountingRiskyBondEngine::calculate() const {
     if (maturity > results_.valuationDate) {
         Real t = discountCurve_->timeFromReference(maturity);
         results_.additionalResults["maturityTime"] = t;
-        results_.additionalResults["maturityDiscountFactor"] = discountCurve_->discount(t);
+        results_.additionalResults["maturityDiscountFactor"] = discountCurve_->discount(AAD_PASSIVE(t));
         results_.additionalResults["maturitySurvivalProb"] =
-            defaultCurve_.empty() ? Real(1.0) : defaultCurve_->survivalProbability(t);
+            defaultCurve_.empty() ? Real(1.0) : defaultCurve_->survivalProbability(AAD_PASSIVE(t));
         results_.additionalResults["recoveryRate"] = recoveryRate_.empty() ? Real(0.0) : recoveryRate_->value();
     }
 }
@@ -147,11 +147,11 @@ DiscountingRiskyBondEngine::RecoveryContribution DiscountingRiskyBondEngine::rec
         CashFlowResults recoveryResult;
         recoveryResult.accrualStartDate = startDate;
         recoveryResult.accrualEndDate = endDate;
-        recoveryResult.amount = expectedRecoveryAmount * P;
+        recoveryResult.amount = AAD_PASSIVE(expectedRecoveryAmount * P);
         recoveryResult.payDate = defaultDate;
         recoveryResult.currency = "";
-        recoveryResult.discountFactor = recoveryDiscountFactor;
-        recoveryResult.presentValue = recoveryResult.discountFactor * recoveryResult.amount;
+        recoveryResult.discountFactor = AAD_PASSIVE(recoveryDiscountFactor);
+        recoveryResult.presentValue = AAD_PASSIVE(recoveryResult.discountFactor * recoveryResult.amount);
         recoveryResult.type = "ExpectedRecovery";
         result.cashflowResults.push_back(recoveryResult);
     }
@@ -220,8 +220,8 @@ DiscountingRiskyBondEngine::calculateNpv(const Date& npvDate, const Date& settle
 
         if (additionalResults) {
             CashFlowResults cfRes = populateCashFlowResultsFromCashflow(cf);
-            cfRes.discountFactor = S * df;
-            cfRes.presentValue = cfRes.amount * cfRes.discountFactor;
+            cfRes.discountFactor = AAD_PASSIVE(S * df);
+            cfRes.presentValue = AAD_PASSIVE(cfRes.amount * cfRes.discountFactor);
             result.cashflowResults.push_back(cfRes);
         }
 
@@ -269,8 +269,8 @@ DiscountingRiskyBondEngine::calculateNpv(const Date& npvDate, const Date& settle
                 recovery0 += rec.value * compoundFactor;
                 for (auto& r : rec.cashflowResults) {
                     r.payDate = npvDate;
-                    r.discountFactor *= compoundFactor;
-                    r.presentValue *= compoundFactor;
+                    r.discountFactor *= AAD_PASSIVE(compoundFactor);
+                    r.presentValue *= AAD_PASSIVE(compoundFactor);
                     result.cashflowResults.push_back(r);
                 }
             }
@@ -285,8 +285,8 @@ DiscountingRiskyBondEngine::calculateNpv(const Date& npvDate, const Date& settle
                     recovery0 += rec.value * compoundFactor;
                     for (auto& r : rec.cashflowResults) {
                         r.payDate = npvDate;
-                        r.discountFactor *= compoundFactor;
-                        r.presentValue *= compoundFactor;
+                        r.discountFactor *= AAD_PASSIVE(compoundFactor);
+                        r.presentValue *= AAD_PASSIVE(compoundFactor);
                         result.cashflowResults.push_back(r);
                     }
                 }

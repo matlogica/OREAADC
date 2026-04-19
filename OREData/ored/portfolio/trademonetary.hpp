@@ -39,7 +39,7 @@ public:
         valueString_ = to_string(value);
     };
     TradeMonetary(const std::string& valueString) : valueString_(valueString) { 
-        value_ = parseReal(valueString_);
+        value_ = AAD_PASSIVE(parseReal(valueString_));
     };
 
     void fromXMLNode(XMLNode* node);
@@ -50,7 +50,7 @@ public:
     const string& valueString() const { return valueString_; }
     std::string currency() const;
     void setCurrency(const std::string& currency) { currency_ = currency; }
-    void setValue(const QuantLib::Real& value) { value_ = value; }
+    void setValue(const QuantLib::Real& value) { value_ = AAD_PASSIVE(value); }
 
 protected:
     QuantLib::Real value_ = QuantLib::Null<QuantLib::Real>();

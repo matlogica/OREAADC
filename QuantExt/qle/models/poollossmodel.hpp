@@ -314,11 +314,11 @@ void PoolLossModel<CopulaPolicy>::updateThresholds(QuantLib::Date d, Real recove
             Real sum = 0.0;
             for (Size j = 0; j < rrProbs.size(); ++j) {
                 sum += rrProbs[j];
-                q_[i][j+1] = q_[i][0] * (1.0 - sum);
+                q_[i][j+1] = AAD_PASSIVE(q_[i][0] * (1.0 - sum));
                 if (QuantLib::close_enough(q_[i][j+1], 0.0))
-                    c_[i][j+1] = QL_MIN_REAL;
+                    c_[i][j+1] = AAD_PASSIVE(QL_MIN_REAL);
                 else
-                    c_[i][j+1] = copula_->inverseCumulativeY(q_[i][j+1], i); 
+                    c_[i][j+1] = AAD_PASSIVE(copula_->inverseCumulativeY(q_[i][j+1], i)); 
             }
             QL_REQUIRE(fabs(q_[i].back()) < tiny, "expected zero qij, but found " << q_[i].back() << " for i=" << i); 
         }
@@ -348,7 +348,7 @@ std::vector<std::vector<Real>> PoolLossModel<CopulaPolicy>::marginalProbabilitie
             std::vector<Real> rrProbs = copula_->recoveryProbabilities()[i];
             probVV[i].resize(rrProbs.size(), Real(0.0));
             for (Size j = 0; j < rrProbs.size(); ++j)
-                probVV[i][j] = pd * rrProbs[j];
+                probVV[i][j] = AAD_PASSIVE(pd * rrProbs[j]);
         }
         return probVV;
     }
@@ -367,8 +367,8 @@ std::vector<Real> PoolLossModel<CopulaPolicy>::updateCPRs(std::vector<QuantLib::
             Real sum = 0.0;
             for (Size j = 1; j < c_[i].size(); ++j) {
                 // probability of recovery j conditional on default of i
-                cprVV_[i][j-1] = copula_->conditionalDefaultProbabilityInvP(c_[i][j-1], i, factor)
-                    - copula_->conditionalDefaultProbabilityInvP(c_[i][j], i, factor);
+                cprVV_[i][j-1] = AAD_PASSIVE(copula_->conditionalDefaultProbabilityInvP(c_[i][j-1], i, factor)
+                    - copula_->conditionalDefaultProbabilityInvP(c_[i][j], i, factor));
                 sum += cprVV_[i][j-1];
             }
             QL_REQUIRE(fabs(sum - pd) < tiny, "probability check failed for factor0 " << factor[0]);
@@ -377,7 +377,7 @@ std::vector<Real> PoolLossModel<CopulaPolicy>::updateCPRs(std::vector<QuantLib::
     else {
         cprVV_.resize(notionals_.size(), std::vector<Real>(1, 0.0));
         for (Size i = 0; i < c_.size(); ++i) {
-            cprVV_[i][0] = copula_->conditionalDefaultProbabilityInvP(c_[i][0], i, factor);
+            cprVV_[i][0] = AAD_PASSIVE(copula_->conditionalDefaultProbabilityInvP(c_[i][0], i, factor));
         }
     }
     
@@ -392,12 +392,12 @@ std::vector<Real> PoolLossModel<CopulaPolicy>::updateCPRs(std::vector<QuantLib::
 template <class CopulaPolicy>
 void PoolLossModel<CopulaPolicy>::resetModel() {
     // need to be capped now since the limit amounts might be over the remaining notional (think amortizing)
-    attach_ = std::min(basket_->remainingAttachmentAmount() / basket_->remainingNotional(), 1.);
-    detach_ = std::min(basket_->remainingDetachmentAmount() / basket_->remainingNotional(), 1.);
-    notional_ = basket_->remainingNotional();
+    attach_ = AAD_PASSIVE(std::min(basket_->remainingAttachmentAmount() / basket_->remainingNotional(), 1.));
+    detach_ = AAD_PASSIVE(std::min(basket_->remainingDetachmentAmount() / basket_->remainingNotional(), 1.));
+    notional_ = AAD_PASSIVE(basket_->remainingNotional());
     notionals_ = basket_->remainingNotionals();
-    attachAmount_ = basket_->remainingAttachmentAmount();
-    detachAmount_ = basket_->remainingDetachmentAmount();
+    attachAmount_ = AAD_PASSIVE(basket_->remainingAttachmentAmount());
+    detachAmount_ = AAD_PASSIVE(basket_->remainingDetachmentAmount());
     copula_->resetBasket(basket_.currentLink());
 }
     
@@ -513,7 +513,7 @@ QuantLib::Distribution PoolLossModel<CopulaPolicy>::lossDistrib(const QuantLib::
             }
             
             // Move to next value of common factor in [min,max] region.
-            factor[0] += delta_;
+            factor[0] += AAD_PASSIVE(delta_);
         }
 
         if (!useQlBucketing) {
@@ -548,7 +548,7 @@ LossModelConditionalDist<CopulaPolicy>::LossModelConditionalDist(
       inverseMarginalDps_(marginalDps.size()), lgds_(lgds) {
 
     for (Size i = 0; i < marginalDps.size(); i++) {
-        inverseMarginalDps_[i] = copula_->inverseCumulativeY(marginalDps[i], i);
+        inverseMarginalDps_[i] = AAD_PASSIVE(copula_->inverseCumulativeY(marginalDps[i], i));
     }
 }
 
@@ -578,7 +578,7 @@ std::pair<Distribution, QuantLib::Real> LossModelConditionalDist<CopulaPolicy>::
     std::vector<QuantLib::Real> cps(inverseMarginalDps_.size());
     std::vector<QuantLib::Real> vFactor{ factor };
     for (Size i = 0; i < cps.size(); i++) {
-        cps[i] = copula_->conditionalDefaultProbabilityInvP(inverseMarginalDps_[i], i, vFactor);
+        cps[i] = AAD_PASSIVE(copula_->conditionalDefaultProbabilityInvP(inverseMarginalDps_[i], i, vFactor));
     }
 
     it = conditionalDists_.emplace(factor, std::make_pair((*bucketing_)(lgds_, cps), copula_->density(vFactor))).first;

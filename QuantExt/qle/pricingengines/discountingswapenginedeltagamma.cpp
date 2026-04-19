@@ -207,17 +207,17 @@ std::vector<Real> rebucketDeltas(const std::vector<Time>& deltaTimes, const std:
         Real t = dc.yearFraction(referenceDate, i->first);
         Size b = std::upper_bound(deltaTimes.begin(), deltaTimes.end(), t) - deltaTimes.begin();
         if (b == 0) {
-            delta[0] += i->second;
+            delta[0] += AAD_PASSIVE(i->second);
         } else if (b == deltaTimes.size()) {
-            delta.back() += i->second;
+            delta.back() += AAD_PASSIVE(i->second);
         } else {
             Real tmp = (deltaTimes[b] - t) / (deltaTimes[b] - deltaTimes[b - 1]);
             if (linearInZero) {
-                delta[b - 1] += i->second * tmp;
-                delta[b] += i->second * (1.0 - tmp);
+                delta[b - 1] += AAD_PASSIVE(i->second * tmp);
+                delta[b] += AAD_PASSIVE(i->second * (1.0 - tmp));
             } else {
-                delta[b - 1] += i->second * tmp * deltaTimes[b - 1] / t;
-                delta[b] += i->second * (1.0 - tmp) * deltaTimes[b] / t;
+                delta[b - 1] += AAD_PASSIVE(i->second * tmp * deltaTimes[b - 1] / t);
+                delta[b] += AAD_PASSIVE(i->second * (1.0 - tmp) * deltaTimes[b] / t);
             }
         }
     }
@@ -417,11 +417,11 @@ void DiscountingSwapEngineDeltaGamma::calculate() const {
             }
             cf.accept(calc);
         }
-        results_.legNPV[j] = npv;
+        results_.legNPV[j] = AAD_PASSIVE(npv);
         results_.value += npv;
         if (computeBPS_) {
             std::map<std::pair<Date, Date>, Real> empty;
-            results_.legBPS[j] += bps;
+            results_.legBPS[j] += AAD_PASSIVE(bps);
             // bps delta and gamma are per leg, i.e. we have to compute delta and gamma already here,
             // the result vectors are then set below where the rest of the delta / gamma computation is done
             std::vector<Real> tmp = detail::rebucketDeltas(bucketTimes_, deltaBPSRaw, discountCurve_->referenceDate(),

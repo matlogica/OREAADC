@@ -41,7 +41,7 @@ void BondFuture::setupArguments(PricingEngine::arguments* args) const {
     BondFuture::arguments* arguments = dynamic_cast<BondFuture::arguments*>(args);
     QL_REQUIRE(arguments != 0, "wrong argument type in BondFuture");
     arguments->index = index_;
-    arguments->contractNotional = contractNotional_;
+    arguments->contractNotional = AAD_PASSIVE(contractNotional_);
     arguments->isLong = isLong_;
     arguments->futureSettlement = futureSettlement_;
     arguments->physicalSettlement = physicalSettlement_;

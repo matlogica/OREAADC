@@ -148,11 +148,11 @@ void MCGaussianFormulaBasedCouponPricer::initialize(const FloatingRateCoupon& co
                                                coupon_->referencePeriodStart(), coupon_->referencePeriodEnd(),
                                                coupon_->dayCounter(), coupon_->isInArrears());
             c->setPricer(iborPricer->second);
-            atmRate_[i] = c->indexFixing();
+            atmRate_[i] = AAD_PASSIVE(c->indexFixing());
             vol[i] = iborPricer->second->capletVolatility()->volatility(fixingDate_, atmRate_[i]);
             volType_[i] = iborPricer->second->capletVolatility()->volatilityType();
             if (volType_[i] == ShiftedLognormal) {
-                volShift_[i] = iborPricer->second->capletVolatility()->displacement();
+                volShift_[i] = AAD_PASSIVE(iborPricer->second->capletVolatility()->displacement());
             } else {
                 volShift_[i] = 0.0;
             }
@@ -166,11 +166,11 @@ void MCGaussianFormulaBasedCouponPricer::initialize(const FloatingRateCoupon& co
                                               coupon_->referencePeriodStart(), coupon_->referencePeriodEnd(),
                                               coupon_->dayCounter(), coupon_->isInArrears());
             c->setPricer(cmsPricer->second);
-            atmRate_[i] = c->indexFixing();
+            atmRate_[i] = AAD_PASSIVE(c->indexFixing());
             vol[i] = cmsPricer->second->swaptionVolatility()->volatility(fixingDate_, cms->tenor(), atmRate_[i]);
             volType_[i] = cmsPricer->second->swaptionVolatility()->volatilityType();
             if (volType_[i] == ShiftedLognormal) {
-                volShift_[i] = cmsPricer->second->swaptionVolatility()->shift(fixingDate_, cms->tenor());
+                volShift_[i] = AAD_PASSIVE(cmsPricer->second->swaptionVolatility()->shift(fixingDate_, cms->tenor()));
             } else {
                 volShift_[i] = 0.0;
             }

@@ -55,9 +55,9 @@ void SpreadedYoYVolatilitySurface::performCalculations() const {
     for (Size i = 0; i < optionDates_.size(); ++i) {
         // we can not support a custom obsLag here
         if (indexIsInterpolated())
-            optionTimes_[i] = timeFromReference(optionDates_[i] - observationLag());
+            optionTimes_[i] = AAD_PASSIVE(timeFromReference(optionDates_[i] - observationLag()));
         else
-            optionTimes_[i] = timeFromReference(inflationPeriod(optionDates_[i] - observationLag(), frequency()).first);
+            optionTimes_[i] = AAD_PASSIVE(timeFromReference(inflationPeriod(optionDates_[i] - observationLag(), frequency()).first));
     }
     for (Size k = 0; k < strikes_.size(); ++k) {
         for (Size i = 0; i < optionDates_.size(); ++i) {

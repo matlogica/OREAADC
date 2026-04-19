@@ -89,7 +89,7 @@ BlackVolatilitySurfaceDelta::BlackVolatilitySurfaceDelta(
     // this has already been done for dates
     for (Size i = 0; i < dates.size(); i++) {
         QL_REQUIRE(referenceDate < dates[i], "Dates must be greater than reference date");
-        times_[i] = timeFromReference(dates[i]);
+        times_[i] = AAD_PASSIVE(timeFromReference(dates[i]));
         if (i > 0) {
             QL_REQUIRE(times_[i] > times_[i - 1], "dates must be sorted unique!");
         }
@@ -110,7 +110,7 @@ BlackVolatilitySurfaceDelta::BlackVolatilitySurfaceDelta(
     for (Size i = 0; i < n; i++) {
         vector<Volatility> vols(dates.size());
         for (Size j = 0; j < dates.size(); j++) {
-            vols[j] = blackVolMatrix[j][i];
+            vols[j] = AAD_PASSIVE(blackVolMatrix[j][i]);
         }
 
         // BlackVarianceCurve will make a local copy of vols and dates
@@ -150,12 +150,12 @@ QuantLib::ext::shared_ptr<FxSmileSection> BlackVolatilitySurfaceDelta::blackVolS
     map<Real, Real, decltype(comp)> smileSection(comp);
     Size i = 0;
     for (Real delta : putDeltas_) {
-        Real vol = interpolators_.at(i)->blackVol(t, 1.0, true);
+        Real vol = interpolators_.at(i)->blackVol(AAD_PASSIVE(t), 1.0, true);
         try {
             BlackDeltaCalculator bdc(Option::Put, dt, spot, dDiscount, fDiscount, vol * sqrt(t));
             Real strike = bdc.strikeFromDelta(delta);
             if (smileSection.count(strike) == 0)
-                smileSection[strike] = vol;
+                smileSection[strike] = AAD_PASSIVE(vol);
         } catch (const std::exception& e) {
             QL_FAIL("BlackVolatilitySurfaceDelta: Error during calculating put strike at delta " << delta << ": "
                                                                                                  << e.what());
@@ -163,24 +163,24 @@ QuantLib::ext::shared_ptr<FxSmileSection> BlackVolatilitySurfaceDelta::blackVolS
         i++;
     }
     if (hasAtm_) {
-        Real vol = interpolators_.at(i)->blackVol(t, 1.0, true);
+        Real vol = interpolators_.at(i)->blackVol(AAD_PASSIVE(t), 1.0, true);
         try {
             BlackDeltaCalculator bdc(Option::Put, atmDt, spot, dDiscount, fDiscount, vol * sqrt(t));
             Real strike = bdc.atmStrike(at);
             if (smileSection.count(strike) == 0)
-                smileSection[strike] = vol;
+                smileSection[strike] = AAD_PASSIVE(vol);
         } catch (const std::exception& e) {
             QL_FAIL("BlackVolatilitySurfaceDelta: Error during calculating atm strike: " << e.what());
         }
         i++;
     }
     for (Real delta : callDeltas_) {
-        Real vol = interpolators_.at(i)->blackVol(t, 1.0, true);
+        Real vol = interpolators_.at(i)->blackVol(AAD_PASSIVE(t), 1.0, true);
         try {
             BlackDeltaCalculator bdc(Option::Call, dt, spot, dDiscount, fDiscount, vol * sqrt(t));
             Real strike = bdc.strikeFromDelta(delta);
             if (smileSection.count(strike) == 0)
-                smileSection[strike] = vol;
+                smileSection[strike] = AAD_PASSIVE(vol);
         } catch (const std::exception& e) {
             QL_FAIL("BlackVolatilitySurfaceDelta: Error during calculating call strike at delta " << delta << ": "
                                                                                                   << e.what());

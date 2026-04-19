@@ -59,7 +59,7 @@ CcLgmFxOptionVegaParConverter::CcLgmFxOptionVegaParConverter(const QuantLib::ext
                            Option::Type::Call, forwards[i], forwards[i],
                            engine.value(0.0, optionTimes_[i], payoffs[i], discounts[i], forwards[i]), discounts[i]) /
                        std::sqrt(optionTimes_[i]);
-        baseImpliedVols_[i] = baseVol;
+        baseImpliedVols_[i] = AAD_PASSIVE(baseVol);
         for (Size j = 0; j <= i; ++j) {
             engine.setSigmaShift(j == 0 ? Real(0.0) : optionTimes_[j - 1], optionTimes_[j], shift);
             Real bumpedVol =

@@ -110,7 +110,7 @@ QuantExt::Leg makeEquityMarginLeg(const LegData& data, const QuantLib::ext::shar
                                          << eqCurrency << "')");
         initialPriceIsInTargetCcy = initialPriceCurrency == dataCurrency;
         // adjust for minor currency
-        initialPrice = convertMinorToMajorCurrency(eqLegData->initialPriceCurrency(), initialPrice);
+        initialPrice = convertMinorToMajorCurrency(eqLegData->initialPriceCurrency(), AAD_PASSIVE(initialPrice));
     }
     bool notionalReset = eqLegData->notionalReset();
     Natural fixingDays = eqLegData->fixingDays();

@@ -67,7 +67,7 @@ Real BlackAverageBMACouponPricer::optionletRate(Option::Type optionType, Real ef
         Real effectiveTime = capletVolatility()->timeFromReference(fixingDates.back());
         if (effectiveVolatilityInput()) {
             // vol input is effective, i.e. we use a plain black model
-            stdDev = capletVolatility()->volatility(fixingDates.back(), effStrike) * std::sqrt(effectiveTime);
+            stdDev = capletVolatility()->volatility(fixingDates.back(), AAD_PASSIVE(effStrike)) * std::sqrt(effectiveTime);
         } else {
             // vol input is not effective: we proceed similarly to average on coupon pricing:
             // for the standard deviation see Lyashenko, Mercurio, Looking forward to backward looking rates,
@@ -76,7 +76,7 @@ Real BlackAverageBMACouponPricer::optionletRate(Option::Type optionType, Real ef
             Real fixingStartTime = capletVolatility()->timeFromReference(fixingDates.front());
             Real fixingEndTime = capletVolatility()->timeFromReference(fixingDates.back());
             Real sigma = capletVolatility()->volatility(
-                std::max(fixingDates.front(), capletVolatility()->referenceDate() + 1), effStrike);
+                std::max(fixingDates.front(), capletVolatility()->referenceDate() + 1), AAD_PASSIVE(effStrike));
             Real T = std::max(fixingStartTime, 0.0);
             if (!close_enough(fixingEndTime, T))
                 T += std::pow(fixingEndTime - T, 3.0) / std::pow(fixingEndTime - fixingStartTime, 2.0) / 3.0;

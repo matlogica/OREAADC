@@ -70,7 +70,7 @@ Real FxEqOptionHelper::modelValue() const {
 Real FxEqOptionHelper::blackPrice(Real volatility) const {
     calculate();
     const Real stdDev = volatility * std::sqrt(tau_);
-    return blackFormula(type_, effStrike_, atm_, stdDev, termStructure_->discount(tau_));
+    return blackFormula(type_, effStrike_, atm_, stdDev, termStructure_->discount(AAD_PASSIVE(tau_)));
 }
 
 } // namespace QuantExt

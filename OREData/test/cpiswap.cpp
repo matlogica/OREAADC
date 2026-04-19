@@ -135,7 +135,7 @@ public:
         ii = QuantLib::ext::shared_ptr<UKRPI>(new UKRPI(hcpi));
         for (Size i = 0; i < fixingDatesUKRPI.size(); i++) {
             // std::cout << i << ", " << fixingDatesUKRPI[i] << ", " << fixingRatesUKRPI[i] << std::endl;
-            ii->addFixing(fixingDatesUKRPI[i], fixingRatesUKRPI[i], true);
+            ii->addFixing(fixingDatesUKRPI[i], AAD_PASSIVE(fixingRatesUKRPI[i]), true);
         };
         // now build the helpers ...
         vector<QuantLib::ext::shared_ptr<BootstrapHelper<ZeroInflationTermStructure>>> instruments;

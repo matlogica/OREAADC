@@ -86,8 +86,8 @@ map<Date, Real> DkImpliedYoYInflationTermStructure::yoyRates(const vector<Date>&
                         relativeTime_ + t2, state_[2]);
                     swapletPrice = yoySwapletRate(t1, t2);
                 }
-                yoyswaplet[schedule.dates()[i]] = swapletPrice;
-                yoydiscount[schedule.dates()[i]] = discount;
+                yoyswaplet[schedule.dates()[i]] = AAD_PASSIVE(swapletPrice);
+                yoydiscount[schedule.dates()[i]] = AAD_PASSIVE(discount);
             } else {
                 swapletPrice = yoyswaplet[schedule.dates()[i]];
                 discount = yoydiscount[schedule.dates()[i]];
@@ -98,9 +98,9 @@ map<Date, Real> DkImpliedYoYInflationTermStructure::yoyRates(const vector<Date>&
         Real yoyRate = (yoyLegRate / fixedDiscounts);
 
         if (hasSeasonality()) {
-            yoyRate = seasonality()->correctYoYRate(dts[j] - useLag, yoyRate, *this);
+            yoyRate = seasonality()->correctYoYRate(dts[j] - useLag, AAD_PASSIVE(yoyRate), *this);
         }
-        yoys[dts[j]] = yoyRate;
+        yoys[dts[j]] = AAD_PASSIVE(yoyRate);
     }
 
     return yoys;

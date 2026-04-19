@@ -120,12 +120,12 @@ public:
                                         QuantLib::Real outputThreshold = 0.0,
                                         const QuantLib::ext::shared_ptr<ore::data::Market>& market = nullptr,
                                         const std::string& configuration = Market::defaultConfiguration,
-                                        QuantLib::Size outputPrecision = 2);
+                                        QuantLib::Size outputPrecision = 8);
 
     virtual void writeXvaSensitivityReport(
         Report& report, const QuantLib::ext::shared_ptr<SensitivityStream>& ssTrades,
         const QuantLib::ext::shared_ptr<SensitivityStream>& ssNettingSets,
-        const std::map<std::string, std::string>& tradeNettingSetMap, Real outputThreshold = 0.0, Size outputPrecision = 2);
+        const std::map<std::string, std::string>& tradeNettingSetMap, Real outputThreshold = 0.0, Size outputPrecision = 8);
 
     virtual void writeSensitivityConfigReport(ore::data::Report& report,
                                               const std::map<RiskFactorKey, QuantLib::Real>& shiftSizes,

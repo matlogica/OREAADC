@@ -126,7 +126,7 @@ void CommodityDigitalAveragePriceOption::build(const QuantLib::ext::shared_ptr<E
         new VanillaInstrument(composite, multiplier, additionalInstruments, additionalMultipliers));
 
     npvCurrency_ = currency_;
-    notional_ = digitalCashPayoff_;
+    notional_ = AAD_PASSIVE(digitalCashPayoff_);
     notionalCurrency_ = currency_;
 
     // LOG the volatility if the trade expiry date is in the future.
@@ -161,8 +161,8 @@ void CommodityDigitalAveragePriceOption::fromXML(XMLNode* node) {
     }
     name_ = XMLUtils::getChildValue(apoNode, "Name", true);
     currency_ = XMLUtils::getChildValue(apoNode, "Currency", true);
-    strike_ = XMLUtils::getChildValueAsDouble(apoNode, "Strike", true);
-    digitalCashPayoff_ = XMLUtils::getChildValueAsDouble(apoNode, "DigitalCashPayoff", true);
+    strike_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(apoNode, "Strike", true));
+    digitalCashPayoff_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(apoNode, "DigitalCashPayoff", true));
     priceType_ = parseCommodityPriceType(XMLUtils::getChildValue(apoNode, "PriceType", true));
     startDate_ = XMLUtils::getChildValue(apoNode, "StartDate", true);
     endDate_ = XMLUtils::getChildValue(apoNode, "EndDate", true);
@@ -175,10 +175,10 @@ void CommodityDigitalAveragePriceOption::fromXML(XMLNode* node) {
 
     gearing_ = 1.0;
     if (XMLNode* n = XMLUtils::getChildNode(apoNode, "Gearing")) {
-        gearing_ = parseReal(XMLUtils::getNodeValue(n));
+        gearing_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
     }
 
-    spread_ = XMLUtils::getChildValueAsDouble(apoNode, "Spread", false);
+    spread_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(apoNode, "Spread", false));
 
     commodityQuantityFrequency_ = CommodityQuantityFrequency::PerCalculationPeriod;
     if (XMLNode* n = XMLUtils::getChildNode(apoNode, "CommodityQuantityFrequency")) {

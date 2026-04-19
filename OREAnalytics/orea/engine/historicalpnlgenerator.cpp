@@ -229,7 +229,7 @@ TradePnlStore HistoricalPnlGenerator::tradeLevelPnl(const TimePeriod& period,
             // Populate the trade level P&L vector
             for (const auto elem : tradeIds | boost::adaptors::indexed(0)) {
                 auto idx = elem.index();
-                pnls.back()[idx] = cube_->get(elem.value().second, dateIdx, s) - t0Npvs[idx];
+                pnls.back()[idx] = AAD_PASSIVE(cube_->get(elem.value().second, dateIdx, s) - t0Npvs[idx]);
             }
         }
     }
@@ -292,7 +292,7 @@ RiskFactorPnLSeries HistoricalPnlGenerator::riskFactorLevelPnlSeries(const ore::
                 if (aggVec.size() < pnlVec.size())
                     aggVec.resize(pnlVec.size(), Real(0.0));
                 for (Size i = 0; i < pnlVec.size(); ++i)
-                    aggVec[i] += pnlVec[i];
+                    aggVec[i] += AAD_PASSIVE(pnlVec[i]);
             }
         }
         for (auto& e : byName) {

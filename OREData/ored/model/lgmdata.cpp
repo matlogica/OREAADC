@@ -247,8 +247,8 @@ Real LgmReversionTransformation::scaling() const { return scaling_; }
 
 void LgmReversionTransformation::fromXML(XMLNode* node) {
     XMLUtils::checkNode(node, "ParameterTransformation");
-    horizon_ = XMLUtils::getChildValueAsDouble(node, "ShiftHorizon", true);
-    scaling_ = XMLUtils::getChildValueAsDouble(node, "Scaling", true);
+    horizon_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "ShiftHorizon", true));
+    scaling_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "Scaling", true));
 }
 
 XMLNode* LgmReversionTransformation::toXML(XMLDocument& doc) const {

@@ -97,8 +97,8 @@ void DynamicSimmCalculator::build() {
                 Real tmp = simmHelper_->initialMargin(nid, j, k);
                 tmp *= nettingSetDimScaling / num;
 
-                nettingSetDIM_[nid][j][k] = tmp;
-                nettingSetExpectedDIM_[nid][j] += tmp / samples;
+                nettingSetDIM_[nid][j][k] = AAD_PASSIVE(tmp);
+                nettingSetExpectedDIM_[nid][j] += AAD_PASSIVE(tmp / samples);
                 dimCube_->set(tmp, i, j, k);
                 if (dimCube_->depth() > 3) {
                     dimCube_->set(simmHelper_->deltaMargin() * nettingSetDimScaling / num, i, j, k, 1);
@@ -120,7 +120,7 @@ void DynamicSimmCalculator::build() {
     currentDIM_.clear();
     for (const auto& nid : nettingSetIds_) {
         DLOG("Process netting set " << nid);
-        currentDIM_[nid] = simmHelper_->initialMargin(nid);
+        currentDIM_[nid] = AAD_PASSIVE(simmHelper_->initialMargin(nid));
         DLOG("T0 DIM - {" << nid << "} = " << currentDIM_[nid]);
     }
 }

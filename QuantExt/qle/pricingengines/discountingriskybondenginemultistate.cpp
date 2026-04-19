@@ -62,18 +62,18 @@ void DiscountingRiskyBondEngineMultiState::calculate() const {
             continue;
         linkCurves(i);
         DiscountingRiskyBondEngine::calculate();
-        values[i] = results_.value;
+        values[i] = AAD_PASSIVE(results_.value);
     }
 
     // calculate the main state last to keep the results from this calculation
 
     linkCurves(mainResultState_);
     DiscountingRiskyBondEngine::calculate();
-    values[mainResultState_] = results_.value;
+    values[mainResultState_] = AAD_PASSIVE(results_.value);
 
     // calculate the default state
 
-    values.back() = calculateDefaultValue();
+    values.back() = AAD_PASSIVE(calculateDefaultValue());
 
     // set additional result
 

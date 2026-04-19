@@ -69,7 +69,7 @@ struct BermudanTestData : public qle::test::TopLevelFixture {
         stepDates = std::vector<Date>(exerciseDates.begin(), exerciseDates.end() - 1);
         sigmas = std::vector<Real>(stepDates.size() + 1);
         for (Size i = 0; i < sigmas.size(); ++i) {
-            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i));
+            sigmas[i] = AAD_PASSIVE(0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i)));
         }
         stepTimes_a = Array(stepDates.size());
         for (Size i = 0; i < stepDates.size(); ++i) {

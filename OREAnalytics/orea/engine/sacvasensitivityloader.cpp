@@ -142,7 +142,7 @@ void SaCvaSensitivityLoader::add(const SaCvaSensitivityRecord& record, bool aggr
     auto it = netRecords_.find(cr);
     if (it != netRecords_.end()) {
         // If there is already a net CvaSensitivityRecord, update it
-        it->value += cr.value;
+        it->value += AAD_PASSIVE(cr.value);
         DLOG("Updated net CvaSensitivity records: " << cr);
     } else {
         // If there is no CvaSensitivityRecord for it already, insert it
@@ -289,7 +289,7 @@ void SaCvaSensitivityLoader::loadRawSensi(const CvaSensitivityRecord& cvaSensi,
     }
     cr.riskFactor = riskFactor;
     cr.bucket = bucket;
-    cr.value = cvaSensi.delta / cvaSensi.shiftSize;
+    cr.value = AAD_PASSIVE(cvaSensi.delta / cvaSensi.shiftSize);
 
     // add the new record
     add(cr, false);
@@ -330,11 +330,11 @@ void SaCvaSensitivityLoader::loadFromRawSensis(
 	// Shift type and size from the sensitivity config is needed here
 	SensitivityScenarioData::ShiftData shiftData = scenarioData->shiftData(sr.key_1.keytype,  sr.key_1.name);
 	r.shiftType = shiftData.shiftType;
-	r.shiftSize = shiftData.shiftSize;
+	r.shiftSize = AAD_PASSIVE(shiftData.shiftSize);
 	LOG("SaCvaSensitivityLoader: sr.key_1=" << sr.key_1 << " shiftType=" << r.shiftType << " shiftSize=" << r.shiftSize);
 	r.currency = sr.currency;
-        r.baseCva = sr.baseNpv;
-        r.delta = sr.delta;
+        r.baseCva = AAD_PASSIVE(sr.baseNpv);
+        r.delta = AAD_PASSIVE(sr.delta);
         cvaSensis.push_back(r);
 	LOG("SaCvaSensitivityLoader " << r.key << " " << r.delta);
     }
@@ -382,7 +382,7 @@ bool SaCvaSensitivityLoader::process(const vector<string>& entries, Size maxInde
         cr.marginType = parseCvaRiskFactorMarginType(entries[columnIndex_.at(3)]);
         cr.riskFactor = entries[columnIndex_.at(4)];
         cr.bucket = entries[columnIndex_.at(5)];
-        cr.value = parseReal(entries[columnIndex_.at(6)]);
+        cr.value = AAD_PASSIVE(parseReal(entries[columnIndex_.at(6)]));
 
         // Add the CvaSensitivity record to the net records
         add(cr, false);

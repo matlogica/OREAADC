@@ -38,8 +38,8 @@ public:
                                const Handle<SwaptionVolatilityStructure>& cube, const Real optionTime,
                                const Real swapLength)
         : SmileSection(optionTime, DayCounter(), atm->volatilityType(),
-                       atm->volatilityType() == ShiftedLognormal ? atm->shift(optionTime, swapLength) : Real(0.0)),
-          atm_(atm), cube_(cube), swapLength_(swapLength), section_(cube_->smileSection(optionTime, swapLength_)),
+                       atm->volatilityType() == ShiftedLognormal ? atm->shift(AAD_PASSIVE(optionTime), AAD_PASSIVE(swapLength)) : Real(0.0)),
+          atm_(atm), cube_(cube), swapLength_(swapLength), section_(cube_->smileSection(AAD_PASSIVE(optionTime), AAD_PASSIVE(swapLength_))),
           atmStrike_(section_->atmLevel()) {
         registerWith(atm_);
         registerWith(cube_);

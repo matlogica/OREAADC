@@ -99,9 +99,9 @@ ScriptedInstrumentPricingEngineCG::ScriptedInstrumentPricingEngineCG(
         gradsExternal_ = getExternalRandomVariableGradients();
     } else {
         ops_ = getRandomVariableOps(model_->size(), params_.regressionOrder, params_.polynomType,
-                                    indicatorSmoothingForValues_, params_.regressionVarianceCutoff);
+                                    indicatorSmoothingForValues_, AAD_PASSIVE(params_.regressionVarianceCutoff));
         grads_ = getRandomVariableGradients(model_->size(), params_.regressionOrder, params_.polynomType,
-                                            indicatorSmoothingForDerivatives_, params_.regressionVarianceCutoff);
+                                            indicatorSmoothingForDerivatives_, AAD_PASSIVE(params_.regressionVarianceCutoff));
     }
 }
 
@@ -540,11 +540,11 @@ void ScriptedInstrumentPricingEngineCG::calculate() const {
                 // with the T0 FX Spot and compounded back to the pay date on T0 curves
                 Real fx = 1.0;
                 Real discount = 0.0;
-                cashFlowResults[i].amount = model_->extractT0Result(paylog->amounts().at(i));
+                cashFlowResults[i].amount = AAD_PASSIVE(model_->extractT0Result(paylog->amounts().at(i)));
                 if (paylog->dates().at(i) > model_->referenceDate()) {
                     fx = model_->getDirectFxSpotT0(paylog->currencies().at(i), model_->baseCcy());
                     discount = model_->getDirectDiscountT0(paylog->dates().at(i), paylog->currencies().at(i));
-                    cashFlowResults[i].amount /= fx * discount;
+                    cashFlowResults[i].amount /= AAD_PASSIVE(fx * discount);
                 }
                 cashFlowResults[i].fixingDate = paylog->obsDates().at(i);
                 cashFlowResults[i].payDate = paylog->dates().at(i);
@@ -574,7 +574,7 @@ void ScriptedInstrumentPricingEngineCG::calculate() const {
 
             sensis_.resize(baseModelParams_.size());
             for (Size i = 0; i < baseModelParams_.size(); ++i) {
-                sensis_[i] = model_->extractT0Result(derivatives[baseModelParams_[i].first]);
+                sensis_[i] = AAD_PASSIVE(model_->extractT0Result(derivatives[baseModelParams_[i].first]));
             }
             DLOG("got backward sensitivities");
 

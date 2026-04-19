@@ -79,7 +79,7 @@ void InstantaneousCorrelations::fromXML(XMLNode* node) {
             CorrelationFactor factor_1 = fromNode(nodes[i], true);
             CorrelationFactor factor_2 = fromNode(nodes[i], false);
             Real corr = parseReal(XMLUtils::getNodeValue(nodes[i]));
-            cmb.addCorrelation(factor_1, factor_2, corr);
+            cmb.addCorrelation(factor_1, factor_2, AAD_PASSIVE(corr));
         }
     }
     correlations_ = cmb.correlations();

@@ -48,7 +48,7 @@ std::size_t LgmCG::numeraire(const Date& d, const std::size_t x, const Handle<Yi
     ModelCG::ModelParameter id_zeta(ModelCG::ModelParameter::Type::lgm_zeta, qualifier_, {}, {}, {}, {}, {}, {}, {}, t);
 
     std::size_t P0t = addModelParameter(g_, modelParameters_, id_P0t, [p, discountCurve, t] {
-        return (discountCurve.empty() ? p()->termStructure() : discountCurve)->discount(t);
+        return (discountCurve.empty() ? p()->termStructure() : discountCurve)->discount(AAD_PASSIVE(t));
     });
     std::size_t H = addModelParameter(g_, modelParameters_, id_H, [p, t] { return p()->H(t); });
     std::size_t zeta = addModelParameter(g_, modelParameters_, id_zeta, [p, t] { return p()->zeta(t); });
@@ -106,7 +106,7 @@ std::size_t LgmCG::reducedDiscountBond(const Date& d, Date e, const std::size_t 
     std::size_t H = addModelParameter(g_, modelParameters_, id_H, [p, T] { return p()->H(T); });
     std::size_t zeta = addModelParameter(g_, modelParameters_, id_zeta, [p, t] { return p()->zeta(t); });
     std::size_t P0T = addModelParameter(g_, modelParameters_, id_P0T, [p, discountCurve, T] {
-        return (discountCurve.empty() ? p()->termStructure() : discountCurve)->discount(T);
+        return (discountCurve.empty() ? p()->termStructure() : discountCurve)->discount(AAD_PASSIVE(T));
     });
 
     std::size_t n = cg_mult(

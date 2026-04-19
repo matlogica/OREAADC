@@ -106,7 +106,7 @@ void CliquetOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engine
     npvCurrency_ = currency_;
     maturity_ = expiryDate;
     maturityType_ = "Expiry Date";
-    notional_ = cliquetNotional_;
+    notional_ = AAD_PASSIVE(cliquetNotional_);
     notionalCurrency_ = currency_;
 
     // add required fixings (all valuation dates)
@@ -131,18 +131,18 @@ void CliquetOption::fromXML(XMLNode* node) {
     underlying_ = underlyingBuilder.underlying();
 
     currency_ = XMLUtils::getChildValue(clNode, "Currency", true);
-    cliquetNotional_ = XMLUtils::getChildValueAsDouble(clNode, "Notional", true);
+    cliquetNotional_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(clNode, "Notional", true));
     longShort_ = XMLUtils::getChildValue(clNode, "LongShort", true);
     callPut_ = XMLUtils::getChildValue(clNode, "OptionType", true);
     XMLNode* scheduleNode = XMLUtils::getChildNode(clNode, "ScheduleData");
     scheduleData_.fromXML(scheduleNode);
-    moneyness_ = XMLUtils::getChildValueAsDouble(clNode, "Moneyness", false);
-    localCap_ = getRealOrNull(clNode, "LocalCap");
-    localFloor_ = getRealOrNull(clNode, "LocalFloor");
-    globalCap_ = getRealOrNull(clNode, "GlobalCap");
-    globalFloor_ = getRealOrNull(clNode, "GlobalFloor");
+    moneyness_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(clNode, "Moneyness", false));
+    localCap_ = AAD_PASSIVE(getRealOrNull(clNode, "LocalCap"));
+    localFloor_ = AAD_PASSIVE(getRealOrNull(clNode, "LocalFloor"));
+    globalCap_ = AAD_PASSIVE(getRealOrNull(clNode, "GlobalCap"));
+    globalFloor_ = AAD_PASSIVE(getRealOrNull(clNode, "GlobalFloor"));
     settlementDays_ = XMLUtils::getChildValueAsInt(clNode, "SettlementDays", false);
-    premium_ = XMLUtils::getChildValueAsDouble(clNode, "Premium", false);
+    premium_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(clNode, "Premium", false));
     premiumCcy_ = XMLUtils::getChildValue(clNode, "PremiumCurrency", false);
     premiumPayDate_ = XMLUtils::getChildValue(clNode, "PremiumPaymentDate", false);
 }

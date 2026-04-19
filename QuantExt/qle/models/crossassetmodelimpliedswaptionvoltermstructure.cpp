@@ -96,7 +96,7 @@ Real CrossAssetModelImpliedSwaptionVolTermStructure::volatilityImpl(Time optionT
         Date d = referenceDate_ + tenorGrid[i];
         Real t = iborIndex->forwardingTermStructure()->timeFromReference(d);
         dateGrid.push_back(d);
-        dis.push_back(impliedDiscountCurve_->discount(t));
+        dis.push_back(impliedDiscountCurve_->discount(AAD_PASSIVE(t)));
         fwd.push_back(iborIndex->forwardingTermStructure()->discount(d));
     }
     auto disc = ext::make_shared<DiscountCurve>(dateGrid, dis, iborIndex->forwardingTermStructure()->dayCounter());
@@ -117,12 +117,12 @@ Real CrossAssetModelImpliedSwaptionVolTermStructure::volatilityImpl(Time optionT
     Date endDate = startDate + swapTenor;
     Real fixedRate = 0.03;
 
-    auto swap = makeSwap(startDate, endDate, swapIndex, clonedIborIndex, fixedRate);    
+    auto swap = makeSwap(startDate, endDate, swapIndex, clonedIborIndex, AAD_PASSIVE(fixedRate));    
     auto swapEngine = ext::make_shared<DiscountingSwapEngine>(discountCurve);
     swap->setPricingEngine(swapEngine);
 
     Real fairRate = swap->fairRate();
-    auto atmSwap = makeSwap(startDate, endDate, swapIndex, clonedIborIndex, fairRate);    
+    auto atmSwap = makeSwap(startDate, endDate, swapIndex, clonedIborIndex, AAD_PASSIVE(fairRate));    
     atmSwap->setPricingEngine(swapEngine);
 
     // Build Swaption
@@ -141,7 +141,7 @@ Real CrossAssetModelImpliedSwaptionVolTermStructure::volatilityImpl(Time optionT
         VolatilityType volType = Normal;
         Real price = swaption->NPV();
         impliedVol =
-            swaption->impliedVolatility(price, discountCurve, guess, accuracy, maxEval, minVol, maxVol, volType);
+            swaption->impliedVolatility(price, discountCurve, AAD_PASSIVE(guess), accuracy, maxEval, AAD_PASSIVE(minVol), AAD_PASSIVE(maxVol), volType);
     } catch (std::exception& e) {
         QL_FAIL("LGM Swaption pricing or implied vol calculation failed for expiry "
                 << expiry << " and swap term " << swapTenor << " swapIndex " << swapIndex->name() << " iborIndex "

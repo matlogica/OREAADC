@@ -493,7 +493,7 @@ void VolatilityApoFutureSurfaceConfig::fromXML(XMLNode* node) {
     basePriceCurveId_ = XMLUtils::getChildValue(node, "PriceCurveId", true);
     baseConventionsId_ = XMLUtils::getChildValue(node, "FutureConventions", true);
     maxTenor_ = XMLUtils::getChildValue(node, "MaxTenor", false);
-    beta_ = XMLUtils::getChildValueAsDouble(node, "Beta", false);
+    beta_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "Beta", false));
     fromNode(node);
 }
 

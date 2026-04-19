@@ -275,8 +275,8 @@ Real DefaultLatentModel<CP>::conditionalProbAtLeastNEvents(Size n, const Date& d
         if (bsetMask.count() >= n) {
             Probability pConfig = 1.0;
             for (Size i = 0; i < bsetMask.size(); i++)
-                pConfig *= (bsetMask[i] ? pDefCond[i] : (1. - pDefCond[i]));
-            probNEventsOrMore += pConfig;
+                pConfig *= AAD_PASSIVE((bsetMask[i] ? pDefCond[i] : (1. - pDefCond[i])));
+            probNEventsOrMore += AAD_PASSIVE(pConfig);
         }
     }
     return probNEventsOrMore;

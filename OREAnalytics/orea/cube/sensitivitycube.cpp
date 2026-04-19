@@ -97,8 +97,8 @@ void SensitivityCube::initialise() {
         // Don't info add for base - missing from maps
         if (des.type() != ShiftScenarioDescription::Type::Base) {
             fd.index = i;
-            fd.targetShiftSize = targetShiftSize(des.key1());
-            fd.actualShiftSize = actualShiftSize(des.key1());
+            fd.targetShiftSize = AAD_PASSIVE(targetShiftSize(des.key1()));
+            fd.actualShiftSize = AAD_PASSIVE(actualShiftSize(des.key1()));
             fd.rfkey = des.key1();
             fd.factorDesc = QuantExt::deconstructFactor(des.factor1()).second;
         }
@@ -280,7 +280,7 @@ Real SensitivityCube::crossGamma(const Size tradeIdx, const crossPair& riskFacto
     FactorData upFd_1, upFd_2;
     Size crossIdx;
     std::tie(upFd_1, upFd_2, crossIdx) = index(riskFactorKeyPair, crossFactors_);
-    return crossGamma(tradeIdx, upFd_1.index, upFd_2.index, crossIdx, scaling(upFd_1), scaling(upFd_2));
+    return crossGamma(tradeIdx, upFd_1.index, upFd_2.index, crossIdx, AAD_PASSIVE(scaling(upFd_1)), AAD_PASSIVE(scaling(upFd_2)));
 }
 
 Real SensitivityCube::crossGamma(const std::string& tradeId, const crossPair& riskFactorKeyPair) const {

@@ -116,7 +116,7 @@ void DiscountingCurrencySwapEngineDeltaGamma::calculate() const {
                 if (arguments_.currency[j] != ccy) {
                     ccy2 = arguments_.currency[j];
                     fx2 = fetchFX(ccy2)->value();
-                    fxSpot[ccy2] = fx2;
+                    fxSpot[ccy2] = AAD_PASSIVE(fx2);
                 }
             }
 
@@ -138,17 +138,17 @@ void DiscountingCurrencySwapEngineDeltaGamma::calculate() const {
                 cf.accept(calc);
             }
             Real fx = fetchFX(ccy)->value();
-            fxSpotDelta[ccy] += npv;
-            fxSpot[ccy] = fx;
-            results_.inCcyLegNPV[i] = npv + simpleCashFlowNpv;
-            results_.legNPV[i] = results_.inCcyLegNPV[i] * fx;
+            fxSpotDelta[ccy] += AAD_PASSIVE(npv);
+            fxSpot[ccy] = AAD_PASSIVE(fx);
+            results_.inCcyLegNPV[i] = AAD_PASSIVE(npv + simpleCashFlowNpv);
+            results_.legNPV[i] = AAD_PASSIVE(results_.inCcyLegNPV[i] * fx);
             results_.value += results_.legNPV[i];
             // handle contribution from FX Linked Coupon:
             // - these should be subtracted from the fx spot delta in the converted ccy,
             // - and added to the fx spot delta in the original ccy.
             if (!ccy2.empty()) {
-                fxSpotDelta[ccy] -= fxLinkedForeignNpvTmp * fx2 / fx;
-                fxLinkedForeignNpv[ccy2] += fxLinkedForeignNpvTmp;
+                fxSpotDelta[ccy] -= AAD_PASSIVE(fxLinkedForeignNpvTmp * fx2 / fx);
+                fxLinkedForeignNpv[ccy2] += AAD_PASSIVE(fxLinkedForeignNpvTmp);
             }
         } catch (std::exception& e) {
             QL_FAIL("DiscountingCurrencySwapEngineDeltaGamma, leg " << i << ": " << e.what());
@@ -158,7 +158,7 @@ void DiscountingCurrencySwapEngineDeltaGamma::calculate() const {
     // contributions from FX Linked Coupons to fx spot delta
 
     for (auto const& f : fxLinkedForeignNpv) {
-        fxSpotDelta[f.first] += f.second;
+        fxSpotDelta[f.first] += AAD_PASSIVE(f.second);
     }
 
     // set results

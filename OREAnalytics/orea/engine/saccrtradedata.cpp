@@ -291,7 +291,7 @@ void SaccrTradeData::initialise(const shared_ptr<Portfolio>& portfolio) {
         Real npvBase;
         npvBase = npv * getFxRate(trade->npvCurrency() + baseCurrency_);
 
-        NPV_[nsd] += npvBase;
+        NPV_[nsd] += AAD_PASSIVE(npvBase);
     }
 
     validate();
@@ -1522,7 +1522,7 @@ vector<Contribution> SaccrTradeData::Impl::calculateSingleOptionContribution(con
     // TODO: Barrier options should be scaled down based on Alive probability
     Real delta = boughtSold * callPut *
                  phi(contrib.optionDeltaPrice, contrib.strike, volatility, contrib.lastExerciseDate, callPut);
-    contrib.delta = delta;
+    contrib.delta = AAD_PASSIVE(delta);
 
     vector<Contribution> contributions({contrib});
     return contributions;
@@ -2076,7 +2076,7 @@ vector<Contribution> ScriptedTradeSaccrImpl::calculateImplContributions() const 
         return values;
     };
 
-    auto getFlag = [this, &ar](const string& key, bool defaultValue = false) -> bool {
+    auto getFlag = [this, &ar](const string& key, bool defaultValue = false) {
         auto it = ar.find(key);
         if (it != ar.end()) {
             if (it->second.type() == typeid(double)) {
@@ -2090,7 +2090,7 @@ vector<Contribution> ScriptedTradeSaccrImpl::calculateImplContributions() const 
                 QL_REQUIRE(AAD_BRANCH(flag == 0.0) || AAD_BRANCH(flag == 1.0),
                            name() << "::calculateImplContributions() Could not get additional result '" << key
                                   << "'. Expected 0 or 1.");
-                return AAD_BRANCH(flag == 1.0);
+                return static_cast<bool>(AAD_BRANCH(flag == 1.0));
             } else {
                 QL_FAIL(name() << "::calculateImplContributions() Could not get additional result '" << key
                                << "'. Expected a Real number.");
@@ -2114,7 +2114,7 @@ vector<Contribution> ScriptedTradeSaccrImpl::calculateImplContributions() const 
     if (notionals.size() == 1)
         notionals.resize(contribSize, notionals[0]);
     for (Size i = 0; i < contribSize; i++)
-        contributions[i].adjustedNotional = notionals[i];
+        contributions[i].adjustedNotional = AAD_PASSIVE(notionals[i]);
 
     vector<Real> currentPrice = getRealValues("currentPrice");
     QL_REQUIRE(currentPrice.size() == 1 || currentPrice.size() == underlyings.size(),
@@ -2180,11 +2180,11 @@ vector<Contribution> ScriptedTradeSaccrImpl::calculateImplContributions() const 
             Real delta = putCall[i] * longShort[i] *
                          phi(contributions[i].optionDeltaPrice, contributions[i].strike,
                              contributions[i].lastExerciseDate, volatility, putCall[i]);
-            contributions[i].delta = delta;
+            contributions[i].delta = AAD_PASSIVE(delta);
         }
     } else {
         for (Size i = 0; i < contribSize; i++)
-            contributions[i].delta = longShort[i];
+            contributions[i].delta = AAD_PASSIVE(longShort[i]);
     }
 
     for (auto& c : contributions) {
@@ -2257,7 +2257,7 @@ vector<Contribution> TotalReturnSwapSaccrImpl::calculateImplContributions() cons
             contrib.strike = und.strike();
             Real delta = callPut * optLongShort *
                          phi(contrib.optionDeltaPrice, contrib.strike, contrib.lastExerciseDate, volatility, callPut);
-            contrib.delta = delta;
+            contrib.delta = AAD_PASSIVE(delta);
 
             Real weight = und.underlying().weight();
             totalWeight += weight;
@@ -2274,8 +2274,8 @@ vector<Contribution> TotalReturnSwapSaccrImpl::calculateImplContributions() cons
     Real trsLongShort = trs->returnData().payer() ? -1.0 : 1.0;
     vector<Contribution> contributions;
     for (auto& [contrib, weight] : contributionWeights) {
-        contrib.adjustedNotional = currentNotional * (weight / totalWeight);
-        contrib.delta *= trsLongShort;
+        contrib.adjustedNotional = AAD_PASSIVE(currentNotional * (weight / totalWeight));
+        contrib.delta *= AAD_PASSIVE(trsLongShort);
         contributions.push_back(contrib);
     }
 

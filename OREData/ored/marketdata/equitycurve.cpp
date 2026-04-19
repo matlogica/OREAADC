@@ -124,7 +124,7 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
 
         auto q = QuantLib::ext::dynamic_pointer_cast<EquitySpotQuote>(loader.get(config->equitySpotQuoteID(), asof));
         QL_REQUIRE(q != nullptr, "expected '" << config->equitySpotQuoteID() << "' to be an EquitySpotQuote");
-        Real spot = convertMinorToMajorCurrency(q->ccy(), q->quote()->value());
+        Real spot = convertMinorToMajorCurrency(q->ccy(), AAD_PASSIVE(q->quote()->value()));
         // convert quote from minor to major currency if needed
         equitySpot = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(spot));
 
@@ -156,7 +156,7 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
                         QL_REQUIRE(isUnique, "duplicate market datum found for " << q->name());
                         terms_.push_back(q->expiryDate());
                         // convert quote from minor to major currency if needed
-                        quotes_.push_back(convertMinorToMajorCurrency(q->ccy(), q->quote()->value()));
+                        quotes_.push_back(convertMinorToMajorCurrency(q->ccy(), AAD_PASSIVE(q->quote()->value())));
                         quotesRead++;
                     } else {
                         DLOG("Ignore expired ForwardPrice/ForwardDividendPrice quote "
@@ -246,7 +246,7 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
 
             for (Size i = 0; i < tmpSort.size(); ++i) {
                 terms_[i] = tmpSort[i].first;
-                quotes_[i] = tmpSort[i].second;
+                quotes_[i] = AAD_PASSIVE(tmpSort[i].second);
             }
 
             for (Size i = 0; i < terms_.size(); i++) {
@@ -283,7 +283,7 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
                     for (Size i = 0; i < qt.size(); i++) {
                         terms_.push_back(qt[i]->expiryDate());
                         // convert quote from minor to major currency if needed
-                        quotes_.push_back(convertMinorToMajorCurrency(qt[i]->ccy(), qt[i]->quote()->value()));
+                        quotes_.push_back(convertMinorToMajorCurrency(qt[i]->ccy(), AAD_PASSIVE(qt[i]->quote()->value())));
                     }
                 }
             }
@@ -343,9 +343,9 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
                                 putStrikes.push_back(putStrike);
                                 // convert premium to major currency if quoted in minor
                                 callPremiums.push_back(
-                                    convertMinorToMajorCurrency(calls[i]->ccy(), calls[i]->quote()->value()));
+                                    convertMinorToMajorCurrency(calls[i]->ccy(), AAD_PASSIVE(calls[i]->quote()->value())));
                                 putPremiums.push_back(
-                                    convertMinorToMajorCurrency(puts[j]->ccy(), puts[j]->quote()->value()));
+                                    convertMinorToMajorCurrency(puts[j]->ccy(), AAD_PASSIVE(puts[j]->quote()->value())));
                             }
                         }
                     }
@@ -456,11 +456,11 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
             vector<Real> discounts(n + 1);
             for (Size i = 0; i < n; i++) {
                 dates[i + 1] = terms_[i];
-                rates[i + 1] = dividendRates[i];
-                discounts[i + 1] = dividendDiscountFactors[i];
+                rates[i + 1] = AAD_PASSIVE(dividendRates[i]);
+                discounts[i + 1] = AAD_PASSIVE(dividendDiscountFactors[i]);
             }
             dates[0] = asof;
-            rates[0] = rates[1];
+            rates[0] = AAD_PASSIVE(rates[1]);
             discounts[0] = 1.0;
             if (forecastYieldTermStructure->maxDate() > dates.back()) {
                 dates.push_back(forecastYieldTermStructure->maxDate());

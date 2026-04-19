@@ -75,7 +75,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond1) { // test if bond and forwardbond comp co
     Date compensationPaymentDate = today;
 
     Leg leg =
-        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
+        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(AAD_PASSIVE(couponRate), dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
     Handle<Quote> recovery;
@@ -152,7 +152,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond2) { // same testcase as above, but differen
     Real compensationPayment = 0.0;
     Date compensationPaymentDate = today;
     Leg leg =
-        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
+        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(AAD_PASSIVE(couponRate), dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
     Handle<Quote> recovery; /*Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(0.4));*/
@@ -236,7 +236,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond3) { // now true forward bond, but coupon pa
     Real compensationPayment = 0.0;
     Date compensationPaymentDate = today;
     Leg leg =
-        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
+        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(AAD_PASSIVE(couponRate), dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
     Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
@@ -314,7 +314,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond4) { // now true forward bond, one coupon be
     Real compensationPayment = 0.0;
     Date compensationPaymentDate = today;
     Leg leg =
-        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
+        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(AAD_PASSIVE(couponRate), dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
     Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
@@ -417,7 +417,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond5) { // now true forward bond, one coupon be
     Real compensationPayment = 5.0;
     Date compensationPaymentDate = today + 2 * Days;
     Leg leg =
-        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
+        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(AAD_PASSIVE(couponRate), dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
     Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
@@ -503,7 +503,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond6) { // now true forward bond, but coupon pa
     Real compensationPayment = 0.0;
     Date compensationPaymentDate = today;
     Leg leg =
-        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
+        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(AAD_PASSIVE(couponRate), dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
     Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));

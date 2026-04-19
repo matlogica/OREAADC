@@ -220,7 +220,7 @@ void OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::performCalcu
     vector<Time> atmTimes(atmTenors.size());
     for (Size i = 0; i < atmTenors.size(); ++i) {
         Date d = atmCurve_->optionDateFromTenor(atmTenors[i]);
-        atmTimes[i] = atmCurve_->timeFromReference(d);
+        atmTimes[i] = AAD_PASSIVE(atmCurve_->timeFromReference(d));
     }
 
     // discount curve
@@ -231,7 +231,7 @@ void OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::performCalcu
 
         if (isOis) {
 
-            Volatility atmVol = atmCurve_->volatility(atmTimes[j], 0.01);
+            Volatility atmVol = atmCurve_->volatility(AAD_PASSIVE(atmTimes[j]), 0.01);
             auto pricer = QuantLib::ext::make_shared<BlackOvernightIndexedCouponPricer>(
                 Handle<OptionletVolatilityStructure>(QuantLib::ext::make_shared<ConstantOptionletVolatility>(
                     0, NullCalendar(), Unadjusted, atmVol, Actual365Fixed(), volatilityType(), false)));
@@ -241,13 +241,13 @@ void OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::performCalcu
                 .withCouponPricer(pricer);
             QL_REQUIRE(!capsOIS_[j].empty(),
                        "OptionletStripperWithAtm: internal error: empty cap for expiry " << atmTenors[j]);
-            atmStrikes_[j] = getOisCapFloorStrikes(capsOIS_[j]).front().first;
-            atmPrices_[j] = QuantLib::CashFlows::npv(capsOIS_[j], **discountCurve, false);
+            atmStrikes_[j] = AAD_PASSIVE(getOisCapFloorStrikes(capsOIS_[j]).front().first);
+            atmPrices_[j] = AAD_PASSIVE(QuantLib::CashFlows::npv(capsOIS_[j], **discountCurve, false));
 
         } else {
 
             // Create a cap for each pillar point on ATM curve and attach relevant pricing engine
-            Volatility atmVol = atmCurve_->volatility(atmTimes[j], 0.01);
+            Volatility atmVol = atmCurve_->volatility(AAD_PASSIVE(atmTimes[j]), 0.01);
             QuantLib::ext::shared_ptr<PricingEngine> engine;
             if (atmVolatilityType_ == ShiftedLognormal) {
                 engine = QuantLib::ext::make_shared<BlackCapFloorEngine>(discountCurve, atmVol, dayCounter_, atmDisplacement_);
@@ -266,8 +266,8 @@ void OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::performCalcu
 
             // Now set correct engine and get the ATM rate and the price
             caps_[j]->setPricingEngine(engine);
-            atmStrikes_[j] = caps_[j]->atmRate(**discountCurve);
-            atmPrices_[j] = caps_[j]->NPV();
+            atmStrikes_[j] = AAD_PASSIVE(caps_[j]->atmRate(**discountCurve));
+            atmPrices_[j] = AAD_PASSIVE(caps_[j]->NPV());
         }
     }
 
@@ -319,10 +319,10 @@ inline std::vector<QuantLib::Volatility> OptionletStripperWithAtm<TimeInterpolat
     for (Size j = 0; j < nAtmExpiries_; ++j) {
         if (isOis) {
             ObjectiveFunctionOIS f(ovs, capsOIS_[j], atmPrices_[j], discount);
-            result[j] = solver.solve(f, accuracy_, guess, minSpread, maxSpread);
+            result[j] = AAD_PASSIVE(solver.solve(f, accuracy_, guess, minSpread, maxSpread));
         } else {
             ObjectiveFunction f(ovs, caps_[j], atmPrices_[j], discount);
-            result[j] = solver.solve(f, accuracy_, guess, minSpread, maxSpread);
+            result[j] = AAD_PASSIVE(solver.solve(f, accuracy_, guess, minSpread, maxSpread));
         }
     }
 

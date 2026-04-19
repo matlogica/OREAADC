@@ -584,9 +584,9 @@ void XvaAnalyticImpl::buildClassicCube(const QuantLib::ext::shared_ptr<Portfolio
                                      const std::vector<QuantLib::Date>& dates,
                                      const Size samples) -> QuantLib::ext::shared_ptr<NPVCube> {
                 if (inputs_->xvaUseDoublePrecisionCubes())
-                    return QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(asof, ids, dates, samples, Real(0.0));
+                    return QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(asof, ids, dates, samples, 0.0f);
                 else
-                    return QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, float(0.0));
+                    return QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, 0.0f);
             };
         } else {
             cptyCubeFactory = [](const QuantLib::Date& asof, const std::set<std::string>& ids,
@@ -876,10 +876,10 @@ void XvaAnalyticImpl::runPostProcessor() {
         if (inputs_->collateralBalances()) {
             for (auto const& [n, b] : inputs_->collateralBalances()->collateralBalances()) {
                 currentIM[n.nettingSetId()] =
-                    b->initialMargin() *
+                    AAD_PASSIVE(b->initialMargin() *
                     (b->currency() == baseCurrency
                          ? Real(1.0)
-                         : analytic()->market()->fxRate(b->currency() + baseCurrency, marketConfiguration)->value());
+                         : analytic()->market()->fxRate(b->currency() + baseCurrency, marketConfiguration)->value()));
             }
         }
 
@@ -988,7 +988,7 @@ void XvaAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::data::InM
         std::size_t colNpvBase = npvReport->columnPosition("NPV(Base)");
         for (Size r = 0; r < npvReport->rows(); ++r) {
             cubeNpvOverlay[boost::get<std::string>(npvReport->data(colTradeId, r))] =
-                boost::get<Real>(npvReport->data(colNpvBase, r));
+                AAD_PASSIVE(boost::get<Real>(npvReport->data(colNpvBase, r)));
         }
     }
 

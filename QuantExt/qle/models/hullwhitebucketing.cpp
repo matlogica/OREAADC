@@ -29,7 +29,7 @@ Bucketing::Bucketing(const Real lowerBound, const Real upperBound, const Size n)
     buckets_.resize(n + 1);
     Real h = (upperBound - lowerBound) / static_cast<Real>(n);
     for (Size i = 0; i <= n; ++i)
-        buckets_[i] = lowerBound + static_cast<Real>(i) * h;
+        buckets_[i] = AAD_PASSIVE(lowerBound + static_cast<Real>(i) * h);
     initBuckets();
     uniformBuckets_ = true;
     lowerBound_ = lowerBound;

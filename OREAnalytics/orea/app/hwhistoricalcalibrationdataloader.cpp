@@ -132,7 +132,7 @@ void HwHistoricalCalibrationDataLoader::loadIr(const std::string& curveId, const
     }
     QL_REQUIRE(index < tenors_.size(), "Tenor index " << index << " out of range for curve " << curveId << " on date "
                                                       << d << " (max: " << tenors_.size() << ")");
-    discountFactors[index] = df;
+    discountFactors[index] = AAD_PASSIVE(df);
 }
 
 void HwHistoricalCalibrationDataLoader::loadFx(const std::string& curveId, const Date& d, const Real& fxSpot) {
@@ -143,7 +143,7 @@ void HwHistoricalCalibrationDataLoader::loadFx(const std::string& curveId, const
             return;
         }
     }
-    fxSpots_[curveId][d] = fxSpot;
+    fxSpots_[curveId][d] = AAD_PASSIVE(fxSpot);
 }
 
 void HwHistoricalCalibrationDataLoader::loadEigenValue(const std::string& ccy, const Array& eigenValue) {

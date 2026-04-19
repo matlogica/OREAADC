@@ -60,7 +60,7 @@ void SpreadedBlackVolatilityCurve::update() {
 void SpreadedBlackVolatilityCurve::performCalculations() const {
     for (Size i = 0; i < times_.size(); ++i) {
         QL_REQUIRE(!volSpreads_[i].empty(), "SpreadedBlackVolatilityCurve: empty quote at index " << (i - 1));
-        data_[i] = volSpreads_[i]->value();
+        data_[i] = AAD_PASSIVE(volSpreads_[i]->value());
     }
     interpolation_->update();
 }

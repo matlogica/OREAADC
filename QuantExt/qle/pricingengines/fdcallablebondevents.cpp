@@ -72,7 +72,7 @@ void FdCallableBondEvents::processBondCashflows() {
             lastRedemptionDate_ = std::max(lastRedemptionDate_, c.payDate);
     }
     for (auto const& d : registeredBondCashflows_) {
-        Size index = grid_.index(time(d.payDate));
+        Size index = grid_.index(AAD_PASSIVE(time(d.payDate)));
         hasBondCashflow_[index] = true;
         associatedDate_[index] = d.payDate;
         bondCashflow_[index].push_back(d);
@@ -84,7 +84,7 @@ void FdCallableBondEvents::processExerciseData(const std::vector<CallableBond::C
     for (auto const& c : sourceData) {
         if (c.exerciseDate <= today_ && c.exerciseType == CallableBond::CallabilityData::ExerciseType::OnThisDate)
             continue;
-        Size indexStart = grid_.index(time(std::max(c.exerciseDate, today_)));
+        Size indexStart = grid_.index(AAD_PASSIVE(time(std::max(c.exerciseDate, today_))));
         Size indexEnd;
         associatedDate_[indexStart] = std::max(c.exerciseDate, today_);
         if (c.exerciseType == CallableBond::CallabilityData::ExerciseType::OnThisDate) {
@@ -99,7 +99,7 @@ void FdCallableBondEvents::processExerciseData(const std::vector<CallableBond::C
                            << ", the last exercise date should not have exercise type FromThisDateOn");
             if (nextDate <= today_)
                 continue;
-            indexEnd = grid_.index(time(nextDate)) - 1;
+            indexEnd = grid_.index(AAD_PASSIVE(time(nextDate))) - 1;
         } else {
             QL_FAIL("FdCallableBondEvents: internal error, exercise type not "
                     "recognized");

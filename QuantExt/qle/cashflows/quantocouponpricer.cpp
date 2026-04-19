@@ -59,7 +59,7 @@ Rate BlackIborQuantoCouponPricer::adjustedFixing(Real fixing) const {
     if (d1 > referenceDate) {
         Time t1 = capletVolatility()->timeFromReference(d1);
         Volatility fxsigma = fxRateBlackVolatility_->blackVol(d1, fixing, true);
-        Volatility sigma = capletVolatility()->volatility(d1, fixing);
+        Volatility sigma = capletVolatility()->volatility(d1, AAD_PASSIVE(fixing));
         Real rho = underlyingFxCorrelation_->value();
 
         // Apply Quanto Adjustment.
@@ -75,7 +75,7 @@ Rate BlackIborQuantoCouponPricer::adjustedFixing(Real fixing) const {
         }
     }
 
-    return BlackIborCouponPricer::adjustedFixing(fixing);
+    return BlackIborCouponPricer::adjustedFixing(AAD_PASSIVE(fixing));
 }
 
 } // namespace QuantExt

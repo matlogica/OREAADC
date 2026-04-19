@@ -38,7 +38,7 @@ namespace QuantExt {
 BucketedDistribution::BucketedDistribution(Real min, Real max, Size numberBuckets)
     : buckets_(numberBuckets + 1, 0.0), probabilities_(numberBuckets, 0.0), points_(numberBuckets, 0.0) {
 
-    init(min, max, numberBuckets);
+    init(AAD_PASSIVE(min), AAD_PASSIVE(max), numberBuckets);
 
     // Initially put all probability in 1st bucket
     probabilities_[0] = 1.0;
@@ -49,7 +49,7 @@ BucketedDistribution::BucketedDistribution(Real min, Real max, Size numberBucket
     : buckets_(numberBuckets + 1, 0.0), probabilities_(numberBuckets, initialValue), points_(numberBuckets, 0.0),
       previousProbabilities_(probabilities_) {
 
-    init(min, max, numberBuckets);
+    init(AAD_PASSIVE(min), AAD_PASSIVE(max), numberBuckets);
 }
 
 BucketedDistribution::BucketedDistribution(const vector<Real>& buckets, const vector<Real>& initialProbabilities,
@@ -111,16 +111,16 @@ void BucketedDistribution::add(const DiscreteDistribution& distribution) {
                     }
 
                     // Update probability if moved to different bucket
-                    probabilities_[i] -= transitionProbability;
-                    probabilities_[bucketIndex] += transitionProbability;
+                    probabilities_[i] -= AAD_PASSIVE(transitionProbability);
+                    probabilities_[bucketIndex] += AAD_PASSIVE(transitionProbability);
                     // Update temp points (divide again in separate loop below)
-                    tempPoints[bucketIndex] += transitionPoint * transitionProbability;
-                    tempProbabilities[bucketIndex] += transitionProbability;
+                    tempPoints[bucketIndex] += AAD_PASSIVE(transitionPoint * transitionProbability);
+                    tempProbabilities[bucketIndex] += AAD_PASSIVE(transitionProbability);
                     bucketsChanged[bucketIndex] = true;
                 } else {
                     // If bucket does not change, do not update probability but shift
                     // the conditional expectation i.e. point in bucket
-                    points_[i] += pair.x_ * pair.y_;
+                    points_[i] += AAD_PASSIVE(pair.x_ * pair.y_);
                 }
             }
         }
@@ -157,7 +157,7 @@ void BucketedDistribution::init(Real min, Real max, Size numberBuckets) {
     // Divide [min, max] into equally sized buckets
     Real bucketSize = (max - min) / numberBuckets;
     for (Size i = 0; i < buckets_.size(); ++i) {
-        buckets_[i] = min + i * bucketSize;
+        buckets_[i] = AAD_PASSIVE(min + i * bucketSize);
     }
 
     // Initially set points to lower end of buckets
@@ -247,7 +247,7 @@ BucketedDistribution& BucketedDistribution::operator+=(const BucketedDistributio
     QL_REQUIRE(buckets_.size() - 1 == other.numberBuckets(), "Distributions must have same number of buckets to sum");
 
     bool bucketsEqual = equal(buckets_.begin(), buckets_.end(), other.buckets().begin(),
-                              static_cast<bool (*)(Real, Real)>(&close_enough));
+                              [](Real a, Real b) -> bool { return AAD_PASSIVE(close_enough(a, b)); });
     QL_REQUIRE(bucketsEqual, "Distributions must have the same buckets to sum");
 
     transform(probabilities_.begin(), probabilities_.end(), other.probabilities().begin(), probabilities_.begin(),

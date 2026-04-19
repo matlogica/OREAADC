@@ -72,8 +72,8 @@ MakeOISCapFloor::operator Leg() const {
                   .withNotionals(nominal_)
                   .withPaymentDayCounter(dayCounter_)
                   .withPaymentAdjustment(convention_)
-                  .withCaps(cap)
-                  .withFloors(floor)
+                  .withCaps(AAD_PASSIVE(cap))
+                  .withFloors(AAD_PASSIVE(floor))
                   .withNakedOption(true)
                   .withTelescopicValueDates(telescopicValueDates_);
 

@@ -193,8 +193,8 @@ MarketRiskBacktest::SummaryResults MarketRiskBacktest::calculateSummary(
 
     SummaryResults sr = {pnls.size(), 0.0, 0, 0.0, 0, {}, 0, 0, {}};
 
-    sr.callValue = callValue(data);
-    sr.postValue = postValue(data);
+    sr.callValue = AAD_PASSIVE(callValue(data));
+    sr.postValue = AAD_PASSIVE(postValue(data));
 
     auto pnlScenDates = hisScenGen_->filteredScenarioDates(btArgs_->backtestPeriod_);
     QL_REQUIRE(pnlScenDates.size() == pnls.size(), "Backtest::calculateSummary(): internal error, pnlScenDates ("
@@ -230,13 +230,13 @@ MarketRiskBacktest::SummaryResults MarketRiskBacktest::calculateSummary(
         callScenPnls.push_back(pnls[i]);
         if (!callTradesToSkip.empty()) {
             for (const Size t : callTradesToSkip) {
-                callScenPnls.back() -= tradePnls[i][t];
+                callScenPnls.back() -= AAD_PASSIVE(tradePnls[i][t]);
             }
         }
         postScenPnls.push_back(pnls[i]);
         if (!postTradesToSkip.empty()) {
             for (const Size t : postTradesToSkip) {
-                postScenPnls.back() -= tradePnls[i][t];
+                postScenPnls.back() -= AAD_PASSIVE(tradePnls[i][t]);
             }
         }
     }
@@ -287,10 +287,10 @@ MarketRiskBacktest::SummaryResults MarketRiskBacktest::calculateSummary(
                            << ".");
             for (Size j = 0; j < scenTradePnls.size(); ++j) {
                 if (std::find(callTradesToSkip.begin(), callTradesToSkip.end(), j) == callTradesToSkip.end())
-                    addDetailRow(reports, data, true, sr.callValue, start, end, isFull, scenTradePnls[j], cPassFail,
+                    addDetailRow(reports, data, true, AAD_PASSIVE(sr.callValue), start, end, isFull, AAD_PASSIVE(scenTradePnls[j]), cPassFail,
                                  Null<Real>(), "na", tradeIds[j]);
                 if (std::find(postTradesToSkip.begin(), postTradesToSkip.end(), j) == postTradesToSkip.end())
-                    addDetailRow(reports, data, false, sr.postValue, start, end, isFull, -scenTradePnls[j], pPassFail,
+                    addDetailRow(reports, data, false, AAD_PASSIVE(sr.postValue), start, end, isFull, AAD_PASSIVE(-scenTradePnls[j]), pPassFail,
                                  Null<Real>(), "na", tradeIds[j]);
             }
         }
@@ -397,7 +397,7 @@ void MarketRiskBacktest::calculateBenchmarks(
         tradeIdIdxPairs) {    
     for (auto& [type, value] : benchmarks) {
         if (value.first)
-            value.second = value.first->var(confidence, isCall, tradeIdIdxPairs);
+            value.second = AAD_PASSIVE(value.first->var(confidence, isCall, tradeIdIdxPairs));
     }
 }
 

@@ -50,7 +50,7 @@ void AnalyticLgmCdsOptionEngine::calculate() const {
 
     // incorporate upfront amount
 
-    swapSpread -= w * arguments_.swap->upfrontNPV() / riskyAnnuity;
+    swapSpread -= AAD_PASSIVE(w * arguments_.swap->upfrontNPV() / riskyAnnuity);
 
     Size n = arguments_.swap->coupons().size();
     t_ = Array(n + 1, 0.0);
@@ -79,8 +79,8 @@ void AnalyticLgmCdsOptionEngine::calculate() const {
                                                                (t_[i + 1] - accStartTime)
                                                          : Real(0.0);
         }
-        C[i] = ((1.0 - recoveryRate_) - accrualSettlementAmount) * yts->discount(mid) / yts->discount(tex_);
-        D[i] = swapSpread * cpn->accrualPeriod() * yts->discount(t_[i + 1]) / yts->discount(tex_);
+        C[i] = ((1.0 - recoveryRate_) - accrualSettlementAmount) * yts->discount(AAD_PASSIVE(mid)) / yts->discount(AAD_PASSIVE(tex_));
+        D[i] = swapSpread * cpn->accrualPeriod() * yts->discount(AAD_PASSIVE(t_[i + 1])) / yts->discount(AAD_PASSIVE(tex_));
     }
     G_[0] = -C[0];
     for (Size i = 0; i < n - 1; ++i) {
@@ -92,7 +92,7 @@ void AnalyticLgmCdsOptionEngine::calculate() const {
     Real frontEndProtection = 0.0;
     if (arguments_.side == Protection::Buyer && !arguments_.knocksOut) {
         frontEndProtection = arguments_.swap->notional() * (1. - recoveryRate_) *
-                             model_->crlgm1f(index_)->termStructure()->defaultProbability(tex_) * yts->discount(tex_);
+                             model_->crlgm1f(index_)->termStructure()->defaultProbability(AAD_PASSIVE(tex_)) * yts->discount(AAD_PASSIVE(tex_));
     }
 
     Brent b;
@@ -108,7 +108,7 @@ void AnalyticLgmCdsOptionEngine::calculate() const {
     for (Size i = 1; i < G_.size(); ++i) {
         Real strike = model_->crlgm1fS(index_, ccy_, tex_, t_[i], lambdaStar, 0.0).second /
                       model_->crlgm1fS(index_, ccy_, tex_, t_[0], lambdaStar, 0.0).second;
-        sum += G_[i] * Ei(w, strike, i) * yts->discount(tex_);
+        sum += G_[i] * Ei(w, strike, i) * yts->discount(AAD_PASSIVE(tex_));
     }
 
     results_.value = arguments_.swap->notional() * sum + frontEndProtection;
@@ -116,8 +116,8 @@ void AnalyticLgmCdsOptionEngine::calculate() const {
 } // calculate
 
 Real AnalyticLgmCdsOptionEngine::Ei(const Real w, const Real strike, const Size i) const {
-    Real pS = model_->crlgm1f(index_)->termStructure()->survivalProbability(t_[0]);
-    Real pT = model_->crlgm1f(index_)->termStructure()->survivalProbability(t_[i]);
+    Real pS = model_->crlgm1f(index_)->termStructure()->survivalProbability(AAD_PASSIVE(t_[0]));
+    Real pT = model_->crlgm1f(index_)->termStructure()->survivalProbability(AAD_PASSIVE(t_[i]));
     // slight generalization of Lichters, Stamm, Gallagher 11.2.1
     // with t < S, SSRN: https://ssrn.com/abstract=2246054
     Real sigma = sqrt(model_->crlgm1f(index_)->zeta(tex_)) *

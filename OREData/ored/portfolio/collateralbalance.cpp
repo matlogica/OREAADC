@@ -73,7 +73,7 @@ void CollateralBalances::currentIM(const std::string& baseCurrency,
                                    std::map<std::string, QuantLib::Real>& currentIM) {
     for (auto& cb : collateralBalances_) {
         if (cb.second->currency() == baseCurrency) {
-            currentIM[cb.first.nettingSetId()] = cb.second->initialMargin();
+            currentIM[cb.first.nettingSetId()] = AAD_PASSIVE(cb.second->initialMargin());
         }
     }
 }
@@ -95,13 +95,13 @@ void CollateralBalance::fromXML(XMLNode* node) {
     if (!initialMarginNode || (initialMarginNode && XMLUtils::getNodeValue(initialMarginNode).empty()))
         im_ = QuantLib::Null<QuantLib::Real>();
     else
-        im_ = parseReal(XMLUtils::getNodeValue(initialMarginNode));
+        im_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(initialMarginNode)));
 
     XMLNode* variationMarginNode = XMLUtils::getChildNode(node, "VariationMargin");
     if (!variationMarginNode || (variationMarginNode && XMLUtils::getNodeValue(variationMarginNode).empty()))
         vm_ = QuantLib::Null<QuantLib::Real>();
     else
-        vm_ = parseReal(XMLUtils::getNodeValue(variationMarginNode));
+        vm_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(variationMarginNode)));
 
     DLOG("Loaded collateral balances for netting set " << nettingSetId());
     DLOG("Currency:           " << currency());

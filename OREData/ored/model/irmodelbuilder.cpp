@@ -46,7 +46,7 @@ namespace {
 // Return swaption data
 SwaptionData swaptionData(const QuantLib::ext::shared_ptr<SwaptionHelper>& h) {
     SwaptionData sd;
-    h->blackPrice(h->volatility()->value());
+    h->blackPrice(AAD_PASSIVE(h->volatility()->value()));
     sd.timeToExpiry = h->timeToExpiry();
     sd.swapLength = h->swapLength();
     sd.strike = h->strike();
@@ -350,19 +350,19 @@ bool IrModelBuilder::volSurfaceChanged(const bool updateCache) const {
 
         Real vol;
         if (expiryDateBased && termDateBased) {
-            vol = svts_->volatility(expiryDb, termT, strikeValue);
+            vol = svts_->volatility(expiryDb, AAD_PASSIVE(termT), AAD_PASSIVE(strikeValue));
         } else if (expiryDateBased && !termDateBased) {
-            vol = svts_->volatility(expiryDb, termPb, strikeValue);
+            vol = svts_->volatility(expiryDb, termPb, AAD_PASSIVE(strikeValue));
         } else if (!expiryDateBased && termDateBased) {
-            vol = svts_->volatility(expiryPb, termT, strikeValue);
+            vol = svts_->volatility(expiryPb, AAD_PASSIVE(termT), AAD_PASSIVE(strikeValue));
         } else {
             // !expiryDateBased && !termDateBased
-            vol = svts_->volatility(expiryPb, termPb, strikeValue);
+            vol = svts_->volatility(expiryPb, termPb, AAD_PASSIVE(strikeValue));
         }
 
         if (!close_enough(volCache, vol)) {
             if (updateCache)
-                swaptionVolCache_[swaptionIndexInBasket_[j]] = vol;
+                swaptionVolCache_[swaptionIndexInBasket_[j]] = AAD_PASSIVE(vol);
             hasUpdated = true;
         }
     }
@@ -438,15 +438,15 @@ void IrModelBuilder::buildSwaptionBasket(const bool enforceFullRebuild) const {
         FallbackType fallbackType;
 
         if (expiryDateBased && termDateBased) {
-            Real v = svts_->volatility(expiryDb, termT, strikeValue);
+            Real v = svts_->volatility(expiryDb, AAD_PASSIVE(termT), AAD_PASSIVE(strikeValue));
             volQuote->setValue(v);
-            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryDb, termT) : Real(0.0);
+            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryDb, AAD_PASSIVE(termT)) : Real(0.0);
             std::tie(helper, updatedStrike, fallbackType) = createSwaptionHelper(
                 expiryDb, termDb, svts_, vol, iborIndex, fixedLegTenor, fixedDayCounter, floatDayCounter,
                 calibrationDiscountCurve_, calibrationErrorType_, strikeValue, shift, settlementDays, averagingMethod);
         }
         if (expiryDateBased && !termDateBased) {
-            Real v = svts_->volatility(expiryDb, termPb, strikeValue);
+            Real v = svts_->volatility(expiryDb, termPb, AAD_PASSIVE(strikeValue));
             volQuote->setValue(v);
             Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryDb, termPb) : Real(0.0);
             std::tie(helper, updatedStrike, fallbackType) = createSwaptionHelper(
@@ -454,16 +454,16 @@ void IrModelBuilder::buildSwaptionBasket(const bool enforceFullRebuild) const {
                 calibrationDiscountCurve_, calibrationErrorType_, strikeValue, shift, settlementDays, averagingMethod);
         }
         if (!expiryDateBased && termDateBased) {
-            Real v = svts_->volatility(expiryPb, termT, strikeValue);
+            Real v = svts_->volatility(expiryPb, AAD_PASSIVE(termT), AAD_PASSIVE(strikeValue));
             volQuote->setValue(v);
             Date expiry = svts_->optionDateFromTenor(expiryPb);
-            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryPb, termT) : Real(0.0);
+            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryPb, AAD_PASSIVE(termT)) : Real(0.0);
             std::tie(helper, updatedStrike, fallbackType) = createSwaptionHelper(
                 expiry, termDb, svts_, vol, iborIndex, fixedLegTenor, fixedDayCounter, floatDayCounter,
                 calibrationDiscountCurve_, calibrationErrorType_, strikeValue, shift, settlementDays, averagingMethod);
         }
         if (!expiryDateBased && !termDateBased) {
-            Real v = svts_->volatility(expiryPb, termPb, strikeValue);
+            Real v = svts_->volatility(expiryPb, termPb, AAD_PASSIVE(strikeValue));
             volQuote->setValue(v);
             Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryPb, termPb) : Real(0.0);
             std::tie(helper, updatedStrike, fallbackType) = createSwaptionHelper(
@@ -478,7 +478,7 @@ void IrModelBuilder::buildSwaptionBasket(const bool enforceFullRebuild) const {
             }
             swaptionBasket_[swaptionIndexInBasket_[j]] = helper;
             swaptionFallbackType_[swaptionIndexInBasket_[j]] = fallbackType;
-            swaptionStrike_[swaptionIndexInBasket_[j]] = updatedStrike;
+            swaptionStrike_[swaptionIndexInBasket_[j]] = AAD_PASSIVE(updatedStrike);
             continue;
         }
 

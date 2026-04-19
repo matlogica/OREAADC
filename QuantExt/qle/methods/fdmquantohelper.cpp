@@ -49,8 +49,8 @@ Rate FdmQuantoHelper::quantoAdjustment(Volatility equityVol, Time t1, Time t2) c
     } else {
         k1 = k2 = fxStrike_;
     }
-    Real v = ((close_enough(t2, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(t2, k2)) -
-              (close_enough(t1, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(t1, k1))) /
+    Real v = ((close_enough(t2, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(AAD_PASSIVE(t2), k2)) -
+              (close_enough(t1, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(AAD_PASSIVE(t1), k1))) /
              (t2 - t1);
     if (ensureNonNegativeForwardVariance_)
         v = std::max(v, 0.0);
@@ -71,8 +71,8 @@ Array FdmQuantoHelper::quantoAdjustment(const Array& equityVol, Time t1, Time t2
     } else {
         k1 = k2 = fxStrike_;
     }
-    Real v = ((close_enough(t2, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(t2, k2)) -
-              (close_enough(t1, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(t1, k1))) /
+    Real v = ((close_enough(t2, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(AAD_PASSIVE(t2), k2)) -
+              (close_enough(t1, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(AAD_PASSIVE(t1), k1))) /
              (t2 - t1);
     if (ensureNonNegativeForwardVariance_)
         v = std::max(v, 0.0);

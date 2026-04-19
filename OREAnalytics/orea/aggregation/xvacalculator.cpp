@@ -353,8 +353,8 @@ void ValueAdjustmentCalculator::build() {
                 Date d1 = dates()[j];
                 Real cvaIncrement = calculateCvaIncrement(tid, cid, d0, d1, cvaRR);
                 Real dvaIncrement = dvaName_ != "" ? calculateDvaIncrement(tid, d0, d1, dvaRR) : Real(0.0);
-                tradeCva_[tid] += cvaIncrement;
-                tradeDva_[tid] += dvaIncrement;
+                tradeCva_[tid] += AAD_PASSIVE(cvaIncrement);
+                tradeDva_[tid] += AAD_PASSIVE(dvaIncrement);
 
                 // FCA
                 if (!borrowingCurve.empty()) {
@@ -363,9 +363,9 @@ void ValueAdjustmentCalculator::build() {
                     Real fcaIncrement = calculateFcaIncrement(tid, cid, dvaName_, d0, d1, dcf);
                     Real fcaIncrement_exOwnSP = calculateFcaIncrement(tid, cid, "", d0, d1, dcf);
                     Real fcaIncrement_exAllSP = calculateFcaIncrement(tid, "", "", d0, d1, dcf);
-                    tradeFca_[tid] += fcaIncrement;
-                    tradeFca_exOwnSp_[tid] += fcaIncrement_exOwnSP;
-                    tradeFca_exAllSp_[tid] += fcaIncrement_exAllSP;
+                    tradeFca_[tid] += AAD_PASSIVE(fcaIncrement);
+                    tradeFca_exOwnSp_[tid] += AAD_PASSIVE(fcaIncrement_exOwnSP);
+                    tradeFca_exAllSp_[tid] += AAD_PASSIVE(fcaIncrement_exAllSP);
                 }
 
                 // FBA
@@ -440,8 +440,8 @@ void ValueAdjustmentCalculator::build() {
                 Date d1 = dates()[j];
                 Real cvaIncrement = calculateNettingSetCvaIncrement(nid, cid, d0, d1, cvaRR);
                 Real dvaIncrement = dvaName_ != "" ? calculateNettingSetDvaIncrement(nid, d0, d1, dvaRR) : Real(0.0);
-                nettingSetCva_[nid] += cvaIncrement;
-                nettingSetDva_[nid] += dvaIncrement;
+                nettingSetCva_[nid] += AAD_PASSIVE(cvaIncrement);
+                nettingSetDva_[nid] += AAD_PASSIVE(dvaIncrement);
 
                 // FCA
                 if (!borrowingCurve.empty()) {
@@ -450,14 +450,14 @@ void ValueAdjustmentCalculator::build() {
                     Real fcaIncrement = calculateNettingSetFcaIncrement(nid, cid, dvaName_, d0, d1, dcf);
                     Real fcaIncrement_exOwnSP = calculateNettingSetFcaIncrement(nid, cid, "", d0, d1, dcf);
                     Real fcaIncrement_exAllSP = calculateNettingSetFcaIncrement(nid, "", "", d0, d1, dcf);
-                    nettingSetFca_[nid] += fcaIncrement;
-                    nettingSetFca_exOwnSp_[nid] += fcaIncrement_exOwnSP;
-                    nettingSetFca_exAllSp_[nid] += fcaIncrement_exAllSP;
+                    nettingSetFca_[nid] += AAD_PASSIVE(fcaIncrement);
+                    nettingSetFca_exOwnSp_[nid] += AAD_PASSIVE(fcaIncrement_exOwnSP);
+                    nettingSetFca_exAllSp_[nid] += AAD_PASSIVE(fcaIncrement_exAllSP);
 
                     // MVA
                     if (dimCalculator_) {
                         Real mvaIncrement = calculateNettingSetMvaIncrement(nid, cid, d0, d1, dcf);
-                        nettingSetMva_[nid] += mvaIncrement;
+                        nettingSetMva_[nid] += AAD_PASSIVE(mvaIncrement);
                     }
                 }
 
@@ -468,9 +468,9 @@ void ValueAdjustmentCalculator::build() {
                     Real fbaIncrement = calculateNettingSetFbaIncrement(nid, cid, dvaName_, d0, d1, dcf);
                     Real fbaIncrement_exOwnSP = calculateNettingSetFbaIncrement(nid, cid, "", d0, d1, dcf);
                     Real fbaIncrement_exAllSP = calculateNettingSetFbaIncrement(nid, "", "", d0, d1, dcf);
-                    nettingSetFba_[nid] += fbaIncrement;
-                    nettingSetFba_exOwnSp_[nid] += fbaIncrement_exOwnSP;
-                    nettingSetFba_exAllSp_[nid] += fbaIncrement_exAllSP;
+                    nettingSetFba_[nid] += AAD_PASSIVE(fbaIncrement);
+                    nettingSetFba_exOwnSp_[nid] += AAD_PASSIVE(fbaIncrement_exOwnSP);
+                    nettingSetFba_exAllSp_[nid] += AAD_PASSIVE(fbaIncrement_exAllSP);
                 }
             }
         } catch (const std::exception& e) {

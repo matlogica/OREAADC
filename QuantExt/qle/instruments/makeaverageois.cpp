@@ -211,7 +211,7 @@ MakeAverageOIS& MakeAverageOIS::withRateCutoff(Natural rateCutoff) {
 }
 
 MakeAverageOIS& MakeAverageOIS::withONSpread(Spread onSpread) {
-    onSpread_ = onSpread;
+    onSpread_ = AAD_PASSIVE(onSpread);
     return *this;
 }
 

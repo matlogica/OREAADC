@@ -599,10 +599,10 @@ void InputParameters::setCvaSensitivitiesFromFile(const std::string& fileName) {
         // shiftType is not in the sensitivity report.
 	// FIXME: Since it is not used in the sacvasensitivityloader- can we remove it from the CvaSensitivityRecord?
 	//r.shiftType = parseShiftType(tokens[2]);
-        r.shiftSize = parseReal(tokens[4]);
+        r.shiftSize = AAD_PASSIVE(parseReal(tokens[4]));
         r.currency = tokens[7];
-        r.baseCva = parseReal(tokens[8]);
-        r.delta = parseReal(tokens[9]);
+        r.baseCva = AAD_PASSIVE(parseReal(tokens[8]));
+        r.delta = AAD_PASSIVE(parseReal(tokens[9]));
 
         cvaSensitivities_.push_back(r);
     }

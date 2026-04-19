@@ -38,7 +38,7 @@ vector<string> IndexCreditDefaultSwapEngineBuilder::keyImpl(const Currency& ccy,
                                                             const vector<string>& creditCurveIds,
                                                             const QuantLib::ext::optional<string>& overrideCurve,
                                                             const QuantLib::ext::optional<bool>& calibrateConstituentCurvesOverride,
-                                                            const std::vector<double>& constituentNotional, Real recoveryRate, 
+                                                            const std::vector<Real>& constituentNotional, Real recoveryRate, 
                                                             const bool inCcyDiscountCurve) {
     vector<string> res{ccy.code()};
     res.insert(res.end(), creditCurveIds.begin(), creditCurveIds.end());
@@ -56,7 +56,7 @@ QuantLib::ext::shared_ptr<PricingEngine> MidPointIndexCdsEngineBuilder::engineIm
     const Currency& ccy, const string& creditCurveId, const vector<string>& creditCurveIds,
     const QuantLib::ext::optional<string>& overrideCurve,
     const QuantLib::ext::optional<bool>& calibrateConstituentCurvesOverride,
-    const std::vector<double>& constituentNotionals, Real recoveryRate, const bool inCcyDiscountCurve) {
+    const std::vector<Real>& constituentNotionals, Real recoveryRate, const bool inCcyDiscountCurve) {
 
     std::string curve = overrideCurve ? *overrideCurve : engineParameter("Curve", {}, false, "Underlying");
     

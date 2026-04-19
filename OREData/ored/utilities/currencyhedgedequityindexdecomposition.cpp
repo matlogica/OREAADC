@@ -91,10 +91,10 @@ loadCurrencyHedgedIndexDecomposition(const std::string& name, const QuantLib::ex
                 if (curveConfigs->hasEquityCurveConfig(name)) {
                     auto ecc = curveConfigs->equityCurveConfig(name);
                     auto eqCcy = ecc->currency();
-                    currencyWeights[eqCcy] += weight;
+                    currencyWeights[eqCcy] += AAD_PASSIVE(weight);
                 } else {
                     // Assume Index currency
-                    currencyWeights[underlyingIndexCurrency] += weight;
+                    currencyWeights[underlyingIndexCurrency] += AAD_PASSIVE(weight);
                 }
             }
         }
@@ -173,7 +173,7 @@ std::map<std::string, Real> CurrencyHedgedEquityIndexDecomposition::fxSpotRiskFr
         auto fxIndex = todaysMarket->fxIndex("FX-" + fxIndexFamily + "-" + underlyingIndexCurrency_ + "-" + indexCurrency_);
         Real forwardNotional =
             quantity * adjustmentFactor * weight * indexCurve->fixing(refDate) / fxIndex->fixing(refDate);
-        fxRisks[ccy] = shiftsize * forwardNotional * fxIndex->fixing(asof);
+        fxRisks[ccy] = AAD_PASSIVE(shiftsize * forwardNotional * fxIndex->fixing(asof));
     }
     return fxRisks;
 }

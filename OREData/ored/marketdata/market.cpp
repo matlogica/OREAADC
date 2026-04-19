@@ -23,6 +23,10 @@
 #include <ored/utilities/parsers.hpp>
 #include <ored/utilities/marketdata.hpp>
 
+#ifdef AADC_QL
+#include <ql/quotes/aadcquote.hpp>
+#endif
+
 #include <qle/indexes/fxindex.hpp>
 #include <qle/termstructures/blackinvertedvoltermstructure.hpp>
 #include <qle/termstructures//blacktriangulationatmvol.hpp>
@@ -214,10 +218,11 @@ QuantLib::Handle<QuantExt::FxIndex> Market::fxIndex(const string& fxIndex, const
 // These calls are intercepted
 
 Handle<Quote> Market::fxRate(const string& pair, const string& config) const {
-    if (!handlePseudoCurrencies_ || GlobalPseudoCurrencyMarketParameters::instance().get().treatAsFX)
-        return fxRateImpl(pair, config);
-    if (hasPseudoCurrencyConfigPair(pair)) {
-        DLOG("Market::fxSpot() requested for PM pair " << pair);
+    Handle<Quote> result;
+    if (!handlePseudoCurrencies_ || GlobalPseudoCurrencyMarketParameters::instance().get().treatAsFX) {
+        result = fxRateImpl(pair, config);
+    } else if (hasPseudoCurrencyConfigPair(pair)) {
+        DLOG("Market::fxRate() requested for PM pair " << pair);
         if (fxRateCache_.find(pair) == fxRateCache_.end()) {
             // Get the FX Spot rate. Rather than deal with all the combinations we just get the FX rate for each vs
             // the baseCcy and create a ratio quote. This might mean we have combined a USD/USD spot quote below,
@@ -233,15 +238,22 @@ Handle<Quote> Market::fxRate(const string& pair, const string& config) const {
             DLOG("Market returning " << fx->value() << " for " << pair << ".");
             fxRateCache_[pair] = fx;
         }
-        return fxRateCache_[pair];
+        result = fxRateCache_[pair];
+    } else {
+        result = fxRateImpl(pair, config);
     }
-    return fxRateImpl(pair, config);
+#ifdef AADC_QL
+    return Handle<Quote>(QuantLib::ext::make_shared<AADCQuote>(result, "FX/" + pair));
+#else
+    return result;
+#endif
 }
 
 Handle<Quote> Market::fxSpot(const string& pair, const string& config) const {
-    if (!handlePseudoCurrencies_ || GlobalPseudoCurrencyMarketParameters::instance().get().treatAsFX)
-        return fxSpotImpl(pair, config);
-    if (hasPseudoCurrencyConfigPair(pair)) {
+    Handle<Quote> result;
+    if (!handlePseudoCurrencies_ || GlobalPseudoCurrencyMarketParameters::instance().get().treatAsFX) {
+        result = fxSpotImpl(pair, config);
+    } else if (hasPseudoCurrencyConfigPair(pair)) {
         DLOG("Market::fxSpot() requested for PM pair " << pair);
         if (spotCache_.find(pair) == spotCache_.end()) {
             // Get the FX Spot rate. Rather than deal with all the combinations we just get the FX rate for each vs
@@ -258,9 +270,15 @@ Handle<Quote> Market::fxSpot(const string& pair, const string& config) const {
             DLOG("Market returning " << fx->value() << " for " << pair << ".");
             spotCache_[pair] = fx;
         }
-        return spotCache_[pair];
+        result = spotCache_[pair];
+    } else {
+        result = fxSpotImpl(pair, config);
     }
-    return fxSpotImpl(pair, config);
+#ifdef AADC_QL
+    return Handle<Quote>(QuantLib::ext::make_shared<AADCQuote>(result, "FX/" + pair));
+#else
+    return result;
+#endif
 }
 
 Handle<BlackVolTermStructure> Market::getVolatility(const string& ccy, const string& config) const {

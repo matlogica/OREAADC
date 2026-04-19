@@ -1,6 +1,8 @@
 # cpp files, this list is maintained manually
 
-set(QuantExt-Test_SRC ad.cpp
+set(QuantExt-Test_SRC aadclgmsinglealphatest.cpp
+aadclmstackedblocks.cpp
+ad.cpp
 analyticcashsettledeuropeanengine.cpp
 analyticeuropeanenginedeltagamma.cpp
 analytichwswaptionengine.cpp

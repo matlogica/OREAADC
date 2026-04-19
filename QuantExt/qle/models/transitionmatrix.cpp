@@ -100,7 +100,7 @@ Matrix generator(const Matrix& t, const Real horizon) {
         lambda /= static_cast<Real>(n);
         std::vector<Real> b(n);
         for (Size i = 0; i < n; ++i) {
-            b[i] = A(row, i) - lambda;
+            b[i] = AAD_PASSIVE(A(row, i) - lambda);
         }
         // Step 2
         std::vector<Size> pi(n);
@@ -110,7 +110,7 @@ Matrix generator(const Matrix& t, const Real horizon) {
         std::sort(pi.begin(), pi.end(), PiCompare(b));
         std::vector<Real> ahat(n);
         for (Size i = 0; i < n; ++i)
-            ahat[i] = b[pi[i]];
+            ahat[i] = AAD_PASSIVE(b[pi[i]]);
         // Step 3
         // start with l=1, the paper says l=2....
         Size l = 1;
@@ -132,7 +132,7 @@ Matrix generator(const Matrix& t, const Real horizon) {
         sum /= static_cast<Real>(n - l + 1);
         for (Size i = 0; i < n; ++i) {
             if (!(i + 1 >= 2 && i + 1 <= l))
-                ghat[i] = ahat[i] - sum;
+                ghat[i] = AAD_PASSIVE(ahat[i] - sum);
         }
         // Step 5
         for (Size i = 0; i < n; ++i) {

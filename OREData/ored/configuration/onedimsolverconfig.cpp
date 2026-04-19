@@ -76,8 +76,8 @@ void OneDimSolverConfig::fromXML(XMLNode* node) {
     XMLUtils::checkNode(node, "OneDimSolverConfig");
 
     maxEvaluations_ = XMLUtils::getChildValueAsInt(node, "MaxEvaluations", true);
-    initialGuess_ = XMLUtils::getChildValueAsDouble(node, "InitialGuess", true);
-    accuracy_ = XMLUtils::getChildValueAsDouble(node, "Accuracy", true);
+    initialGuess_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "InitialGuess", true));
+    accuracy_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "Accuracy", true));
 
     // Choice between (min, max) pair or step
     if (XMLNode* minMaxNode = XMLUtils::getChildNode(node, "MinMax")) {
@@ -85,19 +85,19 @@ void OneDimSolverConfig::fromXML(XMLNode* node) {
         Real max = XMLUtils::getChildValueAsDouble(minMaxNode, "Max", true);
         minMax_ = make_pair(min, max);
     } else if (XMLNode* stepNode = XMLUtils::getChildNode(node, "Step")) {
-        step_ = parseReal(XMLUtils::getNodeValue(stepNode));
+        step_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(stepNode)));
     } else {
         QL_FAIL("OneDimSolverConfig: expected a MinMax or Step node.");
     }
 
     lowerBound_ = Null<Real>();
     if (XMLNode* n = XMLUtils::getChildNode(node, "LowerBound")) {
-        lowerBound_ = parseReal(XMLUtils::getNodeValue(n));
+        lowerBound_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
     }
 
     upperBound_ = Null<Real>();
     if (XMLNode* n = XMLUtils::getChildNode(node, "UpperBound")) {
-        upperBound_ = parseReal(XMLUtils::getNodeValue(n));
+        upperBound_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
     }
 
     check();
@@ -139,12 +139,12 @@ OneDimSolverConfig::operator QuantExt::Solver1DOptions() const {
 
     if (!empty_) {
         solverOptions.maxEvaluations = maxEvaluations_;
-        solverOptions.accuracy = accuracy_;
-        solverOptions.initialGuess = initialGuess_;
+        solverOptions.accuracy = AAD_PASSIVE(accuracy_);
+        solverOptions.initialGuess = AAD_PASSIVE(initialGuess_);
         solverOptions.minMax = minMax_;
-        solverOptions.step = step_;
-        solverOptions.lowerBound = lowerBound_;
-        solverOptions.upperBound = upperBound_;
+        solverOptions.step = AAD_PASSIVE(step_);
+        solverOptions.lowerBound = AAD_PASSIVE(lowerBound_);
+        solverOptions.upperBound = AAD_PASSIVE(upperBound_);
     }
 
     return solverOptions;

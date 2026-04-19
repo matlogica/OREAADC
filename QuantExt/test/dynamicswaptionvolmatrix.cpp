@@ -86,23 +86,23 @@ BOOST_AUTO_TEST_CASE(testConstantVariance) {
 
     // initially we should get the same volatilities
 
-    BOOST_CHECK_CLOSE(dyn->volatility(1 * Months, 1 * Years, strike),
-                      d.atmSurface->volatility(1 * Months, 1 * Years, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(1 * Months, 2 * Years, strike),
-                      d.atmSurface->volatility(1 * Months, 2 * Years, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(1 * Years, 1 * Years, strike),
-                      d.atmSurface->volatility(1 * Years, 1 * Years, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(1 * Years, 2 * Years, strike),
-                      d.atmSurface->volatility(1 * Years, 2 * Years, strike), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1 * Months, 1 * Years, AAD_PASSIVE(strike)),
+                      d.atmSurface->volatility(1 * Months, 1 * Years, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1 * Months, 2 * Years, AAD_PASSIVE(strike)),
+                      d.atmSurface->volatility(1 * Months, 2 * Years, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1 * Years, 1 * Years, AAD_PASSIVE(strike)),
+                      d.atmSurface->volatility(1 * Years, 1 * Years, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1 * Years, 2 * Years, AAD_PASSIVE(strike)),
+                      d.atmSurface->volatility(1 * Years, 2 * Years, AAD_PASSIVE(strike)), tol);
 
     // move forward in time, we expect a constant surface
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 5 * Months);
 
-    BOOST_CHECK_CLOSE(dyn->volatility(0.1, 1.0, strike), d.atmSurface->volatility(0.1, 1.0, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(0.1, 2.0, strike), d.atmSurface->volatility(0.1, 2.0, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(1.0, 1.0, strike), d.atmSurface->volatility(1.0, 1.0, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(1.0, 2.0, strike), d.atmSurface->volatility(1.0, 2.0, strike), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(0.1, 1.0, AAD_PASSIVE(strike)), d.atmSurface->volatility(0.1, 1.0, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(0.1, 2.0, AAD_PASSIVE(strike)), d.atmSurface->volatility(0.1, 2.0, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1.0, 1.0, AAD_PASSIVE(strike)), d.atmSurface->volatility(1.0, 1.0, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1.0, 2.0, AAD_PASSIVE(strike)), d.atmSurface->volatility(1.0, 2.0, AAD_PASSIVE(strike)), tol);
 
 } // testConstantVariance
 
@@ -123,31 +123,31 @@ BOOST_AUTO_TEST_CASE(testForwardForwardVariance) {
 
     // initially we should get the same volatilities again
 
-    BOOST_CHECK_CLOSE(dyn->volatility(1 * Months, 1 * Years, strike),
-                      d.atmSurface->volatility(1 * Months, 1 * Years, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(1 * Months, 2 * Years, strike),
-                      d.atmSurface->volatility(1 * Months, 2 * Years, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(1 * Years, 1 * Years, strike),
-                      d.atmSurface->volatility(1 * Years, 1 * Years, strike), tol);
-    BOOST_CHECK_CLOSE(dyn->volatility(1 * Years, 2 * Years, strike),
-                      d.atmSurface->volatility(1 * Years, 2 * Years, strike), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1 * Months, 1 * Years, AAD_PASSIVE(strike)),
+                      d.atmSurface->volatility(1 * Months, 1 * Years, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1 * Months, 2 * Years, AAD_PASSIVE(strike)),
+                      d.atmSurface->volatility(1 * Months, 2 * Years, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1 * Years, 1 * Years, AAD_PASSIVE(strike)),
+                      d.atmSurface->volatility(1 * Years, 1 * Years, AAD_PASSIVE(strike)), tol);
+    BOOST_CHECK_CLOSE(dyn->volatility(1 * Years, 2 * Years, AAD_PASSIVE(strike)),
+                      d.atmSurface->volatility(1 * Years, 2 * Years, AAD_PASSIVE(strike)), tol);
 
     // move forward in time, we expect the forward forward variance
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 5 * Months);
     Real tf = d.atmSurface->timeFromReference(Settings::instance().evaluationDate());
 
-    BOOST_CHECK_CLOSE(dyn->blackVariance(0.1, 1.0, strike),
-                      d.atmSurface->blackVariance(tf + 0.1, 1.0, strike) - d.atmSurface->blackVariance(tf, 1.0, strike),
+    BOOST_CHECK_CLOSE(dyn->blackVariance(0.1, 1.0, AAD_PASSIVE(strike)),
+                      d.atmSurface->blackVariance(AAD_PASSIVE(tf + 0.1), 1.0, AAD_PASSIVE(strike)) - d.atmSurface->blackVariance(AAD_PASSIVE(tf), 1.0, AAD_PASSIVE(strike)),
                       tol);
-    BOOST_CHECK_CLOSE(dyn->blackVariance(0.1, 2.0, strike),
-                      d.atmSurface->blackVariance(tf + 0.1, 2.0, strike) - d.atmSurface->blackVariance(tf, 2.0, strike),
+    BOOST_CHECK_CLOSE(dyn->blackVariance(0.1, 2.0, AAD_PASSIVE(strike)),
+                      d.atmSurface->blackVariance(AAD_PASSIVE(tf + 0.1), 2.0, AAD_PASSIVE(strike)) - d.atmSurface->blackVariance(AAD_PASSIVE(tf), 2.0, AAD_PASSIVE(strike)),
                       tol);
-    BOOST_CHECK_CLOSE(dyn->blackVariance(1.0, 1.0, strike),
-                      d.atmSurface->blackVariance(tf + 1.0, 1.0, strike) - d.atmSurface->blackVariance(tf, 1.0, strike),
+    BOOST_CHECK_CLOSE(dyn->blackVariance(1.0, 1.0, AAD_PASSIVE(strike)),
+                      d.atmSurface->blackVariance(AAD_PASSIVE(tf + 1.0), 1.0, AAD_PASSIVE(strike)) - d.atmSurface->blackVariance(AAD_PASSIVE(tf), 1.0, AAD_PASSIVE(strike)),
                       tol);
-    BOOST_CHECK_CLOSE(dyn->blackVariance(1.0, 2.0, strike),
-                      d.atmSurface->blackVariance(tf + 1.0, 2.0, strike) - d.atmSurface->blackVariance(tf, 2.0, strike),
+    BOOST_CHECK_CLOSE(dyn->blackVariance(1.0, 2.0, AAD_PASSIVE(strike)),
+                      d.atmSurface->blackVariance(AAD_PASSIVE(tf + 1.0), 2.0, AAD_PASSIVE(strike)) - d.atmSurface->blackVariance(AAD_PASSIVE(tf), 2.0, AAD_PASSIVE(strike)),
                       tol);
 
 } // testForwardForwardVariance

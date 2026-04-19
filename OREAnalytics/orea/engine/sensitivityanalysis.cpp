@@ -123,7 +123,12 @@ void SensitivityAnalysis::generateSensitivities() {
 
     // we need the portfolio to be built to access the trade sensi template ids
     map<MarketContext, string> configurations;
-    configurations[MarketContext::pricing] = marketConfiguration_;
+    if (!marketConfigurations_.empty()) {
+        configurations = marketConfigurations_;
+        configurations[MarketContext::pricing] = marketConfiguration_;
+    } else {
+        configurations[MarketContext::pricing] = marketConfiguration_;
+    }
     if (!portfolio_->isBuilt() && market_) {
         auto factory = QuantLib::ext::make_shared<EngineFactory>(engineData_, market_, configurations, referenceData_,
                                                                  iborFallbackConfig_);
@@ -396,7 +401,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Period p = itr->second->shiftExpiries[keyIdx];
             Handle<BlackVolTermStructure> vts = simMarket->fxVol(pair, marketConfiguration);
             Time t = vts->dayCounter().yearFraction(asof, asof + p);
-            Real atmVol = vts->blackVol(t, atmFwd);
+            Real atmVol = vts->blackVol(AAD_PASSIVE(t), atmFwd);
             shiftMult = atmVol;
         }
     } break;
@@ -410,7 +415,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Period p = itr->second->shiftExpiries[keyIdx];
             Handle<BlackVolTermStructure> vts = simMarket->equityVol(pair, marketConfiguration);
             Time t = vts->dayCounter().yearFraction(asof, asof + p);
-            Real atmVol = vts->blackVol(t, Null<Real>());
+            Real atmVol = vts->blackVol(AAD_PASSIVE(t), Null<Real>());
             shiftMult = atmVol;
         }
     } break;
@@ -429,7 +434,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Period p_ten = tenors[tenIdx];
             Real strike = Null<Real>(); // for cubes this will be ATM
             Handle<SwaptionVolatilityStructure> vts = simMarket->swaptionVol(keylabel, marketConfiguration);
-            Real vol = vts->volatility(p_exp, p_ten, strike);
+            Real vol = vts->volatility(p_exp, p_ten, AAD_PASSIVE(strike));
             shiftMult = vol;
         }
     } break;
@@ -451,7 +456,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Period p_ten = tenors[tenIdx];
             Real strike = Null<Real>(); // for cubes this will be ATM
             Handle<SwaptionVolatilityStructure> vts = simMarket->yieldVol(securityId, marketConfiguration);
-            Real vol = vts->volatility(p_exp, p_ten, strike);
+            Real vol = vts->volatility(p_exp, p_ten, AAD_PASSIVE(strike));
             shiftMult = vol;
         }
     } break;
@@ -470,7 +475,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Period p_exp = expiries[expIdx];
             Size strIdx = keyIdx % strikes.size();
             Real strike = strikes[strIdx];
-            Real vol = vts->volatility(p_exp, strike);
+            Real vol = vts->volatility(p_exp, AAD_PASSIVE(strike));
             shiftMult = vol;
         }
     } break;
@@ -567,7 +572,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Size strIdx = keyIdx % strikes.size();
             Real strike = strikes[strIdx];
             Handle<QuantExt::YoYOptionletVolatilitySurface> vts = simMarket->yoyCapFloorVol(name, marketConfiguration);
-            Real vol = vts->volatility(p_exp, strike, vts->observationLag());
+            Real vol = vts->volatility(p_exp, AAD_PASSIVE(strike), vts->observationLag());
             shiftMult = vol;
         }
     } break;
@@ -587,7 +592,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Real strike = strikes[strIdx];
             Handle<CPIVolatilitySurface> vts =
                 simMarket->cpiInflationCapFloorVolatilitySurface(name, marketConfiguration);
-            Real vol = vts->volatility(p_exp, strike, vts->observationLag());
+            Real vol = vts->volatility(p_exp, AAD_PASSIVE(strike), vts->observationLag());
             shiftMult = vol;
         }
     } break;
@@ -615,7 +620,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Real spotValue = simMarket->commodityPriceCurve(keylabel, marketConfiguration)->price(Real(0.0));
             Handle<BlackVolTermStructure> vts = simMarket->commodityVolatility(keylabel, marketConfiguration);
             Time t = vts->dayCounter().yearFraction(asof, asof + expiry);
-            Real vol = vts->blackVol(t, moneyness * spotValue);
+            Real vol = vts->blackVol(AAD_PASSIVE(t), moneyness * spotValue);
             shiftMult = vol;
         }
     } break;

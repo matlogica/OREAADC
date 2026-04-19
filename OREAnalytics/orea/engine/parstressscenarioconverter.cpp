@@ -374,9 +374,9 @@ ParStressScenarioConverter::convertScenario(const StressTestScenarioData::Stress
             DLOG("ParStressConverter:  ParInstrument "
                  << rfKey << ", fair rate = " << fairRate << ", target rate = " << target << ", baseScenarioValue  = "
                  << baseScenarioValue << ", baseScenarioAbsoluteValue = " << baseScenarioAbsoluteValue);
-            fairRates[rfKey] = fairRate;
-            targets[rfKey] = target;
-            baseScenarioValues[rfKey] = baseScenarioValue;
+            fairRates[rfKey] = AAD_PASSIVE(fairRate);
+            targets[rfKey] = AAD_PASSIVE(target);
+            baseScenarioValues[rfKey] = AAD_PASSIVE(baseScenarioValue);
         } else {
             DLOG("Skip parInsturment " << rfKey << " the shifts for this risk factor type are in zero domain.");
         }
@@ -405,7 +405,7 @@ ParStressScenarioConverter::convertScenario(const StressTestScenarioData::Stress
             targetValue = simMarket_->baseScenario()->get(rfKey);
         }
         zeroSimMarketScenario->add(rfKey, targetValue);
-        shifts[rfKey] = shiftsSizeForScenario(rfKey, targetValue, baseScenarioValues[rfKey]);
+        shifts[rfKey] = AAD_PASSIVE(shiftsSizeForScenario(rfKey, targetValue, baseScenarioValues[rfKey]));
         updateTargetStressTestScenarioData(zeroStressScenario, rfKey, shifts[rfKey]);
     }
     simMarket_->applyScenario(zeroSimMarketScenario);
@@ -530,11 +530,11 @@ void ParStressScenarioConverter::updateTargetStressTestScenarioData(
             newData.shiftType = ShiftType::Absolute;
             newData.shiftTenors = simMarketParams_->yieldCurveTenors(key.name);
             newData.shifts = std::vector<Real>(newData.shiftTenors.size(), 0.0);
-            newData.shifts[key.index] = zeroShift;
+            newData.shifts[key.index] = AAD_PASSIVE(zeroShift);
             stressScenario.discountCurveShifts.insert(
                 {key.name, ext::make_shared<StressTestScenarioData::CurveShiftData>(newData)});
         } else {
-            stressScenario.discountCurveShifts.at(key.name)->shifts[key.index] = zeroShift;
+            stressScenario.discountCurveShifts.at(key.name)->shifts[key.index] = AAD_PASSIVE(zeroShift);
         }
     } else if (key.keytype == RiskFactorKey::KeyType::IndexCurve) {
         if (stressScenario.indexCurveShifts.count(key.name) == 0) {
@@ -542,10 +542,10 @@ void ParStressScenarioConverter::updateTargetStressTestScenarioData(
             newData.shiftType = ShiftType::Absolute;
             newData.shiftTenors = simMarketParams_->yieldCurveTenors(key.name);
             newData.shifts = std::vector<Real>(newData.shiftTenors.size(), 0.0);
-            newData.shifts[key.index] = zeroShift;
+            newData.shifts[key.index] = AAD_PASSIVE(zeroShift);
             stressScenario.indexCurveShifts.insert({key.name, ext::make_shared<StressTestScenarioData::CurveShiftData>(newData)});
         } else {
-            stressScenario.indexCurveShifts.at(key.name)->shifts[key.index] = zeroShift;
+            stressScenario.indexCurveShifts.at(key.name)->shifts[key.index] = AAD_PASSIVE(zeroShift);
         }
     } else if (key.keytype == RiskFactorKey::KeyType::SurvivalProbability) {
         if (stressScenario.survivalProbabilityShifts.count(key.name) == 0) {
@@ -553,11 +553,11 @@ void ParStressScenarioConverter::updateTargetStressTestScenarioData(
             newData.shiftType = ShiftType::Absolute;
             newData.shiftTenors = simMarketParams_->defaultTenors(key.name);
             newData.shifts = std::vector<Real>(newData.shiftTenors.size(), 0.0);
-            newData.shifts[key.index] = zeroShift;
+            newData.shifts[key.index] = AAD_PASSIVE(zeroShift);
             stressScenario.survivalProbabilityShifts.insert(
                 {key.name, ext::make_shared<StressTestScenarioData::CurveShiftData>(newData)});
         } else {
-            stressScenario.survivalProbabilityShifts.at(key.name)->shifts[key.index] = zeroShift;
+            stressScenario.survivalProbabilityShifts.at(key.name)->shifts[key.index] = AAD_PASSIVE(zeroShift);
         }
     } else if (key.keytype == RiskFactorKey::KeyType::OptionletVolatility) {
         if (stressScenario.capVolShifts.count(key.name) == 0) {
@@ -569,13 +569,13 @@ void ParStressScenarioConverter::updateTargetStressTestScenarioData(
                 newData.shifts[newData.shiftExpiries[i]] = std::vector<Real>(newData.shiftStrikes.size(), 0.0);
             }
             const auto& [expiryId, strikeId] = getCapFloorTenorAndStrikeIds(key);
-            newData.shifts[newData.shiftExpiries[expiryId]][strikeId] = zeroShift;
+            newData.shifts[newData.shiftExpiries[expiryId]][strikeId] = AAD_PASSIVE(zeroShift);
             stressScenario.capVolShifts.insert(
                 {key.name, ext::make_shared<StressTestScenarioData::CapFloorVolShiftData>(newData)});
         } else {
             ext::shared_ptr<StressTestScenarioData::CapFloorVolShiftData>& newData = stressScenario.capVolShifts.at(key.name);
             const auto& [expiryId, strikeId] = getCapFloorTenorAndStrikeIds(key);
-            newData->shifts[newData->shiftExpiries[expiryId]][strikeId] = zeroShift;
+            newData->shifts[newData->shiftExpiries[expiryId]][strikeId] = AAD_PASSIVE(zeroShift);
         }
     }
 }

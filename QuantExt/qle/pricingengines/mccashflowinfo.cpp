@@ -1201,8 +1201,8 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
                     std::max(0.0, eq->fixingStartDate() == Date() ? Real(0.0) : time(model, eq->fixingStartDate()));
                 Real fixingEndTime = time(model, eq->fixingEndDate());
                 // a) non-simulated dividend yield curve
-                RandomVariable divComp(n, eq->equityCurve()->equityDividendCurve()->discount(fixingEndTime) /
-                                              eq->equityCurve()->equityDividendCurve()->discount(fixingStartTime));
+                RandomVariable divComp(n, eq->equityCurve()->equityDividendCurve()->discount(AAD_PASSIVE(fixingEndTime)) /
+                                              eq->equityCurve()->equityDividendCurve()->discount(AAD_PASSIVE(fixingStartTime)));
                 // b) simulated dividend yield curve
                 // RandomVariable divComp = lgmVectorised[eqCcyIndex].discountBond(fixingStartTime, fixingEndTime,
                 // irState,

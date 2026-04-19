@@ -101,10 +101,10 @@ void runMcSimulation(const QuantLib::ext::shared_ptr<DefaultableEquityJumpDiffus
             // simulate payoffs
             if (i == payoffIndices[payoffIndex]) {
                 if (!jump) {
-                    resultDefaultableBonds[payoffIndex] += B / static_cast<Real>(nPaths);
+                    resultDefaultableBonds[payoffIndex] += AAD_PASSIVE(B / static_cast<Real>(nPaths));
                 }
                 resultEquityOptions[payoffIndex] +=
-                    std::max(S - equityCallStrikes[payoffIndex], 0.0) * B / static_cast<Real>(nPaths);
+                    AAD_PASSIVE(std::max(S - equityCallStrikes[payoffIndex], 0.0) * B / static_cast<Real>(nPaths));
                 ++payoffIndex;
             }
         }

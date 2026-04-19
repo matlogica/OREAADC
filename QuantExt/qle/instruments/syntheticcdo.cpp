@@ -63,7 +63,7 @@ SyntheticCDO::SyntheticCDO(const QuantLib::ext::shared_ptr<QuantExt::Basket>& ba
     //   names might have defaulted in between
     normalizedLeg_ = FixedRateLeg(schedule)
                          .withNotionals(basket_->trancheNotional() * leverageFactor_)
-                         .withCouponRates(runningRate, dayCounter)
+                         .withCouponRates(AAD_PASSIVE(runningRate), dayCounter)
                          .withPaymentAdjustment(paymentConvention)
                          .withLastPeriodDayCounter(lastPeriodDayCounter);
 
@@ -195,8 +195,8 @@ void SyntheticCDO::setupArguments(PricingEngine::arguments* args) const {
     arguments->side = side_;
     arguments->normalizedLeg = normalizedLeg_;
 
-    arguments->upfrontRate = upfrontRate_;
-    arguments->runningRate = runningRate_;
+    arguments->upfrontRate = AAD_PASSIVE(upfrontRate_);
+    arguments->runningRate = AAD_PASSIVE(runningRate_);
     arguments->dayCounter = dayCounter_;
     arguments->paymentConvention = paymentConvention_;
     arguments->leverageFactor = leverageFactor_;

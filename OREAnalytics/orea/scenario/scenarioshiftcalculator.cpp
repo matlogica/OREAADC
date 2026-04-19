@@ -51,8 +51,8 @@ Real ScenarioShiftCalculator::shift(const RiskFactorKey& key, const Scenario& s_
     
     // we only need to transform zero rates
     if (!isPar) {
-        v_1 = transform(key, v_1, s_1.asof());
-        v_2 = transform(key, v_2, s_2.asof());
+        v_1 = transform(key, AAD_PASSIVE(v_1), s_1.asof());
+        v_2 = transform(key, AAD_PASSIVE(v_2), s_2.asof());
     }
 
     // If for any reason v_1 or v_2 are not finite or nan, log an alert and return 0

@@ -315,7 +315,7 @@ QuantLib::Real OptionInterpolator2d<IS, IE>::getValue(QuantLib::Time t, QuantLib
         }
         vector<Real> tmpVars(times_.size());
         for (Size i = 0; i < times_.size(); ++i) {
-            tmpVars[i] = getValueForStrike(strike, strikes_[i], values_[i], interpolations_[i]);
+            tmpVars[i] = AAD_PASSIVE(getValueForStrike(strike, strikes_[i], values_[i], interpolations_[i]));
         }
         Interpolation interp = interpolatorExpiry_.interpolate(times_.begin(), times_.end(), tmpVars.begin());
         // Extrapolation of expiries in case t > time_.back() above.
@@ -334,10 +334,10 @@ QuantLib::Real OptionInterpolator2d<IS, IE>::getValue(QuantLib::Date d, QuantLib
     // if the date matches one of the expiries get the value on that day, otherwise use time interpolation
     if (it != expiries_.end()) {
         QuantLib::Size dis = distance(expiries_.begin(), it);
-        valueReturn = getValueForStrike(strike, strikes_[dis], values_[dis], interpolations_[dis]);
+        valueReturn = AAD_PASSIVE(getValueForStrike(strike, strikes_[dis], values_[dis], interpolations_[dis]));
     } else {
         QuantLib::Time t = dayCounter_.yearFraction(referenceDate_, d);
-        valueReturn = getValue(t, strike);
+        valueReturn = AAD_PASSIVE(getValue(t, strike));
     }
     return valueReturn;
 }

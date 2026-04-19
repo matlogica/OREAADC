@@ -330,7 +330,7 @@ BOOST_AUTO_TEST_CASE(testCPIBlackCapFloorEngineSeasonedCapFloors) {
                             1.0;
 
     Real volTimeFrom = cd.dayCounter.yearFraction(lastKnownFixing, seasonedFixingDate);
-    Real vol = volSurface->volatility(seasonedFixingDate, adjustedStrike, 0 * Days, false);
+    Real vol = volSurface->volatility(seasonedFixingDate, AAD_PASSIVE(adjustedStrike), 0 * Days, false);
     Real discountFactor = cd.discountTS->discount(seasonedMaturity);
     QuantLib::BlackCalculator callPricer(Option::Call, K, atm, sqrt(volTimeFrom) * vol, discountFactor);
 

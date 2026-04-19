@@ -609,7 +609,7 @@ public:
                 if (!flt[k])
                     continue;
                 for (Size c = 0; c < x.size(); ++c) {
-                    val[c] = (*x[c])[k];
+                    val[c] = AAD_PASSIVE((*x[c])[k]);
                 }
                 std::sort(val.begin(), val.end());
                 for (Size c = 0; c < x.size(); ++c) {
@@ -622,7 +622,7 @@ public:
                 if (!flt[k])
                     continue;
                 for (Size c = 0; c < x.size(); ++c) {
-                    val[c].first = (*x[c])[k];
+                    val[c].first = AAD_PASSIVE((*x[c])[k]);
                     val[c].second = c + 1; // permutation should start at 1
                 }
                 std::sort(val.begin(), val.end(), [](const std::pair<Real, Size>& x, const std::pair<Real, Size>& y) {
@@ -712,7 +712,7 @@ public:
                 QL_REQUIRE(permutedIndex >= 1 && permutedIndex <= N, "permuted index p[" << c << "] = " << permutedIndex
                                                                                          << " out of bounds 1..." << N
                                                                                          << " at component " << k);
-                val[c] = (*x[permutedIndex - 1])[k];
+                val[c] = AAD_PASSIVE((*x[permutedIndex - 1])[k]);
             }
             for (Size c = 0; c < N; ++c) {
                 y[c]->set(k, val[c]);

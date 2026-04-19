@@ -92,9 +92,9 @@ DynamicInitialMarginCalculator::DynamicInitialMarginCalculator(
                 Real closeOutNpv = cubeInterpretation_->getCloseOutNpv(cube_, i, j, k, scenarioData_);
                 Real mporFlow =
                     cubeInterpretation_->storeFlows() ? cubeInterpretation_->getMporFlows(cube_, i, j, k) : Real(0.0);
-                nettingSetNPV_[nettingSetId][j][k] += defaultNpv;
-                nettingSetCloseOutNPV_[nettingSetId][j][k] += closeOutNpv;
-                nettingSetFLOW_[nettingSetId][j][k] += mporFlow;
+                nettingSetNPV_[nettingSetId][j][k] += AAD_PASSIVE(defaultNpv);
+                nettingSetCloseOutNPV_[nettingSetId][j][k] += AAD_PASSIVE(closeOutNpv);
+                nettingSetFLOW_[nettingSetId][j][k] += AAD_PASSIVE(mporFlow);
             }
         }
     }

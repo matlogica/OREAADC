@@ -570,7 +570,7 @@ void CreditDefaultSwapData::fromXML(XMLNode* node) {
     upfrontFee_ = Null<Real>();
     string strUpfrontFee = XMLUtils::getChildValue(node, "UpfrontFee", false);
     if (!strUpfrontFee.empty()) {
-        upfrontFee_ = parseReal(strUpfrontFee);
+        upfrontFee_ = AAD_PASSIVE(parseReal(strUpfrontFee));
     }
 
     if (upfrontDate_ == Date()) {
@@ -583,7 +583,7 @@ void CreditDefaultSwapData::fromXML(XMLNode* node) {
     recoveryRate_ = Null<Real>();
     string strRecoveryRate = XMLUtils::getChildValue(node, "FixedRecoveryRate", false);
     if (!strRecoveryRate.empty()) {
-        recoveryRate_ = parseReal(strRecoveryRate);
+        recoveryRate_ = AAD_PASSIVE(parseReal(strRecoveryRate));
     }
 
     tradeDate_ = Date();

@@ -77,7 +77,7 @@ public:
     //! Set a value in the cube
     void setT0(Real value, Size i, Size) override {
         this->check(i, 0, 0);
-        this->t0Data_[i] = static_cast<QuantLib::Real>(value);
+        this->t0Data_[i] = AAD_PASSIVE(static_cast<QuantLib::Real>(value));
     }
 
     //! Get a value from the cube
@@ -97,7 +97,7 @@ public:
         this->check(i, j, k);
         QuantLib::Real castValue = static_cast<QuantLib::Real>(value);
         if (boost::math::epsilon_difference<double>(AAD_PASSIVE(castValue), AAD_PASSIVE(t0Data_[i])) > 42.0) {
-            this->tradeNPVs_[i][k] = castValue;
+            this->tradeNPVs_[i][k] = AAD_PASSIVE(castValue);
             relevantScenarios_.insert(k);
         }
     }

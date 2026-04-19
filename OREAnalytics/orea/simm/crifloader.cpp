@@ -486,8 +486,8 @@ bool StringStreamCrifLoader::process(const vector<string>& entries, Size maxInde
                 cr.amountCurrency = amountCcyUpper;
         }
 
-        cr.amount = loadOptionalReal(9);
-        cr.amountUsd = loadOptionalReal(10);
+        cr.amount = AAD_PASSIVE(loadOptionalReal(9));
+        cr.amountUsd = AAD_PASSIVE(loadOptionalReal(10));
         cr.postRegulations = parseRegulationString(loadOptionalString(17));
         cr.collectRegulations = parseRegulationString(loadOptionalString(18));
         cr.endDate = loadOptionalString(19);

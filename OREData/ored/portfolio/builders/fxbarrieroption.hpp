@@ -114,7 +114,7 @@ protected:
             Array timePointsArray(tGrid, expiry, -expiry / tGrid);
             timePoints[0] = 0.0;
             for (Size i = 0; i < tGrid; i++)
-                timePoints[timePoints.size() - i - 1] = timePointsArray[i];
+                timePoints[timePoints.size() - i - 1] = AAD_PASSIVE(timePointsArray[i]);
             timePoints.insert(std::upper_bound(timePoints.begin(), timePoints.end(), 0.99 / 365), 0.99 / 365);
             gbsp = getBlackScholesProcess(forCcy, domCcy, timePoints);
         } else {

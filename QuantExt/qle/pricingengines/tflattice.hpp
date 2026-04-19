@@ -109,7 +109,7 @@ template <class T> void TsiveriotisFernandesLattice<T>::partialRollback(Discreti
         stepback(i, convertible.values(), convertible.conversionProbability(), convertible.spreadAdjustedRate(),
                  newValues, newConversionProbability, newSpreadAdjustedRate);
 
-        convertible.time() = this->t_[i];
+        convertible.time() = AAD_PASSIVE(this->t_[i]);
         convertible.values() = newValues;
         convertible.spreadAdjustedRate() = newSpreadAdjustedRate;
         convertible.conversionProbability() = newConversionProbability;

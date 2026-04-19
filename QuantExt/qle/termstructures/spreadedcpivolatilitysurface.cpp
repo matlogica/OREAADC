@@ -55,7 +55,7 @@ Volatility SpreadedCPIVolatilitySurface::volatilityImpl(Time length, Rate strike
 
 void SpreadedCPIVolatilitySurface::performCalculations() const {
     for (Size i = 0; i < optionDates_.size(); ++i) {
-        optionTimes_[i] = fixingTime(optionDates_[i]);
+        optionTimes_[i] = AAD_PASSIVE(fixingTime(optionDates_[i]));
     }
     for (Size k = 0; k < strikes_.size(); ++k) {
         for (Size i = 0; i < optionDates_.size(); ++i) {

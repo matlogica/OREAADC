@@ -71,7 +71,7 @@ Date Trade::addPremiums(std::vector<QuantLib::ext::shared_ptr<Instrument>>& addI
         QL_REQUIRE(d.amount != Null<Real>(), "Trade contains invalid premium data.");
 
         Currency premiumCurrency = parseCurrencyWithMinors(d.ccy);
-        Real premiumAmount = convertMinorToMajorCurrency(d.ccy, d.amount);
+        Real premiumAmount = convertMinorToMajorCurrency(d.ccy, AAD_PASSIVE(d.amount));
         Currency payCurrency = d.payCurrency.empty() ? premiumCurrency : parseCurrencyWithMinors(d.payCurrency);
         QuantLib::ext::shared_ptr<QuantExt::FxIndex> fxIndex;
         std::optional<QuantLib::Date> fixingDate;

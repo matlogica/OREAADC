@@ -87,17 +87,17 @@ void CommodityIndexedCashFlow::performCalculations() const {
         for (const auto& pd : spotAveragingPricingDates_) {
             Real fxRate = (fxIndex_) ? this->fxIndex()->fixing(pricingDate_) : Real(1.0);
             if (pd <= today) {
-                price_ += fxRate * spotIndex_->fixing(pd);
+                price_ += AAD_PASSIVE(fxRate * spotIndex_->fixing(pd));
             } else {
-                price_ += fxRate * index_->fixing(pricingDate_);
+                price_ += AAD_PASSIVE(fxRate * index_->fixing(pricingDate_));
             }
         }  
-        price_ /= static_cast<Real>(spotAveragingPricingDates_.size());
+        price_ /= AAD_PASSIVE(static_cast<Real>(spotAveragingPricingDates_.size()));
     } else {
         Real fxRate = (fxIndex_) ? this->fxIndex()->fixing(pricingDate_) : Real(1.0);
-        price_ = fxRate * index_->fixing(pricingDate_);
+        price_ = AAD_PASSIVE(fxRate * index_->fixing(pricingDate_));
     }
-    amount_ = periodQuantity_ * gearing_ * (price_ + spread_);
+    amount_ = AAD_PASSIVE(periodQuantity_ * gearing_ * (price_ + spread_));
 }
 
 Real CommodityIndexedCashFlow::amount() const {
@@ -122,7 +122,7 @@ void CommodityIndexedCashFlow::accept(AcyclicVisitor& v) {
         CommodityCashFlow::accept(v);
 }
 
-void CommodityIndexedCashFlow::setPeriodQuantity(Real periodQuantity) { periodQuantity_ = periodQuantity; }
+void CommodityIndexedCashFlow::setPeriodQuantity(Real periodQuantity) { periodQuantity_ = AAD_PASSIVE(periodQuantity); }
 
 void CommodityIndexedCashFlow::init(const ext::shared_ptr<FutureExpiryCalculator>& calc, const Date& contractDate,
                                     const PaymentTiming paymentTiming, const Date& startDate, const Date& endDate,

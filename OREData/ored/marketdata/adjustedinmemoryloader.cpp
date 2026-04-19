@@ -33,7 +33,7 @@ void AdjustedInMemoryLoader::add(Date date, const string& name, Real value) {
         InMemoryLoader::add(datum);
     } catch (const std::exception& e) {
         DLOG("AdjustedInMemoryLoader failure on " << name << ": " << e.what());
-        InMemoryLoader::add(date, name, value);
+        InMemoryLoader::add(date, name, AAD_PASSIVE(value));
     }
 }
 
@@ -44,7 +44,7 @@ void AdjustedInMemoryLoader::addFixing(Date date, const string& name, Real value
         factor = factors_.getFactor(ind->name(), date);
     } catch (...) {
     }
-    InMemoryLoader::addFixing(date, name, value * factor);
+    InMemoryLoader::addFixing(date, name, AAD_PASSIVE(value * factor));
 }
 
 } // namespace data

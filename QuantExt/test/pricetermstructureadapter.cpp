@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE(testImpliedZeroRates) {
     vector<Time> times(td.priceTenors.size());
     vector<Handle<Quote> > prices(td.priceTenors.size());
     for (Size i = 0; i < td.priceTenors.size(); i++) {
-        times[i] = td.dayCounter.yearFraction(asof, asof + td.priceTenors[i]);
+        times[i] = AAD_PASSIVE(td.dayCounter.yearFraction(asof, asof + td.priceTenors[i]));
         prices[i] = Handle<Quote>(td.priceQuotes[i]);
     }
     QuantLib::ext::shared_ptr<PriceTermStructure> priceCurve =
@@ -217,9 +217,9 @@ BOOST_AUTO_TEST_CASE(testExtrapolation) {
     vector<Date> zeroDates(2);
     vector<Real> zeroRates(2);
     zeroDates[0] = asof;
-    zeroRates[0] = td.flatZero->value();
+    zeroRates[0] = AAD_PASSIVE(td.flatZero->value());
     zeroDates[1] = asof + 3 * Years;
-    zeroRates[1] = td.flatZero->value();
+    zeroRates[1] = AAD_PASSIVE(td.flatZero->value());
     QuantLib::ext::shared_ptr<YieldTermStructure> zeroCurve =
         QuantLib::ext::make_shared<ZeroCurve>(zeroDates, zeroRates, td.dayCounter);
 
@@ -227,7 +227,7 @@ BOOST_AUTO_TEST_CASE(testExtrapolation) {
     vector<Time> times(td.priceTenors.size());
     vector<Handle<Quote> > prices(td.priceTenors.size());
     for (Size i = 0; i < td.priceTenors.size(); i++) {
-        times[i] = td.dayCounter.yearFraction(asof, asof + td.priceTenors[i]);
+        times[i] = AAD_PASSIVE(td.dayCounter.yearFraction(asof, asof + td.priceTenors[i]));
         prices[i] = Handle<Quote>(td.priceQuotes[i]);
     }
     QuantLib::ext::shared_ptr<PriceTermStructure> priceCurve =

@@ -80,8 +80,8 @@ void HwHistoricalCalibrationModel::computeFxLogReturn() {
         }
         Real variance = 252.0 * logReturnSum / ewmaSum;
         fxLogReturn_[outer.first] = logReturn;
-        fxVariance_[outer.first] = variance;
-        fxSigma_[outer.first] = sqrt(variance);
+        fxVariance_[outer.first] = AAD_PASSIVE(variance);
+        fxSigma_[outer.first] = AAD_PASSIVE(sqrt(variance));
     }
 }
 

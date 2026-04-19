@@ -62,7 +62,7 @@ void BaCvaCalculator::calculate() {
 
         Real riskWeight = cp->baCvaRiskWeight();
         QL_REQUIRE(riskWeight != QuantLib::Null<Real>(), "missing risk weight for BA-CVA calculation");
-        riskWeights_[it->first] = riskWeight;
+        riskWeights_[it->first] = AAD_PASSIVE(riskWeight);
 
         // loop over each netting set for the counterparty
         for (auto n : it->second) {
@@ -74,13 +74,13 @@ void BaCvaCalculator::calculate() {
 
             // Calculte discount factor - assume non IMM bank
             Real discountFactor = (1.0 - std::exp(-0.05 * effMaturity)) / (0.05 * effMaturity);
-            discountFactor_[n] = discountFactor;
+            discountFactor_[n] = AAD_PASSIVE(discountFactor);
 
             // add to sCVA number;
             sCva += ead * effMaturity * discountFactor;
         }
         sCva = sCva * riskWeight / alpha_;
-        counterpartySCVA_[it->first] = sCva;
+        counterpartySCVA_[it->first] = AAD_PASSIVE(sCva);
     }
 
     Real sCvaSum = 0.0;
@@ -89,7 +89,7 @@ void BaCvaCalculator::calculate() {
         sCvaSum += cp.second;
         sCvaSumSquare += cp.second * cp.second;
     }
-    cvaResult_ = discount_ * std::sqrt(rho_ * rho_ * sCvaSum * sCvaSum + (1.0 - rho_ * rho_) * sCvaSumSquare);
+    cvaResult_ = AAD_PASSIVE(discount_ * std::sqrt(rho_ * rho_ * sCvaSum * sCvaSum + (1.0 - rho_ * rho_) * sCvaSumSquare));
     timer_.stop("calculate()");
 }
 
@@ -202,16 +202,16 @@ void BaCvaCalculator::calculateEffectiveMaturity() {
                                     noCashflows = false;
                                     auto itr = matNumerator.find(nettingSet);
                                     if (itr == matNumerator.end()) {
-                                        matNumerator[nettingSet] = fxRate * recAmount * time;
+                                        matNumerator[nettingSet] = AAD_PASSIVE(fxRate * recAmount * time);
                                     } else {
-                                        matNumerator[nettingSet] += fxRate * recAmount * time;
+                                        matNumerator[nettingSet] += AAD_PASSIVE(fxRate * recAmount * time);
                                     }
 
                                     auto itd = matDenominator.find(nettingSet);
                                     if (itd == matDenominator.end()) {
-                                        matDenominator[nettingSet] = fxRate * recAmount;
+                                        matDenominator[nettingSet] = AAD_PASSIVE(fxRate * recAmount);
                                     } else {
-                                        matDenominator[nettingSet] += fxRate * recAmount;
+                                        matDenominator[nettingSet] += AAD_PASSIVE(fxRate * recAmount);
                                     }
                                 }
                             }
@@ -251,16 +251,16 @@ void BaCvaCalculator::calculateEffectiveMaturity() {
 
                 auto itr = matNumerator.find(nettingSet);
                 if (itr == matNumerator.end()) {
-                    matNumerator[nettingSet] = fxRate * std::abs(notional) * time;
+                    matNumerator[nettingSet] = AAD_PASSIVE(fxRate * std::abs(notional) * time);
                 } else {
-                    matNumerator[nettingSet] += fxRate * std::abs(notional) * time;
+                    matNumerator[nettingSet] += AAD_PASSIVE(fxRate * std::abs(notional) * time);
                 }
 
                 auto itd = matDenominator.find(nettingSet);
                 if (itd == matDenominator.end()) {
-                    matDenominator[nettingSet] = fxRate * std::abs(notional);
+                    matDenominator[nettingSet] = AAD_PASSIVE(fxRate * std::abs(notional));
                 } else {
-                    matDenominator[nettingSet] += fxRate * std::abs(notional);
+                    matDenominator[nettingSet] += AAD_PASSIVE(fxRate * std::abs(notional));
                 }
             } catch (std::exception& e) {
                 ALOG("Exception calculating effective maturity for trade " << tid << " : " << e.what());

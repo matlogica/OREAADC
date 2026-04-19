@@ -31,54 +31,54 @@ void populateResults(QuantLib::ext::shared_ptr<MarketRiskGroup> mrg, PnlExplainR
     
      if (mrg->riskClass() == MarketRiskConfiguration::RiskClass::All) {
         if (mrg->riskType() == MarketRiskConfiguration::RiskType::DeltaGamma) {
-            result.delta = deltaPnl;
-            result.gamma = gammaPnl;
+            result.delta = AAD_PASSIVE(deltaPnl);
+            result.gamma = AAD_PASSIVE(gammaPnl);
         } else if (mrg->riskType() == MarketRiskConfiguration::RiskType::Vega)
-            result.vega = pnl;
+            result.vega = AAD_PASSIVE(pnl);
         else if (mrg->riskType() == MarketRiskConfiguration::RiskType::All)
-            result.pnl = pnl;
+            result.pnl = AAD_PASSIVE(pnl);
     }
     if (mrg->riskClass() == MarketRiskConfiguration::RiskClass::InterestRate) {
         if (mrg->riskType() == MarketRiskConfiguration::RiskType::DeltaGamma) {
-            result.irDelta = deltaPnl;
-            result.irGamma = gammaPnl;
+            result.irDelta = AAD_PASSIVE(deltaPnl);
+            result.irGamma = AAD_PASSIVE(gammaPnl);
         } else if (mrg->riskType() == MarketRiskConfiguration::RiskType::Vega)
-            result.irVega = pnl;
+            result.irVega = AAD_PASSIVE(pnl);
     }
     if (mrg->riskClass() == MarketRiskConfiguration::RiskClass::Equity) {
         if (mrg->riskType() == MarketRiskConfiguration::RiskType::DeltaGamma) {
-            result.eqDelta = deltaPnl;
-            result.eqGamma = gammaPnl;
+            result.eqDelta = AAD_PASSIVE(deltaPnl);
+            result.eqGamma = AAD_PASSIVE(gammaPnl);
         } else if (mrg->riskType() == MarketRiskConfiguration::RiskType::Vega)
-            result.eqVega = pnl;
+            result.eqVega = AAD_PASSIVE(pnl);
     }
     if (mrg->riskClass() == MarketRiskConfiguration::RiskClass::FX) {
         if (mrg->riskType() == MarketRiskConfiguration::RiskType::DeltaGamma) {
-            result.fxDelta = deltaPnl;
-            result.fxGamma = gammaPnl;
+            result.fxDelta = AAD_PASSIVE(deltaPnl);
+            result.fxGamma = AAD_PASSIVE(gammaPnl);
         } else if (mrg->riskType() == MarketRiskConfiguration::RiskType::Vega)
-            result.fxVega = pnl;
+            result.fxVega = AAD_PASSIVE(pnl);
     }
     if (mrg->riskClass() == MarketRiskConfiguration::RiskClass::Inflation) {
         if (mrg->riskType() == MarketRiskConfiguration::RiskType::DeltaGamma) {
-            result.infDelta = deltaPnl;
-            result.infGamma = gammaPnl;
+            result.infDelta = AAD_PASSIVE(deltaPnl);
+            result.infGamma = AAD_PASSIVE(gammaPnl);
         } else if (mrg->riskType() == MarketRiskConfiguration::RiskType::Vega)
-            result.infVega = pnl;
+            result.infVega = AAD_PASSIVE(pnl);
     }
     if (mrg->riskClass() == MarketRiskConfiguration::RiskClass::Credit) {
         if (mrg->riskType() == MarketRiskConfiguration::RiskType::DeltaGamma) {
-            result.creditDelta = deltaPnl;
-            result.creditGamma = gammaPnl;
+            result.creditDelta = AAD_PASSIVE(deltaPnl);
+            result.creditGamma = AAD_PASSIVE(gammaPnl);
         } else if (mrg->riskType() == MarketRiskConfiguration::RiskType::Vega)
-            result.creditVega = pnl;
+            result.creditVega = AAD_PASSIVE(pnl);
     }
     if (mrg->riskClass() == MarketRiskConfiguration::RiskClass::Commodity) {
         if (mrg->riskType() == MarketRiskConfiguration::RiskType::DeltaGamma) {
-            result.comDelta = deltaPnl;
-            result.comGamma = gammaPnl;
+            result.comDelta = AAD_PASSIVE(deltaPnl);
+            result.comGamma = AAD_PASSIVE(gammaPnl);
         } else if (mrg->riskType() == MarketRiskConfiguration::RiskType::Vega)
-            result.comVega = pnl;
+            result.comVega = AAD_PASSIVE(pnl);
     }
 }
 
@@ -162,7 +162,7 @@ void PnlExplainReport::writeReports(const QuantLib::ext::shared_ptr<MarketRiskRe
     auto mrg = ext::dynamic_pointer_cast<MarketRiskGroup>(riskGroup);
     QL_REQUIRE(mrg, "Require a group of type MarketRiskGroup");
 
-    populateResults(mrg, results_[pId], deltaPnl, gammaPnl, pnl);
+    populateResults(mrg, results_[pId], AAD_PASSIVE(deltaPnl), AAD_PASSIVE(gammaPnl), AAD_PASSIVE(pnl));
 
     if (runTradeDetail(reports)) {
         QL_REQUIRE(tradeSensiPnls.size() == 1,
@@ -183,7 +183,7 @@ void PnlExplainReport::writeReports(const QuantLib::ext::shared_ptr<MarketRiskRe
             if (itt == results_.end())
                 results_[tId] = PnlExplainResults();
             
-            populateResults(mrg, results_[tId], tdeltaPnl, tgammaPnl, tpnl);
+            populateResults(mrg, results_[tId], AAD_PASSIVE(tdeltaPnl), AAD_PASSIVE(tgammaPnl), AAD_PASSIVE(tpnl));
         }
     }
 
@@ -208,7 +208,7 @@ void PnlExplainReport::writeReports(const QuantLib::ext::shared_ptr<MarketRiskRe
                 if (itt == results_.end())
                     results_[tID_rfID] = PnlExplainResults();
 
-                populateResults(mrg, results_[tID_rfID], rfTdeltaPnl, rfTgammaPnl, rfTpnl, x.first);
+                populateResults(mrg, results_[tID_rfID], AAD_PASSIVE(rfTdeltaPnl), AAD_PASSIVE(rfTgammaPnl), AAD_PASSIVE(rfTpnl), x.first);
             }
         }
     }

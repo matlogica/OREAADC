@@ -147,7 +147,7 @@ void EquityDoubleTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactor
         start, eqIndex, cal, payoffAmount_, payoffAmount_, additionalInstruments, additionalMultipliers,
         barrier_.overrideTriggered(), nullptr, nullptr, strictBarrier);
     npvCurrency_ = payoffCurrency_;
-    notional_ = payoffAmount_;
+    notional_ = AAD_PASSIVE(payoffAmount_);
     notionalCurrency_ = payoffCurrency_;
     maturity_ = std::max(lastPremiumDate, expiryDate);
     maturityType_ = maturity_ == expiryDate ? "Expiry Date" : "Last Premium Date";

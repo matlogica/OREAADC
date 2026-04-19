@@ -169,8 +169,8 @@ void SaccrCalculator::processCrifRecord(const CrifRecord& record) {
         else
             QL_FAIL("Could not get valid PV amount from CRIF record");
         totalNPV_ += npv;
-        NPV_[record.nettingSetDetails] += npv;
-        tradeNPV_[record.tradeId] += npv;
+        NPV_[record.nettingSetDetails] += AAD_PASSIVE(npv);
+        tradeNPV_[record.tradeId] += AAD_PASSIVE(npv);
 
     } else if (record.riskType == RiskType::COLL) {
         if (record.hedgingSet == "SettlementType") {
@@ -232,12 +232,12 @@ void SaccrCalculator::processCrifRecord(const CrifRecord& record) {
         AssetClassKey assetClassKey(record.nettingSetDetails, assetClass);
         if (addOnAssetClass_.find(assetClassKey) == addOnAssetClass_.end())
             addOnAssetClass_[assetClassKey] = 0.0;
-        effectiveNotional_[hedgingSetKey] += effectiveNotionalBase;
+        effectiveNotional_[hedgingSetKey] += AAD_PASSIVE(effectiveNotionalBase);
 
         HedgingSubsetKey hedgingSubsetKey(record.nettingSetDetails, assetClass, record.hedgingSet, hedgingSubset);
         if (subsetEffectiveNotional_.find(hedgingSubsetKey) == subsetEffectiveNotional_.end())
             subsetEffectiveNotional_[hedgingSubsetKey] = 0.0;
-        subsetEffectiveNotional_[hedgingSubsetKey] += effectiveNotionalBase;
+        subsetEffectiveNotional_[hedgingSubsetKey] += AAD_PASSIVE(effectiveNotionalBase);
     } else {
         QL_FAIL("SaccrCalculator::processCrifRecord() : Unexpected risk type " << record.riskType);
     }
@@ -263,7 +263,7 @@ void SaccrCalculator::aggregate() {
         Real independentAmountHeld = amountsBase_[nsd].iah;
         Real nica = independentAmountHeld + initialMargin;
         Real C = variationMargin + nica;
-        RC_[nsd] = std::max(NPV_[nsd] - C, std::max(th + mta - nica, 0.0));
+        RC_[nsd] = AAD_PASSIVE(std::max(NPV_[nsd] - C, std::max(th + mta - nica, 0.0)));
     }
 
     // Hedging set AddOn calculation
@@ -277,12 +277,12 @@ void SaccrCalculator::aggregate() {
             // effectiveNotional_[it->first] =
             //     sqrt(D1 * D1 + D2 * D2 + D3 * D3 + 1.4 * (D1 * D2 + D2 * D3) + 0.6 * D1 * D3);
             Real supervisoryFactor = 0.005; // 0.5%
-            addOnHedgingSet_[it->first] = supervisoryFactor * effectiveNotional_[it->first];
+            addOnHedgingSet_[it->first] = AAD_PASSIVE(supervisoryFactor * effectiveNotional_[it->first]);
             DLOG("AddOn for [" << nettingSetDetails << "]/" << assetClass << "/" << hedgingSet << ": "
                                << addOnHedgingSet_[it->first]);
         } else if (assetClass == AssetClass::FX) {
             Real supervisoryFactor = 0.04; // 4%
-            addOnHedgingSet_[it->first] = supervisoryFactor * fabs(effectiveNotional_[it->first]);
+            addOnHedgingSet_[it->first] = AAD_PASSIVE(supervisoryFactor * fabs(effectiveNotional_[it->first]));
             DLOG("AddOn for [" << nettingSetDetails << "]/" << assetClass << "/" << hedgingSet << ": "
                                << addOnHedgingSet_[it->first]);
 
@@ -333,7 +333,7 @@ void SaccrCalculator::aggregate() {
                 addonType += corr * tmp;
                 addonTypeSquared += (1.0 - corr * corr) * tmp * tmp;
             }
-            addOnHedgingSet_[it->first] = std::sqrt(addonType * addonType + addonTypeSquared);
+            addOnHedgingSet_[it->first] = AAD_PASSIVE(std::sqrt(addonType * addonType + addonTypeSquared));
         } else if (assetClass == AssetClass::Credit) {
             // TODO
         } else
@@ -358,7 +358,7 @@ void SaccrCalculator::aggregate() {
             AssetClassKey key(nettingSetDetails, assetClass);
             if (it->first != key)
                 continue;
-            it->second += ith->second;
+            it->second += AAD_PASSIVE(ith->second);
         }
     }
 
@@ -374,7 +374,7 @@ void SaccrCalculator::aggregate() {
             NettingSetDetails aNettingSetDetails = ita->first.first;
             if (nettingSetDetails != aNettingSetDetails)
                 continue;
-            it->second += ita->second;
+            it->second += AAD_PASSIVE(ita->second);
         }
 
         QuantLib::ext::shared_ptr<NettingSetDefinition> ndef = nettingSetManager_->get(nettingSetDetails);
@@ -388,11 +388,11 @@ void SaccrCalculator::aggregate() {
 
         const Real V = NPV_[nettingSetDetails];
         const Real A = addOn_[nettingSetDetails];
-        multiplier_[nettingSetDetails] = std::min(1.0, 0.05 + 0.95 * std::exp((V - C) / (2.0 * 0.95 * A)));
-        PFE_[nettingSetDetails] = multiplier_[nettingSetDetails] * addOn_[nettingSetDetails];
+        multiplier_[nettingSetDetails] = AAD_PASSIVE(std::min(1.0, 0.05 + 0.95 * std::exp((V - C) / (2.0 * 0.95 * A))));
+        PFE_[nettingSetDetails] = AAD_PASSIVE(multiplier_[nettingSetDetails] * addOn_[nettingSetDetails]);
         constexpr double alpha = 1.4;
         Real ead = alpha * (RC_[nettingSetDetails] + PFE_[nettingSetDetails]);
-        EAD_[nettingSetDetails] = ead;
+        EAD_[nettingSetDetails] = AAD_PASSIVE(ead);
 
         // Get the counterparty
         string cpStr = *nettingSetToCpty_[nettingSetDetails].begin();
@@ -400,10 +400,10 @@ void SaccrCalculator::aggregate() {
         QuantLib::ext::shared_ptr<CounterpartyInformation> cp = counterpartyManager_->get(cpStr);
 
         Real rw = cp->saCcrRiskWeight();
-        RW_[nettingSetDetails] = rw;
+        RW_[nettingSetDetails] = AAD_PASSIVE(rw);
 
         Real cc = ead * rw;
-        CC_[nettingSetDetails] = cc;
+        CC_[nettingSetDetails] = AAD_PASSIVE(cc);
         totalCC_ += cc;
     }
 

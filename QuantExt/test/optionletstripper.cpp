@@ -117,10 +117,10 @@ BOOST_AUTO_TEST_CASE(testUsualNormalStripping) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 }
@@ -169,10 +169,10 @@ BOOST_AUTO_TEST_CASE(testUsualShiftedLognormalStripping) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 }
@@ -221,10 +221,10 @@ BOOST_AUTO_TEST_CASE(testNormalToShiftedLognormalStripping) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 }
@@ -273,10 +273,10 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToNormalStripping) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 }
@@ -326,10 +326,10 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToShiftedLognormalStripping) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 }
@@ -390,10 +390,10 @@ BOOST_AUTO_TEST_CASE(testUsualNormalStrippingWithAtm) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 
@@ -420,10 +420,10 @@ BOOST_AUTO_TEST_CASE(testUsualNormalStrippingWithAtm) {
         BOOST_CHECK_MESSAGE(error < vars.accuracy,
                             "\noption tenor:       " << vars.vols.atmTenors[i] << "\natm strike:         "
                                                      << io::rate(cap->atmRate(**vars.yieldCurves.discountEonia))
-                                                     << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                     << "\nconstant vol price: " << io::rate(flatPrice)
-                                                     << "\nerror:              " << io::rate(error)
-                                                     << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                     << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                     << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                     << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                     << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
     }
 }
 
@@ -483,10 +483,10 @@ BOOST_AUTO_TEST_CASE(testUsualShiftedLognormalStrippingWithAtm) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 
@@ -506,10 +506,10 @@ BOOST_AUTO_TEST_CASE(testUsualShiftedLognormalStrippingWithAtm) {
         BOOST_CHECK_MESSAGE(error < vars.accuracy,
                             "\noption tenor:       " << vars.vols.atmTenors[i] << "\natm strike:         "
                                                      << io::rate(cap->atmRate(**vars.yieldCurves.discountEonia))
-                                                     << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                     << "\nconstant vol price: " << io::rate(flatPrice)
-                                                     << "\nerror:              " << io::rate(error)
-                                                     << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                     << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                     << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                     << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                     << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
     }
 }
 
@@ -569,10 +569,10 @@ BOOST_AUTO_TEST_CASE(testNormalToShiftedLognormalStrippingWithAtm) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 
@@ -592,10 +592,10 @@ BOOST_AUTO_TEST_CASE(testNormalToShiftedLognormalStrippingWithAtm) {
         BOOST_CHECK_MESSAGE(error < vars.accuracy,
                             "\noption tenor:       " << vars.vols.atmTenors[i] << "\natm strike:         "
                                                      << io::rate(cap->atmRate(**vars.yieldCurves.discountEonia))
-                                                     << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                     << "\nconstant vol price: " << io::rate(flatPrice)
-                                                     << "\nerror:              " << io::rate(error)
-                                                     << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                     << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                     << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                     << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                     << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
     }
 }
 
@@ -655,10 +655,10 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToNormalStrippingWithAtm) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 
@@ -678,10 +678,10 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToNormalStrippingWithAtm) {
         BOOST_CHECK_MESSAGE(error < vars.accuracy,
                             "\noption tenor:       " << vars.vols.atmTenors[i] << "\natm strike:         "
                                                      << io::rate(cap->atmRate(**vars.yieldCurves.discountEonia))
-                                                     << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                     << "\nconstant vol price: " << io::rate(flatPrice)
-                                                     << "\nerror:              " << io::rate(error)
-                                                     << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                     << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                     << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                     << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                     << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
     }
 }
 
@@ -742,10 +742,10 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToShiftedLognormalStrippingWithAtm) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(vars.vols.strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 
@@ -765,10 +765,10 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToShiftedLognormalStrippingWithAtm) {
         BOOST_CHECK_MESSAGE(error < vars.accuracy,
                             "\noption tenor:       " << vars.vols.atmTenors[i] << "\natm strike:         "
                                                      << io::rate(cap->atmRate(**vars.yieldCurves.discountEonia))
-                                                     << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                     << "\nconstant vol price: " << io::rate(flatPrice)
-                                                     << "\nerror:              " << io::rate(error)
-                                                     << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                     << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                     << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                     << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                     << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
     }
 }
 
@@ -873,10 +873,10 @@ BOOST_AUTO_TEST_CASE(testNormalToLognormalWithPositiveForwards) {
             BOOST_CHECK_MESSAGE(error < vars.accuracy,
                                 "\noption tenor:       " << vars.vols.tenors[i]
                                                          << "\nstrike:             " << io::rate(strikes[j])
-                                                         << "\nstripped vol price: " << io::rate(strippedPrice)
-                                                         << "\nconstant vol price: " << io::rate(flatPrice)
-                                                         << "\nerror:              " << io::rate(error)
-                                                         << "\ntolerance:          " << io::rate(vars.accuracy));
+                                                         << "\nstripped vol price: " << io::rate(AAD_PASSIVE(strippedPrice))
+                                                         << "\nconstant vol price: " << io::rate(AAD_PASSIVE(flatPrice))
+                                                         << "\nerror:              " << io::rate(AAD_PASSIVE(error))
+                                                         << "\ntolerance:          " << io::rate(AAD_PASSIVE(vars.accuracy)));
         }
     }
 }

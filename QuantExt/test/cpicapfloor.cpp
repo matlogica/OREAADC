@@ -164,7 +164,7 @@ struct CommonVars {
         // link from cpi index to cpi TS
         ii = QuantLib::ext::make_shared<UKRPI>(hcpi);
         for (Size i = 0; i < rpiSchedule.size(); i++) {
-            ii->addFixing(rpiSchedule[i], fixData[i], true); // force overwrite in case multiple use
+            ii->addFixing(rpiSchedule[i], AAD_PASSIVE(fixData[i]), true); // force overwrite in case multiple use
         };
 
         Datum nominalData[] = { { Date(2, June, 2010), 0.499997 },
@@ -239,7 +239,7 @@ struct CommonVars {
 
         // we can use historical or first ZCIIS for this
         // we know historical is WAY off market-implied, so use market implied flat.
-        baseZeroRate = zciisData[0].rate / 100.0;
+        baseZeroRate = AAD_PASSIVE(zciisData[0].rate / 100.0);
         Date baseDate =
             QuantExt::ZeroInflation::curveBaseDate(false, evaluationDate, observationLag, ii->frequency(), ii);
         QuantLib::ext::shared_ptr<PiecewiseZeroInflationCurve<Linear>> pCPIts(
@@ -599,7 +599,7 @@ BOOST_AUTO_TEST_CASE(testSimpleCapFloor) {
     DayCounter cpiDayCounter = QuantExt::YearCounter();
 
     // use base CPI as base fixing
-    index->addFixing(inflationCurve->baseDate(), baseCPI);
+    index->addFixing(inflationCurve->baseDate(), AAD_PASSIVE(baseCPI));
 
     // Do cap and floor match at the money?
     BOOST_CHECK_CLOSE(atmCap.NPV(), atmFloor.NPV(), Real(1e-8));

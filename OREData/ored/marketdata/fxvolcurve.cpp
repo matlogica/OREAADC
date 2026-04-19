@@ -84,7 +84,7 @@ QuantExt::FxVolatilityTimeWeighting FXVolCurve::buildTimeWeighting(const Date& a
         }
 
         for (auto const& e : timeWeighting_->events()) {
-            events[e.date] = e.weight;
+            events[e.date] = AAD_PASSIVE(e.weight);
         }
     }
 
@@ -319,16 +319,16 @@ void FXVolCurve::buildSmileBfRrCurve(Date asof, FXVolatilityCurveSpec spec, cons
             continue;
         Strike s = parseStrike(q->strike());
         if (s.type == Strike::Type::ATM) {
-            atmQuotesTmp[expiryIdx] = q->quote()->value();
+            atmQuotesTmp[expiryIdx] = AAD_PASSIVE(q->quote()->value());
         } else {
             Size deltaIdx = std::distance(smileDeltas.begin(), std::find(smileDeltas.begin(), smileDeltas.end(),
                                                                          static_cast<Size>(s.value + 0.5)));
             if (deltaIdx >= smileDeltas.size())
                 continue;
             if (s.type == Strike::Type::BF) {
-                bfQuotesTmp[expiryIdx][deltaIdx] = q->quote()->value();
+                bfQuotesTmp[expiryIdx][deltaIdx] = AAD_PASSIVE(q->quote()->value());
             } else if (s.type == Strike::Type::RR) {
-                rrQuotesTmp[expiryIdx][deltaIdx] = q->quote()->value();
+                rrQuotesTmp[expiryIdx][deltaIdx] = AAD_PASSIVE(q->quote()->value());
             }
         }
     }
@@ -551,7 +551,7 @@ void FXVolCurve::buildVannaVolgaOrATMCurve(Date asof, FXVolatilityCurveSpec spec
             expiries_.push_back(quotes[0][i]->expiry());
             DLOG("Spec Tenor Vol Variance");
             for (Size idx = 0; idx < n; idx++) {
-                vols[idx][i] = quotes[idx][i]->quote()->value();
+                vols[idx][i] = AAD_PASSIVE(quotes[idx][i]->quote()->value());
                 Real variance = vols[idx][i] * vols[idx][i] * (dates[i] - asof) / 365.0; // approximate variance
                 DLOG(spec << " " << quotes[0][i]->expiry() << " " << vols[idx][i] << " " << variance);
             }
@@ -621,7 +621,7 @@ void FXVolCurve::buildSmileAbsoluteCurve(Date asof, FXVolatilityCurveSpec spec, 
         Strike s = parseStrike(q->strike());
         // If the strike for expirtIdx does not exist, read in the quote
         if (strikeQuotesTmp[expiryIdx].count(s.value) == 0)
-            strikeQuotesTmp[expiryIdx][s.value] = q->quote()->value();
+            strikeQuotesTmp[expiryIdx][s.value] = AAD_PASSIVE(q->quote()->value());
     }
 
     // identify the expiries with at least one strike quote
@@ -1101,17 +1101,17 @@ void FXVolCurve::init(Date asof, FXVolatilityCurveSpec spec, const Loader& loade
                                 strike = QuantExt::getStrikeFromDelta(Option::Put, d.delta(), dt, fxSpot_->value(),
                                                                       domDisc[i], forDisc[i], vol_, t);
                             }
-                            Real stddev = std::sqrt(vol_->blackVariance(t, strike));
-                            callPricesDelta[i][j] = blackFormula(Option::Call, strike, forwards[i], stddev);
+                            Real stddev = std::sqrt(vol_->blackVariance(AAD_PASSIVE(t), strike));
+                            callPricesDelta[i][j] = AAD_PASSIVE(blackFormula(Option::Call, strike, forwards[i], stddev));
                             
                             if (d.isPut()) {
-                                calibrationInfo_->deltaPutPrices[i][j] = blackFormula(Option::Put, strike, forwards[i], stddev, domDisc[i]);
+                                calibrationInfo_->deltaPutPrices[i][j] = AAD_PASSIVE(blackFormula(Option::Put, strike, forwards[i], stddev, domDisc[i]));
                             } else {
-                                calibrationInfo_->deltaCallPrices[i][j] = blackFormula(Option::Call, strike, forwards[i], stddev, domDisc[i]);
+                                calibrationInfo_->deltaCallPrices[i][j] = AAD_PASSIVE(blackFormula(Option::Call, strike, forwards[i], stddev, domDisc[i]));
                             }
                             
-                            calibrationInfo_->deltaGridStrikes[i][j] = strike;
-                            calibrationInfo_->deltaGridImpliedVolatility[i][j] = stddev / std::sqrt(t);
+                            calibrationInfo_->deltaGridStrikes[i][j] = AAD_PASSIVE(strike);
+                            calibrationInfo_->deltaGridImpliedVolatility[i][j] = AAD_PASSIVE(stddev / std::sqrt(t));
                         } catch (const std::exception& e) {
                             validSlice = false;
                             TLOG("error for time " << t << " delta " << deltas[j] << ": " << e.what());

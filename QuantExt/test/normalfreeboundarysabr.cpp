@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_CASE(testNormalFreeBoundarySabr) {
 
     Real forward = 0.0, expiryTime = 5.0, alpha = 0.0050, nu = 0.52, rho = -0.23;
 
-    BOOST_TEST_MESSAGE("vol=" << normalFreeBoundarySabrVolatility(0.0, forward, expiryTime, alpha, nu, rho));
+    BOOST_TEST_MESSAGE("vol=" << normalFreeBoundarySabrVolatility(0.0, AAD_PASSIVE(forward), AAD_PASSIVE(expiryTime), alpha, nu, rho));
 
     // WIP...
 

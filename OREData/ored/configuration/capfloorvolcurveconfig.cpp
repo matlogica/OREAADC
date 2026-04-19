@@ -251,8 +251,8 @@ void CapFloorVolatilityCurveConfig::fromXML(XMLNode* node) {
         }
 
         // Model and Output shift
-        outputShift_ = XMLUtils::getChildValueAsDouble(node, "ModelShift", false, Null<Real>());
-        modelShift_ = XMLUtils::getChildValueAsDouble(node, "OutputShift", false, Null<Real>());
+        outputShift_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "ModelShift", false, Null<Real>()));
+        modelShift_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "OutputShift", false, Null<Real>()));
     }
 
     // Optional report config

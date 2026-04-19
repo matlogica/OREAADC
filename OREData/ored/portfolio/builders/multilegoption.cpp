@@ -169,7 +169,7 @@ QuantLib::ext::shared_ptr<PricingEngine> CamMcMultiLegOptionEngineBuilder::engin
         lgmData->aTimes() = volTimes;
         lgmData->volatilityType() = volatilityType;
         lgmData->calibrationType() = irCalibration;
-        lgmData->shiftHorizon() = i == 0 ? shiftHorizon : 0.0; // only for domestic component
+        lgmData->shiftHorizon() = i == 0 ? shiftHorizon : Real(0.0); // only for domestic component
         lgmData->optionExpiries() = swaptionExStr;
         // currency specific term or default term
         if (swaptionTermCcyStr.find(currencies[i]) != swaptionTermCcyStr.end())

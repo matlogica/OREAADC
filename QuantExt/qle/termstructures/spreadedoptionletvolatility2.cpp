@@ -74,7 +74,7 @@ QuantLib::ext::shared_ptr<SmileSection> SpreadedOptionletVolatility2::smileSecti
     calculate();
     std::vector<Real> volSpreads(strikes_.size());
     for (Size k = 0; k < strikes_.size(); ++k) {
-        volSpreads[k] = volSpreadInterpolation_(optionTime, strikes_[k]);
+        volSpreads[k] = AAD_PASSIVE(volSpreadInterpolation_(optionTime, strikes_[k]));
     }
     return QuantLib::ext::make_shared<SpreadedSmileSection2>(baseVol_->smileSection(optionTime), volSpreads, strikes_);
 }
@@ -85,7 +85,7 @@ Volatility SpreadedOptionletVolatility2::volatilityImpl(Time optionTime, Rate st
 
 void SpreadedOptionletVolatility2::performCalculations() const {
     for (Size i = 0; i < optionDates_.size(); ++i)
-        optionTimes_[i] = timeFromReference(optionDates_[i]);
+        optionTimes_[i] = AAD_PASSIVE(timeFromReference(optionDates_[i]));
     for (Size k = 0; k < strikes_.size(); ++k) {
         for (Size i = 0; i < optionDates_.size(); ++i) {
             QL_REQUIRE(!volSpreads_[i][k].empty(), "SpreadedOptionletVolatility2::performCalculations(): volSpread at "
@@ -138,17 +138,17 @@ QuantLib::ext::shared_ptr<SmileSection> AtmAdjustedSpreadedOptionletVolatility2:
     if (smileSectionCache_.find(t) == smileSectionCache_.end()) {
         auto atmAdjustedStrikes = strikes();
         for (Size k = 0; k < strikes().size(); ++k) {
-            atmAdjustedStrikes[k] += baseAtmLevel - targetAtmLevel;
+            atmAdjustedStrikes[k] += AAD_PASSIVE(baseAtmLevel - targetAtmLevel);
         }
         Interpolation2D volSpreadInterpolation = FlatExtrapolator2D(QuantLib::ext::make_shared<BilinearInterpolation>(
             optionTimes().begin(), optionTimes().end(), atmAdjustedStrikes.begin(), atmAdjustedStrikes.end(), volSpreadValues()));
         volSpreadInterpolation.enableExtrapolation();
         std::vector<Real> volSpreads(atmAdjustedStrikes.size());
         for (Size k = 0; k < atmAdjustedStrikes.size(); ++k) {
-            volSpreads[k] = volSpreadInterpolation(t, atmAdjustedStrikes[k]);
+            volSpreads[k] = AAD_PASSIVE(volSpreadInterpolation(t, atmAdjustedStrikes[k]));
         }
         smileSectionCache_[t] = QuantLib::ext::make_shared<SpreadedSmileSection2>(
-            baseVol()->smileSection(t), volSpreads, atmAdjustedStrikes);
+            baseVol()->smileSection(AAD_PASSIVE(t)), volSpreads, atmAdjustedStrikes);
     }
     return smileSectionCache_[t];
 }

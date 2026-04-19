@@ -51,7 +51,7 @@ private:
         Date today = Settings::instance().evaluationDate();
         Date fixingDate = today - observationLag_;
         // overwrite the current fixing in the QuantLib::FixingManager
-        index_->addFixing(fixingDate, quote_->value(), true);
+        index_->addFixing(fixingDate, AAD_PASSIVE(quote_->value()), true);
     }
 
     QuantLib::ext::shared_ptr<InflationIndex> index_;

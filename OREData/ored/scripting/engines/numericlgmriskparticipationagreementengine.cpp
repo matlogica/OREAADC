@@ -822,7 +822,7 @@ Real NumericLgmRiskParticipationAgreementEngine::protectionLegNpv() const {
         // if on an option date, compute the option pv (as of t0)
 
         if (optionDateIndex[i] != Null<Size>()) {
-            optionPv[optionDateIndex[i]] = rollback(currentPositivePv, eventTimes[i], 0.0).at(0);
+            optionPv[optionDateIndex[i]] = AAD_PASSIVE(rollback(currentPositivePv, eventTimes[i], 0.0).at(0));
         }
 
         // loop over fixed coupons with payment == eventDate and add them to the underlying pv

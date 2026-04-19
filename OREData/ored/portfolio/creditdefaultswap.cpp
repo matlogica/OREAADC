@@ -97,7 +97,7 @@ void CreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& en
     }
 
     Protection::Side prot = legData.isPayer() ? Protection::Side::Buyer : Protection::Side::Seller;
-    notional_ = notionals.front();
+    notional_ = AAD_PASSIVE(notionals.front());
 
     DayCounter dc = Actual360();
     if (!legData.dayCounter().empty()) {

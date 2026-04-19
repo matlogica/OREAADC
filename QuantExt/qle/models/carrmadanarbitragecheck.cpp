@@ -88,18 +88,18 @@ CarrMadanMarginalProbability::CarrMadanMarginalProbability(const std::vector<Rea
 
     std::vector<Real> Q(strikes_.size() - 1);
     for (Size i = 1; i < strikes_.size(); ++i) {
-        Q[i - 1] = (callPrices_[perm[i - 1]] - callPrices_[perm[i]]) / (strikes_[perm[i]] - strikes_[perm[i - 1]]);
+        Q[i - 1] = AAD_PASSIVE((callPrices_[perm[i - 1]] - callPrices_[perm[i]]) / (strikes_[perm[i]] - strikes_[perm[i - 1]]));
     }
 
     // compute BS
 
     std::vector<Real> BS(strikes_.size() - 2);
     for (Size i = 1; i < strikes_.size() - 1; ++i) {
-        BS[i - 1] = callPrices_[perm[i - 1]] -
+        BS[i - 1] = AAD_PASSIVE(callPrices_[perm[i - 1]] -
                     (strikes_[perm[i + 1]] - strikes_[perm[i - 1]]) / (strikes_[perm[i + 1]] - strikes_[perm[i]]) *
                         callPrices_[perm[i]] +
                     (strikes_[perm[i]] - strikes_[perm[i - 1]]) / (strikes_[perm[i + 1]] - strikes_[perm[i]]) *
-                        callPrices_[perm[i + 1]];
+                        callPrices_[perm[i + 1]]);
     }
 
     // perform the checks 1, 2 from the paper, and populate the set of arbitrage
@@ -132,11 +132,11 @@ CarrMadanMarginalProbability::CarrMadanMarginalProbability(const std::vector<Rea
     // compute the density q
 
     q_.resize(strikes_.size());
-    q_[perm[0]] = 1.0 - Q.front();
+    q_[perm[0]] = AAD_PASSIVE(1.0 - Q.front());
     for (Size i = 0; i < Q.size() - 1; ++i) {
-        q_[perm[i + 1]] = Q[i] - Q[i + 1];
+        q_[perm[i + 1]] = AAD_PASSIVE(Q[i] - Q[i + 1]);
     }
-    q_[perm.back()] = Q.back();
+    q_[perm.back()] = AAD_PASSIVE(Q.back());
 
     // remove zero strike again, if not present from the start
 
@@ -362,7 +362,7 @@ CarrMadanMarginalProbabilitySafeStrikes::CarrMadanMarginalProbabilitySafeStrikes
         if (validStrike_[i]) {
             callSpreadArbitrage_[i] = cm.callSpreadArbitrage()[i];
             butterflyArbitrage_[i] = cm.butterflyArbitrage()[i];
-            q_[i] = cm.density()[i];
+            q_[i] = AAD_PASSIVE(cm.density()[i]);
         }
     }
 }

@@ -235,13 +235,13 @@ BOOST_AUTO_TEST_CASE(testVannaVolgaFxVolSurface) {
                        " got year fraction of " << dc.yearFraction(asof, dates[i]));
          */
 
-        atm[i] = volData[i].atm / 100.0;
-        rr[i] = volData[i].rr / 100.0;
-        bf[i] = volData[i].bf / 100.0;
+        atm[i] = AAD_PASSIVE(volData[i].atm / 100.0);
+        rr[i] = AAD_PASSIVE(volData[i].rr / 100.0);
+        bf[i] = AAD_PASSIVE(volData[i].bf / 100.0);
 
         discountDates[i + 1] = dates[i];
-        dfDom[i + 1] = volData[i].df_d;
-        dfFor[i + 1] = volData[i].df_f;
+        dfDom[i + 1] = AAD_PASSIVE(volData[i].df_d);
+        dfFor[i + 1] = AAD_PASSIVE(volData[i].df_f);
     }
 
     // Now build discount curves

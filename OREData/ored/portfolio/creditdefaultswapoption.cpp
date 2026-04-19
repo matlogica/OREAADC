@@ -50,7 +50,7 @@ Real CreditDefaultSwapOption::AuctionSettlementInformation::auctionFinalPrice() 
 void CreditDefaultSwapOption::AuctionSettlementInformation::fromXML(XMLNode* node) {
     XMLUtils::checkNode(node, "AuctionSettlementInformation");
     auctionSettlementDate_ = parseDate(XMLUtils::getChildValue(node, "AuctionSettlementDate", true));
-    auctionFinalPrice_ = XMLUtils::getChildValueAsDouble(node, "AuctionFinalPrice", true);
+    auctionFinalPrice_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "AuctionFinalPrice", true));
 }
 
 XMLNode* CreditDefaultSwapOption::AuctionSettlementInformation::toXML(XMLDocument& doc) const {
@@ -104,7 +104,7 @@ void CreditDefaultSwapOption::build(const QuantLib::ext::shared_ptr<EngineFactor
     const auto& legData = swap_.leg();
     const auto& ntls = legData.notionals();
     QL_REQUIRE(ntls.size() == 1, "CreditDefaultSwapOption requires a single notional.");
-    notional_ = ntls.front();
+    notional_ = AAD_PASSIVE(ntls.front());
     notionalCurrency_ = legData.currency();
 
     // Type of instrument we build depends on whether the reference entity has already defaulted.
@@ -150,7 +150,7 @@ void CreditDefaultSwapOption::fromXML(XMLNode* node) {
 
     XMLNode* cdsOptionData = XMLUtils::getChildNode(node, "CreditDefaultSwapOptionData");
     QL_REQUIRE(cdsOptionData, "Expected CreditDefaultSwapOptionData node on trade " << id() << ".");
-    strike_ = XMLUtils::getChildValueAsDouble(cdsOptionData, "Strike", false, Null<Real>());
+    strike_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(cdsOptionData, "Strike", false, Null<Real>()));
     strikeType_ = "Spread";
     if (auto n = XMLUtils::getChildNode(cdsOptionData, "StrikeType")) {
         strikeType_ = XMLUtils::getNodeValue(n);

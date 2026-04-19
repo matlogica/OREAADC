@@ -538,30 +538,30 @@ BOOST_AUTO_TEST_CASE(testSensitivities) {
     }
 
     for (Size i = 0; i < n; ++i) {
-        analyticalResultsDelta["1_Swap_EUR " + dscKey[i]] = deltaDsc0[i];
-        analyticalResultsDelta["1_Swap_EUR " + fwdKey[i]] = deltaFwd0[i];
-        analyticalResultsDelta["7_FxOption_EUR_USD " + dscKey[i]] = deltaDividend2[i] * 10.0 / fxspot; // convert to EUR
-        analyticalResultsDelta["7_FxOption_EUR_USD " + dscKey2[i]] = deltaRate2[i] * 10.0 / fxspot;    // convert to EUR
+        analyticalResultsDelta["1_Swap_EUR " + dscKey[i]] = AAD_PASSIVE(deltaDsc0[i]);
+        analyticalResultsDelta["1_Swap_EUR " + fwdKey[i]] = AAD_PASSIVE(deltaFwd0[i]);
+        analyticalResultsDelta["7_FxOption_EUR_USD " + dscKey[i]] = AAD_PASSIVE(deltaDividend2[i] * 10.0 / fxspot); // convert to EUR
+        analyticalResultsDelta["7_FxOption_EUR_USD " + dscKey2[i]] = AAD_PASSIVE(deltaRate2[i] * 10.0 / fxspot);    // convert to EUR
     }
 
     for (Size i = 0; i < n; ++i) {
-        analyticalResultsGamma["1_Swap_EUR " + dscKey[i]] = gamma0[i][i];
-        analyticalResultsGamma["1_Swap_EUR " + fwdKey[i]] = gamma0[n + i][n + i];
+        analyticalResultsGamma["1_Swap_EUR " + dscKey[i]] = AAD_PASSIVE(gamma0[i][i]);
+        analyticalResultsGamma["1_Swap_EUR " + fwdKey[i]] = AAD_PASSIVE(gamma0[n + i][n + i]);
         analyticalResultsGamma["7_FxOption_EUR_USD " + dscKey[i]] =
-            gamma2[n + i][n + i] * 10.0 / fxspot;                                                  // convert to EUR
-        analyticalResultsGamma["7_FxOption_EUR_USD " + dscKey2[i]] = gamma2[i][i] * 10.0 / fxspot; // convert to EUR
+            AAD_PASSIVE(gamma2[n + i][n + i] * 10.0 / fxspot);                                                  // convert to EUR
+        analyticalResultsGamma["7_FxOption_EUR_USD " + dscKey2[i]] = AAD_PASSIVE(gamma2[i][i] * 10.0 / fxspot); // convert to EUR
         for (Size j = 0; j < n; ++j) {
             if (i < j) {
-                analyticalResultsCrossGamma["1_Swap_EUR " + dscKey[i] + " " + dscKey[j]] = gamma0[i][j];
-                analyticalResultsCrossGamma["1_Swap_EUR " + fwdKey[i] + " " + fwdKey[j]] = gamma0[n + i][n + j];
+                analyticalResultsCrossGamma["1_Swap_EUR " + dscKey[i] + " " + dscKey[j]] = AAD_PASSIVE(gamma0[i][j]);
+                analyticalResultsCrossGamma["1_Swap_EUR " + fwdKey[i] + " " + fwdKey[j]] = AAD_PASSIVE(gamma0[n + i][n + j]);
                 analyticalResultsCrossGamma["7_FxOption_EUR_USD " + dscKey[i] + " " + dscKey[j]] =
-                    gamma2[n + i][n + j] * 10.0 / fxspot; // convert to EUR
+                    AAD_PASSIVE(gamma2[n + i][n + j] * 10.0 / fxspot); // convert to EUR
                 analyticalResultsCrossGamma["7_FxOption_EUR_USD " + dscKey2[i] + " " + dscKey2[j]] =
-                    gamma2[i][j] * 10.0 / fxspot; // convert to EUR
+                    AAD_PASSIVE(gamma2[i][j] * 10.0 / fxspot); // convert to EUR
             }
-            analyticalResultsCrossGamma["1_Swap_EUR " + dscKey[i] + " " + fwdKey[j]] = gamma0[i][n + j];
+            analyticalResultsCrossGamma["1_Swap_EUR " + dscKey[i] + " " + fwdKey[j]] = AAD_PASSIVE(gamma0[i][n + j]);
             analyticalResultsCrossGamma["7_FxOption_EUR_USD " + dscKey[i] + " " + dscKey2[j]] =
-                gamma2[n + i][j] * 10.0 / fxspot; // convert to EUR
+                AAD_PASSIVE(gamma2[n + i][j] * 10.0 / fxspot); // convert to EUR
         }
     }
 
@@ -570,14 +570,14 @@ BOOST_AUTO_TEST_CASE(testSensitivities) {
     // -npv/S^2+ d/dS npv / S
     // furthermore the analytical engine produces results for an EUR notional of 1 instead of 10
     analyticalResultsDelta["7_FxOption_EUR_USD FXSpot/EURUSD/0/spot"] =
-        10.0 * (deltaSpot2 / fxspot - fxnpv / (fxspot * fxspot));
+        AAD_PASSIVE(10.0 * (deltaSpot2 / fxspot - fxnpv / (fxspot * fxspot)));
     // ... differentiate the above expression by S again gives
     // 2npv/S^3-2 d/dS npv / S^2 + d^2/dS^2 npv / S
     analyticalResultsGamma["7_FxOption_EUR_USD FXSpot/EURUSD/0/spot"] =
-        10.0 * (2.0 * fxnpv / (fxspot * fxspot * fxspot) - 2.0 * deltaSpot2 / (fxspot * fxspot) + gammaSpot2 / fxspot);
+        AAD_PASSIVE(10.0 * (2.0 * fxnpv / (fxspot * fxspot * fxspot) - 2.0 * deltaSpot2 / (fxspot * fxspot) + gammaSpot2 / fxspot));
 
     analyticalResultsDelta["7_FxOption_EUR_USD FXVolatility/EURUSD/0/5Y/ATM"] =
-        vega2.front() * 10.0 / fxspot; // we only have one vega bucket
+        AAD_PASSIVE(vega2.front() * 10.0 / fxspot); // we only have one vega bucket
 
     // sensitivity analysis
     QuantLib::ext::shared_ptr<SensitivityAnalysis> sa = QuantLib::ext::make_shared<SensitivityAnalysis>(
@@ -590,8 +590,8 @@ BOOST_AUTO_TEST_CASE(testSensitivities) {
     for (const auto& tradeId : portfolio->ids()) {
         for (const auto& f : sensiCube->factors()) {
             string des = sensiCube->factorDescription(f);
-            deltaMap[make_pair(tradeId, des)] = sensiCube->delta(tradeId, f);
-            gammaMap[make_pair(tradeId, des)] = sensiCube->gamma(tradeId, f);
+            deltaMap[make_pair(tradeId, des)] = AAD_PASSIVE(sensiCube->delta(tradeId, f));
+            gammaMap[make_pair(tradeId, des)] = AAD_PASSIVE(sensiCube->gamma(tradeId, f));
         }
     }
 

@@ -153,7 +153,7 @@ OvernightIndexedCoupon::OvernightIndexedCoupon(const Date& paymentDate, Real nom
     dt_.resize(n_);
     const DayCounter& dc = overnightIndex->dayCounter();
     for (Size i = 0; i < n_; ++i)
-        dt_[i] = dc.yearFraction(valueDates_[i], valueDates_[i + 1]);
+        dt_[i] = AAD_PASSIVE(dc.yearFraction(valueDates_[i], valueDates_[i + 1]));
 
     setPricer(ext::shared_ptr<FloatingRateCouponPricer>(new OvernightIndexedCouponPricer));
 
@@ -166,11 +166,11 @@ const vector<Rate>& OvernightIndexedCoupon::indexFixings() const {
     fixings_.resize(n_);
     Size i;
     for (i = 0; i < n_ - rateCutoff_; ++i) {
-        fixings_[i] = index_->fixing(fixingDates_[i]);
+        fixings_[i] = AAD_PASSIVE(index_->fixing(fixingDates_[i]));
     }
     Rate cutoffFixing = fixings_[i - 1];
     while (i < n_) {
-        fixings_[i] = cutoffFixing;
+        fixings_[i] = AAD_PASSIVE(cutoffFixing);
         i++;
     }
     return fixings_;
@@ -232,7 +232,7 @@ void OvernightIndexedCouponPricer::compute() const {
                    "Missing " << index->name() << " fixing for " << fixingDates[std::min(i, nCutoff)]);
         if (coupon_->includeSpread()) {
             compoundFactorWithoutSpread *= (1.0 + pastFixing * dt[i]);
-            pastFixing += coupon_->spread();
+            pastFixing += AAD_PASSIVE(coupon_->spread());
         }
         compoundFactor *= (1.0 + pastFixing * dt[i]);
         ++i;
@@ -274,7 +274,7 @@ void OvernightIndexedCouponPricer::compute() const {
             // forward discount factor for one calendar day on the cutoff date
             DiscountFactor discountCutoffDate = curve->discount(dates[nCutoff] + 1) / curve->discount(dates[nCutoff]);
             // keep the above forward discount factor constant during the cutoff period
-            endDiscount *= std::pow(discountCutoffDate, dates[n] - dates[nCutoff]);
+            endDiscount *= AAD_PASSIVE(std::pow(discountCutoffDate, dates[n] - dates[nCutoff]));
         }
 
         compoundFactor *= startDiscount / endDiscount;

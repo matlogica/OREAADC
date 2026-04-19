@@ -39,7 +39,7 @@ Real JyImpliedZeroInflationTermStructure::zeroRateImpl(Time t) const {
     // ratio holds \frac{P_r(S, T)}{P_n(S, T)}.
     auto S = relativeTime_;
     auto T = relativeTime_ + t;
-    auto ratio = inflationGrowth(model_, index_, S, T, state_[2], state_[0], false);
+    auto ratio = inflationGrowth(model_, index_, AAD_PASSIVE(S), AAD_PASSIVE(T), AAD_PASSIVE(state_[2]), AAD_PASSIVE(state_[0]), false);
     // Return the desired z(S) = \left( \frac{P_r(S, T)}{P_n(S, T)} \right)^{\frac{1}{t}} - 1
     return std::pow(ratio, 1.0 / t) - 1.0;
 }

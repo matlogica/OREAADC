@@ -172,7 +172,7 @@ void EquityEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFa
         new VanillaInstrument(qlInstrument, quantity_ * bsInd, additionalInstruments, additionalMultipliers));
 
     npvCurrency_ = ccy.code(); 
-    notional_ = strike_.value() * quantity_; 
+    notional_ = AAD_PASSIVE(strike_.value() * quantity_); 
     notionalCurrency_ = strike_.currency(); 
     maturity_ = std::max(lastPremiumDate, expiryDate);
     maturityType_ = maturity_ == expiryDate ? "Expiry Date" : "Last Premium Date";

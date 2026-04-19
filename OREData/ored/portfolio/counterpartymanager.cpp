@@ -43,7 +43,7 @@ void CounterpartyManager::addCorrelation(const std::string& cpty1, const std::st
                                           Real correlation) {
     if (!correlations_)
         correlations_ = QuantLib::ext::make_shared<CounterpartyCorrelationMatrix>();
-    correlations_->addCorrelation(cpty1, cpty2, correlation);                                         
+    correlations_->addCorrelation(cpty1, cpty2, AAD_PASSIVE(correlation));                                         
 };
 
 

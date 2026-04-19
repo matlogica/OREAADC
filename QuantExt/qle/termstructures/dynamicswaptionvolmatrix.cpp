@@ -34,7 +34,7 @@ const Period& DynamicSwaptionVolatilityMatrix::maxSwapTenor() const { return sou
 QuantLib::ext::shared_ptr<SmileSection> DynamicSwaptionVolatilityMatrix::smileSectionImpl(Time optionTime,
                                                                                   Time swapLength) const {
     // null strike to indicate ATM
-    return QuantLib::ext::make_shared<FlatSmileSection>(optionTime, volatilityImpl(optionTime, swapLength, Null<Real>()),
+    return QuantLib::ext::make_shared<FlatSmileSection>(optionTime, volatilityImpl(AAD_PASSIVE(optionTime), AAD_PASSIVE(swapLength), Null<Real>()),
                                                 source_->dayCounter(), Null<Real>(), source_->volatilityType(),
                                                 shiftImpl(optionTime, swapLength));
 }
@@ -63,7 +63,7 @@ Real DynamicSwaptionVolatilityMatrix::shiftImpl(Time optionTime, Time swapLength
     }
     if (decayMode_ == ForwardForwardVariance) {
         Real tf = source_->timeFromReference(referenceDate());
-        return source_->shift(tf + optionTime, swapLength);
+        return source_->shift(AAD_PASSIVE(tf + optionTime), AAD_PASSIVE(swapLength));
     }
     if (decayMode_ == ConstantVariance) {
         return source_->shift(optionTime, swapLength);

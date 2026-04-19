@@ -39,37 +39,37 @@ CashflowRow& CashflowRow::withEndDate(const Date& endDate) {
 }
 
 CashflowRow& CashflowRow::withStartNotional(Real startNotional) {
-    startNotional_ = startNotional;
+    startNotional_ = AAD_PASSIVE(startNotional);
     return *this;
 }
 
 CashflowRow& CashflowRow::withEndNotional(Real endNotional) {
-    endNotional_ = endNotional;
+    endNotional_ = AAD_PASSIVE(endNotional);
     return *this;
 }
 
 CashflowRow& CashflowRow::withCouponAmount(Real couponAmount) {
-    couponAmount_ = couponAmount;
+    couponAmount_ = AAD_PASSIVE(couponAmount);
     return *this;
 }
 
 CashflowRow& CashflowRow::withAllInRate(Rate allInRate) {
-    allInRate_ = allInRate;
+    allInRate_ = AAD_PASSIVE(allInRate);
     return *this;
 }
 
 CashflowRow& CashflowRow::withRate(Rate rate) {
-    rate_ = rate;
+    rate_ = AAD_PASSIVE(rate);
     return *this;
 }
 
 CashflowRow& CashflowRow::withSpread(Spread spread) {
-    spread_ = spread;
+    spread_ = AAD_PASSIVE(spread);
     return *this;
 }
 
 CashflowRow& CashflowRow::withDiscount(DiscountFactor discount) {
-    discount_ = discount;
+    discount_ = AAD_PASSIVE(discount);
     return *this;
 }
 

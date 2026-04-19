@@ -67,7 +67,7 @@ QuantLib::ext::shared_ptr<AverageFXLinked> AverageFXLinkedCashFlow::clone(QuantL
 std::map<Date, Real> AverageFXLinkedCashFlow::fixings() const {
     std::map<Date, Real> result;
     for (auto const& d : fxFixingDates_)
-        result[d] = inverted_ ? 1.0 / fxIndex_->fixing(d) : fxIndex_->fixing(d);
+        result[d] = AAD_PASSIVE(inverted_ ? 1.0 / fxIndex_->fixing(d) : fxIndex_->fixing(d));
     return result;
 }
 

@@ -26,7 +26,7 @@ namespace data {
 void TradeMonetary::fromXMLNode(XMLNode* node) { 
 	currency_ = XMLUtils::getChildValue(node, "Currency", false);
     valueString_ = XMLUtils::getChildValue(node, "Value", true);
-    value_ = parseReal(valueString_);
+    value_ = AAD_PASSIVE(parseReal(valueString_));
 }
 
 void TradeMonetary::toXMLNode(XMLDocument& doc, XMLNode* node) {

@@ -38,7 +38,7 @@ LgmImpliedYtsFwdFwdCorrected::LgmImpliedYtsFwdFwdCorrected(const QuantLib::ext::
     : LgmImpliedYieldTermStructure(model, dc, purelyTimeBased, cacheValues), targetCurve_(targetCurve) {
 
     if (cacheValues_) {
-        dt_ = targetCurve_->discount(relativeTime_);
+        dt_ = targetCurve_->discount(AAD_PASSIVE(relativeTime_));
         zeta_ = model_->parametrization()->zeta(relativeTime_);
         Ht_ = model_->parametrization()->H(relativeTime_);
     }

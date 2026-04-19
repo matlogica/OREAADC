@@ -167,18 +167,18 @@ void OptionletStripper::populateDates() const {
             QL_REQUIRE(lastCoupon, "OptionletStripper::populateDates(): expected CappedFlooredOvernightIndexedCoupon");
             optionletDates_[i] = std::max(referenceDate + 1, lastCoupon->underlying()->fixingDates().front());
             optionletPaymentDates_[i] = lastCoupon->underlying()->date();
-            optionletAccrualPeriods_[i] = lastCoupon->underlying()->accrualPeriod();
-            optionletTimes_[i] = dc.yearFraction(referenceDate, optionletDates_[i]);
-            atmOptionletRate_[i] = lastCoupon->underlying()->rate();
+            optionletAccrualPeriods_[i] = AAD_PASSIVE(lastCoupon->underlying()->accrualPeriod());
+            optionletTimes_[i] = AAD_PASSIVE(dc.yearFraction(referenceDate, optionletDates_[i]));
+            atmOptionletRate_[i] = AAD_PASSIVE(lastCoupon->underlying()->rate());
         } else {
             CapFloor dummyCap =
                 MakeCapFloor(CapFloor::Cap, capFloorLengths_[i], index_, 0.04, 0 * Days).withPricingEngine(dummyEngine);
             QuantLib::ext::shared_ptr<FloatingRateCoupon> lastCoupon = dummyCap.lastFloatingRateCoupon();
             optionletDates_[i] = std::max(referenceDate + 1, lastCoupon->fixingDate());
             optionletPaymentDates_[i] = lastCoupon->date();
-            optionletAccrualPeriods_[i] = lastCoupon->accrualPeriod();
-            optionletTimes_[i] = dc.yearFraction(referenceDate, optionletDates_[i]);
-            atmOptionletRate_[i] = lastCoupon->indexFixing();
+            optionletAccrualPeriods_[i] = AAD_PASSIVE(lastCoupon->accrualPeriod());
+            optionletTimes_[i] = AAD_PASSIVE(dc.yearFraction(referenceDate, optionletDates_[i]));
+            atmOptionletRate_[i] = AAD_PASSIVE(lastCoupon->indexFixing());
         }
         QL_REQUIRE(i == 0 || optionletDates_[i] > optionletDates_[i - 1],
                    "OptionletStripper::populateDates(): got non-increasing optionletDates "

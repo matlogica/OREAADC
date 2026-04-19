@@ -298,8 +298,8 @@ bool SensitivityScenarioGenerator::isScenarioRelevant(bool up, SensitivityScenar
 
 void SensitivityScenarioGenerator::storeShiftData(const RiskFactorKey& key, const Real rate, const Real newRate) {
     if (shiftSizes_.find(key) == shiftSizes_.end()) {
-        shiftSizes_[key] = std::abs(newRate - rate);
-        baseValues_[key] = rate;
+        shiftSizes_[key] = AAD_PASSIVE(std::abs(newRate - rate));
+        baseValues_[key] = AAD_PASSIVE(rate);
     }
 }
 
@@ -468,12 +468,12 @@ void SensitivityScenarioGenerator::generateDiscountCurveScenarios(bool up) {
         bool valid = true;
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->yieldCurveTenors(ccy)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
 
             RiskFactorKey key(RiskFactorKey::KeyType::DiscountCurve, ccy, j);
             valid = valid && tryGetBaseScenarioValue(baseScenarioAbsolute_, key, quote, continueOnError_);
             valid = valid && tryGetBaseScenarioValue(baseScenario_, key, offsets[j], continueOnError_);
-            zeros[j] = -std::log(quote) / times[j];
+            zeros[j] = AAD_PASSIVE(-std::log(quote) / times[j]);
         }
         if (!valid)
             continue;
@@ -484,7 +484,7 @@ void SensitivityScenarioGenerator::generateDiscountCurveScenarios(bool up) {
         checkShiftTenors(shiftTenors, data.shiftTenors, "Discount Curve " + ccy, continueOnError_);
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
         Real shiftSize = getShiftSize(data);
         QL_REQUIRE(shiftTenors.size() > 0, "Discount shift tenors not specified");
 
@@ -574,11 +574,11 @@ void SensitivityScenarioGenerator::generateIndexCurveScenarios(bool up) {
         bool valid = true;
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->yieldCurveTenors(indexName)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::IndexCurve, indexName, j);
             valid = valid && tryGetBaseScenarioValue(baseScenarioAbsolute_, key, quote, continueOnError_);
             valid = valid && tryGetBaseScenarioValue(baseScenario_, key, offsets[j], continueOnError_);
-            zeros[j] = -std::log(quote) / times[j];
+            zeros[j] = AAD_PASSIVE(-std::log(quote) / times[j]);
         }
         if (!valid)
             continue;
@@ -589,7 +589,7 @@ void SensitivityScenarioGenerator::generateIndexCurveScenarios(bool up) {
         checkShiftTenors(shiftTenors, data.shiftTenors, "Index Curve " + indexName, continueOnError_);
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
         Real shiftSize = getShiftSize(data);
         QL_REQUIRE(shiftTenors.size() > 0, "Index shift tenors not specified");
 
@@ -678,11 +678,11 @@ void SensitivityScenarioGenerator::generateYieldCurveScenarios(bool up) {
         bool valid = true;
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->yieldCurveTenors(name)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::YieldCurve, name, j);
             valid = valid && tryGetBaseScenarioValue(baseScenarioAbsolute_, key, quote, continueOnError_);
             valid = valid && tryGetBaseScenarioValue(baseScenario_, key, offsets[j], continueOnError_);
-            zeros[j] = -std::log(quote) / times[j];
+            zeros[j] = AAD_PASSIVE(-std::log(quote) / times[j]);
         }
         if (!valid)
             continue;
@@ -693,7 +693,7 @@ void SensitivityScenarioGenerator::generateYieldCurveScenarios(bool up) {
         checkShiftTenors(shiftTenors, data.shiftTenors, "Yield Curve " + name, continueOnError_);
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
         Real shiftSize = getShiftSize(data);
         QL_REQUIRE(shiftTenors.size() > 0, "Discount shift tenors not specified");
 
@@ -782,11 +782,11 @@ void SensitivityScenarioGenerator::generateDividendYieldScenarios(bool up) {
         bool valid = true;
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->equityDividendTenors(name)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::DividendYield, name, j);
             valid = valid && tryGetBaseScenarioValue(baseScenarioAbsolute_, key, quote, continueOnError_);
             valid = valid && tryGetBaseScenarioValue(baseScenario_, key, offsets[j], continueOnError_);
-            zeros[j] = -std::log(quote) / times[j];
+            zeros[j] = AAD_PASSIVE(-std::log(quote) / times[j]);
         }
         if (!valid)
             continue;
@@ -797,7 +797,7 @@ void SensitivityScenarioGenerator::generateDividendYieldScenarios(bool up) {
         checkShiftTenors(shiftTenors, data.shiftTenors, "Dividend Yield " + name, continueOnError_);
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
         Real shiftSize = getShiftSize(data);
         QL_REQUIRE(shiftTenors.size() > 0, "Discount shift tenors not specified");
 
@@ -904,7 +904,7 @@ void SensitivityScenarioGenerator::generateFxVolScenarios(bool up) {
         bool valid = true;
         for (Size j = 0; j < n_fxvol_exp; ++j) {
             Date d = asof + simMarketData_->fxVolExpiries(ccyPair)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             for (Size k = 0; k < n_fxvol_strikes; k++) {
                 Size idx = k * n_fxvol_exp + j;
                 RiskFactorKey key(RiskFactorKey::KeyType::FXVolatility, ccyPair, idx);
@@ -916,7 +916,7 @@ void SensitivityScenarioGenerator::generateFxVolScenarios(bool up) {
             continue;
 
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
 
         // Can we store a valid shift size?
         bool validShiftSize =
@@ -1026,7 +1026,7 @@ void SensitivityScenarioGenerator::generateEquityVolScenarios(bool up) {
         bool valid = true;
         for (Size j = 0; j < n_eqvol_exp; ++j) {
             Date d = asof + simMarketData_->equityVolExpiries(equity)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             for (Size k = 0; k < n_eqvol_strikes; k++) {
                 Size idx = k * n_eqvol_exp + j;
                 RiskFactorKey key(RiskFactorKey::KeyType::EquityVolatility, equity, idx);
@@ -1038,7 +1038,7 @@ void SensitivityScenarioGenerator::generateEquityVolScenarios(bool up) {
             continue;
 
         for (Size j = 0; j < shiftTenors.size(); ++j) {
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
         }
 
         // Can we store a valid shift size?
@@ -1201,11 +1201,11 @@ void SensitivityScenarioGenerator::generateGenericYieldVolScenarios(bool up, Ris
         // cache original vol data
         for (Size j = 0; j < n_expiry; ++j) {
             Date expiry = asof + getVolExpiries(qualifier)[j];
-            volExpiryTimes[j] = dc.yearFraction(asof, expiry);
+            volExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, expiry));
         }
         for (Size j = 0; j < n_term; ++j) {
             Date term = asof + getVolTerms(qualifier)[j];
-            volTermTimes[j] = dc.yearFraction(asof, term);
+            volTermTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, term));
         }
 
         bool valid = true;
@@ -1226,9 +1226,9 @@ void SensitivityScenarioGenerator::generateGenericYieldVolScenarios(bool up, Ris
 
         // cache tenor times
         for (Size j = 0; j < shiftExpiryTimes.size(); ++j)
-            shiftExpiryTimes[j] = dc.yearFraction(asof, asof + data.shiftExpiries[j]);
+            shiftExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + data.shiftExpiries[j]));
         for (Size j = 0; j < shiftTermTimes.size(); ++j)
-            shiftTermTimes[j] = dc.yearFraction(asof, asof + data.shiftTerms[j]);
+            shiftTermTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + data.shiftTerms[j]));
 
         // Can we store a valid shift size?
         bool validShiftSize = vectorSubset(volExpiryTimes, shiftExpiryTimes);
@@ -1380,7 +1380,7 @@ void SensitivityScenarioGenerator::generateCapFloorVolScenarios(bool up) {
         // cache original vol data
         for (Size j = 0; j < n_cfvol_exp; ++j) {
             Date expiry = asof + simMarketData_->capFloorVolExpiries(key)[j];
-            volExpiryTimes[j] = dc.yearFraction(asof, expiry);
+            volExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, expiry));
         }
         bool valid = true;
         for (Size j = 0; j < n_cfvol_exp; ++j) {
@@ -1401,7 +1401,7 @@ void SensitivityScenarioGenerator::generateCapFloorVolScenarios(bool up) {
 
         // cache tenor times
         for (Size j = 0; j < shiftExpiryTimes.size(); ++j)
-            shiftExpiryTimes[j] = dc.yearFraction(asof, asof + expiries[j]);
+            shiftExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + expiries[j]));
 
         // Can we store a valid shift size?
         bool validShiftSize = vectorSubset(volExpiryTimes, shiftExpiryTimes);
@@ -1497,12 +1497,12 @@ void SensitivityScenarioGenerator::generateSurvivalProbabilityScenarios(bool up)
         bool valid = true;
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->defaultTenors(name)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::SurvivalProbability, name, j);
             valid = valid && tryGetBaseScenarioValue(baseScenarioAbsolute_, key, prob, continueOnError_);
             valid = valid && tryGetBaseScenarioValue(baseScenario_, key, offsets[j], continueOnError_);
             // ensure we have a valid value, if prob = 0 we need to avoid nan to generate valid scenarios
-            hazardRates[j] = -std::log(std::max(prob, 1E-8)) / times[j];
+            hazardRates[j] = AAD_PASSIVE(-std::log(std::max(prob, 1E-8)) / times[j]);
         }
         if (!valid)
             continue;
@@ -1515,7 +1515,7 @@ void SensitivityScenarioGenerator::generateSurvivalProbabilityScenarios(bool up)
 
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
         Real shiftSize = getShiftSize(data);
         QL_REQUIRE(shiftTenors.size() > 0, "Discount shift tenors not specified");
 
@@ -1600,7 +1600,7 @@ void SensitivityScenarioGenerator::generateCdsVolScenarios(bool up) {
         // cache original vol data
         for (Size j = 0; j < n_cdsvol_exp; ++j) {
             Date expiry = asof + simMarketData_->cdsVolExpiries()[j];
-            volExpiryTimes[j] = dc.yearFraction(asof, expiry);
+            volExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, expiry));
         }
         bool valid = true;
         for (Size j = 0; j < n_cdsvol_exp; ++j) {
@@ -1613,7 +1613,7 @@ void SensitivityScenarioGenerator::generateCdsVolScenarios(bool up) {
 
         // cache tenor times
         for (Size j = 0; j < shiftExpiryTimes.size(); ++j)
-            shiftExpiryTimes[j] = dc.yearFraction(asof, asof + data.shiftExpiries[j]);
+            shiftExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + data.shiftExpiries[j]));
 
         // Can we store a valid shift size?
         bool validShiftSize = vectorSubset(volExpiryTimes, shiftExpiryTimes);
@@ -1697,7 +1697,7 @@ void SensitivityScenarioGenerator::generateZeroInflationScenarios(bool up) {
             RiskFactorKey key(RiskFactorKey::KeyType::ZeroInflationCurve, indexName, j);
             valid = valid && tryGetBaseScenarioValue(baseScenarioAbsolute_, key, zeros[j], continueOnError_);
             valid = valid && tryGetBaseScenarioValue(baseScenario_, key, offsets[j], continueOnError_);
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
         }
         if (!valid)
             continue;
@@ -1708,7 +1708,7 @@ void SensitivityScenarioGenerator::generateZeroInflationScenarios(bool up) {
         checkShiftTenors(shiftTenors, data.shiftTenors, "Zero Inflation " + indexName, continueOnError_);
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
         Real shiftSize = getShiftSize(data);
         QL_REQUIRE(shiftTenors.size() > 0, "Zero Inflation Index shift tenors not specified");
 
@@ -1802,7 +1802,7 @@ void SensitivityScenarioGenerator::generateYoYInflationScenarios(bool up) {
             RiskFactorKey key(RiskFactorKey::KeyType::YoYInflationCurve, indexName, j);
             valid = valid && tryGetBaseScenarioValue(baseScenarioAbsolute_, key, yoys[j], continueOnError_);
             valid = valid && tryGetBaseScenarioValue(baseScenario_, key, offsets[j], continueOnError_);
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
         }
         if (!valid)
             continue;
@@ -1813,7 +1813,7 @@ void SensitivityScenarioGenerator::generateYoYInflationScenarios(bool up) {
         checkShiftTenors(shiftTenors, data.shiftTenors, "YoY Inflation " + indexName, continueOnError_);
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j) {
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
         }
         Real shiftSize = getShiftSize(data);
         QL_REQUIRE(shiftTenors.size() > 0, "YoY Inflation Index shift tenors not specified");
@@ -1910,7 +1910,7 @@ void SensitivityScenarioGenerator::generateYoYInflationCapFloorVolScenarios(bool
         // cache original vol data
         for (Size j = 0; j < n_yoyvol_exp; ++j) {
             Date expiry = asof + simMarketData_->yoyInflationCapFloorVolExpiries(name)[j];
-            volExpiryTimes[j] = dc.yearFraction(asof, expiry);
+            volExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, expiry));
         }
         bool valid = true;
         for (Size j = 0; j < n_yoyvol_exp; ++j) {
@@ -1926,7 +1926,7 @@ void SensitivityScenarioGenerator::generateYoYInflationCapFloorVolScenarios(bool
 
         // cache tenor times
         for (Size j = 0; j < shiftExpiryTimes.size(); ++j)
-            shiftExpiryTimes[j] = dc.yearFraction(asof, asof + expiries[j]);
+            shiftExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + expiries[j]));
 
         bool validShiftSize = vectorSubset(volExpiryTimes, shiftExpiryTimes);
         validShiftSize = validShiftSize && vectorSubset(volStrikes, shiftStrikes);
@@ -2025,7 +2025,7 @@ void SensitivityScenarioGenerator::generateZeroInflationCapFloorVolScenarios(boo
         // cache original vol data
         for (Size j = 0; j < n_exp; ++j) {
             Date expiry = asof + simMarketData_->zeroInflationCapFloorVolExpiries(name)[j];
-            volExpiryTimes[j] = dc.yearFraction(asof, expiry);
+            volExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, expiry));
         }
         bool valid = true;
         for (Size j = 0; j < n_exp; ++j) {
@@ -2041,7 +2041,7 @@ void SensitivityScenarioGenerator::generateZeroInflationCapFloorVolScenarios(boo
 
         // cache tenor times
         for (Size j = 0; j < shiftExpiryTimes.size(); ++j)
-            shiftExpiryTimes[j] = dc.yearFraction(asof, asof + expiries[j]);
+            shiftExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + expiries[j]));
 
         bool validShiftSize = vectorSubset(volExpiryTimes, shiftExpiryTimes);
         validShiftSize = validShiftSize && vectorSubset(volStrikes, shiftStrikes);
@@ -2132,7 +2132,7 @@ void SensitivityScenarioGenerator::generateBaseCorrelationScenarios(bool up) {
         // cache original base correlation data
         for (Size j = 0; j < n_bc_terms; ++j) {
             Date term = asof + simMarketData_->baseCorrelationTerms()[j];
-            termTimes[j] = dc.yearFraction(asof, term);
+            termTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, term));
         }
         bool valid = true;
         for (Size j = 0; j < n_bc_levels; ++j) {
@@ -2147,7 +2147,7 @@ void SensitivityScenarioGenerator::generateBaseCorrelationScenarios(bool up) {
 
         // cache tenor times
         for (Size j = 0; j < shiftTermTimes.size(); ++j)
-            shiftTermTimes[j] = dc.yearFraction(asof, asof + data.shiftTerms[j]);
+            shiftTermTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + data.shiftTerms[j]));
 
         // Can we store a valid shift size?
         bool validShiftSize = vectorSubset(termTimes, shiftTermTimes);
@@ -2247,7 +2247,7 @@ void SensitivityScenarioGenerator::generateCommodityCurveScenarios(bool up) {
         // Get the base prices for this name from the base scenario
         bool valid = true;
         for (Size j = 0; j < times.size(); ++j) {
-            times[j] = dc.yearFraction(asof, asof + simMarketTenors[j]);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + simMarketTenors[j]));
             RiskFactorKey key(RiskFactorKey::KeyType::CommodityCurve, name, j);
             valid = valid && tryGetBaseScenarioValue(baseScenarioAbsolute_, key, basePrices[j], continueOnError_);
             valid = valid && tryGetBaseScenarioValue(baseScenario_, key, offsets[j], continueOnError_);
@@ -2266,7 +2266,7 @@ void SensitivityScenarioGenerator::generateCommodityCurveScenarios(bool up) {
         QL_REQUIRE(!data.shiftTenors.empty(), "Commodity curve shift tenors have not been given");
         vector<Time> shiftTimes(data.shiftTenors.size());
         for (Size j = 0; j < data.shiftTenors.size(); ++j) {
-            shiftTimes[j] = dc.yearFraction(asof, asof + data.shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + data.shiftTenors[j]));
         }
 
         // Can we store a valid shift size?
@@ -2367,7 +2367,7 @@ void SensitivityScenarioGenerator::generateCommodityVolScenarios(bool up) {
         // Get the base scenario volatility values
         bool valid = true;
         for (Size j = 0; j < expiries.size(); j++) {
-            times[j] = dc.yearFraction(asof, asof + expiries[j]);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + expiries[j]));
             for (Size i = 0; i < moneyness.size(); i++) {
                 RiskFactorKey key(RiskFactorKey::KeyType::CommodityVolatility, name, i * expiries.size() + j);
                 valid =
@@ -2381,7 +2381,7 @@ void SensitivityScenarioGenerator::generateCommodityVolScenarios(bool up) {
 
         // Store the shift expiry times
         for (Size sj = 0; sj < sd.shiftExpiries.size(); ++sj) {
-            shiftTimes[sj] = dc.yearFraction(asof, asof + sd.shiftExpiries[sj]);
+            shiftTimes[sj] = AAD_PASSIVE(dc.yearFraction(asof, asof + sd.shiftExpiries[sj]));
         }
 
         // Can we store a valid shift size?
@@ -2475,7 +2475,7 @@ void SensitivityScenarioGenerator::generateCorrelationScenarios(bool up) {
         // cache original vol data
         for (Size j = 0; j < n_c_exp; ++j) {
             Date expiry = asof + simMarketData_->correlationExpiries()[j];
-            corrExpiryTimes[j] = dc.yearFraction(asof, expiry);
+            corrExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, expiry));
         }
         bool valid = true;
         for (Size j = 0; j < n_c_exp; ++j) {
@@ -2491,7 +2491,7 @@ void SensitivityScenarioGenerator::generateCorrelationScenarios(bool up) {
 
         // cache tenor times
         for (Size j = 0; j < shiftExpiryTimes.size(); ++j)
-            shiftExpiryTimes[j] = dc.yearFraction(asof, asof + expiries[j]);
+            shiftExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + expiries[j]));
 
         // Can we store a valid shift size?
         bool validShiftSize = vectorSubset(corrExpiryTimes, shiftExpiryTimes);

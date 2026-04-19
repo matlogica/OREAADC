@@ -60,7 +60,7 @@ public:
         CashPosition::arguments* arguments = dynamic_cast<CashPosition::arguments*>(args);
         
         QL_REQUIRE(arguments, "wrong argument type in CashPosition instrument");
-        arguments->amount = amount_;
+        arguments->amount = AAD_PASSIVE(amount_);
     }
     //@}
     //! \name Additional interface

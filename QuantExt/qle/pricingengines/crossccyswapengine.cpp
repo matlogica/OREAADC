@@ -107,17 +107,17 @@ void CrossCcySwapEngine::calculate() const {
                                                                               << ") or ccy2 (" << ccy2_ << ")");
                 legDiscountCurve = currency2Discountcurve_;
             }
-            results_.npvDateDiscounts[legNo] = legDiscountCurve->discount(results_.valuationDate);
+            results_.npvDateDiscounts[legNo] = AAD_PASSIVE(legDiscountCurve->discount(results_.valuationDate));
 
             // Calculate the NPV and BPS of each leg in its currency.
             std::tie(results_.inCcyLegNPV[legNo], results_.inCcyLegBPS[legNo]) =
                 CashFlows::npvbps(arguments_.legs[legNo], **legDiscountCurve, includeReferenceDateFlows, settlementDate,
                                   results_.valuationDate);
-            results_.inCcyLegNPV[legNo] *= arguments_.payer[legNo];
-            results_.inCcyLegBPS[legNo] *= arguments_.payer[legNo];
+            results_.inCcyLegNPV[legNo] *= AAD_PASSIVE(arguments_.payer[legNo]);
+            results_.inCcyLegBPS[legNo] *= AAD_PASSIVE(arguments_.payer[legNo]);
 
-            results_.legNPV[legNo] = results_.inCcyLegNPV[legNo];
-            results_.legBPS[legNo] = results_.inCcyLegBPS[legNo];
+            results_.legNPV[legNo] = AAD_PASSIVE(results_.inCcyLegNPV[legNo]);
+            results_.legBPS[legNo] = AAD_PASSIVE(results_.inCcyLegBPS[legNo]);
 
             // Convert to NPV currency if necessary.
             if (arguments_.currencies[legNo] != ccy1_) {
@@ -134,21 +134,21 @@ void CrossCcySwapEngine::calculate() const {
                                                  << " at maturity " << spotFXSettleDate << " cannot be zero");
 					spotFXRate *= ccy1DF / ccy2DF;
 				}
-				results_.legNPV[legNo] *= spotFXRate;
-				results_.legBPS[legNo] *= spotFXRate;
+				results_.legNPV[legNo] *= AAD_PASSIVE(spotFXRate);
+				results_.legBPS[legNo] *= AAD_PASSIVE(spotFXRate);
             }
 
             // Get start date and end date discount for the leg
             Date startDate = CashFlows::startDate(arguments_.legs[legNo]);
             if (startDate >= currency1Discountcurve_->referenceDate()) {
-                results_.startDiscounts[legNo] = legDiscountCurve->discount(startDate);
+                results_.startDiscounts[legNo] = AAD_PASSIVE(legDiscountCurve->discount(startDate));
             } else {
                 results_.startDiscounts[legNo] = Null<DiscountFactor>();
             }
 
             Date maturityDate = CashFlows::maturityDate(arguments_.legs[legNo]);
             if (maturityDate >= currency1Discountcurve_->referenceDate()) {
-                results_.endDiscounts[legNo] = legDiscountCurve->discount(maturityDate);
+                results_.endDiscounts[legNo] = AAD_PASSIVE(legDiscountCurve->discount(maturityDate));
             } else {
                 results_.endDiscounts[legNo] = Null<DiscountFactor>();
             }

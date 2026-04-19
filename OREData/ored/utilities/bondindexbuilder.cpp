@@ -31,7 +31,7 @@ BondIndexBuilder::BondIndexBuilder(const std::string& securityId, const bool dir
     bondData_ = tmp.bondData;
     trade_ = tmp.trade;
     bond_ = tmp.bond;
-    buildIndex(relative, fixingCalendar, conditionalOnSurvival, engineFactory, bidAskAdjustment, bondIssueDateFallback);
+    buildIndex(relative, fixingCalendar, conditionalOnSurvival, engineFactory, AAD_PASSIVE(bidAskAdjustment), bondIssueDateFallback);
 }
 
 BondIndexBuilder::BondIndexBuilder(const BondData& bondData, const bool dirty, const bool relative,

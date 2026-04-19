@@ -417,16 +417,16 @@ void ParSensitivityAnalysisManualTest::testParSwapBenchmark() {
     map<string, Real> baseManualPv;
     map<string, Real> basePv;
     for (const auto& tradeId : portfolio->ids()) {
-        basePv[tradeId] = sensiCube->npv(tradeId);
+        basePv[tradeId] = AAD_PASSIVE(sensiCube->npv(tradeId));
         for (const auto& f : sensiCube->factors()) {
             string des = sensiCube->factorDescription(f);
-            zeroDelta[make_pair(tradeId, des)] = sensiCube->delta(tradeId, f);
+            zeroDelta[make_pair(tradeId, des)] = AAD_PASSIVE(sensiCube->delta(tradeId, f));
         }
         // Fill the par deltas map
         auto temp = parCube.parDeltas(tradeId);
         for (const auto& kv : temp) {
             string des = sensiCube->factorDescription(kv.first);
-            parDelta[make_pair(tradeId, des)] = kv.second;
+            parDelta[make_pair(tradeId, des)] = AAD_PASSIVE(kv.second);
         }
     }
     QuantLib::ext::shared_ptr<EngineFactory> manualFactory = registerBuilders(engineData, initMarket);
@@ -440,7 +440,7 @@ void ParSensitivityAnalysisManualTest::testParSwapBenchmark() {
             string ccyPair = trade->npvCurrency() + baseCcy;
             fx = initMarket->fxRate(ccyPair)->value();
         }
-        baseManualPv[tradeId] = fx * trade->instrument()->NPV();
+        baseManualPv[tradeId] = AAD_PASSIVE(fx * trade->instrument()->NPV());
         Real tradeNotional = fx * trade->notional();
         Real simMarketTol =
             1.e-5 * tradeNotional; // tolerance for difference to sim market is 0.1bp upfront (should this be tightened?)

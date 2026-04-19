@@ -101,8 +101,8 @@ void DiscountingFxForwardEngineDeltaGamma::calculate() const {
                 forNPV = npv;
                 results_.additionalResults["npvFor"] = npv;
                 results_.value += (npv + simpleCashFlowNpv) * spotFx_->value();
-                fxSpot[currencies[i]] = spotFx_->value();
-                fxSpotDelta[currencies[i]] += npv;
+                fxSpot[currencies[i]] = AAD_PASSIVE(spotFx_->value());
+                fxSpotDelta[currencies[i]] += AAD_PASSIVE(npv);
             }
         } catch (const std::exception& e) {
             QL_FAIL("DiscountingFxForwardEngineDeltaGamma, leg " << i << ": " << e.what());

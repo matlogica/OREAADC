@@ -44,7 +44,7 @@ private:
             return base_->volatility(baseAtmLevel_);
         }
         // just a moneyness, but no vol adjustment, so this is only suitable for normal vols
-        return base_->volatility(strike + baseAtmLevel_ - targetAtmLevel_);
+        return base_->volatility(AAD_PASSIVE(strike + baseAtmLevel_ - targetAtmLevel_));
     };
 
     QuantLib::ext::shared_ptr<QuantLib::SmileSection> base_;

@@ -229,9 +229,9 @@ void StressScenarioGenerator::addCommodityCurveShifts(StressTestScenarioData::St
 
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->commodityCurveTenors(commodity)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::CommodityCurve, commodity, j);
-            basePrices[j] = baseScenarioAbsolute_->get(key);
+            basePrices[j] = AAD_PASSIVE(baseScenarioAbsolute_->get(key));
         }
 
         std::vector<Period> shiftTenors = data.shiftTenors;
@@ -240,7 +240,7 @@ void StressScenarioGenerator::addCommodityCurveShifts(StressTestScenarioData::St
         QL_REQUIRE(shiftTenors.size() == shifts.size(), "shift tenor and shift size vectors do not match");
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
 
         // apply price shift at tenor point j
         for (Size j = 0; j < shiftTenors.size(); ++j)
@@ -291,10 +291,10 @@ void StressScenarioGenerator::addDiscountCurveShifts(StressTestScenarioData::Str
 
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->yieldCurveTenors(ccy)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::DiscountCurve, ccy, j);
             Real quote = baseScenarioAbsolute_->get(key);
-            zeros[j] = -std::log(quote) / times[j];
+            zeros[j] = AAD_PASSIVE(-std::log(quote) / times[j]);
         }
 
         std::vector<Period> shiftTenors = data.shiftTenors;
@@ -303,7 +303,7 @@ void StressScenarioGenerator::addDiscountCurveShifts(StressTestScenarioData::Str
         QL_REQUIRE(shiftTenors.size() == shifts.size(), "shift tenor and shift size vectors do not match");
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
 
         // apply zero rate shift at tenor point j
         for (Size j = 0; j < shiftTenors.size(); ++j)
@@ -356,10 +356,10 @@ void StressScenarioGenerator::addSurvivalProbabilityShifts(StressTestScenarioDat
 
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->defaultTenors(name)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::SurvivalProbability, name, j);
             Real quote = baseScenarioAbsolute_->get(key);
-            zeros[j] = -std::log(quote) / times[j];
+            zeros[j] = AAD_PASSIVE(-std::log(quote) / times[j]);
         }
 
         std::vector<Period> shiftTenors = data.shiftTenors;
@@ -368,7 +368,7 @@ void StressScenarioGenerator::addSurvivalProbabilityShifts(StressTestScenarioDat
         QL_REQUIRE(shiftTenors.size() == shifts.size(), "shift tenor and shift size vectors do not match");
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
 
         // apply zero rate shift at tenor point j
         for (Size j = 0; j < shiftTenors.size(); ++j)
@@ -423,10 +423,10 @@ void StressScenarioGenerator::addIndexCurveShifts(StressTestScenarioData::Stress
 
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->yieldCurveTenors(indexName)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::IndexCurve, indexName, j);
             Real quote = baseScenarioAbsolute_->get(key);
-            zeros[j] = -std::log(quote) / times[j];
+            zeros[j] = AAD_PASSIVE(-std::log(quote) / times[j]);
         }
 
         std::vector<Period> shiftTenors = data.shiftTenors;
@@ -435,7 +435,7 @@ void StressScenarioGenerator::addIndexCurveShifts(StressTestScenarioData::Stress
         QL_REQUIRE(shiftTenors.size() == shifts.size(), "shift tenor and shift size vectors do not match");
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
 
         for (Size j = 0; j < shiftTenors.size(); ++j)
             applyShift(j, shifts[j], true, shiftType, shiftTimes, zeros, times, shiftedZeros, j == 0 ? true : false);
@@ -489,10 +489,10 @@ void StressScenarioGenerator::addYieldCurveShifts(StressTestScenarioData::Stress
 
         for (Size j = 0; j < n_ten; ++j) {
             Date d = asof + simMarketData_->yieldCurveTenors(name)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             RiskFactorKey key(RiskFactorKey::KeyType::YieldCurve, name, j);
             Real quote = baseScenarioAbsolute_->get(key);
-            zeros[j] = -std::log(quote) / times[j];
+            zeros[j] = AAD_PASSIVE(-std::log(quote) / times[j]);
         }
 
         std::vector<Period> shiftTenors = data.shiftTenors;
@@ -501,7 +501,7 @@ void StressScenarioGenerator::addYieldCurveShifts(StressTestScenarioData::Stress
         QL_REQUIRE(shiftTenors.size() == shifts.size(), "shift tenor and shift size vectors do not match");
         std::vector<Time> shiftTimes(shiftTenors.size());
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
 
         for (Size j = 0; j < shiftTenors.size(); ++j) {
             // DLOG("apply yield curve shift " << shifts[j] << " to curve " << name << " at tenor " << shiftTenors[j]
@@ -566,9 +566,9 @@ void StressScenarioGenerator::addFxVolShifts(StressTestScenarioData::StressTestD
             Date d = asof + simMarketData_->fxVolExpiries(ccypair)[j];
 
             RiskFactorKey key(RiskFactorKey::KeyType::FXVolatility, ccypair, j);
-            values[j] = baseScenarioAbsolute_->get(key);
+            values[j] = AAD_PASSIVE(baseScenarioAbsolute_->get(key));
 
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
         }
 
         ShiftType shiftType = data.shiftType;
@@ -683,9 +683,9 @@ void StressScenarioGenerator::addEquityVolShifts(StressTestScenarioData::StressT
             Date d = asof + simMarketData_->equityVolExpiries(equity)[j];
 
             RiskFactorKey key(RiskFactorKey::KeyType::EquityVolatility, equity, j);
-            values[j] = baseScenarioAbsolute_->get(key);
+            values[j] = AAD_PASSIVE(baseScenarioAbsolute_->get(key));
 
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
         }
 
         ShiftType shiftType = data.shiftType;
@@ -697,7 +697,7 @@ void StressScenarioGenerator::addEquityVolShifts(StressTestScenarioData::StressT
         QL_REQUIRE(shiftTenors.size() == shifts.size(), "shift tenor and shift size vectors do not match");
 
         for (Size j = 0; j < shiftTenors.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftTenors[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftTenors[j]));
 
         // FIXME: Apply same shifts to non-ATM vectors if present
         for (Size j = 0; j < shiftTenors.size(); ++j) {
@@ -754,10 +754,10 @@ void StressScenarioGenerator::addCommodityVolShifts(StressTestScenarioData::Stre
         }
         for (Size j = 0; j < expiries.size(); ++j) {
             Date d = asof + simMarketData_->commodityVolExpiries(commodity)[j];
-            times[j] = dc.yearFraction(asof, d);
+            times[j] = AAD_PASSIVE(dc.yearFraction(asof, d));
             for (Size i = 0; i < moneyness.size(); i++) {
                 RiskFactorKey key(RiskFactorKey::KeyType::CommodityVolatility, commodity, i * expiries.size() + j);
-                baseValues[i][j] = baseScenarioAbsolute_->get(key);
+                baseValues[i][j] = AAD_PASSIVE(baseScenarioAbsolute_->get(key));
             }
         }
 
@@ -771,7 +771,7 @@ void StressScenarioGenerator::addCommodityVolShifts(StressTestScenarioData::Stre
         QL_REQUIRE(shiftExpiries.size() == shifts.size(), "shift tenor and shift size vectors do not match");
 
         for (Size j = 0; j < shiftExpiries.size(); ++j)
-            shiftTimes[j] = dc.yearFraction(asof, asof + shiftExpiries[j]);
+            shiftTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + shiftExpiries[j]));
 
         for (Size sj = 0; sj < shiftExpiries.size(); ++sj) {
             for (Size si = 0; si < shiftMoneyness.size(); ++si) {
@@ -833,26 +833,26 @@ void StressScenarioGenerator::addSwaptionVolShifts(StressTestScenarioData::Stres
         // cache original vol data
         for (Size j = 0; j < n_swvol_exp; ++j) {
             Date expiry = asof + simMarketData_->swapVolExpiries(key)[j];
-            volExpiryTimes[j] = dc.yearFraction(asof, expiry);
+            volExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, expiry));
         }
         for (Size j = 0; j < n_swvol_term; ++j) {
             Date term = asof + simMarketData_->swapVolTerms(key)[j];
-            volTermTimes[j] = dc.yearFraction(asof, term);
+            volTermTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, term));
         }
         for (Size j = 0; j < n_swvol_exp; ++j) {
             for (Size k = 0; k < n_swvol_term; ++k) {
                 Size idx = j * n_swvol_term + k;
 
                 RiskFactorKey rf(RiskFactorKey::KeyType::SwaptionVolatility, key, idx);
-                volData[j][k] = baseScenarioAbsolute_->get(rf);
+                volData[j][k] = AAD_PASSIVE(baseScenarioAbsolute_->get(rf));
             }
         }
 
         // cache tenor times
         for (Size j = 0; j < shiftExpiryTimes.size(); ++j)
-            shiftExpiryTimes[j] = dc.yearFraction(asof, asof + data.shiftExpiries[j]);
+            shiftExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + data.shiftExpiries[j]));
         for (Size j = 0; j < shiftTermTimes.size(); ++j)
-            shiftTermTimes[j] = dc.yearFraction(asof, asof + data.shiftTerms[j]);
+            shiftTermTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + data.shiftTerms[j]));
 
         // loop over shift expiries and terms
         // FIXME: apply same shifts to all strikes when present
@@ -946,19 +946,19 @@ void StressScenarioGenerator::addCapFloorVolShifts(StressTestScenarioData::Stres
         // cache original vol data
         for (Size j = 0; j < n_cfvol_exp; ++j) {
             Date expiry = asof + simMarketData_->capFloorVolExpiries(key)[j];
-            volExpiryTimes[j] = dc.yearFraction(asof, expiry);
+            volExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, expiry));
         }
         for (Size j = 0; j < n_cfvol_exp; ++j) {
             for (Size k = 0; k < n_cfvol_strikes; ++k) {
                 Size idx = j * n_cfvol_strikes + k;
                 volData[j][k] =
-                    baseScenarioAbsolute_->get(RiskFactorKey(RiskFactorKey::KeyType::OptionletVolatility, key, idx));
+                    AAD_PASSIVE(baseScenarioAbsolute_->get(RiskFactorKey(RiskFactorKey::KeyType::OptionletVolatility, key, idx)));
             }
         }
 
         // cache tenor times
         for (Size j = 0; j < shiftExpiryTimes.size(); ++j)
-            shiftExpiryTimes[j] = dc.yearFraction(asof, asof + data.shiftExpiries[j]);
+            shiftExpiryTimes[j] = AAD_PASSIVE(dc.yearFraction(asof, asof + data.shiftExpiries[j]));
 
         // loop over shift expiries, apply same shifts across all strikes
         

@@ -46,7 +46,7 @@ public:
         Leg::const_iterator it;
         for (it = spreadLeg_.begin(); it != spreadLeg_.end(); ++it) {
             QuantLib::ext::shared_ptr<QuantExt::SubPeriodsCoupon1> c = QuantLib::ext::dynamic_pointer_cast<QuantExt::SubPeriodsCoupon1>(*it);
-            c->spread() = tempSpread;
+            c->spread() = AAD_PASSIVE(tempSpread);
         }
         engine_->calculate();
         return results_->legNPV[0] + nonSpreadLegNPV_;

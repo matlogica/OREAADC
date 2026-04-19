@@ -59,9 +59,9 @@ QuantLib::Real yield(const QuantLib::ext::shared_ptr<QuantLib::Instrument>& inst
                                                                                << bond->maturityDate() << ")");
 
     if (priceType == QuantLib::Bond::Price::Clean)
-        price += bond->accruedAmount(settlementDate);
+        price += AAD_PASSIVE(bond->accruedAmount(settlementDate));
 
-    price /= 100.0 / bond->notional(settlementDate);
+    price /= AAD_PASSIVE(100.0 / bond->notional(settlementDate));
 
     QuantLib::Leg expectedCashflows;
     fwdEngine->forwardPrice(forwardDate, settlementDate, true, nullptr, &expectedCashflows);

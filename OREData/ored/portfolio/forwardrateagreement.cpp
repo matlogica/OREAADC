@@ -63,7 +63,7 @@ void ForwardRateAgreement::build(const QuantLib::ext::shared_ptr<EngineFactory>&
     legCurrencies_.push_back(npvCcy.code());
     legPayers_ = vector<bool>(1, positionType == Position::Type::Short);
     isXCCY_ = false;
-    notional_ = amount_;
+    notional_ = AAD_PASSIVE(amount_);
     npvCurrency_ = npvCcy.code();
     notionalCurrency_ = npvCcy.code();
 

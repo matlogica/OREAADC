@@ -57,7 +57,7 @@ void CallableSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
     }
 
     npvCurrency_ = swap_.npvCurrency();
-    notional_ = swap_.notional();
+    notional_ = AAD_PASSIVE(swap_.notional());
     notionalCurrency_ = swap_.notionalCurrency();
     maturity_ = swap_.maturity();
     maturityType_ = "Swap Maturity Date";

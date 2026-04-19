@@ -67,8 +67,8 @@ void cacheTradeSensitivities(TradeSensiCache& cache, ore::analytics::Sensitivity
                 itCacheSr->second[posTrade] = make_pair(sr.delta, sr.gamma);
             } else {
                 auto& p = itCacheTrade->second;
-                p.first += sr.delta;
-                p.second += sr.gamma;
+                p.first += AAD_PASSIVE(sr.delta);
+                p.second += AAD_PASSIVE(sr.gamma);
             }
         }
     }
@@ -349,18 +349,18 @@ void HistoricalSensiPnlCalculator::calculateSensiPnl(
                 Real deltaPnl = shift * sr.delta;
                 Real gammaPnl = 0.5 * shift * shift * sr.gamma;
                 // Update the first order P&L
-                allFoPnls[i] += deltaPnl;
+                allFoPnls[i] += AAD_PASSIVE(deltaPnl);
                 // If backtesting curvature margin, we exclude deltas i.e. 1st order effects from the sensi P&L
                 if (includeDeltaMargin)
-                    allPnls[i] += deltaPnl;
+                    allPnls[i] += AAD_PASSIVE(deltaPnl);
                 // If backtesting delta margin, we exclude gammas i.e. second order effects from the sensi P&L
                 if (includeGammaMargin)
-                    allPnls[i] += gammaPnl;
+                    allPnls[i] += AAD_PASSIVE(gammaPnl);
 
                 for (Size k = 0; k < pnlCalculators.size(); k++) {
                     if (pnlCalculators.at(k)->isInTimePeriod(hisScenGen_->startDates()[i],
                                                              hisScenGen_->endDates()[i])) {
-                        pnlCalculators.at(k)->writePNL(i, true, sr.key_1, shift, sr.delta, sr.gamma, deltaPnl,
+                        pnlCalculators.at(k)->writePNL(i, true, sr.key_1, AAD_PASSIVE(shift), AAD_PASSIVE(sr.delta), AAD_PASSIVE(sr.gamma), AAD_PASSIVE(deltaPnl),
                                                        gammaPnl);
                         if (!tradeSensiCache.empty()) {
                             auto itSr = tradeSensiCache.find(j);
@@ -372,24 +372,24 @@ void HistoricalSensiPnlCalculator::calculateSensiPnl(
                                     Real tradeGamma = kv.second.second;
                                     Real tradeGammaPnl = 0.5 * shift * shift * tradeGamma;
                                     // Attempt to write trade level P&L contribution row.
-                                    pnlCalculators.at(k)->writePNL(i, true, sr.key_1, shift, tradeDelta, tradeGamma,
-                                                                   tradeDeltaPnl, tradeGammaPnl, RiskFactorKey(), 0.0,
+                                    pnlCalculators.at(k)->writePNL(i, true, sr.key_1, AAD_PASSIVE(shift), AAD_PASSIVE(tradeDelta), AAD_PASSIVE(tradeGamma),
+                                                                   AAD_PASSIVE(tradeDeltaPnl), tradeGammaPnl, RiskFactorKey(), 0.0,
                                                                    tradeId);
                                     // Update the sensitivity based trade level P&Ls
                                     if (runTradeLevel) {
-                                        foTradePnls.at(k).back()[kv.first] += tradeDeltaPnl;
+                                        foTradePnls.at(k).back()[kv.first] += AAD_PASSIVE(tradeDeltaPnl);
                                         if (includeDeltaMargin)
-                                            tradePnls.at(k).back()[kv.first] += tradeDeltaPnl;
+                                            tradePnls.at(k).back()[kv.first] += AAD_PASSIVE(tradeDeltaPnl);
                                         if (includeGammaMargin)
-                                            tradePnls.at(k).back()[kv.first] += tradeGammaPnl;
+                                            tradePnls.at(k).back()[kv.first] += AAD_PASSIVE(tradeGammaPnl);
                                     }
                                     if (runRiskFactorLevel) {        
                                         std::string riskFactorKey = QuantExt::reconstructFactor(sr.key_1, sr.desc_1);
-                                        riskFactorFoTradePnls.at(k).back()[riskFactorKey][kv.first] = tradeDeltaPnl;
+                                        riskFactorFoTradePnls.at(k).back()[riskFactorKey][kv.first] = AAD_PASSIVE(tradeDeltaPnl);
                                         if (includeDeltaMargin)
-                                            riskFactorTradePnls.at(k).back()[riskFactorKey][kv.first] = tradeDeltaPnl;
+                                            riskFactorTradePnls.at(k).back()[riskFactorKey][kv.first] = AAD_PASSIVE(tradeDeltaPnl);
                                         if (includeGammaMargin)
-                                            riskFactorTradePnls.at(k).back()[riskFactorKey][kv.first] += tradeGammaPnl;
+                                            riskFactorTradePnls.at(k).back()[riskFactorKey][kv.first] += AAD_PASSIVE(tradeGammaPnl);
                                     }
                                 }
                             }
@@ -403,12 +403,12 @@ void HistoricalSensiPnlCalculator::calculateSensiPnl(
 
                 // If backtesting delta margin, we exclude gammas i.e. second order effects from the sensi P&L
                 if (includeGammaMargin)
-                    allPnls[i] += gammaPnl;
+                    allPnls[i] += AAD_PASSIVE(gammaPnl);
                                 
                 for (Size j = 0; j < pnlCalculators.size(); j++) {
                     const auto& c = pnlCalculators[j];
                     if (c->isInTimePeriod(hisScenGen_->startDates()[i], hisScenGen_->endDates()[i])) {
-                        c->writePNL(i, true, sr.key_1, shift_1, sr.delta, sr.gamma, 0.0, gammaPnl, sr.key_2, shift_2);
+                        c->writePNL(i, true, sr.key_1, AAD_PASSIVE(shift_1), AAD_PASSIVE(sr.delta), AAD_PASSIVE(sr.gamma), 0.0, gammaPnl, sr.key_2, AAD_PASSIVE(shift_2));
                         if (!tradeSensiCache.empty()) {
                             auto itSr = tradeSensiCache.find(j);
                             if (itSr != tradeSensiCache.end()) {
@@ -417,15 +417,15 @@ void HistoricalSensiPnlCalculator::calculateSensiPnl(
                                     Real tradeGamma = kv.second.second;
                                     Real tradeGammaPnl = shift_1 * shift_2 * tradeGamma;
                                     // Attempt to write trade level P&L contribution row.
-                                    c->writePNL(i, true, sr.key_1, shift_1, 0.0, tradeGamma, 0.0, tradeGammaPnl,
-                                                  sr.key_2, shift_2, tradeId);
+                                    c->writePNL(i, true, sr.key_1, AAD_PASSIVE(shift_1), 0.0, AAD_PASSIVE(tradeGamma), 0.0, tradeGammaPnl,
+                                                  sr.key_2, AAD_PASSIVE(shift_2), tradeId);
                                     // Update the sensitivity based trade level P&Ls
                                     if (runTradeLevel && includeGammaMargin) {
-                                        tradePnls.at(j).back()[kv.first] += tradeGammaPnl;
+                                        tradePnls.at(j).back()[kv.first] += AAD_PASSIVE(tradeGammaPnl);
                                     }
                                     if (runRiskFactorLevel && includeGammaMargin) {        
                                         std::string riskFactorKey = QuantExt::reconstructFactor(sr.key_1, sr.desc_1);
-                                        riskFactorTradePnls.at(j).back()[riskFactorKey][kv.first] += tradeGammaPnl;
+                                        riskFactorTradePnls.at(j).back()[riskFactorKey][kv.first] += AAD_PASSIVE(tradeGammaPnl);
                                     }
                             }
                         }

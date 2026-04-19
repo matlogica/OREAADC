@@ -76,7 +76,7 @@ void FxTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engine
     additionalData_["payoffCurrency"] = payoffCurrency_;
 
     npvCurrency_ = payoffCurrency_;
-    notional_ = payoffAmount_;
+    notional_ = AAD_PASSIVE(payoffAmount_);
     notionalCurrency_ = payoffCurrency_;
 
     const QuantLib::ext::shared_ptr<Market> market = engineFactory->market();

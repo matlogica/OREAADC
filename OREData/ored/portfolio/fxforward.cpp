@@ -66,11 +66,11 @@ void FxForward::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
     // The notional and notional ccy will be set in the engine anyway,
     // but we also set this here as a default/fallback in case the engine builder fails.
     if (settlement_ == "Physical") {
-        notional_ = soldAmount_;
+        notional_ = AAD_PASSIVE(soldAmount_);
         notionalCurrency_ = soldCurrency_;
     } else {
         // for cash settled forwards we take the notional from the settlement ccy leg
-        notional_ = soldCcy == payCcy ? soldAmount_ : boughtAmount_;
+        notional_ = AAD_PASSIVE(soldCcy == payCcy ? soldAmount_ : boughtAmount_);
         notionalCurrency_ = payCcy.code();
     }
 

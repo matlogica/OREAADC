@@ -63,9 +63,9 @@ std::vector<QuantLib::Date> SpreadedPriceTermStructure::pillarDates() const { re
 void SpreadedPriceTermStructure::performCalculations() const {
     for (Size i = 0; i < times_.size(); ++i) {
         QL_REQUIRE(!priceSpreads_[i].empty(), "SpreadedPriceTermStructure: quote at index " << i << " is empty");
-        data_[i] = priceSpreads_[i]->value();
+        data_[i] = AAD_PASSIVE(priceSpreads_[i]->value());
         for (Size j = 0; j < bases_.size(); ++j) {
-            data_[i] += (bases_[j]->price(times_[i]) - basesOffset_[j][i]) * multiplier_[j];
+            data_[i] += AAD_PASSIVE((bases_[j]->price(times_[i]) - basesOffset_[j][i]) * multiplier_[j]);
         }
     }
     interpolation_->update();
@@ -95,7 +95,7 @@ void SpreadedPriceTermStructure::makeThisCurveSpreaded(const std::vector<QuantLi
     for (Size i = 0; i < bases_.size(); ++i) {
         basesOffset_[i].resize(times_.size());
         for (Size j = 0; j < times_.size(); ++j) {
-            basesOffset_[i][j] = bases_[i].empty() ? Real(0.0) : bases_[i]->price(times_[j]);
+            basesOffset_[i][j] = AAD_PASSIVE(bases_[i].empty() ? Real(0.0) : bases_[i]->price(times_[j]));
         }
     }
 

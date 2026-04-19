@@ -70,7 +70,7 @@ QuantLib::ext::shared_ptr<ore::analytics::Scenario> ScenarioCSVReader::scenario(
         string label = reader_->get("Scenario");
         TLOG("Creating scenario for date " << io::iso_date(date));
         QuantLib::ext::shared_ptr<Scenario> scenario =
-            scenarioFactory_->buildScenario(date, true, false, label, numeraire);
+            scenarioFactory_->buildScenario(date, true, false, label, AAD_PASSIVE(numeraire));
         Real value;
         for (Size k = 0; k < keys_.size(); ++k) {
             if (ore::data::tryParseReal(reader_->get(k + 3), value))

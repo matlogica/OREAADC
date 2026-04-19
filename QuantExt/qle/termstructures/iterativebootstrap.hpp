@@ -162,7 +162,7 @@ template <class Curve> void IterativeBootstrap<Curve>::initialize() const {
     errors_.resize(alive_ + 1);
     helpers_.resize(alive_ + 1);
     dates[0] = firstDate;
-    times[0] = ts_->timeFromReference(dates[0]);
+    times[0] = AAD_PASSIVE(ts_->timeFromReference(dates[0]));
 
     QuantLib::Date latestRelevantDate, maxDate = firstDate;
 
@@ -172,7 +172,7 @@ template <class Curve> void IterativeBootstrap<Curve>::initialize() const {
 
         const QuantLib::ext::shared_ptr<typename Traits::helper>& helper = ts_->instruments_[j];
         dates[i] = helper->pillarDate();
-        times[i] = ts_->timeFromReference(dates[i]);
+        times[i] = AAD_PASSIVE(ts_->timeFromReference(dates[i]));
         
         // check for duplicated pillars
         QL_REQUIRE(dates[i - 1] != dates[i], "more than one instrument with pillar " << dates[i]);

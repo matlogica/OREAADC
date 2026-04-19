@@ -108,23 +108,23 @@ void DiscountingBondTRSEngine::calculate() const {
             fundingLeg += c->amount() * discountCurve_->discount(c->date()) * S;
 
             cfResults.emplace_back();
-            cfResults.back().amount = -mult * c->amount();
+            cfResults.back().amount = AAD_PASSIVE(-mult * c->amount());
             cfResults.back().payDate = c->date();
-            cfResults.back().discountFactor = discountCurve_->discount(c->date()) * S;
+            cfResults.back().discountFactor = AAD_PASSIVE(discountCurve_->discount(c->date()) * S);
             cfResults.back().currency = ccyStr(arguments_.fundingCurrency);
             cfResults.back().legNumber = fundingLegNo;
             cfResults.back().type = "Funding";
             if (auto cpn = QuantLib::ext::dynamic_pointer_cast<Coupon>(c)) {
-                cfResults.back().rate = cpn->rate();
-                cfResults.back().accrualPeriod = cpn->accrualPeriod();
+                cfResults.back().rate = AAD_PASSIVE(cpn->rate());
+                cfResults.back().accrualPeriod = AAD_PASSIVE(cpn->accrualPeriod());
                 cfResults.back().accrualStartDate = cpn->accrualStartDate();
                 cfResults.back().accrualEndDate = cpn->accrualEndDate();
-                cfResults.back().accruedAmount = cpn->accruedAmount(today);
-                cfResults.back().notional = cpn->nominal();
+                cfResults.back().accruedAmount = AAD_PASSIVE(cpn->accruedAmount(today));
+                cfResults.back().notional = AAD_PASSIVE(cpn->nominal());
             }
             if (auto cpn = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(c)) {
                 cfResults.back().fixingDate = cpn->fixingDate();
-                cfResults.back().fixingValue = cpn->index()->fixing(cpn->fixingDate());
+                cfResults.back().fixingValue = AAD_PASSIVE(cpn->index()->fixing(cpn->fixingDate()));
             }
         }
         ++fundingLegNo;
@@ -155,18 +155,18 @@ void DiscountingBondTRSEngine::calculate() const {
         returnLeg += c->amount() * discountCurve_->discount(c->date()) * S;
 
         cfResults.emplace_back();
-        cfResults.back().amount = mult * c->amount();
+        cfResults.back().amount = AAD_PASSIVE(mult * c->amount());
         cfResults.back().payDate = c->date();
         cfResults.back().currency = ccyStr(arguments_.fundingCurrency);
         cfResults.back().legNumber = 0;
-        cfResults.back().discountFactor = discountCurve_->discount(c->date()) * S;
+        cfResults.back().discountFactor = AAD_PASSIVE(discountCurve_->discount(c->date()) * S);
         cfResults.back().type = "Return";
         if (auto bc = QuantLib::ext::dynamic_pointer_cast<BondTRSCashFlow>(c)) {
             cfResults.back().fixingDate = bc->fixingEndDate();
-            cfResults.back().fixingValue = bc->assetEnd();
+            cfResults.back().fixingValue = AAD_PASSIVE(bc->assetEnd());
             cfResults.back().accrualStartDate = bc->fixingStartDate();
             cfResults.back().accrualEndDate = bc->fixingEndDate();
-            cfResults.back().notional = bc->notional();
+            cfResults.back().notional = AAD_PASSIVE(bc->notional());
             returnStartDates.push_back(bc->fixingStartDate());
             returnEndDates.push_back(bc->fixingEndDate());
             returnFxStarts.push_back(bc->fxStart());
@@ -259,23 +259,23 @@ void DiscountingBondTRSEngine::calculate() const {
         // 5e set bond cashflow and additional results
 
         cfResults.emplace_back();
-        cfResults.back().amount = mult * expectedCashflows[i]->amount() * fx * arguments_.bondNotional;
-        cfResults.back().discountFactor = discountCurve_->discount(bondFlowPayDate) * S;
+        cfResults.back().amount = AAD_PASSIVE(mult * expectedCashflows[i]->amount() * fx * arguments_.bondNotional);
+        cfResults.back().discountFactor = AAD_PASSIVE(discountCurve_->discount(bondFlowPayDate) * S);
         cfResults.back().payDate = bondFlowPayDate;
         cfResults.back().currency = ccyStr(arguments_.fundingCurrency);
         cfResults.back().legNumber = 1;
         cfResults.back().type = "BondCashFlowReturn";
         if (auto cpn = QuantLib::ext::dynamic_pointer_cast<Coupon>(expectedCashflows[i])) {
-            cfResults.back().rate = cpn->rate();
-            cfResults.back().accrualPeriod = cpn->accrualPeriod();
+            cfResults.back().rate = AAD_PASSIVE(cpn->rate());
+            cfResults.back().accrualPeriod = AAD_PASSIVE(cpn->accrualPeriod());
             cfResults.back().accrualStartDate = cpn->accrualStartDate();
             cfResults.back().accrualEndDate = cpn->accrualEndDate();
-            cfResults.back().accruedAmount = cpn->accruedAmount(today);
-            cfResults.back().notional = cpn->nominal();
+            cfResults.back().accruedAmount = AAD_PASSIVE(cpn->accruedAmount(today));
+            cfResults.back().notional = AAD_PASSIVE(cpn->nominal());
         }
         if (auto cpn = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(expectedCashflows[i])) {
             cfResults.back().fixingDate = cpn->fixingDate();
-            cfResults.back().fixingValue = cpn->index()->fixing(cpn->fixingDate());
+            cfResults.back().fixingValue = AAD_PASSIVE(cpn->index()->fixing(cpn->fixingDate()));
         }
 
         bondCashflows.push_back(mult * expectedCashflows[i]->amount() * arguments_.bondNotional);

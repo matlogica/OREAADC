@@ -76,7 +76,7 @@ void BlackBondOptionEngine::calculate() const {
     }
 
     // hard code yield compounding convention to annual
-    Rate fwdYtm = QuantExt::yield(arguments_.underlying, fwdNpv / arguments_.underlying->notional(exerciseDate) * 100.0,
+    Rate fwdYtm = QuantExt::yield(arguments_.underlying, AAD_PASSIVE(fwdNpv / arguments_.underlying->notional(exerciseDate) * 100.0),
                                   volatility_->dayCounter(), Compounded, Annual, exerciseDate, exerciseDate, 1E-8, 100,
                                   0.05, QuantLib::Bond::Price::Dirty);
     Time fwdDur = QuantExt::duration(arguments_.underlying, fwdYtm, volatility_->dayCounter(), Compounded, Annual,
@@ -86,24 +86,24 @@ void BlackBondOptionEngine::calculate() const {
 
     // read atm yield vol
     Real underlyingLength = volatility_->swapLength(exerciseDate, arguments_.underlying->cashflows().back()->date());
-    Volatility yieldVol = volatility_->volatility(exerciseDate, underlyingLength, fwdYtm);
+    Volatility yieldVol = volatility_->volatility(exerciseDate, AAD_PASSIVE(underlyingLength), AAD_PASSIVE(fwdYtm));
 
     // compute price vol from yield vol
     Volatility fwdPriceVol;
     Real shift = 0.0;
     if (volatility_->volatilityType() == VolatilityType::Normal)
-        fwdPriceVol = yieldVol * fwdDur;
+        fwdPriceVol = AAD_PASSIVE(yieldVol * fwdDur);
     else {
-        if (close_enough(volatility_->shift(exerciseDate, underlyingLength), 0.0)) {
+        if (close_enough(volatility_->shift(exerciseDate, AAD_PASSIVE(underlyingLength)), 0.0)) {
             QL_REQUIRE(fwdYtm > 0.0, "BlackBondOptionEngine: input yield vols are lognormal, but yield is not positive ("
                                        << fwdYtm << ")");
-            fwdPriceVol = yieldVol * fwdDur * fwdYtm;
+            fwdPriceVol = AAD_PASSIVE(yieldVol * fwdDur * fwdYtm);
         } else {
-            shift = volatility_->shift(exerciseDate, underlyingLength);
+            shift = volatility_->shift(exerciseDate, AAD_PASSIVE(underlyingLength));
             QL_REQUIRE(fwdYtm > -shift, "BlackBondOptionEngine: input yield vols are shifted lognormal "
                                             << shift << ", but yield (" << fwdYtm << ") is not greater than -shift ("
                                             << -shift);
-            fwdPriceVol = yieldVol * fwdDur * (fwdYtm + shift);
+            fwdPriceVol = AAD_PASSIVE(yieldVol * fwdDur * (fwdYtm + shift));
         }
     }
 
@@ -112,7 +112,7 @@ void BlackBondOptionEngine::calculate() const {
                                        << ", fwdYtm=" << fwdYtm << ", shift="
                                        << (volatility_->volatilityType() == VolatilityType::Normal
                                                ? Real(0.0)
-                                               : volatility_->shift(exerciseDate, underlyingLength)));
+                                               : volatility_->shift(exerciseDate, AAD_PASSIVE(underlyingLength))));
 
     // strike could be a price or yield
     Real cashStrike;
@@ -141,9 +141,9 @@ void BlackBondOptionEngine::calculate() const {
     optionFlow.payDate = exerciseDate;
     optionFlow.legNumber = 1;
     optionFlow.type = "ExpectedOptionPayoff";
-    optionFlow.amount = optionValue / discountCurve_->discount(exerciseDate);
-    optionFlow.discountFactor = discountCurve_->discount(exerciseDate);
-    optionFlow.presentValue = optionValue;
+    optionFlow.amount = AAD_PASSIVE(optionValue / discountCurve_->discount(exerciseDate));
+    optionFlow.discountFactor = AAD_PASSIVE(discountCurve_->discount(exerciseDate));
+    optionFlow.presentValue = AAD_PASSIVE(optionValue);
 
     cfResults.push_back(optionFlow);
 

@@ -186,15 +186,15 @@ void RiskParticipationAgreement::buildWithSwapUnderlying(const QuantLib::ext::sh
 
     notional_ = 0.0;
     for (Size i = 0; i < underlyingLegs.size(); ++i) {
-        notional_ = std::max(notional_, currentNotional(underlyingLegs[i]) *
+        notional_ = AAD_PASSIVE(std::max(notional_, currentNotional(underlyingLegs[i]) *
                                             engineFactory->market()
                                                 ->fxRate(underlyingCcys[i] + notionalCurrency_,
                                                          engineFactory->configuration(MarketContext::pricing))
-                                                ->value());
+                                                ->value()));
     }
     for(auto const& af: envelope().additionalFields()){
         if(af.first == "im_model" && af.second =="Schedule")
-            notional_ = notional_ * participationRate_;
+            notional_ = AAD_PASSIVE(notional_ * participationRate_);
     }
     legs_ = underlyingLegs;
     legCurrencies_ = underlyingCcys;
@@ -241,10 +241,10 @@ void RiskParticipationAgreement::buildWithTlockUnderlying(const QuantLib::ext::s
     // set currency and notional
 
     npvCurrency_ = notionalCurrency_ = tlockData_.bondData().currency();
-    notional_ = tlockData_.bondData().bondNotional();
+    notional_ = AAD_PASSIVE(tlockData_.bondData().bondNotional());
     for(auto const& af: envelope().additionalFields()){
         if(af.first == "im_model" && af.second =="Schedule")
-            notional_ = notional_ * participationRate_;
+            notional_ = AAD_PASSIVE(notional_ * participationRate_);
     }
 
     // checks

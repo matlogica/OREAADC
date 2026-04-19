@@ -64,7 +64,7 @@ public:
 
         for (Size i = 0; i < bondYields.size(); ++i)  {
             //estimate spread at duration
-            Real thisCrvRate = -std::log(originalCurve_->discount(static_cast<Real>(bondDurations[i])))/bondDurations[i];
+            Real thisCrvRate = -std::log(originalCurve_->discount(AAD_PASSIVE(static_cast<Real>(bondDurations[i]))))/bondDurations[i];
             Real thisSpread = static_cast<Real>(bondYields[i]) - thisCrvRate;
 
             spreadMean(thisSpread);

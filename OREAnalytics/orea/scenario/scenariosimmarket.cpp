@@ -1336,7 +1336,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                                                << t0_iborIndex->name() << ")");
                                         QuantLib::ext::shared_ptr<CapFloor> cap =
                                             MakeCapFloor(CapFloor::Cap, optionTenors[i], t0_iborIndex, 0.0, 0 * Days);
-                                        atmStrikes[i] = cap->atmRate(**initMarket->discountCurve(name, configuration));
+                                        atmStrikes[i] = AAD_PASSIVE(cap->atmRate(**initMarket->discountCurve(name, configuration)));
                                     } else {
                                         if (isOis) {
                                             Leg capFloor =
@@ -1346,7 +1346,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                                     .withTelescopicValueDates(true)
                                                     .withSettlementDays(onSettlementDays);
                                             if (capFloor.empty()) {
-                                                atmStrikes[i] = t0_iborIndex->fixing(optionDates[i]);
+                                                atmStrikes[i] = AAD_PASSIVE(t0_iborIndex->fixing(optionDates[i]));
                                             } else {
                                                 auto lastCoupon =
                                                     QuantLib::ext::dynamic_pointer_cast<CappedFlooredOvernightIndexedCoupon>(
@@ -1355,10 +1355,10 @@ ScenarioSimMarket::ScenarioSimMarket(
                                                                        "CappedFlooredOvernightIndexedCoupon "
                                                                        "when building optionlet vol for '"
                                                                            << name << "', index=" << t0_iborIndex->name());
-                                                atmStrikes[i] = lastCoupon->underlying()->rate();
+                                                atmStrikes[i] = AAD_PASSIVE(lastCoupon->underlying()->rate());
                                             }
                                         } else {
-                                            atmStrikes[i] = t0_iborIndex->fixing(optionDates[i]);
+                                            atmStrikes[i] = AAD_PASSIVE(t0_iborIndex->fixing(optionDates[i]));
                                         }
                                     }
                                 }
@@ -1379,11 +1379,11 @@ ScenarioSimMarket::ScenarioSimMarket(
                                                                               << proxyAdjustment);
                                 }
                                 for (Size j = 0; j < strikesProxyAdjusted[i].size(); ++j) {
-                                    strikesProxyAdjusted[i][j] = strikes[j] + proxyAdjustment;
+                                    strikesProxyAdjusted[i][j] = AAD_PASSIVE(strikes[j] + proxyAdjustment);
                                     if (!close_enough(proxyAdjustment, 0.0))
                                         DLOG("  adjusted strike from " << strikes[j] << " to " << strikesProxyAdjusted[i][j]);
                                 }
-                                atmStrikesProxyAdjusted[i] = atmStrikes[i] + proxyAdjustment;
+                                atmStrikesProxyAdjusted[i] = AAD_PASSIVE(atmStrikes[i] + proxyAdjustment);
                                 if (!close_enough(proxyAdjustment, 0.0))
                                     DLOG("  adjusted ATM strike from " << atmStrikes[i] << " to " << atmStrikesProxyAdjusted[i]);
 
@@ -1392,7 +1392,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     Real vol =
                                         wrapper->volatility(optionDates[i], strike, true);
                                     if (isAtm)
-                                        atmVols[i] = vol;
+                                        atmVols[i] = AAD_PASSIVE(vol);
                                     DLOG("Vol at [date, strike] pair [" << optionDates[i] << ", " << std::fixed
                                                                         << std::setprecision(4) << strike << "] is "
                                                                         << std::setprecision(12) << vol);
@@ -1848,7 +1848,7 @@ ScenarioSimMarket::ScenarioSimMarket(
 
                             for (Size k = 0; k < m; k++) {
                                 dates[k] = asof_ + expiries[k];
-                                times[k] = wrapper->timeFromReference(dates[k]);
+                                times[k] = AAD_PASSIVE(wrapper->timeFromReference(dates[k]));
                             }
 
                             QuantLib::ext::shared_ptr<BlackVolTermStructure> fxVolCurve;
@@ -2087,7 +2087,7 @@ ScenarioSimMarket::ScenarioSimMarket(
 
                             for (Size k = 0; k < m; k++) {
                                 dates[k] = cal.advance(asof_, expiries[k]);
-                                times[k] = dc.yearFraction(asof_, dates[k]);
+                                times[k] = AAD_PASSIVE(dc.yearFraction(asof_, dates[k]));
                             }
 
                             QuantLib::ext::shared_ptr<BlackVolTermStructure> eqVolCurve;
@@ -2304,7 +2304,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                             vector<Real> detachmentPoints(nd);
                             for (Size i = 0; i < nd; ++i) {
                                 Real lossLevel = parameters->baseCorrelationDetachmentPoints()[i];
-                                detachmentPoints[i] = lossLevel;
+                                detachmentPoints[i] = AAD_PASSIVE(lossLevel);
                                 for (Size j = 0; j < nt; ++j) {
                                     Period term = parameters->baseCorrelationTerms()[j];
                                     if (i == 0)
@@ -2451,8 +2451,8 @@ ScenarioSimMarket::ScenarioSimMarket(
                             Real rate = inflationTs->zeroRate(quoteDates[i - 1], inflationTs->observationLag());
                             if (inflationTs->hasSeasonality()) {
                                 Date fixingDate = quoteDates[i - 1] - inflationTs->observationLag();
-                                rate = inflationTs->seasonality()->deseasonalisedZeroRate(fixingDate,                                 
-                                    rate, *inflationTs.currentLink());
+                                rate = inflationTs->seasonality()->deseasonalisedZeroRate(fixingDate,
+                                    AAD_PASSIVE(rate), *inflationTs.currentLink());
                             }
                             auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : rate);
                             if (i == 1) {
@@ -2988,8 +2988,8 @@ ScenarioSimMarket::ScenarioSimMarket(
                             for (Size j = 0; j < expiries.size(); ++j) {
                                 Date d = asof_ + expiries[j];
                                 expiryDates[j] = d;
-                                expiryTimes[j] = dayCounter.yearFraction(asof_, d);
-                                forwards[j] = priceCurve->price(d);
+                                expiryTimes[j] = AAD_PASSIVE(dayCounter.yearFraction(asof_, d));
+                                forwards[j] = AAD_PASSIVE(priceCurve->price(d));
                             }
 
                             // Store the quotes.
@@ -3114,7 +3114,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                 for (Size j = 0; j < m; j++) {
                                     // Index is expiries then strike TODO: is this the best?
                                     Size idx = i * m + j;
-                                    times[j] = dc.yearFraction(asof_, asof_ + parameters->correlationExpiries()[j]);
+                                    times[j] = AAD_PASSIVE(dc.yearFraction(asof_, asof_ + parameters->correlationExpiries()[j]));
                                     Real correlation =
                                         baseCorr->correlation(asof_ + parameters->correlationExpiries()[j], strike);
                                     QuantLib::ext::shared_ptr<SimpleQuote> q(
@@ -3274,7 +3274,7 @@ ScenarioSimMarket::ScenarioSimMarket(
             if (recastedScenario->has(key)) {
                 auto shift = getDifferenceScenario(key.keytype, absoluteSimData_[key], recastedScenario->get(key));
                 data->setValue(shift);
-                absoluteSimData_[key] = recastedScenario->get(key);
+                absoluteSimData_[key] = AAD_PASSIVE(recastedScenario->get(key));
             } else {
                 QL_FAIL("ScenarioSimMarket: Offset Scenario doesnt contain key "
                         << key
@@ -3300,7 +3300,7 @@ ScenarioSimMarket::ScenarioSimMarket(
             if (recastedScenario->has(key)) {
                 quote->setValue(recastedScenario->get(key));
                 absoluteSimData_[key] =
-                    addDifferenceToScenario(key.keytype, absoluteSimData_[key], recastedScenario->get(key));
+                    AAD_PASSIVE(addDifferenceToScenario(key.keytype, absoluteSimData_[key], recastedScenario->get(key)));
             } else {
                 QL_FAIL("ScenarioSimMarket: Offset Scenario doesnt contain key "
                         << key
@@ -3313,7 +3313,7 @@ ScenarioSimMarket::ScenarioSimMarket(
     auto tmp = QuantLib::ext::make_shared<SimpleScenario>(initMarket->asofDate(), "BASE", Real(1.0));
     if (!useSpreadedTermStructures_) {
         for (auto const& data : simData_) {
-            tmp->add(data.first, data.second->value());
+            tmp->add(data.first, AAD_PASSIVE(data.second->value()));
         }
         tmp->setAbsolute(true);
         for (auto const& [type, name, coordinates] : coordinatesData_) {
@@ -3323,7 +3323,7 @@ ScenarioSimMarket::ScenarioSimMarket(
     } else {
         auto tmpAbs = QuantLib::ext::make_shared<SimpleScenario>(initMarket->asofDate(), "BASE", Real(1.0));
         for (auto const& data : simData_) {
-            tmp->add(data.first, data.second->value());
+            tmp->add(data.first, AAD_PASSIVE(data.second->value()));
         }
         for (auto const& data : absoluteSimData_) {
             tmpAbs->add(data.first, data.second);

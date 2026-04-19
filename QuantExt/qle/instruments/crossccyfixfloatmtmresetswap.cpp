@@ -75,7 +75,7 @@ void CrossCcyFixFloatMtMResetSwap::initialize() {
         if (floatIsAveraged_ && *floatIsAveraged_) {
             floatLeg = QuantExt::AverageONLeg(floatSchedule_, on)
                            .withNotional(floatNotional)
-                           .withSpread(floatSpread_)
+                           .withSpread(AAD_PASSIVE(floatSpread_))
                            .withPaymentLag(floatPaymentLag_)
                            .withLookback(floatLookback_ ? *floatLookback_ : 0 * Days)
                            .withFixingDays(floatFixingDays_ ? *floatFixingDays_ : 0)
@@ -84,7 +84,7 @@ void CrossCcyFixFloatMtMResetSwap::initialize() {
         } else {
             floatLeg = QuantExt::OvernightLeg(floatSchedule_, on)
                            .withNotionals(floatNotional)
-                           .withSpreads(floatSpread_)
+                           .withSpreads(AAD_PASSIVE(floatSpread_))
                            .withPaymentLag(floatPaymentLag_)
                            .includeSpread(floatIncludeSpread_ ? *floatIncludeSpread_ : false)
                            .withLookback(floatLookback_ ? *floatLookback_ : 0 * Days)
@@ -95,7 +95,7 @@ void CrossCcyFixFloatMtMResetSwap::initialize() {
     } else {
         floatLeg = IborLeg(floatSchedule_, floatIndex_)
                        .withNotionals(floatNotional)
-                       .withSpreads(floatSpread_)
+                       .withSpreads(AAD_PASSIVE(floatSpread_))
                        .withPaymentAdjustment(floatPaymentBdc_)
                        .withPaymentLag(floatPaymentLag_)
                        .withPaymentCalendar(floatPaymentCalendar_);
@@ -108,7 +108,7 @@ void CrossCcyFixFloatMtMResetSwap::initialize() {
     // Build the fixed rate leg
     Leg fixedLeg = FixedRateLeg(fixedSchedule_)
         .withNotionals(fixedNotional)
-        .withCouponRates(fixedRate_, fixedDayCount_)
+        .withCouponRates(AAD_PASSIVE(fixedRate_), fixedDayCount_)
         .withPaymentAdjustment(fixedPaymentBdc_)
         .withPaymentLag(fixedPaymentLag_)
         .withPaymentCalendar(fixedPaymentCalendar_);
@@ -222,8 +222,8 @@ void CrossCcyFixFloatMtMResetSwap::setupArguments(PricingEngine::arguments* a) c
     CrossCcySwap::setupArguments(a);
 
     if (CrossCcyFixFloatMtMResetSwap::arguments* args = dynamic_cast<CrossCcyFixFloatMtMResetSwap::arguments*>(a)) {
-        args->fixedRate = fixedRate_;
-        args->spread = floatSpread_;
+        args->fixedRate = AAD_PASSIVE(fixedRate_);
+        args->spread = AAD_PASSIVE(floatSpread_);
     }
 }
 
@@ -234,8 +234,8 @@ void CrossCcyFixFloatMtMResetSwap::fetchResults(const PricingEngine::results* r)
     // Depending on the pricing engine used, we may have CrossCcyFixFloatSwap::results
     if (const CrossCcyFixFloatMtMResetSwap::results* res = dynamic_cast<const CrossCcyFixFloatMtMResetSwap::results*>(r)) {
         // If we have CrossCcyFixFloatSwap::results from the pricing engine
-        fairFixedRate_ = res->fairFixedRate;
-        fairSpread_ = res->fairSpread;
+        fairFixedRate_ = AAD_PASSIVE(res->fairFixedRate);
+        fairSpread_ = AAD_PASSIVE(res->fairSpread);
     } else {
         // If not, set them to Null to indicate a calculation is needed below
         fairFixedRate_ = Null<Rate>();

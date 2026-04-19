@@ -48,7 +48,7 @@ void computeDiscreteDistribution(std::vector<std::vector<Real>>::iterator beginP
                     std::vector<std::vector<Real>>::iterator beginLGDs, Real runningDensity, Real runningLoss,
                     std::map<Real, Real>& dist) {
     if (beginPDs == endPDs) {
-        dist[runningLoss] = dist[runningLoss]  + runningDensity;
+        dist[runningLoss] = AAD_PASSIVE(dist[runningLoss]  + runningDensity);
     } else {
         for (size_t eventId = 0; eventId < beginPDs->size(); eventId++) {
             Real loss = runningLoss + beginLGDs->at(eventId);
@@ -105,8 +105,8 @@ struct BucketedDistribution {
         for (const auto& [l, d] : dist) {
             size_t idx = hwb.index(l);
             if (!close_enough(d, 0.0)) {
-                A[idx] = (A[idx] * p[idx] + d * l) / (d + p[idx]);
-                p[idx] = p[idx] + d;
+                A[idx] = AAD_PASSIVE((A[idx] * p[idx] + d * l) / (d + p[idx]));
+                p[idx] = AAD_PASSIVE(p[idx] + d);
             }
         }
     }
@@ -177,7 +177,7 @@ Real expectedTrancheLoss(QuantLib::Distribution dist, Real attachmentAmount, Rea
 Real expectedTrancheLoss(const vector<Real>& prob, const vector<Real>& loss, Real detachment) {
     QuantLib::Real expectedLoss = 0.0;
     for (size_t i = 0; i < prob.size(); ++i) {
-        expectedLoss += std::min(loss[i], detachment) * prob[i];
+        expectedLoss += AAD_PASSIVE(std::min(loss[i], detachment) * prob[i]);
     }
     return expectedLoss;
 }
@@ -221,7 +221,7 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketing) {
             BOOST_CHECK_CLOSE(A[i], static_cast<Real>(i), Real(1E-10));
         } else {
             BOOST_TEST_MESSAGE("Bucket " << i << " ..." << hw.upperBucketBound()[i] << ": p = " << p[i]
-    aadcboost::math::                                     << " A = " << A[i] << " ref = aadcboost::math::" << 1.0 - aadcboost::math::cdf(ref, i - 1));
+                                         << " A = " << A[i] << " ref = " << 1.0 - aadcboost::math::cdf(ref, i - 1));
             BOOST_CHECK_CLOSE(p[i], 1.0 - aadcboost::math::cdf(ref, i - 1), Real(1E-6));
         }
     }
@@ -233,11 +233,11 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingQuantLib) {
 
     BOOST_TEST_MESSAGE("Testing Hull White Bucketing in QuantLib...");
 
-    boost::tiaadcboost::math::mer::cpu_timer timer;
-    
+    boost::timer::cpu_timer timer;
+
     Size N = 100; // buckets
     Size L = 100; // obligors
-    Real paadcboost::math::d = 0.01;
+    Real pd = 0.01;
 
     // L buckets of width 1
     QuantLib::ext::shared_ptr<QuantLib::LossDist> bucketing = QuantLib::ext::make_shared<QuantLib::LossDistBucketing>(N+1, N+1);
@@ -265,10 +265,10 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiState) {
     BOOST_TEST_MESSAGE("Testing Multi State Hull White Bucketing...");
 
     Size N = 10;  // buckets
-    Saadcboost::math::ize L = 100; // obligors
+    Size L = 100; // obligors
 
     std::vector<Real> buckets;
-   aadcboost::math:: for (Size i = 0; i <= N; ++i) {
+    for (Size i = 0; i <= N; ++i) {
         buckets.push_back(0.5 + static_cast<Real>(i));
     }
 
@@ -452,16 +452,16 @@ void run_case(std::vector<Real> l, std::string fileName, Real detachmentRatio = 
     std::vector<std::vector<Real>> c(L, std::vector<Real>(pd.size() + 1, 0.0));
     std::vector<std::vector<Real>> q(L, std::vector<Real>(pd.size() + 1, pd0));
     for (Size i = 0; i < c.size(); ++i) {
-        c[i][0] = ICN(q[i][0]);
+        c[i][0] = AAD_PASSIVE(ICN(q[i][0]));
         Real sum = 0.0;
         // Size np = pd.size();
         for (Size j = 0; j < pd.size(); ++j) {
             sum += pd[j] / pd0;
-            q[i][j+1] = q[i][0] * (1.0 - sum);
+            q[i][j+1] = AAD_PASSIVE(q[i][0] * (1.0 - sum));
             if (close_enough(q[i][j+1], 0.0))
                     c[i][j+1] = QL_MIN_REAL;
                 else
-                    c[i][j+1] = ICN(q[i][j+1]);
+                    c[i][j+1] = AAD_PASSIVE(ICN(q[i][j+1]));
         }
         QL_REQUIRE(fabs(q[i].back()) < 1e-10, "expected zero qij, but found " << q[i].back() << " for i=" << i); 
     }
@@ -494,7 +494,7 @@ void run_case(std::vector<Real> l, std::string fileName, Real detachmentRatio = 
             Real sum = 0.0;
             for (Size j = 1; j < c[i].size(); ++j) {
                 // this ordering is consistent also assumes that cpds[i][0] is associated with the largest loss
-                cpds[i][j-1] = CN((c[i][j-1]-sqrt(rho)*m)/sqrt(1.0-rho)) - CN((c[i][j]-sqrt(rho)*m)/sqrt(1.0-rho));
+                cpds[i][j-1] = AAD_PASSIVE(CN((c[i][j-1]-sqrt(rho)*m)/sqrt(1.0-rho)) - CN((c[i][j]-sqrt(rho)*m)/sqrt(1.0-rho)));
                 sum += cpds[i][j-1];
             }
             QL_REQUIRE(fabs(sum - cpd0) < 1e-10, "probability check failed for factor " << m << ": " << sum << " vs " << cpd0);

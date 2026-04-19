@@ -91,11 +91,11 @@ void IndexCdsOption::setupArguments(PricingEngine::arguments* args) const {
     QL_REQUIRE(arguments != 0, "wrong argument type");
 
     arguments->swap = swap_;
-    arguments->strike = strike_;
+    arguments->strike = AAD_PASSIVE(strike_);
     arguments->strikeType = strikeType_;
     arguments->settlementType = settlementType_;
-    arguments->tradeDateNtl = tradeDateNtl_;
-    arguments->realisedFep = realisedFep_;
+    arguments->tradeDateNtl = AAD_PASSIVE(tradeDateNtl_);
+    arguments->realisedFep = AAD_PASSIVE(realisedFep_);
     arguments->indexTerm = indexTerm_;
 }
 
@@ -103,7 +103,7 @@ void IndexCdsOption::fetchResults(const PricingEngine::results* r) const {
     Option::fetchResults(r);
     const IndexCdsOption::results* results = dynamic_cast<const IndexCdsOption::results*>(r);
     QL_ENSURE(results != 0, "wrong results type");
-    riskyAnnuity_ = results->riskyAnnuity;
+    riskyAnnuity_ = AAD_PASSIVE(results->riskyAnnuity);
 }
 
 Rate IndexCdsOption::atmRate() const { return swap_->fairSpreadClean(); }

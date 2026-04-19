@@ -133,13 +133,13 @@ void FdConvertibleBondEvents::processBondCashflows() {
     }
     for (auto const& d : registeredBondCashflows_) {
         bool isRedemption = QuantLib::ext::dynamic_pointer_cast<Coupon>(d) == nullptr;
-        Size index = grid_.index(time(d->date()));
+        Size index = grid_.index(AAD_PASSIVE(time(d->date())));
         hasBondCashflow_[index] = true;
         associatedDate_[index] = d->date();
         if (isRedemption && d->date() == lastRedemptionDate_)
-            bondFinalRedemption_[index] += d->amount();
+            bondFinalRedemption_[index] += AAD_PASSIVE(d->amount());
         else
-            bondCashflow_[index] += d->amount();
+            bondCashflow_[index] += AAD_PASSIVE(d->amount());
     }
 }
 
@@ -148,7 +148,7 @@ void FdConvertibleBondEvents::processExerciseData(const std::vector<ConvertibleB
     for (auto const& c : sourceData) {
         if (c.exerciseDate <= today_ && c.exerciseType == ConvertibleBond2::CallabilityData::ExerciseType::OnThisDate)
             continue;
-        Size indexStart = grid_.index(time(std::max(c.exerciseDate, today_)));
+        Size indexStart = grid_.index(AAD_PASSIVE(time(std::max(c.exerciseDate, today_))));
         Size indexEnd;
         associatedDate_[indexStart] = std::max(c.exerciseDate, today_);
         if (c.exerciseType == ConvertibleBond2::CallabilityData::ExerciseType::OnThisDate) {
@@ -162,7 +162,7 @@ void FdConvertibleBondEvents::processExerciseData(const std::vector<ConvertibleB
                            << ", the last exercise date should not have exercise type FromThisDateOn");
             if (nextDate <= today_)
                 continue;
-            indexEnd = grid_.index(time(nextDate)) - 1;
+            indexEnd = grid_.index(AAD_PASSIVE(time(nextDate))) - 1;
         } else {
             QL_FAIL("FdConvertibleBondEvents: internal error, exercise type not "
                     "recognized");
@@ -345,7 +345,7 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
 
                 // future conversion ratio reset event
 
-                Size index = grid_.index(time(event.first));
+                Size index = grid_.index(AAD_PASSIVE(time(event.first)));
                 associatedDate_[index] = event.first;
                 hasConversionReset_[index] = true;
                 const ConvertibleBond2::ConversionResetData& c = *event.second.cd;
@@ -419,7 +419,7 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
 
                     // future dividend protection event with conversion ratio adjustment
 
-                    Size index = grid_.index(time(event.first));
+                    Size index = grid_.index(AAD_PASSIVE(time(event.first)));
                     associatedDate_[index] = event.first;
                     hasConversionReset_[index] = true;
                     const ConvertibleBond2::DividendProtectionData& c = *event.second.dd;
@@ -446,7 +446,7 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
                 } else {
 
                     // future dividend pass through event
-                    Size index = grid_.index(time(c.protectionDate));
+                    Size index = grid_.index(AAD_PASSIVE(time(c.protectionDate)));
                     associatedDate_[index] = c.protectionDate;
                     hasDividendPassThrough_[index] = true;
                     dividendPassThroughData_[index].adjustmentStyle = c.adjustmentStyle;
@@ -478,7 +478,7 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
             Date nextConvDate = nextConversionDate(vd.exerciseDate);
             if (nextConvDate > today_) {
                 bool conversionIsProhibited = false;
-                Size indexStart = grid_.index(time(std::max(vd.exerciseDate, today_)));
+                Size indexStart = grid_.index(AAD_PASSIVE(time(std::max(vd.exerciseDate, today_))));
                 Size indexEnd;
                 associatedDate_[indexStart] = std::max(vd.exerciseDate, today_);
                 if (vd.exerciseType == ConvertibleBond2::ConversionData::ExerciseType::OnThisDate) {
@@ -490,7 +490,7 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
                                "date after "
                                    << vd.exerciseDate
                                    << ", the last conversione date should not have exercise type FromThisDateOn");
-                    indexEnd = grid_.index(time(nextConvDate));
+                    indexEnd = grid_.index(AAD_PASSIVE(time(nextConvDate)));
                     // check whether conversion is prohibited for the future due to past coco condition check
                     if (vd.cocoType == ConvertibleBond2::ConversionData::CocoType::StartOfPeriod &&
                         vd.exerciseDate <= today_) {
@@ -540,10 +540,10 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
             // update current cr
             currentCr = event.second.newCr;
             if (event.first >= today_) {
-                associatedDate_[grid_.index(time(event.first))] = event.first;
+                associatedDate_[grid_.index(AAD_PASSIVE(time(event.first)))] = event.first;
                 if (haveStochasticCr) {
                     // we know event.first >= today if haveStochasticCr is true
-                    Size index = grid_.index(time(event.first));
+                    Size index = grid_.index(AAD_PASSIVE(time(event.first)));
                     hasConversionReset_[index] = true;
                     conversionResetData_[index].resetToSpecificValue = true;
                     conversionResetData_[index].newCr = currentCr;
@@ -553,8 +553,8 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
 
         // update current cr on grid
 
-        for (Size i = grid_.index(time(std::max(event.first, today_))); i < grid_.size(); ++i) {
-            currentConversionRatio_[i] = currentCr;
+        for (Size i = grid_.index(AAD_PASSIVE(time(std::max(event.first, today_)))); i < grid_.size(); ++i) {
+            currentConversionRatio_[i] = AAD_PASSIVE(currentCr);
         }
 
     } // for adjEvents
@@ -565,7 +565,7 @@ void FdConvertibleBondEvents::processMandatoryConversionData() {
     for (auto const& d : registeredMandatoryConversionData_) {
         if (d.exerciseDate <= today_)
             continue;
-        Size index = grid_.index(time(d.exerciseDate));
+        Size index = grid_.index(AAD_PASSIVE(time(d.exerciseDate)));
         associatedDate_[index] = d.exerciseDate;
         hasMandatoryConversion_[index] = true;
         mandatoryConversionData_[index] = {d.pepsUpperBarrier * currentFxConversion_[index],
@@ -614,7 +614,7 @@ void FdConvertibleBondEvents::finalise(const TimeGrid& grid) {
         Real spot = fxConversion_->fixing(today_);
         for (Size i = 0; i < grid_.size(); ++i) {
             Real fx = spot * source->discount(grid_[i]) / target->discount(grid_[i]);
-            currentFxConversion_[i] = fx;
+            currentFxConversion_[i] = AAD_PASSIVE(fx);
         }
     }
 
@@ -629,7 +629,7 @@ void FdConvertibleBondEvents::finalise(const TimeGrid& grid) {
 
     // checks
 
-    Size lastRedemptionIndex = grid_.index(time(lastRedemptionDate_));
+    Size lastRedemptionIndex = grid_.index(AAD_PASSIVE(time(lastRedemptionDate_)));
     for (Size k = lastRedemptionIndex + 1; k < grid_.size(); ++k) {
         QL_REQUIRE(!hasConversion(k) && !hasMandatoryConversion(k),
                    "FdConvertibleBondEvents: conversion right after last bond redemption flow not allowed");

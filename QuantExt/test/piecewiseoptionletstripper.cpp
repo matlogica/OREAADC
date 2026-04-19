@@ -571,36 +571,36 @@ BOOST_FIXTURE_TEST_CASE(testExtrapolation, CommonVars) {
     BOOST_CHECK_THROW(ovs->volatility(testDate, testStrike, false), Error);
 
     testDate = referenceDate + 1 * Days;
-    testStrike = minStrike - shift;
+    testStrike = AAD_PASSIVE(minStrike - shift);
     BOOST_CHECK_THROW(ovs->volatility(testDate, testStrike, false), Error);
 
-    testStrike = maxStrike + shift;
+    testStrike = AAD_PASSIVE(maxStrike + shift);
     BOOST_CHECK_THROW(ovs->volatility(testDate, testStrike, false), Error);
 
     // Check that asking for a volatility outside the boundary, with explicit extrapolation on, does not throw
     testDate = maxDate + 1 * Days;
-    testStrike = (maxStrike + minStrike) / 2.0;
+    testStrike = AAD_PASSIVE((maxStrike + minStrike) / 2.0);
     BOOST_CHECK_NO_THROW(ovs->volatility(testDate, testStrike, true));
 
     testDate = referenceDate + 1 * Days;
-    testStrike = minStrike - shift;
+    testStrike = AAD_PASSIVE(minStrike - shift);
     BOOST_CHECK_NO_THROW(ovs->volatility(testDate, testStrike, true));
 
-    testStrike = maxStrike + shift;
+    testStrike = AAD_PASSIVE(maxStrike + shift);
     BOOST_CHECK_NO_THROW(ovs->volatility(testDate, testStrike, true));
 
     // Check that asking for a volatility outside the boundary, after turning on extrapolation, does not throw
     ovs->enableExtrapolation();
 
     testDate = maxDate + 1 * Days;
-    testStrike = (maxStrike + minStrike) / 2.0;
+    testStrike = AAD_PASSIVE((maxStrike + minStrike) / 2.0);
     BOOST_CHECK_NO_THROW(ovs->volatility(testDate, testStrike, false));
 
     testDate = referenceDate + 1 * Days;
-    testStrike = minStrike - shift;
+    testStrike = AAD_PASSIVE(minStrike - shift);
     BOOST_CHECK_NO_THROW(ovs->volatility(testDate, testStrike, false));
 
-    testStrike = maxStrike + shift;
+    testStrike = AAD_PASSIVE(maxStrike + shift);
     BOOST_CHECK_NO_THROW(ovs->volatility(testDate, testStrike, false));
 }
 
@@ -713,7 +713,7 @@ BOOST_FIXTURE_TEST_CASE(testChangingCapFloorSurface, CommonVars) {
 
     // Reset the input quote
     quotes[1][0]->setValue(quotes[1][0]->value() / shift);
-    initialVol = ovs->volatility(testDate, strikes[0]);
+    initialVol = AAD_PASSIVE(ovs->volatility(testDate, strikes[0]));
     BOOST_TEST_MESSAGE("Test vol after reset is: " << fixed << setprecision(12) << initialVol);
     BOOST_CHECK_SMALL(fabs(expInitialVol - initialVol), tolerance);
 

@@ -150,7 +150,7 @@ void FlexiSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
             notionalCanBeDecreased[exerciseIdx] = true;
             if (exerciseTypes_[i] == "ReductionUpToLowerBound") {
                 for (Size j = exerciseIdx; j < lowerNotionalBounds.size(); ++j) {
-                    lowerNotionalBounds[j] = std::min(lowerNotionalBounds[j], exerciseValues_[i]);
+                    lowerNotionalBounds[j] = AAD_PASSIVE(std::min(lowerNotionalBounds[j], exerciseValues_[i]));
                 }
             } else if (exerciseTypes_[i] == "ReductionByAbsoluteAmount" ||
                        exerciseTypes_[i] == "ReductionUpToAbsoluteAmount") {
@@ -158,7 +158,7 @@ void FlexiSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
                 // and reduce the lower notional bounds by the current exercise amount; we also treat
                 // "by" the same as "up to"
                 for (Size j = exerciseIdx; j < lowerNotionalBounds.size(); ++j) {
-                    lowerNotionalBounds[j] = std::max(lowerNotionalBounds[j] - exerciseValues_[i], 0.0);
+                    lowerNotionalBounds[j] = AAD_PASSIVE(std::max(lowerNotionalBounds[j] - exerciseValues_[i], 0.0));
                 }
             } else {
                 QL_FAIL("exercise type '" << exerciseTypes_[i]
@@ -235,7 +235,7 @@ void FlexiSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
     instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(flexiSwap);
 
     npvCurrency_ = ccy_str;
-    notional_ = std::max(currentNotional(fixLeg), currentNotional(fltLeg));
+    notional_ = AAD_PASSIVE(std::max(currentNotional(fixLeg), currentNotional(fltLeg)));
     notionalCurrency_ = ccy_str;
     legCurrencies_ = vector<string>(2, ccy_str);
     legs_ = {fixLeg, fltLeg};

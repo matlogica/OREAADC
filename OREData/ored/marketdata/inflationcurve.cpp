@@ -239,7 +239,7 @@ InflationCurve::buildSeasonality(Date asof, const Loader& loader,
                     if (findex < 0)
                         findex += 12;
                     QL_REQUIRE(findex >= 0 && findex < 12, "Unexpected seasonality index " << findex);
-                    factors[findex] = sq->quote()->value();
+                    factors[findex] = AAD_PASSIVE(sq->quote()->value());
                 } else {
                     QL_FAIL("Could not find quote for ID " << strFactorIDs[i] << " with as of date "
                                                            << io::iso_date(asof) << ".");

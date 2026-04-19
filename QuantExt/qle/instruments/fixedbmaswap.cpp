@@ -42,7 +42,7 @@ FixedBMASwap::FixedBMASwap(Type type, Real nominal,
 
     legs_[0] = FixedRateLeg(fixedSchedule)
                    .withNotionals(nominal)
-                   .withCouponRates(fixedRate, fixedDayCount)
+                   .withCouponRates(AAD_PASSIVE(fixedRate), fixedDayCount)
                    .withPaymentAdjustment(fixedSchedule.businessDayConvention());
 
     legs_[1] = AverageBMALeg(bmaSchedule, bmaIndex)
@@ -211,7 +211,7 @@ MakeFixedBMASwap::operator QuantLib::ext::shared_ptr<FixedBMASwap>() const {
             temp.setPricingEngine(engine_);
         else
             QL_FAIL("Null fixed rate and no discounting curve provided to fixed vs BMA swap.");
-        usedFixedRate = temp.fairRate();
+        usedFixedRate = AAD_PASSIVE(temp.fairRate());
     }
 
     QuantLib::ext::shared_ptr<FixedBMASwap> swap(new FixedBMASwap(type_, nominal_, fixedSchedule, usedFixedRate, fixedDayCount,

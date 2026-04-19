@@ -77,7 +77,7 @@ void FxAverageForward::build(const QuantLib::ext::shared_ptr<EngineFactory>& eng
     instrument_.reset(new VanillaInstrument(swap));
     
     npvCurrency_ = settlementCurrency_;
-    notional_ = settlementNotional_;
+    notional_ = AAD_PASSIVE(settlementNotional_);
     notionalCurrency_ = settlementCurrency_;
     maturity_ = payDate;
     maturityType_ = "Pay Date";

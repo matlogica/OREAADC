@@ -92,7 +92,7 @@ struct OptionletTraits {
     }
 
     //! Root finding update
-    static void updateGuess(std::vector<QuantLib::Real>& data, QuantLib::Real vol, QuantLib::Size i) { data[i] = vol; }
+    static void updateGuess(std::vector<QuantLib::Real>& data, QuantLib::Real vol, QuantLib::Size i) { data[i] = AAD_PASSIVE(vol); }
 
     //! Maximum number of iterations to perform in search for root
     static QuantLib::Size maxIterations() { return 100; }

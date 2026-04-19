@@ -160,7 +160,7 @@ void MultiLegOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engin
 
     legs_ = underlyingLegs;
     legPayers_ = underlyingPayers;
-    notional_ = currentNotional(legs_.front());
+    notional_ = AAD_PASSIVE(currentNotional(legs_.front()));
     maturity_ = std::max(lastPremiumDate, multiLegOption->maturityDate());
     maturityType_ = maturity_ == lastPremiumDate
                         ? "Last Premium Date"

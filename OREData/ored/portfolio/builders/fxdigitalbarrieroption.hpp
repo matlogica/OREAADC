@@ -82,7 +82,7 @@ protected:
             Array timePointsArray(totalSteps, expiry, -expiry / totalSteps);
             timePoints[0] = 0.0;
             for (Size i = 0; i < totalSteps; i++)
-                timePoints[timePoints.size() - i - 1] = timePointsArray[i];
+                timePoints[timePoints.size() - i - 1] = AAD_PASSIVE(timePointsArray[i]);
             timePoints.insert(std::upper_bound(timePoints.begin(), timePoints.end(), 0.99 / 365), 0.99 / 365);
             vol = Handle<BlackVolTermStructure>(
                 QuantLib::ext::make_shared<QuantExt::BlackMonotoneVarVolTermStructure>(vol, timePoints));

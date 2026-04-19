@@ -123,7 +123,7 @@ void CBO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
     maturity_ = schedule.endDate();
     maturityType_ = "Final Schedule Date";
     npvCurrency_ = ccy_;
-    notional_ = investedNotional_;
+    notional_ = AAD_PASSIVE(investedNotional_);
     legs_ = vector<QuantLib::Leg>(1, tranches[idx].leg);
     legCurrencies_ = vector<string>(1, ccy_);
     legPayers_ = vector<bool>(1, false);
@@ -266,7 +266,7 @@ void CBOTrsUnderlyingBuilder::build(
     QL_REQUIRE(t, "could not cast to ore::data::CBO, this is unexpected");
     string indexName = "GENERIC-" + t->investedTrancheName();
     IndexNameTranslator::instance().add(indexName, indexName);
-    indexQuantities[indexName] = t->underlyingMultiplier();
+    indexQuantities[indexName] = AAD_PASSIVE(t->underlyingMultiplier());
     underlyingIndex = QuantLib::ext::make_shared<QuantExt::GenericIndex>(indexName);
     underlyingMultiplier = t->underlyingMultiplier();
     assetCurrency = t->npvCurrency();

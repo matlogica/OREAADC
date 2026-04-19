@@ -52,7 +52,7 @@ XMLNode* OptionExerciseData::toXML(XMLDocument& doc) const {
 void OptionExerciseData::init() {
     date_ = parseDate(strDate_);
     if (!strPrice_.empty())
-        price_ = parseReal(strPrice_);
+        price_ = AAD_PASSIVE(parseReal(strPrice_));
 }
 
 } // namespace data

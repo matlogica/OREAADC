@@ -115,8 +115,8 @@ pair<Real, Real> inf_jy_expectation_2(const CrossAssetModel& x, Size i, Time t0,
     // Real rate portion of the result i.e. first element in pair is not state dependent so nothing needed.
     // The inflation index portion of the result i.e. second element needs to be updated.
     auto res = state_0;
-    res.second += (Hz(i_i).eval(x, t0 + dt) - Hz(i_i).eval(x, t0)) * zi_i_0;
-    res.second -= (Hy(i).eval(x, t0 + dt) - Hy(i).eval(x, t0)) * state_0.first;
+    res.second += AAD_PASSIVE((Hz(i_i).eval(x, t0 + dt) - Hz(i_i).eval(x, t0)) * zi_i_0);
+    res.second -= AAD_PASSIVE((Hy(i).eval(x, t0 + dt) - Hy(i).eval(x, t0)) * state_0.first);
 
     return res;
 }
@@ -131,9 +131,9 @@ Real fx_expectation_1(const CrossAssetModel& x, const Size i, const Time t0, con
     Real zetai_a = zetaz(i + 1).eval(x, t0);
     Real zeta0_b = zetaz(0).eval(x, t0 + dt);
     Real zetai_b = zetaz(i + 1).eval(x, t0 + dt);
-    Real res = std::log(x.irlgm1f(i + 1)->termStructure()->discount(t0 + dt) /
+    Real res = std::log(x.irlgm1f(i + 1)->termStructure()->discount(AAD_PASSIVE(t0 + dt)) /
                         x.irlgm1f(i + 1)->termStructure()->discount(t0) * x.irlgm1f(0)->termStructure()->discount(t0) /
-                        x.irlgm1f(0)->termStructure()->discount(t0 + dt));
+                        x.irlgm1f(0)->termStructure()->discount(AAD_PASSIVE(t0 + dt)));
     res -= 0.5 * (vx(i).eval(x, t0 + dt) - vx(i).eval(x, t0));
     res +=
         0.5 * (H0_b * H0_b * zeta0_b - H0_a * H0_a * zeta0_a - integral(x, P(Hz(0), Hz(0), az(0), az(0)), t0, t0 + dt));
@@ -168,8 +168,8 @@ Real eq_expectation_1(const CrossAssetModel& x, const Size k, const Time t0, con
     Real zetai_a = zetaz(i).eval(x, t0);
     Real zetai_b = zetaz(i).eval(x, t0 + dt);
     Real res = std::log(
-        x.eqbs(k)->equityDivYieldCurveToday()->discount(t0 + dt) / x.eqbs(k)->equityDivYieldCurveToday()->discount(t0) *
-        x.eqbs(k)->equityIrCurveToday()->discount(t0) / x.eqbs(k)->equityIrCurveToday()->discount(t0 + dt));
+        x.eqbs(k)->equityDivYieldCurveToday()->discount(AAD_PASSIVE(t0 + dt)) / x.eqbs(k)->equityDivYieldCurveToday()->discount(t0) *
+        x.eqbs(k)->equityIrCurveToday()->discount(t0) / x.eqbs(k)->equityIrCurveToday()->discount(AAD_PASSIVE(t0 + dt)));
     res -= 0.5 * (vs(k).eval(x, t0 + dt) - vs(k).eval(x, t0));
     res +=
         0.5 * (Hi_b * Hi_b * zetai_b - Hi_a * Hi_a * zetai_a - integral(x, P(Hz(i), Hz(i), az(i), az(i)), t0, t0 + dt));

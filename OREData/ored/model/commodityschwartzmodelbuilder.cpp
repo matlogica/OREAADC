@@ -189,7 +189,7 @@ bool CommoditySchwartzModelBuilder::volSurfaceChanged(const bool updateCache) co
         Real vol = vol_->blackVol(optionExpiry(j), optionStrike(j));
         if (!close_enough(volCache_[optionCounter], vol)) {
             if (updateCache)
-                volCache_[optionCounter] = vol;
+                volCache_[optionCounter] = AAD_PASSIVE(vol);
             hasUpdated = true;
         }
         optionCounter++;

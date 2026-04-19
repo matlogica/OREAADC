@@ -1,4 +1,4 @@
-aadcboost::math::/*
+/*
  Copyright (C) 2018 Quaternion Risk Management Ltd
  All rights reserved.
 
@@ -520,19 +520,19 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
         // Note: XccyBasis is not included in the calculation of concentration risk and the XccyBasis sensitivity
         //       is not scaled by it
         for (auto it = pIrQualifier.first; it != pIrQualifier.second; ++it) {
-            concentrationRisk[qualifier] += it->amountResultCurrency();
+            concentrationRisk[qualifier] += AAD_PASSIVE(it->amountResultCurrency());
         }
         // Add inflation sensitivity to the concentration risk
         if (itInflation != itInflationEnd) {
-            concentrationRisk[qualifier] += itInflation->amountResultCurrency();
+            concentrationRisk[qualifier] += AAD_PASSIVE(itInflation->amountResultCurrency());
         }
         // Divide by the concentration risk threshold
         QuantLib::Real concThreshold = simmConfiguration_->concentrationThreshold(RiskType::IRCurve, qualifier);
         if (resultCcy_ != "USD")
-            concThreshold *= fxRate("USD" + resultCcy_);
-        concentrationRisk[qualifier] /= concThreshold;
+            concThreshold *= AAD_PASSIVE(fxRate("USD" + resultCcy_));
+        concentrationRisk[qualifier] /= AAD_PASSIVE(concThreshold);
         // Final concentration risk amount
-        concentrationRisk[qualifier] = std::max(1.0, std::sqrt(std::abs(concentrationRisk[qualifier])));
+        concentrationRisk[qualifier] = AAD_PASSIVE(std::max(1.0, std::sqrt(std::abs(concentrationRisk[qualifier]))));
 
         // Calculate the delta margin piece for this qualifier i.e. $K_b$ from SIMM docs
         for (auto itOuter = pIrQualifier.first; itOuter != pIrQualifier.second; ++itOuter) {
@@ -541,9 +541,9 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
             // Weighted sensitivity i.e. $WS_{k,i}$ from SIMM docs
             QuantLib::Real wsOuter = rwOuter * itOuter->amountResultCurrency() * concentrationRisk[qualifier];
             // Update weighted sensitivity sum
-            sumWeightedSensis[qualifier] += wsOuter;
+            sumWeightedSensis[qualifier] += AAD_PASSIVE(wsOuter);
             // Add diagonal element to delta margin
-            deltaMargin[qualifier] += wsOuter * wsOuter;
+            deltaMargin[qualifier] += AAD_PASSIVE(wsOuter * wsOuter);
             // Add the cross elements to the delta margin
             for (auto itInner = pIrQualifier.first; itInner != itOuter; ++itInner) {
                 // Label2 level correlation i.e. $\phi_{i,j}$ from SIMM docs
@@ -557,7 +557,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                 // Add cross element to delta margin
                 QuantLib::Real rwInner = simmConfiguration_->weight(RiskType::IRCurve, qualifier, itInner->getLabel1());
                 QuantLib::Real wsInner = rwInner * itInner->amountResultCurrency() * concentrationRisk[qualifier];
-                deltaMargin[qualifier] += 2.0 * subCurveCorr * tenorCorr * wsOuter * wsInner;
+                deltaMargin[qualifier] += AAD_PASSIVE(2.0 * subCurveCorr * tenorCorr * wsOuter * wsInner);
             }
         }
 
@@ -568,11 +568,11 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
             QuantLib::Real rwInflation =
                 simmConfiguration_->weight(RiskType::Inflation, qualifier, itInflation->getLabel1());
             // Weighted sensitivity
-            wsInflation = rwInflation * itInflation->amountResultCurrency() * concentrationRisk[qualifier];
+            wsInflation = AAD_PASSIVE(rwInflation * itInflation->amountResultCurrency() * concentrationRisk[qualifier]);
             // Update weighted sensitivity sum
-            sumWeightedSensis[qualifier] += wsInflation;
+            sumWeightedSensis[qualifier] += AAD_PASSIVE(wsInflation);
             // Add diagonal element to delta margin
-            deltaMargin[qualifier] += wsInflation * wsInflation;
+            deltaMargin[qualifier] += AAD_PASSIVE(wsInflation * wsInflation);
             // Add the cross elements (Inflation with IRCurve tenors) to the delta margin
             // Correlation (know that Label1 and Label2 do not matter)
             QuantLib::Real corr = simmConfiguration_->correlation(RiskType::IRCurve, qualifier, "", "", "",
@@ -581,7 +581,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                 // Add cross element to delta margin
                 QuantLib::Real rw = simmConfiguration_->weight(RiskType::IRCurve, qualifier, it->getLabel1());
                 QuantLib::Real ws = rw * it->amountResultCurrency() * concentrationRisk[qualifier];
-                deltaMargin[qualifier] += 2.0 * corr * ws * wsInflation;
+                deltaMargin[qualifier] += AAD_PASSIVE(2.0 * corr * ws * wsInflation);
             }
         }
 
@@ -598,14 +598,14 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                         cumXccyAmount+=it->amountResultCurrency();
                     }
                 }
-                wsXccy = rwXccy * cumXccyAmount;
+                wsXccy = AAD_PASSIVE(rwXccy * cumXccyAmount);
             }else{
-                wsXccy = rwXccy * itXccy->amountResultCurrency();
+                wsXccy = AAD_PASSIVE(rwXccy * itXccy->amountResultCurrency());
             }
             // Update weighted sensitivity sum
-            sumWeightedSensis[qualifier] += wsXccy;
+            sumWeightedSensis[qualifier] += AAD_PASSIVE(wsXccy);
             // Add diagonal element to delta margin
-            deltaMargin[qualifier] += wsXccy * wsXccy;
+            deltaMargin[qualifier] += AAD_PASSIVE(wsXccy * wsXccy);
             // Add the cross elements (XccyBasis with IRCurve tenors) to the delta margin
             // Correlation (know that Label1 and Label2 do not matter)
             QuantLib::Real corr = simmConfiguration_->correlation(RiskType::IRCurve, qualifier, "", "", "",
@@ -614,7 +614,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                 // Add cross element to delta margin
                 QuantLib::Real rw = simmConfiguration_->weight(RiskType::IRCurve, qualifier, it->getLabel1(), calcCcy);
                 QuantLib::Real ws = rw * it->amountResultCurrency() * concentrationRisk[qualifier];
-                deltaMargin[qualifier] += 2.0 * corr * ws * wsXccy;
+                deltaMargin[qualifier] += AAD_PASSIVE(2.0 * corr * ws * wsXccy);
             }
 
             // Inflation vs. XccyBasis cross component if any
@@ -622,19 +622,19 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                 // Correlation (know that Label1 and Label2 do not matter)
                 QuantLib::Real corr = simmConfiguration_->correlation(
                     RiskType::Inflation, qualifier, "", "", "", RiskType::XCcyBasis, qualifier, "", "", "", calcCcy);
-                deltaMargin[qualifier] += 2.0 * corr * wsInflation * wsXccy;
+                deltaMargin[qualifier] += AAD_PASSIVE(2.0 * corr * wsInflation * wsXccy);
             }
         }
 
         // Finally have the value of $K_b$
-        deltaMargin[qualifier] = std::sqrt(std::max(deltaMargin[qualifier], 0.0));
+        deltaMargin[qualifier] = AAD_PASSIVE(std::sqrt(std::max(deltaMargin[qualifier], 0.0)));
     }
 
     // Now calculate final IR delta margin by aggregating across currencies
     QuantLib::Real margin = 0.0;
     for (auto itOuter = qualifiers.begin(); itOuter != qualifiers.end(); ++itOuter) {
         // Diagonal term
-        margin += deltaMargin.at(*itOuter) * deltaMargin.at(*itOuter);
+        margin += AAD_PASSIVE(deltaMargin.at(*itOuter) * deltaMargin.at(*itOuter));
         // Cross terms
         QuantLib::Real sOuter =
             std::max(std::min(sumWeightedSensis.at(*itOuter), deltaMargin.at(*itOuter)), -deltaMargin.at(*itOuter));
@@ -645,14 +645,14 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                                std::max(concentrationRisk.at(*itOuter), concentrationRisk.at(*itInner));
             QuantLib::Real corr = simmConfiguration_->correlation(RiskType::IRCurve, *itOuter, "", "", "",
                                                                   RiskType::IRCurve, *itInner, "", "", "", calcCcy);
-            margin += 2.0 * sOuter * sInner * corr * g;
+            margin += AAD_PASSIVE(2.0 * sOuter * sInner * corr * g);
         }
     }
-    margin = std::sqrt(std::max(margin, 0.0));
+    margin = AAD_PASSIVE(std::sqrt(std::max(margin, 0.0)));
 
     for (const auto& m : deltaMargin)
-        bucketMargins[m.first] = m.second;
-    bucketMargins["All"] = margin;
+        bucketMargins[m.first] = AAD_PASSIVE(m.second);
+    bucketMargins["All"] = AAD_PASSIVE(margin);
 
     timer_.stop("irDeltaMargin()");
 
@@ -697,19 +697,19 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
 
         // One pass to get the concentration risk for this qualifier
         for (auto it = pIrQualifier.first; it != pIrQualifier.second; ++it) {
-            concentrationRisk[qualifier] += it->amountResultCurrency();
+            concentrationRisk[qualifier] += AAD_PASSIVE(it->amountResultCurrency());
         }
         for (auto it = pInfQualifier.first; it != pInfQualifier.second; ++it) {
-            concentrationRisk[qualifier] += it->amountResultCurrency();
+            concentrationRisk[qualifier] += AAD_PASSIVE(it->amountResultCurrency());
         }
         // Divide by the concentration risk threshold
         QuantLib::Real concThreshold = simmConfiguration_->concentrationThreshold(RiskType::IRVol, qualifier);
         if (resultCcy_ != "USD")
-            concThreshold *= fxRate("USD" + resultCcy_);
-        concentrationRisk[qualifier] /= concThreshold;
+            concThreshold *= AAD_PASSIVE(fxRate("USD" + resultCcy_));
+        concentrationRisk[qualifier] /= AAD_PASSIVE(concThreshold);
 
         // Final concentration risk amount
-        concentrationRisk[qualifier] = std::max(1.0, std::sqrt(std::abs(concentrationRisk[qualifier])));
+        concentrationRisk[qualifier] = AAD_PASSIVE(std::max(1.0, std::sqrt(std::abs(concentrationRisk[qualifier]))));
 
         // Calculate the margin piece for this qualifier i.e. $K_b$ from SIMM docs
         // Start with IRVol vs. IRVol components
@@ -719,9 +719,9 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
             // Weighted sensitivity i.e. $WS_{k,i}$ from SIMM docs
             QuantLib::Real wsOuter = rwOuter * itOuter->amountResultCurrency() * concentrationRisk[qualifier];
             // Update weighted sensitivity sum
-            sumWeightedSensis[qualifier] += wsOuter;
+            sumWeightedSensis[qualifier] += AAD_PASSIVE(wsOuter);
             // Add diagonal element to vega margin
-            vegaMargin[qualifier] += wsOuter * wsOuter;
+            vegaMargin[qualifier] += AAD_PASSIVE(wsOuter * wsOuter);
             // Add the cross elements to the vega margin
             for (auto itInner = pIrQualifier.first; itInner != itOuter; ++itInner) {
                 // Label1 level correlation i.e. $\rho_{k,l}$ from SIMM docs
@@ -731,7 +731,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
                 // Add cross element to vega margin
                 QuantLib::Real rwInner = simmConfiguration_->weight(RiskType::IRVol, qualifier, itInner->getLabel1());
                 QuantLib::Real wsInner = rwInner * itInner->amountResultCurrency() * concentrationRisk[qualifier];
-                vegaMargin[qualifier] += 2.0 * corr * wsOuter * wsInner;
+                vegaMargin[qualifier] += AAD_PASSIVE(2.0 * corr * wsOuter * wsInner);
             }
         }
 
@@ -745,9 +745,9 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
             // Weighted sensitivity i.e. $WS_{k,i}$ from SIMM docs
             QuantLib::Real wsOuter = rwOuter * itOuter->amountResultCurrency() * concentrationRisk[qualifier];
             // Update weighted sensitivity sum
-            sumWeightedSensis[qualifier] += wsOuter;
+            sumWeightedSensis[qualifier] += AAD_PASSIVE(wsOuter);
             // Add diagonal element to vega margin
-            vegaMargin[qualifier] += wsOuter * wsOuter;
+            vegaMargin[qualifier] += AAD_PASSIVE(wsOuter * wsOuter);
             // Add the cross elements to the vega margin
             // Firstly, against all IRVol components
             for (auto itInner = pIrQualifier.first; itInner != pIrQualifier.second; ++itInner) {
@@ -758,7 +758,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
                 // Add cross element to vega margin
                 QuantLib::Real rwInner = simmConfiguration_->weight(RiskType::IRVol, qualifier, itInner->getLabel1());
                 QuantLib::Real wsInner = rwInner * itInner->amountResultCurrency() * concentrationRisk[qualifier];
-                vegaMargin[qualifier] += 2.0 * corr * wsOuter * wsInner;
+                vegaMargin[qualifier] += AAD_PASSIVE(2.0 * corr * wsOuter * wsInner);
             }
             // Secondly, against all previous InflationVol components
             for (auto itInner = pInfQualifier.first; itInner != itOuter; ++itInner) {
@@ -770,19 +770,19 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
                 QuantLib::Real rwInner =
                     simmConfiguration_->weight(RiskType::InflationVol, qualifier, itInner->getLabel1());
                 QuantLib::Real wsInner = rwInner * itInner->amountResultCurrency() * concentrationRisk[qualifier];
-                vegaMargin[qualifier] += 2.0 * corr * wsOuter * wsInner;
+                vegaMargin[qualifier] += AAD_PASSIVE(2.0 * corr * wsOuter * wsInner);
             }
         }
 
         // Finally have the value of $K_b$
-        vegaMargin[qualifier] = std::sqrt(std::max(vegaMargin[qualifier], 0.0));
+        vegaMargin[qualifier] = AAD_PASSIVE(std::sqrt(std::max(vegaMargin[qualifier], 0.0)));
     }
 
     // Now calculate final vega margin by aggregating across currencies
     QuantLib::Real margin = 0.0;
     for (auto itOuter = qualifiers.begin(); itOuter != qualifiers.end(); ++itOuter) {
         // Diagonal term
-        margin += vegaMargin.at(*itOuter) * vegaMargin.at(*itOuter);
+        margin += AAD_PASSIVE(vegaMargin.at(*itOuter) * vegaMargin.at(*itOuter));
         // Cross terms
         QuantLib::Real sOuter =
             std::max(std::min(sumWeightedSensis.at(*itOuter), vegaMargin.at(*itOuter)), -vegaMargin.at(*itOuter));
@@ -793,14 +793,14 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
                                std::max(concentrationRisk.at(*itOuter), concentrationRisk.at(*itInner));
             QuantLib::Real corr = simmConfiguration_->correlation(RiskType::IRVol, *itOuter, "", "", "",
                                                                   RiskType::IRVol, *itInner, "", "", "", calcCcy);
-            margin += 2.0 * sOuter * sInner * corr * g;
+            margin += AAD_PASSIVE(2.0 * sOuter * sInner * corr * g);
         }
     }
-    margin = std::sqrt(std::max(margin, 0.0));
+    margin = AAD_PASSIVE(std::sqrt(std::max(margin, 0.0)));
 
     for (const auto& m : vegaMargin)
-        bucketMargins[m.first] = m.second;
-    bucketMargins["All"] = margin;
+        bucketMargins[m.first] = AAD_PASSIVE(m.second);
+    bucketMargins["All"] = AAD_PASSIVE(margin);
 
     timer_.stop("irVegaMargin()");
 
@@ -855,11 +855,11 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irCurvatureMargin(const 
             // Curvature sensitivity i.e. $CVR_{ik}$ from SIMM docs
             QuantLib::Real wsOuter = sfOuter * (itOuter->amountResultCurrency() * multiplier);
             // Update weighted sensitivity sums
-            sumWeightedSensis[qualifier] += wsOuter;
-            sumWs += wsOuter;
-            sumAbsWs += std::abs(wsOuter);
+            sumWeightedSensis[qualifier] += AAD_PASSIVE(wsOuter);
+            sumWs += AAD_PASSIVE(wsOuter);
+            sumAbsWs += AAD_PASSIVE(std::abs(wsOuter));
             // Add diagonal element to curvature margin
-            curvatureMargin[qualifier] += wsOuter * wsOuter;
+            curvatureMargin[qualifier] += AAD_PASSIVE(wsOuter * wsOuter);
             // Add the cross elements to the curvature margin
             for (auto itInner = pIrQualifier.first; itInner != itOuter; ++itInner) {
                 // Label1 level correlation i.e. $\rho_{k,l}$ from SIMM docs
@@ -869,7 +869,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irCurvatureMargin(const 
                 // Add cross element to curvature margin
                 QuantLib::Real sfInner = simmConfiguration_->curvatureWeight(RiskType::IRVol, itInner->getLabel1());
                 QuantLib::Real wsInner = sfInner * (itInner->amountResultCurrency() * multiplier);
-                curvatureMargin[qualifier] += 2.0 * corr * corr * wsOuter * wsInner;
+                curvatureMargin[qualifier] += AAD_PASSIVE(2.0 * corr * corr * wsOuter * wsInner);
             }
         }
 
@@ -882,15 +882,15 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irCurvatureMargin(const 
             for (auto infIt = pInfQualifier.first; infIt != pInfQualifier.second; ++infIt) {
                 // Curvature weight i.e. $SF(t_{kj})$ from SIMM docs
                 QuantLib::Real infSf = simmConfiguration_->curvatureWeight(RiskType::InflationVol, infIt->getLabel1());
-                infWs += infSf * (infIt->amountResultCurrency() * multiplier);
+                infWs += AAD_PASSIVE(infSf * (infIt->amountResultCurrency() * multiplier));
             }
             // Update weighted sensitivity sums
-            sumWeightedSensis[qualifier] += infWs;
-            sumWs += infWs;
-            sumAbsWs += std::abs(infWs);
+            sumWeightedSensis[qualifier] += AAD_PASSIVE(infWs);
+            sumWs += AAD_PASSIVE(infWs);
+            sumAbsWs += AAD_PASSIVE(std::abs(infWs));
 
             // Add diagonal element to curvature margin - there is only one element for inflationVol
-            curvatureMargin[qualifier] += infWs * infWs;
+            curvatureMargin[qualifier] += AAD_PASSIVE(infWs * infWs);
 
             // Add the cross elements to the curvature margin against IRVol components.
             // There are no cross elements against InflationVol since we only have one element.
@@ -902,12 +902,12 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irCurvatureMargin(const 
                 // Add cross element to curvature margin
                 QuantLib::Real irSf = simmConfiguration_->curvatureWeight(RiskType::IRVol, irIt->getLabel1());
                 QuantLib::Real irWs = irSf * (irIt->amountResultCurrency() * multiplier);
-                curvatureMargin[qualifier] += 2.0 * corr * corr * infWs * irWs;
+                curvatureMargin[qualifier] += AAD_PASSIVE(2.0 * corr * corr * infWs * irWs);
             }
         }
 
         // Finally have the value of $K_b$
-        curvatureMargin[qualifier] = std::sqrt(std::max(curvatureMargin[qualifier], 0.0));
+        curvatureMargin[qualifier] = AAD_PASSIVE(std::sqrt(std::max(curvatureMargin[qualifier], 0.0)));
     }
 
     // If sum of absolute value of all individual curvature risks is zero, we can return 0.0
@@ -923,7 +923,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irCurvatureMargin(const 
     QuantLib::Real margin = 0.0;
     for (auto itOuter = qualifiers.begin(); itOuter != qualifiers.end(); ++itOuter) {
         // Diagonal term
-        margin += curvatureMargin.at(*itOuter) * curvatureMargin.at(*itOuter);
+        margin += AAD_PASSIVE(curvatureMargin.at(*itOuter) * curvatureMargin.at(*itOuter));
         // Cross terms
         QuantLib::Real sOuter = std::max(std::min(sumWeightedSensis.at(*itOuter), curvatureMargin.at(*itOuter)),
                                          -curvatureMargin.at(*itOuter));
@@ -932,18 +932,18 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irCurvatureMargin(const 
                                              -curvatureMargin.at(*itInner));
             QuantLib::Real corr = simmConfiguration_->correlation(RiskType::IRVol, *itOuter, "", "", "",
                                                                   RiskType::IRVol, *itInner, "", "", "", calcCcy);
-            margin += 2.0 * sOuter * sInner * corr * corr;
+            margin += AAD_PASSIVE(2.0 * sOuter * sInner * corr * corr);
         }
     }
-    margin = sumWs + lambda(theta) * std::sqrt(std::max(margin, 0.0));
+    margin = AAD_PASSIVE(sumWs + lambda(theta) * std::sqrt(std::max(margin, 0.0)));
 
     for (const auto& m : curvatureMargin)
-        bucketMargins[m.first] = m.second;
+        bucketMargins[m.first] = AAD_PASSIVE(m.second);
 
     QuantLib::Real scaling = simmConfiguration_->curvatureMarginScaling();
     QuantLib::Real totalCurvatureMargin = scaling * std::max(margin, 0.0);
     // TODO: Review, should we return the pre-scaled value instead?
-    bucketMargins["All"] = totalCurvatureMargin;
+    bucketMargins["All"] = AAD_PASSIVE(totalCurvatureMargin);
 
     timer_.stop("irCurvatureMargin()");
 
@@ -1023,15 +1023,15 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::margin(const NettingSetD
             for (auto it = pQualifier.begin(); it != pQualifier.end(); ++it) {
                 // Get the sigma value if applicable - returns 1.0 if not applicable
                 QuantLib::Real sigma = simmConfiguration_->sigma(rt, it->qualifier, it->label1, calcCcy);
-                concentrationRisk[qualifier] += it->amountResultCcy * sigma * hvr;
+                concentrationRisk[qualifier] += AAD_PASSIVE(it->amountResultCcy * sigma * hvr);
             }
             // Divide by the concentration risk threshold
             QuantLib::Real concThreshold = simmConfiguration_->concentrationThreshold(rt, qualifier);
             if (resultCcy_ != "USD")
-                concThreshold *= fxRate("USD" + resultCcy_);
-            concentrationRisk[qualifier] /= concThreshold;
+                concThreshold *= AAD_PASSIVE(fxRate("USD" + resultCcy_));
+            concentrationRisk[qualifier] /= AAD_PASSIVE(concThreshold);
             // Final concentration risk amount
-            concentrationRisk[qualifier] = std::max(1.0, std::sqrt(std::abs(concentrationRisk[qualifier])));
+            concentrationRisk[qualifier] = AAD_PASSIVE(std::max(1.0, std::sqrt(std::abs(concentrationRisk[qualifier]))));
         }
 
         // Calculate the margin component for the current bucket
@@ -1057,9 +1057,9 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::margin(const NettingSetD
             // Get concentration risk for outer qualifier
             QuantLib::Real outerConcentrationRisk = concentrationRisk.at(itOuter->qualifier);
             // Update weighted sensitivity sum
-            sumWeightedSensis[bucket] += wsOuter;
+            sumWeightedSensis[bucket] += AAD_PASSIVE(wsOuter);
             // Add diagonal element to bucket margin
-            bucketMargin[bucket] += wsOuter * wsOuter;
+            bucketMargin[bucket] += AAD_PASSIVE(wsOuter * wsOuter);
             // Add the cross elements to the bucket margin
             for (auto itInner = pBucket.begin(); itInner != itOuter; ++itInner) {
                 // Do not include Risk_FX components in the calculation currency in the SIMM calculation
@@ -1083,23 +1083,23 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::margin(const NettingSetD
                 QuantLib::Real rwInner = simmConfiguration_->weight(rt, itInner->qualifier, itInner->label1, calcCcy);
                 QuantLib::Real wsInner =
                     rwInner * (itInner->amountResultCcy * sigmaInner * hvr) * concentrationRisk[itInner->qualifier];
-                bucketMargin[bucket] += 2.0 * corr * f * wsOuter * wsInner;
+                bucketMargin[bucket] += AAD_PASSIVE(2.0 * corr * f * wsOuter * wsInner);
             }
             // For FX risk class, results are broken down by qualifier, i.e. currency, instead of bucket, which is not
             // used for Risk_FX
             if (riskClassIsFX)
-                bucketMargins[itOuter->qualifier] += wsOuter;
+                bucketMargins[itOuter->qualifier] += AAD_PASSIVE(wsOuter);
         }
 
         // Finally have the value of $K_b$
-        bucketMargin[bucket] = std::sqrt(std::max(bucketMargin[bucket], 0.0));
+        bucketMargin[bucket] = AAD_PASSIVE(std::sqrt(std::max(bucketMargin[bucket], 0.0)));
     }
 
     // If there is a "Residual" bucket entry store it separately
     // This is $K_{residual}$ from SIMM docs
     QuantLib::Real residualMargin = 0.0;
     if (bucketMargin.count("Residual") > 0) {
-        residualMargin = bucketMargin.at("Residual");
+        residualMargin = AAD_PASSIVE(bucketMargin.at("Residual"));
         bucketMargin.erase("Residual");
     }
 
@@ -1108,7 +1108,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::margin(const NettingSetD
     for (auto itOuter = bucketMargin.begin(); itOuter != bucketMargin.end(); ++itOuter) {
         string outerBucket = itOuter->first;
         // Diagonal term, $K_b^2$ from SIMM docs
-        margin += itOuter->second * itOuter->second;
+        margin += AAD_PASSIVE(itOuter->second * itOuter->second);
         // Cross terms
         // $S_b$ from SIMM docs
         QuantLib::Real sOuter =
@@ -1125,25 +1125,25 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::margin(const NettingSetD
             string outerQualifier = *buckets.at(outerBucket).begin();
             QuantLib::Real corr = simmConfiguration_->correlation(rt, outerQualifier, outerBucket, "", "", rt,
                                                                   innerQualifier, innerBucket, "", "", calcCcy);
-            margin += 2.0 * sOuter * sInner * corr;
+            margin += AAD_PASSIVE(2.0 * sOuter * sInner * corr);
         }
     }
-    margin = std::sqrt(std::max(margin, 0.0));
+    margin = AAD_PASSIVE(std::sqrt(std::max(margin, 0.0)));
 
     // Now add the residual component back in
-    margin += residualMargin;
+    margin += AAD_PASSIVE(residualMargin);
     if (!close_enough(residualMargin, 0.0))
-        bucketMargins["Residual"] = residualMargin;
+        bucketMargins["Residual"] = AAD_PASSIVE(residualMargin);
 
     // For non-FX risk class, results are broken down by buckets
     if (!riskClassIsFX)
         for (const auto& m : bucketMargin)
-            bucketMargins[m.first] = m.second;
+            bucketMargins[m.first] = AAD_PASSIVE(m.second);
     else
         for (auto& m : bucketMargins)
-            m.second = std::abs(m.second);
+            m.second = AAD_PASSIVE(std::abs(m.second));
 
-    bucketMargins["All"] = margin;
+    bucketMargins["All"] = AAD_PASSIVE(margin);
     timer_.stop("margin()");
     return make_pair(bucketMargins, true);
 }
@@ -1217,10 +1217,10 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::curvatureMargin(const Ne
                 wsOuter = 0.0;
             }
             // Update weighted sensitivity sum
-            sumWeightedSensis[bucket] += wsOuter;
-            sumAbsTemp[bucket][itOuter->getQualifier()] += rfLabels ? std::abs(wsOuter) : wsOuter;
+            sumWeightedSensis[bucket] += AAD_PASSIVE(wsOuter);
+            sumAbsTemp[bucket][itOuter->getQualifier()] += AAD_PASSIVE(rfLabels ? std::abs(wsOuter) : wsOuter);
             // Add diagonal element to curvature margin
-            curvatureMargin[bucket] += wsOuter * wsOuter;
+            curvatureMargin[bucket] += AAD_PASSIVE(wsOuter * wsOuter);
             // Add the cross elements to the curvature margin
             for (auto itInner = pBucket.first; itInner != itOuter; ++itInner) {
                 // Correlation, $\rho_{k,l}$ in the SIMM docs
@@ -1232,21 +1232,21 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::curvatureMargin(const Ne
                 QuantLib::Real sigmaInner =
                     simmConfiguration_->sigma(rt, itInner->getQualifier(), itInner->getLabel1(), calcCcy);
                 QuantLib::Real wsInner = sfInner * ((itInner->amountResultCurrency() * multiplier) * sigmaInner);
-                curvatureMargin[bucket] += 2.0 * corr * corr * wsOuter * wsInner;
+                curvatureMargin[bucket] += AAD_PASSIVE(2.0 * corr * corr * wsOuter * wsInner);
             }
             // For FX risk class, results are broken down by qualifier, i.e. currency, instead of bucket, which is not
             // used for Risk_FX
             if (riskClassIsFX)
-                bucketMargins[itOuter->getQualifier()] += wsOuter;
+                bucketMargins[itOuter->getQualifier()] += AAD_PASSIVE(wsOuter);
         }
 
         // Finally have the value of $K_b$
         QuantLib::Real bucketCurvatureMargin = std::sqrt(std::max(curvatureMargin[bucket], 0.0));
-        curvatureMargin[bucket] = bucketCurvatureMargin;
+        curvatureMargin[bucket] = AAD_PASSIVE(bucketCurvatureMargin);
 
         // Bucket level absolute sensitivity
         for (const auto& kv : sumAbsTemp[bucket]) {
-            sumAbsWeightedSensis[bucket] += std::abs(kv.second);
+            sumAbsWeightedSensis[bucket] += AAD_PASSIVE(std::abs(kv.second));
         }
     }
 
@@ -1256,9 +1256,9 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::curvatureMargin(const Ne
     QuantLib::Real residualSum = 0.0;
     QuantLib::Real residualAbsSum = 0.0;
     if (curvatureMargin.count("Residual") > 0) {
-        residualMargin = curvatureMargin.at("Residual");
-        residualSum = sumWeightedSensis.at("Residual");
-        residualAbsSum = sumAbsWeightedSensis.at("Residual");
+        residualMargin = AAD_PASSIVE(curvatureMargin.at("Residual"));
+        residualSum = AAD_PASSIVE(sumWeightedSensis.at("Residual"));
+        residualAbsSum = AAD_PASSIVE(sumAbsWeightedSensis.at("Residual"));
         // Remove the entries for "Residual" bucket
         curvatureMargin.erase("Residual");
         sumWeightedSensis.erase("Residual");
@@ -1278,7 +1278,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::curvatureMargin(const Ne
         for (auto itOuter = curvatureMargin.begin(); itOuter != curvatureMargin.end(); ++itOuter) {
             string outerBucket = itOuter->first;
             // Diagonal term
-            margin += itOuter->second * itOuter->second;
+            margin += AAD_PASSIVE(itOuter->second * itOuter->second);
             // Cross terms
             // $S_b$ from SIMM docs
             QuantLib::Real sOuter =
@@ -1295,28 +1295,28 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::curvatureMargin(const Ne
                 string outerQualifier = *buckets.at(outerBucket).begin();
                 QuantLib::Real corr = simmConfiguration_->correlation(rt, outerQualifier, outerBucket, "", "", rt,
                                                                       innerQualifier, innerBucket, "", "", calcCcy);
-                margin += 2.0 * sOuter * sInner * corr * corr;
+                margin += AAD_PASSIVE(2.0 * sOuter * sInner * corr * corr);
             }
         }
-        margin = std::max(sumSensis + lambda(theta) * std::sqrt(std::max(margin, 0.0)), 0.0);
+        margin = AAD_PASSIVE(std::max(sumSensis + lambda(theta) * std::sqrt(std::max(margin, 0.0)), 0.0));
     }
 
     // Second, the residual bucket if necessary, and add "Residual" bucket back in to be added to the SIMM results
     if (!close_enough(residualAbsSum, 0.0)) {
         QuantLib::Real theta = std::min(residualSum / residualAbsSum, 0.0);
-        curvatureMargin["Residual"] = std::max(residualSum + lambda(theta) * residualMargin, 0.0);
-        margin += curvatureMargin["Residual"];
+        curvatureMargin["Residual"] = AAD_PASSIVE(std::max(residualSum + lambda(theta) * residualMargin, 0.0));
+        margin += AAD_PASSIVE(curvatureMargin["Residual"]);
     }
 
     // For non-FX risk class, results are broken down by buckets
     if (!riskClassIsFX)
         for (const auto& m : curvatureMargin)
-            bucketMargins[m.first] = m.second;
+            bucketMargins[m.first] = AAD_PASSIVE(m.second);
     else
         for (auto& m : bucketMargins)
-            m.second = std::abs(m.second);
+            m.second = AAD_PASSIVE(std::abs(m.second));
 
-    bucketMargins["All"] = margin;
+    bucketMargins["All"] = AAD_PASSIVE(margin);
     timer_.stop("curvatureMargin()");
     return make_pair(bucketMargins, true);
 }
@@ -1470,7 +1470,7 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
             bool hasRiskClass = false;
             for (const auto& mt : mts) {
                 if (results.has(pc, rc, mt, "All")) {
-                    riskClassMargin += results.get(pc, rc, mt, "All");
+                    riskClassMargin += AAD_PASSIVE(results.get(pc, rc, mt, "All"));
                     if (!hasRiskClass)
                         hasRiskClass = true;
                 }
@@ -1500,7 +1500,7 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
 
             QuantLib::Real imo = results.get(pc, *ito, MarginType::All, "All");
             // Diagonal term
-            productClassMargin += imo * imo;
+            productClassMargin += AAD_PASSIVE(imo * imo);
 
             // Now, cross terms
             for (auto iti = rcs.begin(); iti != ito; ++iti) {
@@ -1509,13 +1509,13 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
                 QuantLib::Real imi = results.get(pc, *iti, MarginType::All, "All");
                 // Get the correlation between risk classes
                 QuantLib::Real corr = simmConfiguration_->correlationRiskClasses(*ito, *iti);
-                productClassMargin += 2.0 * corr * imo * imi;
+                productClassMargin += AAD_PASSIVE(2.0 * corr * imo * imi);
             }
         }
 
         // Add the margin to the results if it was calculated
         if (hasProductClass) {
-            productClassMargin = std::sqrt(std::max(productClassMargin, 0.0));
+            productClassMargin = AAD_PASSIVE(std::sqrt(std::max(productClassMargin, 0.0)));
             add(nettingSetDetails, regulations, pc, RiskClass::All, MarginType::All, "All", productClassMargin, side);
         }
     }
@@ -1525,7 +1525,7 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
     QuantLib::Real im = 0.0;
     for (const auto& pc : pcs) {
         if (results.has(pc, RiskClass::All, MarginType::All, "All")) {
-            im += results.get(pc, RiskClass::All, MarginType::All, "All");
+            im += AAD_PASSIVE(results.get(pc, RiskClass::All, MarginType::All, "All"));
         }
     }
     add(nettingSetDetails, regulations, ProductClass::All, RiskClass::All, MarginType::All, "All", im, side);
@@ -1550,7 +1550,7 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
 
                 QuantLib::Real imo = results.get(pc, *ito, mt, "All");
                 // Diagonal term
-                margin += imo * imo;
+                margin += AAD_PASSIVE(imo * imo);
 
                 // Now, cross terms
                 for (auto iti = rcs.begin(); iti != ito; ++iti) {
@@ -1559,13 +1559,13 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
                     QuantLib::Real imi = results.get(pc, *iti, mt, "All");
                     // Get the correlation between risk classes
                     QuantLib::Real corr = simmConfiguration_->correlationRiskClasses(*ito, *iti);
-                    margin += 2.0 * corr * imo * imi;
+                    margin += AAD_PASSIVE(2.0 * corr * imo * imi);
                 }
             }
 
             // Add the margin to the results if it was calculated
             if (hasPcMt) {
-                margin = std::sqrt(std::max(margin, 0.0));
+                margin = AAD_PASSIVE(std::sqrt(std::max(margin, 0.0)));
                 add(nettingSetDetails, regulations, pc, RiskClass::All, mt, "All", margin, side);
             }
         }
@@ -1586,7 +1586,7 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
                 if (!hasRcMt)
                     hasRcMt = true;
 
-                margin += results.get(pc, rc, mt, "All");
+                margin += AAD_PASSIVE(results.get(pc, rc, mt, "All"));
             }
 
             // Add the margin to the results if it was calculated
@@ -1611,7 +1611,7 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
             if (!hasRc)
                 hasRc = true;
 
-            margin += results.get(pc, rc, MarginType::All, "All");
+            margin += AAD_PASSIVE(results.get(pc, rc, MarginType::All, "All"));
         }
 
         // Add the margin to the results if it was calculated
@@ -1635,7 +1635,7 @@ void SimmCalculator::populateResults(const SimmSide& side, const NettingSetDetai
             if (!hasMt)
                 hasMt = true;
 
-            margin += results.get(pc, RiskClass::All, mt, "All");
+            margin += AAD_PASSIVE(results.get(pc, RiskClass::All, mt, "All"));
         }
 
         // Add the margin to the results if it was calculated

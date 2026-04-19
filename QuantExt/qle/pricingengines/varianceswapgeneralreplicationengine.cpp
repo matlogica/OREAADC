@@ -131,7 +131,7 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateAccruedVariance(const Ca
         if (auto eqIndex = QuantLib::ext::dynamic_pointer_cast<EquityIndex2>(index_)) {
             auto divs = eqIndex->dividendFixings();
             for (const auto& d : divs)
-                dividends[d.exDate] = d.rate;
+                dividends[d.exDate] = AAD_PASSIVE(d.rate);
         }
     }
 
@@ -181,7 +181,7 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateFutureVariance(const Dat
 
     // calculate forward
 
-    Real F = process_->x0() / process_->riskFreeRate()->discount(T) * process_->dividendYield()->discount(T);
+    Real F = process_->x0() / process_->riskFreeRate()->discount(AAD_PASSIVE(T)) * process_->dividendYield()->discount(AAD_PASSIVE(T));
 
     // set up integrator
 
@@ -210,7 +210,7 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateFutureVariance(const Dat
 
     if (settings_.bounds == VarSwapSettings::Bounds::Fixed) {
         Real tmp = std::max(0.01, T);
-        Real stdDev = std::max(0.01, process_->blackVolatility()->blackVol(tmp, F, true)) * std::sqrt(tmp);
+        Real stdDev = std::max(0.01, process_->blackVolatility()->blackVol(AAD_PASSIVE(tmp), F, true)) * std::sqrt(tmp);
         lower = F * std::exp(settings_.fixedMinStdDevs * stdDev);
         upper = F * std::exp(settings_.fixedMaxStdDevs * stdDev);
     } else if (settings_.bounds == VarSwapSettings::Bounds::PriceThreshold) {
@@ -222,9 +222,9 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateFutureVariance(const Dat
         QL_REQUIRE(i < settings_.maxPriceThresholdSteps && j < settings_.maxPriceThresholdSteps,
                    "GeneralisedReplicatingVarianceSwapEngine(): far otm call / put prices do not go to zero, put("
                        << lower << ")=" << replication(lower)
-                       << " (vol=" << process_->blackVolatility()->blackVol(T, lower, true) << "), call(" << upper
+                       << " (vol=" << process_->blackVolatility()->blackVol(AAD_PASSIVE(T), lower, true) << "), call(" << upper
                        << ")=" << replication(upper)
-                       << ", vol=" << process_->blackVolatility()->blackVol(T, upper, true) << ", threshold is "
+                       << ", vol=" << process_->blackVolatility()->blackVol(AAD_PASSIVE(T), upper, true) << ", threshold is "
                        << settings_.priceThreshold << ", check validity of volatility surface (are vols exploding?)");
     } else {
         QL_FAIL("GeneralisedReplicationVarianceSwapEngine: internal error, unknown bounds");
@@ -239,7 +239,7 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateFutureVariance(const Dat
         for (Size i = 0; i < N; ++i) {
             Real K = lower + (upper - lower) / static_cast<Real>(N) * static_cast<Real>(i);
             volSmileStrikes.push_back(K);
-            volSmileVolatilities.push_back(process_->blackVolatility()->blackVol(T, K, true));
+            volSmileVolatilities.push_back(process_->blackVolatility()->blackVol(AAD_PASSIVE(T), K, true));
         }
         results_.additionalResults["VolatilitySmile.Strikes"] = volSmileStrikes;
         results_.additionalResults["VolatilitySmile.Volatilities"] = volSmileVolatilities;

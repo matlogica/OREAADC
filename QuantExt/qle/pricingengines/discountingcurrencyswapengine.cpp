@@ -142,7 +142,7 @@ void DiscountingCurrencySwapEngine::calculate() const {
     bool includeRefDateFlows =
         includeSettlementDateFlows_ ? *includeSettlementDateFlows_ : Settings::instance().includeReferenceDateEvents();
 
-    results_.npvDateDiscount = npvCcyYts->discount(results_.valuationDate);
+    results_.npvDateDiscount = AAD_PASSIVE(npvCcyYts->discount(results_.valuationDate));
 
     for (Size i = 0; i < numLegs; ++i) {
         try {
@@ -185,13 +185,13 @@ void DiscountingCurrencySwapEngine::calculate() const {
             if (!arguments_.legs[i].empty()) {
                 Date d1 = CashFlows::startDate(arguments_.legs[i]);
                 if (d1 >= referenceDate)
-                    results_.startDiscounts[i] = yts->discount(d1);
+                    results_.startDiscounts[i] = AAD_PASSIVE(yts->discount(d1));
                 else
                     results_.startDiscounts[i] = Null<DiscountFactor>();
 
                 Date d2 = CashFlows::maturityDate(arguments_.legs[i]);
                 if (d2 >= referenceDate)
-                    results_.endDiscounts[i] = yts->discount(d2);
+                    results_.endDiscounts[i] = AAD_PASSIVE(yts->discount(d2));
                 else
                     results_.endDiscounts[i] = Null<DiscountFactor>();
             } else {

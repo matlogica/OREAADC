@@ -165,7 +165,7 @@ BondSpreadImply::implyBondSpreads(const std::map<std::string, QuantLib::ext::sha
     for (auto const& s : generatedSpreads) {
         DLOG("adding market datum " << s.second->name() << " (" << s.second->quote()->value() << ") for asof "
                                     << market->asofDate() << " to loader");
-        loader->add(market->asofDate(), s.second->name(), s.second->quote()->value());
+        loader->add(market->asofDate(), s.second->name(), AAD_PASSIVE(s.second->quote()->value()));
     }
 
     LOG("bond spread imply finished.");

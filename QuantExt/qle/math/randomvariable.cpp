@@ -859,13 +859,13 @@ RandomVariable cos(RandomVariable x) {
 }
 
 RandomVariable normalCdf(RandomVariable x) {
-    static const aadcboost::maadcath::normal_distribution<Real> n;
+    static const aadcboost::math::normal_distribution<Real> n;
     if (x.deterministic_)
-        x.constantData_ = aadcboost::maadcboost::math::ath::cdf(n, x.constantData_);
+        x.constantData_ = aadcboost::math::cdf(n, x.constantData_);
     else {
         resumeCalcStats();
         for (Size i = 0; i < x.n_; ++i) {
-            x.data_[i] = aadcboost::maadcboost::math::ath::cdf(n, x.data_[i]);
+            x.data_[i] = aadcboost::math::cdf(n, x.data_[i]);
         }
         stopCalcStats(x.n_);
     }
@@ -873,13 +873,13 @@ RandomVariable normalCdf(RandomVariable x) {
 }
 
 RandomVariable normalPdf(RandomVariable x) {
-    static const aadcboost::maadcath::normal_distribution<Real> n;
+    static const aadcboost::math::normal_distribution<Real> n;
     if (x.deterministic_)
-        x.constantData_ = aadcboost::maadcboost::math::ath::pdf(n, x.constantData_);
+        x.constantData_ = aadcboost::math::pdf(n, x.constantData_);
     else {
         resumeCalcStats();
         for (Size i = 0; i < x.n_; ++i) {
-            x.data_[i] = aadcboost::maadcboost::math::ath::pdf(n, x.data_[i]);
+            x.data_[i] = aadcboost::math::pdf(n, x.data_[i]);
         }
         stopCalcStats(x.n_);
     }

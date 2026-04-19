@@ -271,7 +271,7 @@ void GaussianCam::populatePathValues(const Size nSamples, std::map<Date, std::ve
 
         std::vector<Real> stdDevs(times.size() - 1);
         for (Size i = 0; i < times.size() - 1; ++i) {
-            stdDevs[i] = lgmProcess->stdDeviation(times[i], 0.0, times[i + 1] - times[i]);
+            stdDevs[i] = AAD_PASSIVE(lgmProcess->stdDeviation(times[i], 0.0, times[i + 1] - times[i]));
         }
 
         // generate paths using own variate generator
@@ -322,7 +322,7 @@ void GaussianCam::populatePathValues(const Size nSamples, std::map<Date, std::ve
                 MultiPath path = pathGen->next().value;
                 for (Size j = 0; j < effectiveSimulationDates_.size() - 1; ++j) {
                     for (Size k = 0; k < process->size(); ++k) {
-                        pathValues[j][k][i] = path[k][positionInTimeGrid_[j + 1]];
+                        pathValues[j][k][i] = AAD_PASSIVE(path[k][positionInTimeGrid_[j + 1]]);
                     }
                 }
             }
@@ -350,7 +350,7 @@ void GaussianCam::populatePathValues(const Size nSamples, std::map<Date, std::ve
                     }
                     pathInterpolator.update();
                     for (Size j = 0; j < times.size() - 1; ++j) {
-                        pathValues[j][k][i] = pathInterpolator(times[j + 1]);
+                        pathValues[j][k][i] = AAD_PASSIVE(pathInterpolator(times[j + 1]));
                     }
                 }
             }
@@ -503,7 +503,7 @@ RandomVariable GaussianCam::getInfIndexValue(const Size indexNo, const Date& d, 
             growthFactor.expand();
             for (Size p = 0; p < size(); ++p) {
                 growthFactor.data()[p] =
-                    inflationGrowth(*cam_, indexNo, t, T, state.first[p], state.second[p], isInterpolated);
+                    inflationGrowth(*cam_, indexNo, AAD_PASSIVE(t), AAD_PASSIVE(T), AAD_PASSIVE(state.first[p]), AAD_PASSIVE(state.second[p]), isInterpolated);
             }
             result *= growthFactor;
         }

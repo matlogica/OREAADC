@@ -136,8 +136,8 @@ CrossCcyFixFloatSwap::CrossCcyFixFloatSwap(
 void CrossCcyFixFloatSwap::setupArguments(PricingEngine::arguments* a) const {
     CrossCcySwap::setupArguments(a);
     if (CrossCcyFixFloatSwap::arguments* args = dynamic_cast<CrossCcyFixFloatSwap::arguments*>(a)) {
-        args->fixedRate = fixedRate_;
-        args->spread = floatSpread_;
+        args->fixedRate = AAD_PASSIVE(fixedRate_);
+        args->spread = AAD_PASSIVE(floatSpread_);
     }
 }
 
@@ -148,8 +148,8 @@ void CrossCcyFixFloatSwap::fetchResults(const PricingEngine::results* r) const {
     // Depending on the pricing engine used, we may have CrossCcyFixFloatSwap::results
     if (const CrossCcyFixFloatSwap::results* res = dynamic_cast<const CrossCcyFixFloatSwap::results*>(r)) {
         // If we have CrossCcyFixFloatSwap::results from the pricing engine
-        fairFixedRate_ = res->fairFixedRate;
-        fairSpread_ = res->fairSpread;
+        fairFixedRate_ = AAD_PASSIVE(res->fairFixedRate);
+        fairSpread_ = AAD_PASSIVE(res->fairSpread);
     } else {
         // If not, set them to Null to indicate a calculation is needed below
         fairFixedRate_ = Null<Rate>();

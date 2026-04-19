@@ -138,7 +138,7 @@ public:
         if (it == data_.end()) {
             data_.insert(make_pair(key, vector<vector<Real>>(dimDates_, vector<Real>(dimSamples_, 0.0))));
         }
-        data_[key][dateIndex][sampleIndex] = value;
+        data_[key][dateIndex][sampleIndex] = AAD_PASSIVE(value);
     }
 
 private:

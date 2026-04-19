@@ -54,7 +54,7 @@ void TradeStrike::fromXML(XMLNode* node, const bool isRequired, const bool allow
         if (XMLNode* yieldNode = XMLUtils::getChildNode(dataNode, "StrikeYield")) {
             QL_REQUIRE(allowYieldStrike, "StrikeYield not supported for this trade type.");
             StrikeYield strikeYield;
-            strikeYield.yield = XMLUtils::getChildValueAsDouble(yieldNode, "Yield", true);
+            strikeYield.yield = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(yieldNode, "Yield", true));
             strikeYield.compounding =
                 parseCompounding(XMLUtils::getChildValue(yieldNode, "Compounding", false, "SimpleThenCompounded"));
             strike_ = strikeYield;
@@ -130,7 +130,7 @@ void TradeStrike::setValue(const QuantLib::Real& value) {
     if (type_ == Type::Price) {
         strikePrice().setValue(value);
     } else {
-        strikeYield().yield = value;    
+        strikeYield().yield = AAD_PASSIVE(value);    
     }
 }
 

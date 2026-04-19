@@ -307,7 +307,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
     if (events.hasStochasticConversionRatio(grid.size() - 1)) {
         stochasticConversionRatios.resize(conversionRatioDiscretisationGrid_.size());
         for (Size i = 0; i < conversionRatioDiscretisationGrid_.size(); ++i) {
-            stochasticConversionRatios[i] = events.getInitialConversionRatio() * conversionRatioDiscretisationGrid_[i];
+            stochasticConversionRatios[i] = AAD_PASSIVE(events.getInitialConversionRatio() * conversionRatioDiscretisationGrid_[i]);
         }
     }
 
@@ -634,13 +634,13 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
 
             // 11.11 roll back value from time t_i to t_i{-1}
 
-            solver->rollback(value[plane], t_from, t_to, 1, 0);
+            solver->rollback(value[plane], AAD_PASSIVE(t_from), AAD_PASSIVE(t_to), 1, 0);
             if (!valueNoConversion.empty())
-                solver->rollback(valueNoConversion[plane], t_from, t_to, 1, 0);
+                solver->rollback(valueNoConversion[plane], AAD_PASSIVE(t_from), AAD_PASSIVE(t_to), 1, 0);
             if (!conversionIndicator.empty())
-                solver->rollback(conversionIndicator[plane], t_from, t_to, 1, 0);
+                solver->rollback(conversionIndicator[plane], AAD_PASSIVE(t_from), AAD_PASSIVE(t_to), 1, 0);
             if (!conversionIndicatorNoConversion.empty())
-                solver->rollback(conversionIndicatorNoConversion[plane], t_from, t_to, 1, 0);
+                solver->rollback(conversionIndicatorNoConversion[plane], AAD_PASSIVE(t_from), AAD_PASSIVE(t_to), 1, 0);
 
         } // loop over stochastic conversion ratio planes
 
@@ -657,7 +657,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
         if (events.hasBondCashflow(i)) {
             valueBondFloor += events.getBondCashflow(i) + events.getBondFinalRedemption(i);
         }
-        solver->rollback(valueBondFloor, t_from, t_to, 1, 0);
+        solver->rollback(valueBondFloor, AAD_PASSIVE(t_from), AAD_PASSIVE(t_to), 1, 0);
     }
 
     // 13 set result
@@ -823,18 +823,18 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
     Real tMax = grid[grid.size() - 1];
     results_.additionalResults["trade.tMax"] = tMax;
 
-    Real eqFwd = model_->equity()->equitySpot()->value() / model_->equity()->equityForecastCurve()->discount(tMax) *
-                 model_->equity()->equityDividendCurve()->discount(tMax);
+    Real eqFwd = model_->equity()->equitySpot()->value() / model_->equity()->equityForecastCurve()->discount(AAD_PASSIVE(tMax)) *
+                 model_->equity()->equityDividendCurve()->discount(AAD_PASSIVE(tMax));
     results_.additionalResults["market.discountRate(tMax)"] =
-        discountingCurve_.empty() ? model_->equity()->equityForecastCurve()->zeroRate(tMax, Continuous).rate()
-                                  : discountingCurve_->zeroRate(tMax, Continuous).rate();
+        discountingCurve_.empty() ? model_->equity()->equityForecastCurve()->zeroRate(AAD_PASSIVE(tMax), Continuous).rate()
+                                  : discountingCurve_->zeroRate(AAD_PASSIVE(tMax), Continuous).rate();
     results_.additionalResults["market.discountingSpread"] =
         discountingSpread_.empty() ? Real(0.0) : discountingSpread_->value();
     results_.additionalResults["market.creditSpread(tMax)"] =
-        -std::log(model_->creditCurve()->survivalProbability(tMax)) / tMax;
+        -std::log(model_->creditCurve()->survivalProbability(AAD_PASSIVE(tMax))) / tMax;
     if (!creditCurve_.empty()) {
         results_.additionalResults["market.exchangeableBondSpread(tMax)"] =
-            -std::log(creditCurve_->survivalProbability(tMax)) / tMax;
+            -std::log(creditCurve_->survivalProbability(AAD_PASSIVE(tMax))) / tMax;
     }
     results_.additionalResults["market.recoveryRate"] = recoveryRate_.empty() ? Real(0.0) : recoveryRate_->value();
     results_.additionalResults["market.equitySpot"] = model_->equity()->equitySpot()->value();

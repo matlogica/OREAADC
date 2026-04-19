@@ -72,14 +72,14 @@ SensitivityRecord ParSensitivityCubeStream::next() {
         sr.isPar = true;
         sr.currency = currency_;
         sr.tradeCurrency = currentTradeCurrency_;
-        sr.baseNpv = cube_->zeroCubes()[zeroCubeIdx_]->npv(tradeIdx_->second);
+        sr.baseNpv = AAD_PASSIVE(cube_->zeroCubes()[zeroCubeIdx_]->npv(tradeIdx_->second));
         if (itCurrent_ != currentDeltas_.end()) {
             DLOG("Processing par delta [" << itCurrent_->first << ", " << itCurrent_->second << "]");
             sr.key_1 = itCurrent_->first;
             auto fullDescription = cube_->zeroCubes()[zeroCubeIdx_]->factorDescription(sr.key_1);
             sr.desc_1 = QuantExt::deconstructFactor(fullDescription).second;
-            sr.shift_1 = cube_->zeroCubes()[zeroCubeIdx_]->targetShiftSize(sr.key_1);
-            sr.delta = itCurrent_->second;
+            sr.shift_1 = AAD_PASSIVE(cube_->zeroCubes()[zeroCubeIdx_]->targetShiftSize(sr.key_1));
+            sr.delta = AAD_PASSIVE(itCurrent_->second);
             sr.gamma = Null<Real>();
             // Move iterator to next par delta
             itCurrent_++;

@@ -356,14 +356,14 @@ void SimmSensitivityStorageManager::processSwapSwaption(Array& delta, vector<Arr
         // Theta and Vega
         if (hasThetaVega) {
 	  
-	    theta = qlInstr->result<Real>("theta") * tradeMultiplier * fx;
+	    theta = AAD_PASSIVE(qlInstr->result<Real>("theta") * tradeMultiplier * fx);
 
 	    Real singleVega = qlInstr->result<Real>("singleVega") * tradeMultiplier * fx;
 	    Real atmVol = qlInstr->result<Real>("atmVol");
 	    Real singleVegaRisk = singleVega * atmVol;
 	    Date exerciseDate = qlInstr->result<Date>("exerciseDate");
 	    // Date maturityDate = trade->maturity();
-	    map<Size,Real> sv = bucketMapping(singleVegaRisk, exerciseDate, swaptionExpiryTimes_, asof, dc);	    
+	    map<Size,Real> sv = bucketMapping(AAD_PASSIVE(singleVegaRisk), exerciseDate, swaptionExpiryTimes_, asof, dc);	    
 	    // Add the contributions
             Size idx = getCcyIndex(currencies.front());
             QL_REQUIRE(vega.size() > idx, "currency " << currencies.front() << " not found in vega matrtices");
@@ -549,15 +549,15 @@ SimmSensitivityStorageManager::bucketMapping(QuantLib::Real value, const QuantLi
     std::map<QuantLib::Size, QuantLib::Real> res;
 
     if (b == 0) {
-        res[0] = value;
+        res[0] = AAD_PASSIVE(value);
     }
     else if (b == n) {
-        res[n - 1] = value;
+        res[n - 1] = AAD_PASSIVE(value);
     }
     else {
         Real tmp = (timeGrid[b] - t) / (timeGrid[b] - timeGrid[b - 1]);
-	res[b - 1] = value * tmp;
-        res[b] = value * (1.0 - tmp);
+	res[b - 1] = AAD_PASSIVE(value * tmp);
+        res[b] = AAD_PASSIVE(value * (1.0 - tmp));
     }
 
     // check

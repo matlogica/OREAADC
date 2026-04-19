@@ -170,7 +170,9 @@ std::vector<Size> stopLightBounds(const std::vector<Real>& stopLightP, const Siz
         QL_REQUIRE(cumProb != nullptr, "stopLightBounds: cumProb is a null pointer");
         *cumProb = 0.0;
     }
-    boost::math::binomial_distribution<double> b((double)observations, AAD_PASSIVE(1.0 - p));
+    // Use boost::math::binomial_distribution<double> instead of <Real> because
+    // idouble causes infinite loop in boost quantile/cdf iterative algorithms.
+    boost::math::binomial_distribution<double> b(static_cast<double>(observations), AAD_PASSIVE(1.0 - p));
     std::vector<Size> res;
     for (auto const s : stopLightP) {
 
@@ -186,12 +188,12 @@ std::vector<Size> stopLightBounds(const std::vector<Real>& stopLightP, const Siz
 
            This means that the quantile K we compute for p fulfills P( X <= K ) >= p.
 
-           Note: If the computed K is zero, the end result hasaadcboost::math:: to be zero too. */
+           Note: If the computed K is zero, the end result has to be zero too. */
 
-        res.push_back(std::max(static_cast<Size>(boost::math::quantile(b, AAD_PASSIVE(s))), (aadcboost::math::Size)(1)) - 1);
+        res.push_back(std::max(static_cast<Size>(boost::math::quantile(b, AAD_PASSIVE(s))), (Size)(1)) - 1);
     }
     if (exceptions != Null<Size>()) {
-        *cumProb = boost::math::cdf(b, exceptions);
+        *cumProb = boost::math::cdf(b, static_cast<double>(exceptions));
     }
     return res;
 } // stopLightBounds (iid)
@@ -309,7 +311,7 @@ std::vector<Real> decorrelateOverlappingPnls(const std::vector<Real>& pnl, const
 
     std::vector<Real> res(pnl.size());
     for (Size i = 0; i < pnl.size(); ++i)
-        res[i] = x[i];
+        res[i] = AAD_PASSIVE(x[i]);
 
     return res;
 

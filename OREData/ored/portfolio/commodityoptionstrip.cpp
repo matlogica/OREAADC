@@ -326,7 +326,7 @@ void CommodityOptionStrip::buildAPOs(const Leg& leg, const QuantLib::ext::shared
 
             // Update the notional_ each time. It will hold the notional of the last instrument which is arbitrary
             // but reasonable as this is the instrument that we use as the main instrument below.
-            notional_ = commOption->notional();
+            notional_ = AAD_PASSIVE(commOption->notional());
 
             if (!fxIndex_.empty()) { // if fx is applied, the notional is still quoted in the domestic ccy
                 auto underlyingCcy = QuantLib::ext::dynamic_pointer_cast<CommodityIndexedAverageCashFlow>(leg[0])->index()->priceCurve()->currency();
@@ -456,7 +456,7 @@ void CommodityOptionStrip::buildStandardOptions(const Leg& leg, const QuantLib::
 
             // Update the notional_ each time. It will hold the notional of the last instrument which is arbitrary
             // but reasonable as this is the instrument that we use as the main instrument below.
-            notional_ = commOption->notional();
+            notional_ = AAD_PASSIVE(commOption->notional());
         }
     }
 

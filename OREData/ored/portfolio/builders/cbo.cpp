@@ -43,9 +43,9 @@ QuantLib::ext::shared_ptr<PricingEngine> CboMCEngineBuilder::engine(const QuantL
     Size samples = parseInteger(engineParameter("Samples"));
     Size bins = parseInteger(engineParameter("Bins"));
     long seed = parseInteger(engineParameter("Seed"));
-    double corr = parseReal(engineParameter("Correlation"));
+    double corr = AAD_PASSIVE(parseReal(engineParameter("Correlation")));
 
-    double errorTolerance = parseReal(engineParameter("ErrorTolerance", {}, false, "1.0e-6"));
+    double errorTolerance = AAD_PASSIVE(parseReal(engineParameter("ErrorTolerance", {}, false, "1.0e-6")));
 
     string lossDistributionPeriods_str = engineParameter("LossDistributionPeriods");
     std::vector<string> lossDistributionPeriods_vec = parseListOfValues(lossDistributionPeriods_str);

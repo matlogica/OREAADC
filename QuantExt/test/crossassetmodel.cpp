@@ -152,7 +152,7 @@ struct BermudanTestData {
         stepDates = std::vector<Date>(exerciseDates.begin(), exerciseDates.end() - 1);
         sigmas = std::vector<Real>(stepDates.size() + 1);
         for (Size i = 0; i < sigmas.size(); ++i) {
-            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i));
+            sigmas[i] = AAD_PASSIVE(0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i)));
         }
         stepTimes_a = Array(stepDates.size());
         for (Size i = 0; i < stepDates.size(); ++i) {
@@ -1224,8 +1224,8 @@ BOOST_AUTO_TEST_CASE(testLgm5fMoments) {
     Size steps = static_cast<Size>(T * 10.0); // number of simulation steps
     Size paths = 25000;                       // number of paths
 
-    Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), T);
-    Matrix v_an = p_exact->covariance(0.0, p_exact->initialValues(), T);
+    Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), AAD_PASSIVE(T));
+    Matrix v_an = p_exact->covariance(0.0, p_exact->initialValues(), AAD_PASSIVE(T));
 
     TimeGrid grid(T, steps);
 
@@ -1379,8 +1379,8 @@ BOOST_AUTO_TEST_CASE(testLgmGsrEquivalence) {
                 for (Size ii = 0; ii < N; ++ii) {
                     Sample<Path> path_lgm = pgen_lgm.next();
                     Sample<Path> path_gsr = pgen_gsr.next();
-                    Real yGsr = (path_gsr.value.back() - gsr_process->expectation(0.0, Real(0.0), T2)) /
-                                gsr_process->stdDeviation(0.0, Real(0.0), T2);
+                    Real yGsr = (path_gsr.value.back() - gsr_process->expectation(0.0, Real(0.0), AAD_PASSIVE(T2))) /
+                                gsr_process->stdDeviation(0.0, Real(0.0), AAD_PASSIVE(T2));
                     Real xLgm = path_lgm.value.back();
                     Real gsrRate = -std::log(gsr->zerobond(T2 + 1.0, T2, yGsr));
                     // it's nice to have uniform interfaces in all models ...
@@ -1716,8 +1716,8 @@ BOOST_AUTO_TEST_CASE(testIrFxCrMoments) {
     Size steps = static_cast<Size>(T * 10.0); // number of simulation steps (Euler and exact)
     Size paths = 50000;                     // number of paths
 
-    Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), T);
-    Matrix v_an = p_exact->covariance(0.0, p_exact->initialValues(), T);
+    Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), AAD_PASSIVE(T));
+    Matrix v_an = p_exact->covariance(0.0, p_exact->initialValues(), AAD_PASSIVE(T));
 
     Size seed = 18;
     TimeGrid grid(T, steps);
@@ -1945,8 +1945,8 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCorrelationRecovery) {
             QuantLib::ext::shared_ptr<StochasticProcess> peuler = modelEuler->stateProcess();
             QuantLib::ext::shared_ptr<StochasticProcess> pexact = modelExact->stateProcess();
 
-            Matrix c1 = peuler->covariance(dt, peuler->initialValues(), dt);
-            Matrix c2 = pexact->covariance(0.0, peuler->initialValues(), dt);
+            Matrix c1 = peuler->covariance(AAD_PASSIVE(dt), peuler->initialValues(), AAD_PASSIVE(dt));
+            Matrix c2 = pexact->covariance(0.0, peuler->initialValues(), AAD_PASSIVE(dt));
 
             Matrix r1(dim, dim), r2(dim, dim);
 
@@ -2429,10 +2429,10 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMartingaleProperty,
                                    << d.gbpYts->discount(T2) * d.fxEurGbp->value());
     BOOST_TEST_MESSAGE("IDX zb EUR = " << mean(infeur1) << " +- " << error_of<tag::mean>(infeur1) << " vs analytical "
                                        << d.eurYts->discount(T2) *
-                                              std::pow(1.0 + d.infEurTs->zeroRate(T2 - d.infLag), T2));
+                                              std::pow(1.0 + d.infEurTs->zeroRate(AAD_PASSIVE(T2 - d.infLag)), T2));
     BOOST_TEST_MESSAGE("IDX zb GBP = " << mean(infgbp1) << " +- " << error_of<tag::mean>(infgbp1) << " vs analytical "
                                        << d.gbpYts->discount(T2) *
-                                              std::pow(1.0 + d.infGbpTs->zeroRate(T2 - d.infLag), T2) *
+                                              std::pow(1.0 + d.infGbpTs->zeroRate(AAD_PASSIVE(T2 - d.infLag)), T2) *
                                               d.fxEurGbp->value());
     BOOST_TEST_MESSAGE("N1 zb EUR = " << mean(n1eur1) << " +- " << error_of<tag::mean>(n1eur1) << " vs analytical "
                                       << d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2));
@@ -2453,10 +2453,10 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMartingaleProperty,
                                    << d.gbpYts->discount(T2) * d.fxEurGbp->value());
     BOOST_TEST_MESSAGE("IDX zb EUR = " << mean(infeur2) << " +- " << error_of<tag::mean>(infeur2) << " vs analytical "
                                        << d.eurYts->discount(T2) *
-                                              std::pow(1.0 + d.infEurTs->zeroRate(T2 - d.infLag), T2));
+                                              std::pow(1.0 + d.infEurTs->zeroRate(AAD_PASSIVE(T2 - d.infLag)), T2));
     BOOST_TEST_MESSAGE("IDX zb GBP = " << mean(infgbp2) << " +- " << error_of<tag::mean>(infgbp2) << " vs analytical "
                                        << d.gbpYts->discount(T2) *
-                                              std::pow(1.0 + d.infGbpTs->zeroRate(T2 - d.infLag), T2) *
+                                              std::pow(1.0 + d.infGbpTs->zeroRate(AAD_PASSIVE(T2 - d.infLag)), T2) *
                                               d.fxEurGbp->value());
     BOOST_TEST_MESSAGE("N1 zb EUR = " << mean(n1eur2) << " +- " << error_of<tag::mean>(n1eur2) << " vs analytical "
                                       << d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2));
@@ -3043,10 +3043,10 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMartingaleProperty) {
                                    << d.gbpYts->discount(T2) * d.fxEurGbp->value());
     BOOST_TEST_MESSAGE("IDX zb EUR = " << mean(infeur1) << " +- " << error_of<tag::mean>(infeur1) << " vs analytical "
                                        << d.eurYts->discount(T2) *
-                                              std::pow(1.0 + d.infEurTs->zeroRate(T2 - d.infLag), T2));
+                                              std::pow(1.0 + d.infEurTs->zeroRate(AAD_PASSIVE(T2 - d.infLag)), T2));
     BOOST_TEST_MESSAGE("IDX zb GBP = " << mean(infgbp1) << " +- " << error_of<tag::mean>(infgbp1) << " vs analytical "
                                        << d.gbpYts->discount(T2) *
-                                              std::pow(1.0 + d.infGbpTs->zeroRate(T2 - d.infLag), T2) *
+                                              std::pow(1.0 + d.infGbpTs->zeroRate(AAD_PASSIVE(T2 - d.infLag)), T2) *
                                               d.fxEurGbp->value());
     BOOST_TEST_MESSAGE("N1 zb EUR = " << mean(n1eur1) << " +- " << error_of<tag::mean>(n1eur1) << " vs analytical "
                                       << d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2));
@@ -3064,10 +3064,10 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMartingaleProperty) {
                                    << d.gbpYts->discount(T2) * d.fxEurGbp->value());
     BOOST_TEST_MESSAGE("IDX zb EUR = " << mean(infeur2) << " +- " << error_of<tag::mean>(infeur2) << " vs analytical "
                                        << d.eurYts->discount(T2) *
-                                              std::pow(1.0 + d.infEurTs->zeroRate(T2 - d.infLag), T2));
+                                              std::pow(1.0 + d.infEurTs->zeroRate(AAD_PASSIVE(T2 - d.infLag)), T2));
     BOOST_TEST_MESSAGE("IDX zb GBP = " << mean(infgbp2) << " +- " << error_of<tag::mean>(infgbp2) << " vs analytical "
                                        << d.gbpYts->discount(T2) *
-                                              std::pow(1.0 + d.infGbpTs->zeroRate(T2 - d.infLag), T2) *
+                                              std::pow(1.0 + d.infGbpTs->zeroRate(AAD_PASSIVE(T2 - d.infLag)), T2) *
                                               d.fxEurGbp->value());
     BOOST_TEST_MESSAGE("N1 zb EUR = " << mean(n1eur2) << " +- " << error_of<tag::mean>(n1eur2) << " vs analytical "
                                       << d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2));
@@ -3181,8 +3181,8 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMoments) {
     Size steps = static_cast<Size>(T * 10.0); // number of simulation steps (Euler and exact)
     Size paths = 60000;                     // number of paths
 
-    Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), T);
-    Matrix v_an = p_exact->covariance(0.0, p_exact->initialValues(), T);
+    Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), AAD_PASSIVE(T));
+    Matrix v_an = p_exact->covariance(0.0, p_exact->initialValues(), AAD_PASSIVE(T));
 
     Size seed = 18;
     TimeGrid grid(T, steps);
@@ -3707,9 +3707,9 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fMoments) {
     Size steps_exact = 1;
     Size paths = 25000; // number of paths
 
-    Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), T);
-    Matrix v_an = p_exact->covariance(0.0, p_exact->initialValues(), T);
-    Matrix v_an_eu = p_euler->covariance(0.0, p_euler->initialValues(), T);
+    Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), AAD_PASSIVE(T));
+    Matrix v_an = p_exact->covariance(0.0, p_exact->initialValues(), AAD_PASSIVE(T));
+    Matrix v_an_eu = p_euler->covariance(0.0, p_euler->initialValues(), AAD_PASSIVE(T));
 
     TimeGrid grid_euler(T, steps_euler);
     TimeGrid grid_exact(T, steps_exact);
@@ -3825,8 +3825,8 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fMoments) {
     Matrix r1(dim, dim), r2(dim, dim);
     Real dt = 1.0E-6;
     Real tol_corr = 1.0E-7;
-    Matrix v_an_dt = p_exact->covariance(0.0, p_exact->initialValues(), dt);
-    Matrix v_an_eu_dt = p_euler->covariance(0.0, p_euler->initialValues(), dt);
+    Matrix v_an_dt = p_exact->covariance(0.0, p_exact->initialValues(), AAD_PASSIVE(dt));
+    Matrix v_an_eu_dt = p_euler->covariance(0.0, p_euler->initialValues(), AAD_PASSIVE(dt));
     BOOST_CHECK(v_an_dt.rows() == v_an_eu_dt.rows());
     BOOST_CHECK(v_an_dt.columns() == v_an_eu_dt.columns());
     BOOST_CHECK(corr_input.rows() == v_an_dt.rows());
@@ -3967,8 +3967,8 @@ BOOST_AUTO_TEST_CASE(testCorrelationRecovery) {
         QuantLib::ext::shared_ptr<StochasticProcess> peuler = modelExact->stateProcess();
         QuantLib::ext::shared_ptr<StochasticProcess> pexact = modelEuler->stateProcess();
 
-        Matrix c1 = peuler->covariance(dt, peuler->initialValues(), dt);
-        Matrix c2 = pexact->covariance(0.0, peuler->initialValues(), dt);
+        Matrix c1 = peuler->covariance(AAD_PASSIVE(dt), peuler->initialValues(), AAD_PASSIVE(dt));
+        Matrix c2 = pexact->covariance(0.0, peuler->initialValues(), AAD_PASSIVE(dt));
 
         Matrix r1(dim, dim), r2(dim, dim);
 
@@ -4125,8 +4125,8 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrCorrelationRecovery) {
                 QuantLib::ext::shared_ptr<StochasticProcess> peuler = modelEuler->stateProcess();
                 QuantLib::ext::shared_ptr<StochasticProcess> pexact = modelExact->stateProcess();
 
-                Matrix c1 = peuler->covariance(dt, peuler->initialValues(), dt);
-                Matrix c2 = pexact->covariance(0.0, peuler->initialValues(), dt);
+                Matrix c1 = peuler->covariance(AAD_PASSIVE(dt), peuler->initialValues(), AAD_PASSIVE(dt));
+                Matrix c2 = pexact->covariance(0.0, peuler->initialValues(), AAD_PASSIVE(dt));
 
                 Matrix r1(dim, dim), r2(dim, dim);
 
@@ -4317,8 +4317,8 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqCorrelationRecovery) {
                     QuantLib::ext::shared_ptr<StochasticProcess> peuler = modelEuler->stateProcess();
                     QuantLib::ext::shared_ptr<StochasticProcess> pexact = modelExact->stateProcess();
 
-                    Matrix c1 = peuler->covariance(dt, peuler->initialValues(), dt);
-                    Matrix c2 = pexact->covariance(0.0, peuler->initialValues(), dt);
+                    Matrix c1 = peuler->covariance(AAD_PASSIVE(dt), peuler->initialValues(), AAD_PASSIVE(dt));
+                    Matrix c2 = pexact->covariance(0.0, peuler->initialValues(), AAD_PASSIVE(dt));
 
                     Matrix r1(dim, dim), r2(dim, dim);
 
@@ -4434,7 +4434,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByAlpha) {
         cpiHelpers.push_back(h);
         if (i <= 4)
             volStepTimes[i - 1] = t;
-        T = t;
+        T = AAD_PASSIVE(t);
     }
 
     QuantLib::ext::shared_ptr<InfDkPiecewiseConstantParametrization> infeur_p =
@@ -4572,7 +4572,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByH) {
         cpiHelpers.push_back(h);
         if (i <= nMat - 1)
             volStepTimes[i - 1] = t;
-        T = t;
+        T = AAD_PASSIVE(t);
     }
 
     QuantLib::ext::shared_ptr<InfDkPiecewiseLinearParametrization> infeur_p =
@@ -4705,7 +4705,7 @@ BOOST_AUTO_TEST_CASE(testCrCalibration) {
         cdsoHelpers.push_back(h);
         if (i <= nMat - 1)
             volStepTimes[i - 1] = t;
-        T = t;
+        T = AAD_PASSIVE(t);
         lastMat = mat;
     }
 

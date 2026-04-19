@@ -254,7 +254,7 @@ Real CreditVolCurve::atmStrike(const Date& expiry, const Real underlyingLength) 
 
     // add the result to the cache and return it
 
-    atmStrikeCache_[std::make_pair(expiry, underlyingLength)] = atmStrike;
+    atmStrikeCache_[std::make_pair(expiry, underlyingLength)] = AAD_PASSIVE(atmStrike);
     return atmStrike;
 }
 

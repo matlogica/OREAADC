@@ -45,7 +45,7 @@ public:
                 continue;
             QuantLib::Time time = timeFromReference(d.payDate);
             for (Size i = 0; i < times_.size(); ++i) {
-                discountedDivs_[i] += d.rate * discountCurve->discount(time);
+                discountedDivs_[i] += AAD_PASSIVE(d.rate * discountCurve->discount(time));
             }
             times_.push_back(time);
             discountedDivs_.push_back(0.0);

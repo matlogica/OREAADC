@@ -266,28 +266,28 @@ BOOST_AUTO_TEST_CASE(testForwardVarianceStickyStrike) {
     Real t = d.refVol->timeFromReference(Settings::instance().evaluationDate());
     d.spot->setValue(0.9);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 1.15), tol);
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 18 * Months);
     t = d.refVol->timeFromReference(Settings::instance().evaluationDate());
     d.rate->setValue(0.01);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 1.15), tol);
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 3 * Years);
     t = d.refVol->timeFromReference(Settings::instance().evaluationDate());
     d.div->setValue(0.03);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(AAD_PASSIVE(t), AAD_PASSIVE(t + 1.5), 1.15), tol);
 
 } // testForwardVarianceStickyLogMoneyness
 
@@ -334,15 +334,15 @@ BOOST_AUTO_TEST_CASE(testForwardVarianceStickyLogMoneyness) {
     Real atm = d.spot->value(); // new atm value
 
     BOOST_CHECK_CLOSE(dyn->blackVariance(1.5, atm * std::exp(-0.25)),
-                      d.refVol->blackVariance(t + 1.5, atm0 * std::exp(-0.25)) -
-                          d.refVol->blackVariance(t, atm0 * std::exp(-0.25)),
+                      d.refVol->blackVariance(AAD_PASSIVE(t + 1.5), atm0 * std::exp(-0.25)) -
+                          d.refVol->blackVariance(AAD_PASSIVE(t), atm0 * std::exp(-0.25)),
                       tol);
     BOOST_CHECK_CLOSE(
         dyn->blackVariance(1.5, atm * std::exp(0.0)),
-        d.refVol->blackVariance(t + 1.5, atm0 * std::exp(0.0)) - d.refVol->blackVariance(t, atm0 * std::exp(0.0)), tol);
+        d.refVol->blackVariance(AAD_PASSIVE(t + 1.5), atm0 * std::exp(0.0)) - d.refVol->blackVariance(AAD_PASSIVE(t), atm0 * std::exp(0.0)), tol);
     BOOST_CHECK_CLOSE(dyn->blackVariance(1.5, atm * std::exp(0.25)),
-                      d.refVol->blackVariance(t + 1.5, atm0 * std::exp(0.25)) -
-                          d.refVol->blackVariance(t, atm0 * std::exp(0.25)),
+                      d.refVol->blackVariance(AAD_PASSIVE(t + 1.5), atm0 * std::exp(0.25)) -
+                          d.refVol->blackVariance(AAD_PASSIVE(t), atm0 * std::exp(0.25)),
                       tol);
 
 } // testForwardVarianceStickyLogMoneyness

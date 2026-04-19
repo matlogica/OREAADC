@@ -100,7 +100,7 @@ Real NonStandardYoYInflationCouponPricer::optionletRate(Option::Type optionType,
     } else {
         // not yet determined, use Black/DD1/Bachelier/whatever from Impl
         QL_REQUIRE(!capletVolatility().empty(), "missing optionlet volatility");
-        Real stdDev = std::sqrt(capletVolatility()->totalVariance(fixingDate, effStrike));
+        Real stdDev = std::sqrt(capletVolatility()->totalVariance(fixingDate, AAD_PASSIVE(effStrike)));
         return optionletPriceImp(optionType, effStrike, adjustedFixing(), stdDev);
     }
 }
@@ -118,7 +118,7 @@ void NonStandardYoYInflationCouponPricer::initialize(const InflationCoupon& coup
     coupon_ = dynamic_cast<const NonStandardYoYInflationCoupon*>(&coupon);
     QL_REQUIRE(coupon_, "year-on-year inflation coupon needed");
     gearing_ = coupon_->gearing();
-    spread_ = coupon_->spread();
+    spread_ = AAD_PASSIVE(coupon_->spread());
     paymentDate_ = coupon_->date();
     
     // past or future fixing is managed in YoYInflationIndex::fixing()

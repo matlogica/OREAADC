@@ -418,7 +418,7 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
     ii = QuantLib::ext::shared_ptr<UKRPI>(new UKRPI(hcpi));
     for (Size i = 0; i < fixingDatesUKRPI.size(); i++) {
         // std::cout << i << ", " << fixingDatesUKRPI[i] << ", " << fixingRatesUKRPI[i] << std::endl;
-        ii->addFixing(fixingDatesUKRPI[i], fixingRatesUKRPI[i], true);
+        ii->addFixing(fixingDatesUKRPI[i], AAD_PASSIVE(fixingRatesUKRPI[i]), true);
     };
 
     // build EUHICPXT fixing history
@@ -433,7 +433,7 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
     RelinkableHandle<ZeroInflationTermStructure> euhcpi;
     euii = QuantLib::ext::shared_ptr<EUHICPXT>(new EUHICPXT(euhcpi));
     for (Size i = 0; i < fixingDatesEUHICPXT.size(); i++) {
-        euii->addFixing(fixingDatesEUHICPXT[i], fixingRatesEUHICPXT[i], true);
+        euii->addFixing(fixingDatesEUHICPXT[i], AAD_PASSIVE(fixingRatesEUHICPXT[i]), true);
     };
 
     vector<Date> datesZCII = {asof_ + 1 * Years, asof_ + 2 * Years,  asof_ + 3 * Years,  asof_ + 4 * Years,
@@ -884,7 +884,7 @@ TestMarketParCurves::TestMarketParCurves(const Date& asof) : MarketImpl(false) {
     RelinkableHandle<ZeroInflationTermStructure> hcpi;
     QuantLib::ext::shared_ptr<ZeroInflationIndex> ii = QuantLib::ext::shared_ptr<UKRPI>(new UKRPI(hcpi));
     for (Size i = 0; i < fixingDatesUKRPI.size(); i++) {
-        ii->addFixing(fixingDatesUKRPI[i], fixingRatesUKRPI[i], true);
+        ii->addFixing(fixingDatesUKRPI[i], AAD_PASSIVE(fixingRatesUKRPI[i]), true);
     };
 
     vector<pair<string, vector<Real>>> zirates = {
@@ -1002,8 +1002,8 @@ void TestMarketParCurves::createCdsVolCurve(const string& name, const vector<Per
 
     for (Size i = 0; i < parQuotes.size(); i++) {
         dates[i] = asof_ + parTenor[i];
-        atmVols[i] = parQuotes[i]->value();
-        times[i] = dc.yearFraction(asof_, dates[i]);
+        atmVols[i] = AAD_PASSIVE(parQuotes[i]->value());
+        times[i] = AAD_PASSIVE(dc.yearFraction(asof_, dates[i]));
     }
 
     // QuantLib::ext::shared_ptr<BlackVolTermStructure> vol(new BlackVarianceCurve(asof_, dates, atmVols, dc));
@@ -1030,7 +1030,7 @@ void TestMarketParCurves::createEquityVolCurve(const string& name, const string&
 
     for (Size i = 0; i < parQuotes.size(); i++) {
         dates[i] = cal.advance(asof_, parTenor[i]);
-        times[i] = dc.yearFraction(asof_, dates[i]);
+        times[i] = AAD_PASSIVE(dc.yearFraction(asof_, dates[i]));
     }
     QuantLib::ext::shared_ptr<BlackVolTermStructure> vol(new BlackVarianceCurve3(0, cal, bdc, dc, times, parQuotes));
     vol->enableExtrapolation();
@@ -1058,7 +1058,7 @@ void TestMarketParCurves::createBaseCorrel(const string& name, const vector<Peri
 
     vector<Real> ll_quotes(lossLevel.size());
     for (Size j = 0; j < lossLevel.size(); j++) {
-        ll_quotes[j] = parseReal(lossLevel[j]);
+        ll_quotes[j] = AAD_PASSIVE(parseReal(lossLevel[j]));
     }
     auto bcts =
         QuantLib::ext::make_shared<QuantExt::InterpolatedBaseCorrelationTermStructure<Bilinear>>(settlementDays, calendar, bdc, tenors, ll_quotes,

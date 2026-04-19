@@ -110,7 +110,7 @@ public:
     virtual ~CvaScenario() {};
 
     void add(std::string id, QuantLib::Real value) {
-        data_[id] = value;
+        data_[id] = AAD_PASSIVE(value);
         keys_.insert(id);
     }
 

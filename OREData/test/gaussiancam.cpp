@@ -279,12 +279,12 @@ BOOST_AUTO_TEST_CASE(testRepricingCalibrationInstruments) {
         Real optionTime = swvol->timeFromReference(calibrationExpiries[i]);
         Real swapLength = swvol->swapLength(calibrationExpiries[i], calibrationTerms[i]);
         // dummy strike (we don't have a smile in the market)
-        Handle<Quote> vol(QuantLib::ext::make_shared<SimpleQuote>(swvol->volatility(optionTime, swapLength, 0.01)));
+        Handle<Quote> vol(QuantLib::ext::make_shared<SimpleQuote>(swvol->volatility(AAD_PASSIVE(optionTime), AAD_PASSIVE(swapLength), 0.01)));
         // atm swaption helper
         auto helper = QuantLib::ext::make_shared<SwaptionHelper>(
             calibrationExpiries[i], Date(7, July, 2029), vol, iborIndex, fixedLegTenor, fixedDayCounter,
             floatDayCounter, testMarket->discountCurve("EUR"), BlackCalibrationHelper::RelativePriceError, Null<Real>(),
-            Real(1.0), swvol->volatilityType(), swvol->shift(optionTime, swapLength));
+            Real(1.0), swvol->volatilityType(), swvol->shift(AAD_PASSIVE(optionTime), AAD_PASSIVE(swapLength)));
         Real atmStrike = helper->underlying()->fairRate();
         // script price
         auto workingContext = QuantLib::ext::make_shared<Context>(*context);

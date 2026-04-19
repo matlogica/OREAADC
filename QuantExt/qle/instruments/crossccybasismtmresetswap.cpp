@@ -64,7 +64,7 @@ void CrossCcyBasisMtMResetSwap::initialize() {
         if (foreignIsAveraged_ && *foreignIsAveraged_) {
             legs_[0] = QuantExt::AverageONLeg(foreignSchedule_, on)
                            .withNotional(foreignNominal_)
-                           .withSpread(foreignSpread_)
+                           .withSpread(AAD_PASSIVE(foreignSpread_))
                            .withPaymentLag(foreignPaymentLag_)
                            .withLookback(foreignLookback_ ? *foreignLookback_ : 0 * Days)
                            .withFixingDays(foreignFixingDays_ ? *foreignFixingDays_ : 0)
@@ -73,7 +73,7 @@ void CrossCcyBasisMtMResetSwap::initialize() {
         } else {
             legs_[0] = QuantExt::OvernightLeg(foreignSchedule_, on)
                            .withNotionals(foreignNominal_)
-                           .withSpreads(foreignSpread_)
+                           .withSpreads(AAD_PASSIVE(foreignSpread_))
                            .withPaymentLag(foreignPaymentLag_)
                            .includeSpread(foreignIncludeSpread_ ? *foreignIncludeSpread_ : false)
                            .withLookback(foreignLookback_ ? *foreignLookback_ : 0 * Days)
@@ -85,7 +85,7 @@ void CrossCcyBasisMtMResetSwap::initialize() {
         // Ibor leg
         legs_[0] = IborLeg(foreignSchedule_, foreignIndex_)
                        .withNotionals(foreignNominal_)
-                       .withSpreads(foreignSpread_)
+                       .withSpreads(AAD_PASSIVE(foreignSpread_))
                        .withPaymentLag(foreignPaymentLag_);
     }
     receiveDomestic_ ? payer_[0] = -1.0 : payer_[0] = +1.0;
@@ -107,7 +107,7 @@ void CrossCcyBasisMtMResetSwap::initialize() {
         if (domesticIsAveraged_ && *domesticIsAveraged_) {
             legs_[1] = QuantExt::AverageONLeg(domesticSchedule_, on)
                            .withNotional(0.0)
-                           .withSpread(domesticSpread_)
+                           .withSpread(AAD_PASSIVE(domesticSpread_))
                            .withPaymentLag(domesticPaymentLag_)
                            .withLookback(domesticLookback_ ? *domesticLookback_ : 0 * Days)
                            .withFixingDays(domesticFixingDays_ ? *domesticFixingDays_ : 0)
@@ -116,7 +116,7 @@ void CrossCcyBasisMtMResetSwap::initialize() {
         } else {
             legs_[1] = QuantExt::OvernightLeg(domesticSchedule_, on)
                            .withNotionals(0.0)
-                           .withSpreads(domesticSpread_)
+                           .withSpreads(AAD_PASSIVE(domesticSpread_))
                            .withPaymentLag(domesticPaymentLag_)
                            .includeSpread(domesticIncludeSpread_ ? *domesticIncludeSpread_ : false)
                            .withLookback(domesticLookback_ ? *domesticLookback_ : 0 * Days)
@@ -128,7 +128,7 @@ void CrossCcyBasisMtMResetSwap::initialize() {
         // Ibor leg
         legs_[1] = IborLeg(domesticSchedule_, domesticIndex_)
                        .withNotionals(0.0)
-                       .withSpreads(domesticSpread_)
+                       .withSpreads(AAD_PASSIVE(domesticSpread_))
                        .withPaymentLag(domesticPaymentLag_);
     }
     receiveDomestic_ ? payer_[1] = +1.0 : payer_[1] = -1.0;
@@ -179,8 +179,8 @@ void CrossCcyBasisMtMResetSwap::setupArguments(PricingEngine::arguments* args) c
     if (!arguments)
         return;
 
-    arguments->domesticSpread = domesticSpread_;
-    arguments->foreignSpread = foreignSpread_;
+    arguments->domesticSpread = AAD_PASSIVE(domesticSpread_);
+    arguments->foreignSpread = AAD_PASSIVE(foreignSpread_);
 }
 
 void CrossCcyBasisMtMResetSwap::fetchResults(const PricingEngine::results* r) const {
@@ -191,8 +191,8 @@ void CrossCcyBasisMtMResetSwap::fetchResults(const PricingEngine::results* r) co
     if (results) {
         /* If PricingEngine::results are of type
            CrossCcyBasisSwap::results */
-        fairForeignSpread_ = results->fairForeignSpread;
-        fairDomesticSpread_ = results->fairDomesticSpread;
+        fairForeignSpread_ = AAD_PASSIVE(results->fairForeignSpread);
+        fairDomesticSpread_ = AAD_PASSIVE(results->fairDomesticSpread);
     } else {
         /* If not, e.g. if the engine is a CrossCcySwap::engine */
         fairForeignSpread_ = Null<Spread>();

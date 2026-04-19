@@ -224,15 +224,15 @@ VanillaCrossCurrencySwap::VanillaCrossCurrencySwap(bool payFixed, Currency fixed
 
     // fixed leg
     currency_[0] = fixedCcy;
-    payer_[0] = (payFixed ? -1 : +1);
+    payer_[0] = AAD_PASSIVE((payFixed ? -1 : +1));
     legs_[0] = FixedRateLeg(fixedSchedule)
                    .withNotionals(fixedNominal)
-                   .withCouponRates(fixedRate, fixedDayCount)
+                   .withCouponRates(AAD_PASSIVE(fixedRate), fixedDayCount)
                    .withPaymentAdjustment(convention);
 
     // add initial and final notional exchange
     currency_[1] = fixedCcy;
-    payer_[1] = payer_[0];
+    payer_[1] = AAD_PASSIVE(payer_[0]);
     legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
         new SimpleCashFlow(-fixedNominal, fixedSchedule.calendar().adjust(fixedSchedule.dates().front(), convention))));
     legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
@@ -240,18 +240,18 @@ VanillaCrossCurrencySwap::VanillaCrossCurrencySwap(bool payFixed, Currency fixed
 
     // floating leg
     currency_[2] = floatCcy;
-    payer_[2] = (payFixed ? +1 : -1);
+    payer_[2] = AAD_PASSIVE((payFixed ? +1 : -1));
     legs_[2] = IborLeg(floatSchedule, iborIndex)
                    .withNotionals(floatNominal)
                    .withPaymentDayCounter(iborIndex->dayCounter())
                    .withPaymentAdjustment(convention)
-                   .withSpreads(floatSpread);
+                   .withSpreads(AAD_PASSIVE(floatSpread));
     for (Leg::const_iterator i = legs_[2].begin(); i < legs_[2].end(); ++i)
         registerWith(*i);
 
     // add initial and final notional exchange
     currency_[3] = floatCcy;
-    payer_[3] = payer_[2];
+    payer_[3] = AAD_PASSIVE(payer_[2]);
     legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
         new SimpleCashFlow(-floatNominal, floatSchedule.calendar().adjust(floatSchedule.dates().front(), convention))));
     legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
@@ -279,7 +279,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool payFixed, Currency fixedCcy, std::vect
 
     // fixed leg
     currency_[0] = fixedCcy;
-    payer_[0] = (payFixed ? -1 : +1);
+    payer_[0] = AAD_PASSIVE((payFixed ? -1 : +1));
     legs_[0] = FixedRateLeg(fixedSchedule)
                    .withNotionals(fixedNominals)
                    .withCouponRates(fixedRates, fixedDayCount)
@@ -287,7 +287,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool payFixed, Currency fixedCcy, std::vect
 
     // add initial, interim and final notional flows
     currency_[1] = fixedCcy;
-    payer_[1] = payer_[0];
+    payer_[1] = AAD_PASSIVE(payer_[0]);
     legs_[1].push_back(
         QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(-fixedNominals[0], fixedSchedule.dates().front())));
     QL_REQUIRE(fixedNominals.size() < fixedSchedule.size(), "too many fixed nominals provided");
@@ -302,7 +302,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool payFixed, Currency fixedCcy, std::vect
 
     // floating leg
     currency_[2] = floatCcy;
-    payer_[2] = (payFixed ? +1 : -1);
+    payer_[2] = AAD_PASSIVE((payFixed ? +1 : -1));
     legs_[2] = IborLeg(floatSchedule, iborIndex)
                    .withNotionals(floatNominals)
                    .withPaymentDayCounter(iborIndex->dayCounter())
@@ -313,7 +313,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool payFixed, Currency fixedCcy, std::vect
 
     // add initial, interim and final notional flows
     currency_[3] = floatCcy;
-    payer_[3] = payer_[2];
+    payer_[3] = AAD_PASSIVE(payer_[2]);
     legs_[3].push_back(
         QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(-floatNominals[0], floatSchedule.dates().front())));
     QL_REQUIRE(floatNominals.size() < floatSchedule.size(), "too many float nominals provided");
@@ -347,7 +347,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
 
     // fixed leg 1
     currency_[0] = ccy1;
-    payer_[0] = (pay1 ? -1 : +1);
+    payer_[0] = AAD_PASSIVE((pay1 ? -1 : +1));
     legs_[0] = FixedRateLeg(schedule1)
                    .withNotionals(nominals1)
                    .withCouponRates(rates1, dayCount1)
@@ -355,7 +355,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
 
     // add initial, interim and final notional flows
     currency_[1] = ccy1;
-    payer_[1] = payer_[0];
+    payer_[1] = AAD_PASSIVE(payer_[0]);
     legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
         new SimpleCashFlow(-nominals1[0], schedule1.calendar().adjust(schedule1.dates().front(), convention))));
     QL_REQUIRE(nominals1.size() < schedule1.size(), "too many fixed nominals provided, leg 1");
@@ -370,7 +370,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
 
     // fixed leg 2
     currency_[2] = ccy2;
-    payer_[2] = (pay1 ? +1 : -1);
+    payer_[2] = AAD_PASSIVE((pay1 ? +1 : -1));
     legs_[2] = FixedRateLeg(schedule2)
                    .withNotionals(nominals2)
                    .withCouponRates(rates2, dayCount2)
@@ -378,7 +378,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
 
     // add initial, interim and final notional flows
     currency_[3] = ccy2;
-    payer_[3] = payer_[2];
+    payer_[3] = AAD_PASSIVE(payer_[2]);
     legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
         new SimpleCashFlow(-nominals2[0], schedule2.calendar().adjust(schedule2.dates().front(), convention))));
     QL_REQUIRE(nominals2.size() < schedule2.size(), "too many fixed nominals provided, leg 2");
@@ -412,7 +412,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
 
     // floating leg 1
     currency_[0] = ccy1;
-    payer_[0] = (pay1 ? -1 : +1);
+    payer_[0] = AAD_PASSIVE((pay1 ? -1 : +1));
     legs_[0] = IborLeg(schedule1, iborIndex1)
                    .withNotionals(nominals1)
                    .withPaymentDayCounter(iborIndex1->dayCounter())
@@ -423,7 +423,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
 
     // add initial, interim and final notional flows
     currency_[1] = ccy1;
-    payer_[1] = payer_[0];
+    payer_[1] = AAD_PASSIVE(payer_[0]);
     legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
         new SimpleCashFlow(-nominals1[0], schedule1.calendar().adjust(schedule1.dates().front(), convention))));
     QL_REQUIRE(nominals1.size() < schedule1.size(), "too many float nominals provided");
@@ -438,7 +438,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
 
     // floating leg 2
     currency_[2] = ccy2;
-    payer_[2] = (pay1 ? +1 : -1);
+    payer_[2] = AAD_PASSIVE((pay1 ? +1 : -1));
     legs_[2] = IborLeg(schedule2, iborIndex2)
                    .withNotionals(nominals2)
                    .withPaymentDayCounter(iborIndex2->dayCounter())
@@ -449,7 +449,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
 
     // add initial, interim and final notional flows
     currency_[3] = ccy2;
-    payer_[3] = payer_[2];
+    payer_[3] = AAD_PASSIVE(payer_[2]);
     legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
         new SimpleCashFlow(-nominals2[0], schedule2.calendar().adjust(schedule2.dates().front(), convention))));
     QL_REQUIRE(nominals2.size() < schedule2.size(), "too many float nominals provided");

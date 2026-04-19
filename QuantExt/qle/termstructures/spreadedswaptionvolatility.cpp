@@ -99,7 +99,7 @@ const Handle<SwaptionVolatilityStructure>& SpreadedSwaptionVolatility::baseVol()
 Real SpreadedSwaptionVolatility::getAtmLevel(const Real optionTime, const Real swapLength,
                                              const QuantLib::ext::shared_ptr<SwapIndex> swapIndexBase,
                                              const QuantLib::ext::shared_ptr<SwapIndex> shortSwapIndexBase) const {
-    Date optionDate = optionDateFromTime(optionTime);
+    Date optionDate = optionDateFromTime(AAD_PASSIVE(optionTime));
     Rounding rounder(0);
     Period swapTenor(static_cast<Integer>(rounder(swapLength * 12.0)), Months);
     optionDate = swapTenor > shortSwapIndexBase->tenor()
@@ -127,7 +127,7 @@ QuantLib::ext::shared_ptr<SmileSection> SpreadedSwaptionVolatility::smileSection
     // interpolate vol spreads
     std::vector<Real> volSpreads(strikeSpreads_.size());
     for (Size k = 0; k < volSpreads.size(); ++k) {
-        volSpreads[k] = volSpreadInterpolation_[k](swapLength, optionTime);
+        volSpreads[k] = AAD_PASSIVE(volSpreadInterpolation_[k](swapLength, optionTime));
     }
     // create smile section
     return QuantLib::ext::make_shared<SpreadedSmileSection2>(baseSection, volSpreads, strikeSpreads_, true,
@@ -138,7 +138,7 @@ Volatility SpreadedSwaptionVolatility::volatilityImpl(Time optionTime, Time swap
     if (baseSwapIndexBase_ == nullptr) {
         // if swap index base is not given, we assume base and this svts are atm only
         calculate();
-        return std::max(0.0, base_->volatility(optionTime, swapLength, Null<Real>()) +
+        return std::max(0.0, base_->volatility(AAD_PASSIVE(optionTime), AAD_PASSIVE(swapLength), Null<Real>()) +
                                  volSpreadInterpolation_.front().operator()(swapLength, optionTime));
     }
     return smileSectionImpl(optionTime, swapLength)->volatility(strike);

@@ -387,8 +387,8 @@ Real MDD::probabilitymatch(const DiscreteDistribution& a, const DiscreteDistribu
     vector<Real> aValues(aData.size());
     for (Size i = 0; i < aData.size(); i++) {
         sum += aData[i].y_;
-        aCumulative[i] = sum;
-        aValues[i] = aData[i].x_;
+        aCumulative[i] = AAD_PASSIVE(sum);
+        aValues[i] = AAD_PASSIVE(aData[i].x_);
     }
 
     vector<Real>::iterator itProb = lower_bound(aCumulative.begin(), aCumulative.end(), probability);

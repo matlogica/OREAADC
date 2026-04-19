@@ -162,14 +162,14 @@ void RegressionDynamicInitialMarginCalculator::build() {
         for (Size i = 0; i < dist_size; ++i) {
             Real numeraire = scenarioData_->get(relevantDateIdx, i, AggregationScenarioDataType::Numeraire);
             Real deltaMtmFromMean = numeraire * (t0_dist[i] - mean_t0_dist) * sqrtTimeScaling;
-            t0_delMtM_dist[i] = deltaMtmFromMean;
+            t0_delMtM_dist[i] = AAD_PASSIVE(deltaMtmFromMean);
             acc_delMtm(deltaMtmFromMean);
             acc_OneOverNum(1.0 / numeraire);
         }
         Real E_OneOverNumeraire = mean(acc_OneOverNum);
         Real variance_t0 = boost::accumulators::variance(acc_delMtm);
         Real sqrt_t0 = std::sqrt(variance_t0);
-        currentDIM_[key] = (sqrt_t0 * confidenceLevel * E_OneOverNumeraire);
+        currentDIM_[key] = AAD_PASSIVE((sqrt_t0 * confidenceLevel * E_OneOverNumeraire));
         std::sort(t0_delMtM_dist.begin(), t0_delMtM_dist.end());
         // just for logging
         Real t0dimSimple = (t0_delMtM_dist[simple_dim_index_h] * E_OneOverNumeraire);
@@ -209,13 +209,13 @@ void RegressionDynamicInitialMarginCalculator::build() {
                     Date d = cube_->dates()[j];
                     try {
                         Real value = im[d];
-                        nettingSetExpectedDIM_[n][j] = value;
-                        nettingSetZeroOrderDIM_[n][j] = value;
-                        nettingSetSimpleDIMh_[n][j] = value;
-                        nettingSetSimpleDIMp_[n][j] = value;
+                        nettingSetExpectedDIM_[n][j] = AAD_PASSIVE(value);
+                        nettingSetZeroOrderDIM_[n][j] = AAD_PASSIVE(value);
+                        nettingSetSimpleDIMh_[n][j] = AAD_PASSIVE(value);
+                        nettingSetSimpleDIMp_[n][j] = AAD_PASSIVE(value);
                         for (Size k = 0; k < samples; ++k) {
                             dimCube_->set(value, nettingSetCount, j, k);
-                            nettingSetDIM_[n][j][k] = value;
+                            nettingSetDIM_[n][j][k] = AAD_PASSIVE(value);
                         }
                     } catch(std::exception& ) {
                         QL_FAIL("Failed to lookup external IM for netting set " << n
@@ -235,7 +235,7 @@ void RegressionDynamicInitialMarginCalculator::build() {
             Real t0scaling = t0im / t0dim;
             DLOG("t0 scaling for netting set " << n << ": t0im" << t0im << " t0dim=" << t0dim
                                               << " t0scaling=" << t0scaling);
-            nettingSetScaling_[n] = t0scaling;
+            nettingSetScaling_[n] = AAD_PASSIVE(t0scaling);
         }
 
         Real nettingSetDimScaling =
@@ -264,8 +264,8 @@ void RegressionDynamicInitialMarginCalculator::build() {
             Real E_OneOverNumeraire =
                 mean(accOneOverNumeraire); // "re-discount" (the stdev is calculated on non-discounted deltaNPVs)
 
-            nettingSetZeroOrderDIM_[n][j] = stdevDiff * horizonScaling * confidenceLevel;
-            nettingSetZeroOrderDIM_[n][j] *= E_OneOverNumeraire;
+            nettingSetZeroOrderDIM_[n][j] = AAD_PASSIVE(stdevDiff * horizonScaling * confidenceLevel);
+            nettingSetZeroOrderDIM_[n][j] *= AAD_PASSIVE(E_OneOverNumeraire);
 
             vector<Real> rx0(samples, 0.0);
             vector<Array> rx(samples, Array());
@@ -281,10 +281,10 @@ void RegressionDynamicInitialMarginCalculator::build() {
                 Real y = nettingSetCloseOutNPV_[n][j][k] * numCloseOut;
                 Real z = (y + f - x);
                 rx[k] = regressors_.empty() ? Array(1, nettingSetNPV_[n][j][k]) : regressorArray(n, j, k);
-                rx0[k] = rx[k][0];
-                ry1[k] = z;     // for local regression
-                ry2[k] = z * z; // for least squares regression
-                nettingSetDeltaNPV_[n][j][k] = z;
+                rx0[k] = AAD_PASSIVE(rx[k][0]);
+                ry1[k] = AAD_PASSIVE(z);     // for local regression
+                ry2[k] = AAD_PASSIVE(z * z); // for least squares regression
+                nettingSetDeltaNPV_[n][j][k] = AAD_PASSIVE(z);
                 regressorArray_[n][j][k] = rx[k];
             }
             vector<Real> delNpvVec_copy = nettingSetDeltaNPV_[n][j];
@@ -293,8 +293,8 @@ void RegressionDynamicInitialMarginCalculator::build() {
             Real simpleDim_p = delNpvVec_copy[simple_dim_index_p];
             simpleDim_h *= horizonScaling;                                  // the usual scaling factors
             simpleDim_p *= horizonScaling;                                  // the usual scaling factors
-            nettingSetSimpleDIMh_[n][j] = simpleDim_h * E_OneOverNumeraire; // discounted DIM
-            nettingSetSimpleDIMp_[n][j] = simpleDim_p * E_OneOverNumeraire; // discounted DIM
+            nettingSetSimpleDIMh_[n][j] = AAD_PASSIVE(simpleDim_h * E_OneOverNumeraire); // discounted DIM
+            nettingSetSimpleDIMp_[n][j] = AAD_PASSIVE(simpleDim_p * E_OneOverNumeraire); // discounted DIM
 
             QL_REQUIRE(rx.size() > v.size(), "not enough points for regression with polynom order " << polynomOrder);
             if (close_enough(stdevDiff, 0.0)) {
@@ -346,13 +346,13 @@ void RegressionDynamicInitialMarginCalculator::build() {
                     // Real dim = std * scalingFactor / num1;
                     Real dim = std * scalingFactor / numDefault;
                     dimCube_->set(dim, nettingSetCount, j, k);
-                    nettingSetDIM_[n][j][k] = dim;
-                    nettingSetExpectedDIM_[n][j] += dim / samples;
+                    nettingSetDIM_[n][j][k] = AAD_PASSIVE(dim);
+                    nettingSetExpectedDIM_[n][j] += AAD_PASSIVE(dim / samples);
 
                     // Evaluate the Kernel regression for a subset of the samples only (performance)
                     if (localRegressionEvaluations_ > 0 && (k % localRegressionSamples == 0))
                         // nettingSetLocalDIM_[n][j][k] = lr.standardDeviation(regressor[0]) * scalingFactor / num1;
-                        nettingSetLocalDIM_[n][j][k] = lr.standardDeviation(regressor[0]) * scalingFactor / numDefault;
+                        nettingSetLocalDIM_[n][j][k] = AAD_PASSIVE(lr.standardDeviation(regressor[0]) * scalingFactor / numDefault);
                     else
                         nettingSetLocalDIM_[n][j][k] = 0.0;
                 }
@@ -457,8 +457,8 @@ void RegressionDynamicInitialMarginCalculator::exportDimRegression(
         vector<Real> numeraires(samples, 0.0);
         for (Size k = 0; k < samples; ++k)
             // numeraires[k] = scenarioData_->get(timeStep, k, AggregationScenarioDataType::Numeraire);
-            numeraires[k] = cubeInterpretation_->getDefaultAggregationScenarioData(
-                scenarioData_, AggregationScenarioDataType::Numeraire, timeStep, k);
+            numeraires[k] = AAD_PASSIVE(cubeInterpretation_->getDefaultAggregationScenarioData(
+                scenarioData_, AggregationScenarioDataType::Numeraire, timeStep, k));
 
         auto p = sort_permutation(regressorArray_[nettingSet][timeStep], lessThan);
         vector<Array> reg = apply_permutation(regressorArray_[nettingSet][timeStep], p);

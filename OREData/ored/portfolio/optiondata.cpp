@@ -320,7 +320,7 @@ ExerciseBuilder::ExerciseBuilder(const OptionData& optionData, const std::vector
         // flip the sign of the fee to get a rebate
 
         for (auto& r : allRebates)
-            r = -r;
+            r = AAD_PASSIVE(-r);
 
         vector<string> feeType = buildScheduledVectorNormalised<string>(
             optionData.exerciseFeeTypes(), optionData.exerciseFeeDates(), exDatesPlusInf, "");
@@ -355,7 +355,7 @@ ExerciseBuilder::ExerciseBuilder(const OptionData& optionData, const std::vector
                     DLOG("Convert percentage rebate "
                          << allRebates[i] << " to absolute rebate " << allRebates[i] * feeNotional << " using nominal "
                          << feeNotional << " for exercise date " << QuantLib::io::iso_date(sortedExerciseDates[i]));
-                    allRebates[i] *= feeNotional; // multiply percentage fee by relevant notional
+                    allRebates[i] *= AAD_PASSIVE(feeNotional); // multiply percentage fee by relevant notional
                 }
 
             } else {

@@ -82,7 +82,7 @@ void DynamicDeltaVaRCalculator::build() {
             Real t0scaling = t0im / t0dim;
             LOG("t0 scaling for netting set " << nid << ": t0im" << t0im << " t0dim=" << t0dim
                 << " t0scaling=" << t0scaling);
-            nettingSetScaling_[nid] = t0scaling;
+            nettingSetScaling_[nid] = AAD_PASSIVE(t0scaling);
         }
 
         Real nettingSetDimScaling =
@@ -99,8 +99,8 @@ void DynamicDeltaVaRCalculator::build() {
                 Real tmp = dimHelper_->var(nid, ddvOrder_, quantile_, thetaFactor, j, k);
                 tmp *= nettingSetDimScaling / num;
 
-                nettingSetDIM_[nid][j][k] = tmp;
-                nettingSetExpectedDIM_[nid][j] += tmp / samples;
+                nettingSetDIM_[nid][j][k] = AAD_PASSIVE(tmp);
+                nettingSetExpectedDIM_[nid][j] += AAD_PASSIVE(tmp / samples);
                 dimCube_->set(tmp, i, j, k);
             }
             // DLOG("DDV Calculator, date=" << j << ", horizonScaling=" << horizonScaling << ", thetaFactor=" <<
@@ -115,7 +115,7 @@ void DynamicDeltaVaRCalculator::build() {
     currentDIM_.clear();
     for (const auto& nid : nettingSetIds_) {
         DLOG("Process netting set " << nid);
-        currentDIM_[nid] = dimHelper_->var(nid, ddvOrder_, quantile_, thetaFactor);
+        currentDIM_[nid] = AAD_PASSIVE(dimHelper_->var(nid, ddvOrder_, quantile_, thetaFactor));
         DLOG("T0 IM (DDV) - {" << nid << "} = " << currentDIM_[nid]);
     }
 }

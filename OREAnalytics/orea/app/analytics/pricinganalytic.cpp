@@ -171,6 +171,17 @@ void PricingAnalyticImpl::runAnalytic(
                 LOG("Multi-threaded sensi analysis created");
             }
 
+            // Pass full market configurations (pricing, calibration, etc.) to SensitivityAnalysis
+            // so that EngineFactory uses the correct curves for model calibration (e.g., irCalibration).
+            {
+                std::map<MarketContext, std::string> fullConfigs;
+                fullConfigs[MarketContext::pricing] = inputs_->marketConfig("pricing");
+                fullConfigs[MarketContext::irCalibration] = inputs_->marketConfig("lgmcalibration");
+                fullConfigs[MarketContext::fxCalibration] = inputs_->marketConfig("fxcalibration");
+                fullConfigs[MarketContext::eqCalibration] = inputs_->marketConfig("eqcalibration");
+                sensiAnalysis_->setMarketConfigurations(fullConfigs);
+            }
+
             if (offsetScenario_ != nullptr) {
                 sensiAnalysis_->setOffsetScenario(offsetScenario_);
                 sensiAnalysis_->setOffsetSimMarketParams(offsetSimMarketParams_);

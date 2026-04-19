@@ -480,7 +480,7 @@ void Crif::fillAmountUsd(const QuantLib::ext::shared_ptr<ore::data::Market> mark
                     .log();
             } else {
                 Real usdSpot = market->fxRate(it->getCurrency() + "USD")->value();
-                it->setAmountUsd(it->amount() * usdSpot);
+                it->setAmountUsd(AAD_PASSIVE(it->amount() * usdSpot));
             }
         }
     }
@@ -841,9 +841,9 @@ void SlimCrifRecord::updateFromCrifRecord(const CrifRecord& cr) {
     imModel_ = cr.imModel;
     collectRegulations_ = cr.collectRegulations;
     postRegulations_ = cr.postRegulations;
-    amount_ = cr.amount;
-    amountUsd_ = cr.amountUsd;
-    amountResultCcy_ = cr.amountResultCcy;
+    amount_ = AAD_PASSIVE(cr.amount);
+    amountUsd_ = AAD_PASSIVE(cr.amountUsd);
+    amountResultCcy_ = AAD_PASSIVE(cr.amountResultCcy);
     additionalFields_ = cr.additionalFields;
 
     if (cr.type() == CrifRecord::RecordType::FRTB) {
@@ -864,8 +864,8 @@ void SlimCrifRecord::updateFromCrifRecord(const CrifRecord& cr) {
         regulation_ = cr.regulation;
         saccrLabel1_ = cr.saccrLabel1;
         saccrLabel2_ = cr.saccrLabel2;
-        saccrLabel3_ = cr.saccrLabel3;
-        saccrEndDate_ = cr.saccrEndDate;
+        saccrLabel3_ = AAD_PASSIVE(cr.saccrLabel3);
+        saccrEndDate_ = AAD_PASSIVE(cr.saccrEndDate);
     }
 }
 
@@ -1143,13 +1143,13 @@ CrifRecord SlimCrifRecord::toCrifRecord() const {
         cr.regulation = regulation_;
         cr.saccrLabel1 = saccrLabel1_;
         cr.saccrLabel2 = saccrLabel2_;
-        cr.saccrLabel3 = saccrLabel3_;
-        cr.saccrEndDate = saccrEndDate_;
+        cr.saccrLabel3 = AAD_PASSIVE(saccrLabel3_);
+        cr.saccrEndDate = AAD_PASSIVE(saccrEndDate_);
         cr.endDate = getEndDate();
     }
 
     cr.resultCurrency = getResultCurrency();
-    cr.amountResultCcy = amountResultCurrency();
+    cr.amountResultCcy = AAD_PASSIVE(amountResultCurrency());
 
     return cr;
 }

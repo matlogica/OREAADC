@@ -50,8 +50,8 @@ CashFlowResults standardCashFlowResults(const QuantLib::ext::shared_ptr<CashFlow
     }
 
     if (!discountCurve.empty()) {
-        cfResults.discountFactor = discountCurve->discount(cfResults.payDate);
-        cfResults.presentValue = cfResults.amount * cfResults.discountFactor;
+        cfResults.discountFactor = AAD_PASSIVE(discountCurve->discount(cfResults.payDate));
+        cfResults.presentValue = AAD_PASSIVE(cfResults.amount * cfResults.discountFactor);
     }
     return cfResults;
 }
@@ -64,7 +64,7 @@ CashFlowResults populateCashFlowResultsFromCashflow(const QuantLib::ext::shared_
 
     CashFlowResults cfResults;
 
-    cfResults.amount = c->amount() * multiplier;
+    cfResults.amount = AAD_PASSIVE(c->amount() * multiplier);
     cfResults.payDate = c->date();
 
     if (!currency.empty())
@@ -73,27 +73,27 @@ CashFlowResults populateCashFlowResultsFromCashflow(const QuantLib::ext::shared_
     cfResults.legNumber = legNo;
 
     if (auto cpn = QuantLib::ext::dynamic_pointer_cast<Coupon>(c)) {
-        cfResults.rate = cpn->rate();
+        cfResults.rate = AAD_PASSIVE(cpn->rate());
         cfResults.accrualStartDate = cpn->accrualStartDate();
         cfResults.accrualEndDate = cpn->accrualEndDate();
-        cfResults.accrualPeriod = cpn->accrualPeriod();
-        cfResults.accruedAmount = cpn->accruedAmount(today);
-        cfResults.notional = cpn->nominal();
+        cfResults.accrualPeriod = AAD_PASSIVE(cpn->accrualPeriod());
+        cfResults.accruedAmount = AAD_PASSIVE(cpn->accruedAmount(today));
+        cfResults.notional = AAD_PASSIVE(cpn->nominal());
         cfResults.type = "Interest";
         if (auto ptrFloat = QuantLib::ext::dynamic_pointer_cast<QuantLib::FloatingRateCoupon>(cpn)) {
             cfResults.fixingDate = ptrFloat->fixingDate();
-            cfResults.fixingValue = ptrFloat->index()->fixing(cfResults.fixingDate);
+            cfResults.fixingValue = AAD_PASSIVE(ptrFloat->index()->fixing(cfResults.fixingDate));
             if (cfResults.fixingDate > today)
                 cfResults.type = "InterestProjected";
         } else if (auto ptrInfl = QuantLib::ext::dynamic_pointer_cast<QuantLib::InflationCoupon>(cpn)) {
             // We return the last fixing inside the coupon period
             cfResults.fixingDate = ptrInfl->fixingDate();
-            cfResults.fixingValue = ptrInfl->indexFixing();
+            cfResults.fixingValue = AAD_PASSIVE(ptrInfl->indexFixing());
             cfResults.type = "Inflation";
         } else if (auto ptrBMA = QuantLib::ext::dynamic_pointer_cast<QuantLib::AverageBMACoupon>(cpn)) {
             // We return the last fixing inside the coupon period
             cfResults.fixingDate = ptrBMA->fixingDates().end()[-2];
-            cfResults.fixingValue = ptrBMA->pricer()->swapletRate();
+            cfResults.fixingValue = AAD_PASSIVE(ptrBMA->pricer()->swapletRate());
             if (cfResults.fixingDate > today)
                 cfResults.type = "BMAaverage";
         }
@@ -101,12 +101,12 @@ CashFlowResults populateCashFlowResultsFromCashflow(const QuantLib::ext::shared_
         cfResults.type = "Notional";
         if (auto ptrIndCf = QuantLib::ext::dynamic_pointer_cast<QuantLib::IndexedCashFlow>(c)) {
             cfResults.fixingDate = ptrIndCf->fixingDate();
-            cfResults.fixingValue = ptrIndCf->index()->fixing(cfResults.fixingDate);
+            cfResults.fixingValue = AAD_PASSIVE(ptrIndCf->index()->fixing(cfResults.fixingDate));
             cfResults.type = "Index";
         } else if (auto ptrFxlCf = QuantLib::ext::dynamic_pointer_cast<QuantExt::FXLinkedCashFlow>(c)) {
             // We return the last fixing inside the coupon period
             cfResults.fixingDate = ptrFxlCf->fxFixingDate();
-            cfResults.fixingValue = ptrFxlCf->fxRate();
+            cfResults.fixingValue = AAD_PASSIVE(ptrFxlCf->fxRate());
         }
     }
     return cfResults;

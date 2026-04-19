@@ -45,7 +45,7 @@ Volatility BlackVolatilityWithATM::blackVolImpl(Time t, Real strike) const {
         if (!yield1_.empty() && !yield2_.empty())
             strike *= yield2_->discount(t, true) / yield1_->discount(t, true);
     }
-    return surface_->blackVol(t, strike);
+    return surface_->blackVol(AAD_PASSIVE(t), strike);
 }
 
 } // namespace QuantExt

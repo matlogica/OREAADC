@@ -71,7 +71,7 @@ public:
         registerWith(correlationCurve_);
     }
 
-    Real correlation(Time t, Real strike = 1.0) const { return correlationCurve_->correlation(t, strike); }
+    Real correlation(Time t, Real strike = 1.0) const { return correlationCurve_->correlation(AAD_PASSIVE(t), strike); }
 
     void setCorrelationCurve(const Handle<CorrelationTermStructure>& correlation = Handle<CorrelationTermStructure>()) {
         unregisterWith(correlationCurve_);
@@ -123,7 +123,7 @@ public:
 
 private:
     void initialize(const FloatingRateCoupon& coupon) override;
-    Real rho() const { return std::max(std::min(correlation(fixingTime_), 0.9999), -0.9999); }
+    Real rho() const { return std::max(std::min(correlation(AAD_PASSIVE(fixingTime_)), 0.9999), -0.9999); }
     Real optionletPrice(Option::Type optionType, Real strike) const;
 
     Real integrand(const Real) const;

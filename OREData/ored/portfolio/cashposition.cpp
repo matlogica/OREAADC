@@ -31,7 +31,7 @@ void CashPosition::build(const QuantLib::ext::shared_ptr<EngineFactory>& engine)
     additionalData_["isdaTransaction"] = string("");
     
     Currency ccy = parseCurrencyWithMinors(currency_);
-    Real amountMajor = convertMinorToMajorCurrency(currency_, amount_);
+    Real amountMajor = convertMinorToMajorCurrency(currency_, AAD_PASSIVE(amount_));
 
     QuantLib::ext::shared_ptr<Instrument> inst =
         QuantLib::ext::make_shared<QuantExt::CashPosition>(amountMajor);
@@ -40,7 +40,7 @@ void CashPosition::build(const QuantLib::ext::shared_ptr<EngineFactory>& engine)
     npvCurrency_ = ccy.code();
 
     maturity_ = Date::maxDate();
-    notional_ = amountMajor;
+    notional_ = AAD_PASSIVE(amountMajor);
     notionalCurrency_ = ccy.code();
 
     // Pricing engine - set pricing engine directly, no need for a builder as no logic in pricing engine

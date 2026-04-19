@@ -35,7 +35,7 @@ OverlayNPVCube::OverlayNPVCube(const QuantLib::ext::shared_ptr<NPVCube>& cube,
                                                                              << ") does not cover index (" << index
                                                                              << ") for id " << id);
         if (auto p = pricingNpvs.find(id); p != pricingNpvs.end())
-            pricingNpvs_[index] = p->second;
+            pricingNpvs_[index] = AAD_PASSIVE(p->second);
         else {
             QL_FAIL("OverlayNPVCube(): no pricingNpv given for id " << id);
         }

@@ -186,7 +186,7 @@ QuantLib::ext::shared_ptr<QuantLib::PricingEngine> ConvertibleBondFDDefaultableE
     // if adjust credit spread to recovery rate is enabled, build the adjusted curves
 
     if (adjustCreditSpreadToRR) {
-        Real rr = recovery.empty() ? 0.0 : recovery->value();
+        Real rr = recovery.empty() ? Real(0.0) : recovery->value();
         creditCurve = Handle<DefaultProbabilityTermStructure>(QuantLib::ext::make_shared<AdjustedDefaultCurve>(
             creditCurve, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>((1.0 - creditCurveRecovery) / (1.0 - rr)))));
         if (!equityCreditCurve.empty()) {
@@ -199,7 +199,7 @@ QuantLib::ext::shared_ptr<QuantLib::PricingEngine> ConvertibleBondFDDefaultableE
     // if treat security spread as credit spread is active, add the (scaled) security spread to the curves
 
     if (treatSecuritySpreadAsCreditSpread) {
-        Real rr = recovery.empty() ? 0.0 : recovery->value();
+        Real rr = recovery.empty() ? Real(0.0) : recovery->value();
 	auto m = [rr](Real x) { return x / ( 1.0 -rr); };
         Handle<Quote> scaledSecuritySpread(QuantLib::ext::make_shared<DerivedQuote<decltype(m)>>(spread, m));
         creditCurve = Handle<DefaultProbabilityTermStructure>(

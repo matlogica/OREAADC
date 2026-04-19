@@ -336,9 +336,9 @@ void BlackMultiLegOptionEngineBase::calculate() const {
 
     Date today = Settings::instance().evaluationDate();
     Real variance =
-        exerciseDate == today ? Real(0.0) : volatility_->blackVariance(exerciseDate, swapLength, effectiveFixedRate);
+        exerciseDate == today ? Real(0.0) : volatility_->blackVariance(exerciseDate, AAD_PASSIVE(swapLength), AAD_PASSIVE(effectiveFixedRate));
     Real displacement =
-        volatility_->volatilityType() == ShiftedLognormal ? volatility_->shift(exerciseDate, swapLength) : Real(0.0);
+        volatility_->volatilityType() == ShiftedLognormal ? volatility_->shift(exerciseDate, AAD_PASSIVE(swapLength)) : Real(0.0);
 
     Real stdDev = std::sqrt(variance);
     Real delta = 0.0, vega = 0.0;

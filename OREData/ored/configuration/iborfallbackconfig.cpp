@@ -81,7 +81,7 @@ void IborFallbackConfig::fromXML(XMLNode* node) {
             XMLUtils::checkNode(repl, "Fallback");
             string ibor = XMLUtils::getChildValue(repl, "IborIndex", true);
             fallbacks_[ibor].rfrIndex = XMLUtils::getChildValue(repl, "RfrIndex", true);
-            fallbacks_[ibor].spread = parseReal(XMLUtils::getChildValue(repl, "Spread", true));
+            fallbacks_[ibor].spread = AAD_PASSIVE(parseReal(XMLUtils::getChildValue(repl, "Spread", true)));
             fallbacks_[ibor].switchDate = parseDate(XMLUtils::getChildValue(repl, "SwitchDate", true));
         }
     }

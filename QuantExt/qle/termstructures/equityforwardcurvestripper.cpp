@@ -102,7 +102,7 @@ void EquityForwardCurveStripper::performCalculations() const {
 
         // if we only have one strike we just use that to get the forward
         if (strikes.size() == 1) {
-            forwards_[i] = forwardFromPutCallParity(expiry, strikes.front(), *callSurface_, *putSurface_);
+            forwards_[i] = AAD_PASSIVE(forwardFromPutCallParity(expiry, strikes.front(), *callSurface_, *putSurface_));
             continue;
         }
 
@@ -137,8 +137,8 @@ void EquityForwardCurveStripper::performCalculations() const {
                 auto it_lower = std::lower_bound(strikes.begin(), strikes.end(), forward);
                 if (it_lower == strikes.end())
                     it_lower = std::prev(it_lower);
-                amerStrikes[1] = *it_lower;
-                amerStrikes[0] = (it_lower == strikes.begin()) ? *it_lower  : *std::prev(it_lower);
+                amerStrikes[1] = AAD_PASSIVE(*it_lower);
+                amerStrikes[0] = AAD_PASSIVE((it_lower == strikes.begin()) ? *it_lower  : *std::prev(it_lower));
 
                 // for American options we first get the implied vol from the American premiums
                 // we use these to construct the European prices in order to apply put call parity
@@ -187,7 +187,7 @@ void EquityForwardCurveStripper::performCalculations() const {
                             Brent solver;
                             solver.setMaxEvaluations(100);
                             solver.setLowerBound(Real(0.0001));
-                            vols[l][k] = solver.solve(f, 0.0001, 0.2, 0.01);
+                            vols[l][k] = AAD_PASSIVE(solver.solve(f, 0.0001, 0.2, 0.01));
                         } catch (...) {
                             vols[l][k] = 0.0;
                         }
@@ -242,14 +242,14 @@ void EquityForwardCurveStripper::performCalculations() const {
             forward = newForward;
             j++;
         }
-        forwards_[i] = forward;
+        forwards_[i] = AAD_PASSIVE(forward);
     }
 }
 
 Real EquityForwardCurveStripper::forwardFromPutCallParity(Date d, Real strike, const OptionPriceSurface& callSurface,
                                                           const OptionPriceSurface& putSurface) const {
-    Real C = callSurface.price(d, strike);
-    Real P = putSurface.price(d, strike);
+    Real C = callSurface.price(d, AAD_PASSIVE(strike));
+    Real P = putSurface.price(d, AAD_PASSIVE(strike));
     Real D = forecastCurve_->discount(d);
 
     return strike + (C - P) / D;

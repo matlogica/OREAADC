@@ -199,7 +199,7 @@ template <class I2D, class I1D> void InterpolatedYoYCapFloorTermPriceSurface<I2D
             } else {
                 Real sumDiscount = 0.0;
                 for (Size j = 0; j < numYears; ++j)
-                    sumDiscount += nominalTS_->discount(j + 1.0);
+                    sumDiscount += nominalTS_->discount(AAD_PASSIVE(j + 1.0));
 
                 Real capPrice = capPriceTemp(t, k);
                 Real floorPrice = floorPriceTemp(t, k);
@@ -232,7 +232,7 @@ template <class I2D, class I1D> void InterpolatedYoYCapFloorTermPriceSurface<I2D
         Size numYears = (Size)(t + 0.5);
         Real sumDiscount = 0.0;
         for (Size k = 0; k < numYears; ++k)
-            sumDiscount += nominalTS_->discount(k + 1.0);
+            sumDiscount += nominalTS_->discount(AAD_PASSIVE(k + 1.0));
 
         auto relevantObsLag = observationLag() == Period(-1, Days) ? yoy_->observationLag() : observationLag();
         Real S = yoy_->yoyRate(yoyOptionDateFromTenor(mat) - relevantObsLag);

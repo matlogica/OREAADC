@@ -364,7 +364,7 @@ void VanillaOptionTrade::setNotionalAndCurrencies() {
     }
     // Notional - we really need todays spot to get the correct notional.
     // But rather than having it move around we use strike * quantity
-    notional_ = strike_.value() * quantity_;
+    notional_ = AAD_PASSIVE(strike_.value() * quantity_);
     // the following is correct for vanilla (sameCcy = true) and quanto (sameCcy = false)
     notionalCurrency_ = ccy.code();
 }

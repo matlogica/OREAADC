@@ -235,7 +235,7 @@ template <class Interpolator> void CommodityAverageBasisPriceCurve<Interpolator>
     // Update the basis interpolation object
     Size basisIdx = 0;
     for (const auto& kv : basisData_) {
-        basisValues_[basisIdx] = addBasis_ ? kv.second->value() : -kv.second->value();
+        basisValues_[basisIdx] = AAD_PASSIVE(addBasis_ ? kv.second->value() : -kv.second->value());
         basisIdx++;
     }
     basisInterpolation_.update();

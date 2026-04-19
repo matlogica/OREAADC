@@ -219,7 +219,7 @@ public:
     void setAlignPillars(bool b) { alignPillars_ = b; }
     void setOutputJacobi(bool b) { outputJacobi_ = b; }
     void setUseSensiSpreadedTermStructures(bool b) { useSensiSpreadedTermStructures_ = b; }
-    void setSensiThreshold(Real r) { sensiThreshold_ = r; }
+    void setSensiThreshold(Real r) { sensiThreshold_ = AAD_PASSIVE(r); }
     void setSensiRecalibrateModels(bool b) { sensiRecalibrateModels_ = b; }
     void setSensiLaxFxConversion(bool b) { sensiLaxFxConversion_ = b; }
     void setSensiDecomposition(bool b) { sensiDecomposition_ = b; }
@@ -240,7 +240,7 @@ public:
     void setScenarioOutputFile(const std::string& filename) { scenarioOutputFile_ = filename; }
 
     // Setters for stress testing
-    void setStressThreshold(Real r) { stressThreshold_ = r; }
+    void setStressThreshold(Real r) { stressThreshold_ = AAD_PASSIVE(r); }
     void setStressOptimiseRiskFactors(bool optimise) { stressOptimiseRiskFactors_ = optimise; }
     void setStressSimMarketParams(const std::string& xml); 
     void setStressSimMarketParamsFromFile(const std::string& fileName); 
@@ -502,7 +502,7 @@ public:
     }
     void setXvaSensiParSensi(const bool parSensi){ xvaSensiParSensi_ = parSensi;}
     void setXvaSensiOutputJacobi(const bool outputJacobi) { xvaSensiOutputJacobi_ = outputJacobi; };
-    void setXvaSensiThreshold(const Real threshold) { xvaSensiThreshold_ = threshold; }
+    void setXvaSensiThreshold(const Real threshold) { xvaSensiThreshold_ = AAD_PASSIVE(threshold); }
     void setXvaSensiOutputPrecision(Size p) { xvaSensiOutputPrecision_ = p; }
 
     // Setters for SA-CVA
@@ -547,7 +547,7 @@ public:
     void setParConversionXbsParConversion(bool b) { parConversionXbsParConversion_ = b; }
     void setParConversionAlignPillars(bool b) { parConversionAlignPillars_ = b; }
     void setParConversionOutputJacobi(bool b) { parConversionOutputJacobi_ = b; }
-    void setParConversionThreshold(Real r) { parConversionThreshold_ = r; }
+    void setParConversionThreshold(Real r) { parConversionThreshold_ = AAD_PASSIVE(r); }
     void setParConversionSimMarketParams(const std::string& xml);
     void setParConversionSimMarketParamsFromFile(const std::string& fileName);
     void setParConversionScenarioData(const std::string& xml);

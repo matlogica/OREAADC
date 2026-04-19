@@ -293,8 +293,8 @@ void StandardApproachCvaCalculator::calculate() {
                             ws.insert(make_pair(rf, rw * (sk_cva - sk_hdg)));
                             ws_hdg.push_back(rw * sk_hdg);
                             
-                            addDetailRow(n, rt, b, mt, rf, CvaType::CvaAggregate, sk_cva, rw);
-                            addDetailRow(n, rt, b, mt, rf, CvaType::CvaHedge, sk_hdg, rw);
+                            addDetailRow(n, rt, b, mt, rf, CvaType::CvaAggregate, AAD_PASSIVE(sk_cva), AAD_PASSIVE(rw));
+                            addDetailRow(n, rt, b, mt, rf, CvaType::CvaHedge, AAD_PASSIVE(sk_hdg), AAD_PASSIVE(rw));
                         }
                     }
 
@@ -315,10 +315,10 @@ void StandardApproachCvaCalculator::calculate() {
                     }
 
                     Real k = std::sqrt(sum_ws_sq + R * sum_ws_hdg_sq);
-                    sb[b] = std::max( Real(Real(Real(- 1))) * k, std::min(sum_ws, k));
-                    kb[b] = k;
+                    sb[b] = AAD_PASSIVE(std::max( Real(Real(Real(- 1))) * k, std::min(sum_ws, k)));
+                    kb[b] = AAD_PASSIVE(k);
 
-                    cvaRiskTypeResults_[SaCvaSummaryKey(n, rt, mt, b)] = k;
+                    cvaRiskTypeResults_[SaCvaSummaryKey(n, rt, mt, b)] = AAD_PASSIVE(k);
                 }
 
                 Real mcva = 1.0;// A bank’s relevant supervisor may require a bank to use a higher value of mCVA
@@ -335,12 +335,12 @@ void StandardApproachCvaCalculator::calculate() {
                 }
                 Real marginRisk = mcva * std::sqrt(sum_kb + sum_sb);
                 cvaRiskType += marginRisk;
-                cvaRiskTypeResults_[SaCvaSummaryKey(n, rt, mt, "All")] = marginRisk;
+                cvaRiskTypeResults_[SaCvaSummaryKey(n, rt, mt, "All")] = AAD_PASSIVE(marginRisk);
 
             }
             cva += cvaRiskType;
         }
-        cvaNettingSetResults_[n] = cva;
+        cvaNettingSetResults_[n] = AAD_PASSIVE(cva);
     }
 
     writeSummaryReport();

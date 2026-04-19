@@ -208,7 +208,7 @@ void BalanceGuaranteedSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>
     instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(bgSwap);
 
     npvCurrency_ = ccy_str;
-    notional_ = std::max(currentNotional(fixLeg), currentNotional(fltLeg));
+    notional_ = AAD_PASSIVE(std::max(currentNotional(fixLeg), currentNotional(fltLeg)));
     notionalCurrency_ = ccy_str;
     legCurrencies_ = vector<string>(2, ccy_str);
     legs_ = {fixLeg, fltLeg};

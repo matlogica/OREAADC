@@ -75,10 +75,10 @@ struct PriceTraits {
 
     //! Root finding update
     static void updateGuess(std::vector<QuantLib::Real>& data, QuantLib::Real price, QuantLib::Size i) {
-        data[i] = price;
+        data[i] = AAD_PASSIVE(price);
         // Update the value at the reference date also.
         if (i == 1)
-            data[0] = price;
+            data[0] = AAD_PASSIVE(price);
     }
 
     //! Maximum number of iterations to perform in search for root

@@ -76,18 +76,18 @@ map<string, Real> results(const CashSettledEuropeanOption& option) {
 
     map<string, Real> mp;
 
-    mp["npv"] = option.NPV();
+    mp["npv"] = AAD_PASSIVE(option.NPV());
     try {
         // might not be set by engine
-        mp["delta"] = option.delta();
-        mp["deltaForward"] = option.deltaForward();
-        mp["elasticity"] = option.elasticity();
-        mp["gamma"] = option.gamma();
-        mp["theta"] = option.theta();
-        mp["thetaPerDay"] = option.thetaPerDay();
-        mp["vega"] = option.vega();
-        mp["rho"] = option.rho();
-        mp["dividendRho"] = option.dividendRho();
+        mp["delta"] = AAD_PASSIVE(option.delta());
+        mp["deltaForward"] = AAD_PASSIVE(option.deltaForward());
+        mp["elasticity"] = AAD_PASSIVE(option.elasticity());
+        mp["gamma"] = AAD_PASSIVE(option.gamma());
+        mp["theta"] = AAD_PASSIVE(option.theta());
+        mp["thetaPerDay"] = AAD_PASSIVE(option.thetaPerDay());
+        mp["vega"] = AAD_PASSIVE(option.vega());
+        mp["rho"] = AAD_PASSIVE(option.rho());
+        mp["dividendRho"] = AAD_PASSIVE(option.dividendRho());
     } catch (...) {
     }
 

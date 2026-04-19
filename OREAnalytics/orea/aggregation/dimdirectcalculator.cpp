@@ -48,7 +48,7 @@ void DirectDynamicInitialMarginCalculator::build() {
         auto ns = imCube_->idsAndIndexes().find(n);
         QL_REQUIRE(ns != imCube_->idsAndIndexes().end(), "DirectDynamicInitialMarginCalculator::build(): netting set '"
                                                              << n << "' not found in im-cube. Internal error.");
-        unscaledCurrentDIM_[n] = imCube_->getT0(ns->second, 0);
+        unscaledCurrentDIM_[n] = AAD_PASSIVE(imCube_->getT0(ns->second, 0));
         for (Size d = 0; d < imCube_->depth(); ++d) {
             Real dim = imCube_->getT0(ns->second, d);
             dimCube_->setT0(dim, ns->second, d);
@@ -56,12 +56,12 @@ void DirectDynamicInitialMarginCalculator::build() {
         for (Size j = 0; j < cube_->dates().size(); ++j) {
             nettingSetExpectedDIM_[n][j] = 0.0;
             for (Size k = 0; k < cube_->samples(); ++k) {
-                nettingSetDIM_[n][j][k] = imCube_->get(ns->second, j, k, 0);
-                nettingSetExpectedDIM_[n][j] += imCube_->get(ns->second, j, k, 0);
+                nettingSetDIM_[n][j][k] = AAD_PASSIVE(imCube_->get(ns->second, j, k, 0));
+                nettingSetExpectedDIM_[n][j] += AAD_PASSIVE(imCube_->get(ns->second, j, k, 0));
                 for (Size d = 0; d < imCube_->depth(); ++d)
                     dimCube_->set(imCube_->get(ns->second, j, k, d), ns->second, j, k, d);
             }
-            nettingSetExpectedDIM_[n][j] /= static_cast<Real>(cube_->samples());
+            nettingSetExpectedDIM_[n][j] /= AAD_PASSIVE(static_cast<Real>(cube_->samples()));
         }
     }
 }

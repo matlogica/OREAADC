@@ -147,7 +147,7 @@ void BondFutureTrsUnderlyingBuilder::build(
     underlyingIndex = qlBondFuture->index();
     underlyingMultiplier = qlBondFuture->contractNotional() * qlBondFuture->index()->conversionFactor();
 
-    indexQuantities[underlyingIndex->name()] = underlyingMultiplier;
+    indexQuantities[underlyingIndex->name()] = AAD_PASSIVE(underlyingMultiplier);
 
     assetCurrency = t->referenceDatum()->bondFutureData().currency;
 
@@ -196,7 +196,7 @@ void ForwardBondTrsUnderlyingBuilder::build(
     o << "BOND-" + t->bondData().securityId() << "-" << QuantLib::io::iso_date(parseDate(t->fwdMaturityDate()));
     std::string name = o.str();
     name.erase(name.length() - 3);
-    indexQuantities[name] = underlyingMultiplier;
+    indexQuantities[name] = AAD_PASSIVE(underlyingMultiplier);
 
     futuresIndex->setName(name);
 
@@ -293,13 +293,13 @@ std::string AssetPositionTrsUnderlyingBuilder<T>::getIndexCurrencyFromPosition(
 
 template<>
 void AssetPositionTrsUnderlyingBuilder<ore::data::EquityPosition>::updateQuantities(std::map<std::string, Real>& indexQuantities, const std::string& indexName, const Real qty) const {
-    indexQuantities["EQ-" + indexName] = qty;
+    indexQuantities["EQ-" + indexName] = AAD_PASSIVE(qty);
 }
 
 template <>
 void AssetPositionTrsUnderlyingBuilder<ore::data::CommodityPosition>::updateQuantities(
     std::map<std::string, Real>& indexQuantities, const std::string& indexName, const Real qty) const {
-    indexQuantities["COMM-" + indexName] = qty;
+    indexQuantities["COMM-" + indexName] = AAD_PASSIVE(qty);
 }
 
 template <class T>
@@ -348,7 +348,7 @@ void EquityOptionPositionTrsUnderlyingBuilder::build(
     for (Size i = 0; i < t->data().underlyings().size(); ++i) {
         fxConversion[i] = getFxIndex(engineFactory->market(), engineFactory->configuration(MarketContext::pricing),
                                      assetCurrency, t->currencies()[i], fxIndices);
-        indexQuantities[indices[i]->name()] = t->weights()[i] * t->positions()[i];
+        indexQuantities[indices[i]->name()] = AAD_PASSIVE(t->weights()[i] * t->positions()[i]);
     }
     std::vector<Real> w;
     for (Size i = 0; i < t->weights().size(); ++i) {
@@ -413,7 +413,7 @@ void BondPositionTrsUnderlyingBuilder::build(
 
         indices.push_back(bondIndexBuilder.bondIndex());
         DLOG("underlying bond index " << indices.back()->name() << " added.");
-        indexQuantities[bondIndexBuilder.bondIndex()->name()] = t->weights()[i] * t->data().quantity();
+        indexQuantities[bondIndexBuilder.bondIndex()->name()] = AAD_PASSIVE(t->weights()[i] * t->data().quantity());
         creditQualifierMapping[ore::data::securitySpecificCreditCurveName(t->bonds()[i].securityId,
                                                                           t->bonds()[i].creditCurveId)] =
             SimmCreditQualifierMapping(t->bonds()[i].securityId, t->bonds()[i].creditGroup, t->bonds()[i].hasCreditRisk);

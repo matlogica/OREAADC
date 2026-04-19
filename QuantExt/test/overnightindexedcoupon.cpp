@@ -1118,9 +1118,9 @@ struct TestData {
         sofr = QuantLib::ext::make_shared<Sofr>();
         for (auto& d : sofr_avg) {
             sofr->addFixing(d.first, d.second.sofr / 100.0);
-            sofrAvg30[d.first] = d.second.avg30;
-            sofrAvg90[d.first] = d.second.avg90;
-            sofrAvg180[d.first] = d.second.avg180;
+            sofrAvg30[d.first] = AAD_PASSIVE(d.second.avg30);
+            sofrAvg90[d.first] = AAD_PASSIVE(d.second.avg90);
+            sofrAvg180[d.first] = AAD_PASSIVE(d.second.avg180);
         }
     }
 

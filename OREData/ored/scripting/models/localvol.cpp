@@ -58,10 +58,10 @@ void LocalVol::generatePaths() const {
             Real t0 = timeGrid_[i];
             Real t1 = timeGrid_[i + 1];
             deterministicDrift[i][j] =
-                -std::log(model_->generalizedBlackScholesProcesses()[j]->riskFreeRate()->discount(t1) /
-                          model_->generalizedBlackScholesProcesses()[j]->dividendYield()->discount(t1) /
-                          (model_->generalizedBlackScholesProcesses()[j]->riskFreeRate()->discount(t0) /
-                           model_->generalizedBlackScholesProcesses()[j]->dividendYield()->discount(t0)));
+                -std::log(model_->generalizedBlackScholesProcesses()[j]->riskFreeRate()->discount(AAD_PASSIVE(t1)) /
+                          model_->generalizedBlackScholesProcesses()[j]->dividendYield()->discount(AAD_PASSIVE(t1)) /
+                          (model_->generalizedBlackScholesProcesses()[j]->riskFreeRate()->discount(AAD_PASSIVE(t0)) /
+                           model_->generalizedBlackScholesProcesses()[j]->dividendYield()->discount(AAD_PASSIVE(t0))));
         }
     }
 
@@ -86,9 +86,9 @@ void LocalVol::generatePaths() const {
 
     std::vector<Real> t(timeGrid_.size() - 1), dt(timeGrid_.size() - 1), sqrtdt(timeGrid_.size() - 1);
     for (Size i = 0; i < timeGrid_.size() - 1; ++i) {
-        t[i] = timeGrid_[i];
-        dt[i] = timeGrid_[i + 1] - timeGrid_[i];
-        sqrtdt[i] = std::sqrt(dt[i]);
+        t[i] = AAD_PASSIVE(timeGrid_[i]);
+        dt[i] = AAD_PASSIVE(timeGrid_[i + 1] - timeGrid_[i]);
+        sqrtdt[i] = AAD_PASSIVE(std::sqrt(dt[i]));
     }
 
     // evolve the process using correlated normal variates and set the underlying path values
@@ -160,7 +160,7 @@ void LocalVol::populatePathValuesLv(const Size nSamples, std::map<Date, std::vec
                 // drift adjustment for eq / com indices that are not in base ccy
                 if (eqComIdx[j] != Null<Size>()) {
                     Real volIdx = model_->generalizedBlackScholesProcesses()[eqComIdx[j]]->localVolatility()->localVol(
-                        t[i], std::exp(logState[eqComIdx[j]]));
+                        AAD_PASSIVE(t[i]), std::exp(logState[eqComIdx[j]]));
                     stateDiff[j] -= correlation[eqComIdx[j]][j] * volIdx * volj * dt[i];
                 }
             }

@@ -104,7 +104,7 @@ inline Real IrLgm1fStateProcess::variance(Time t0, Real, Time dt) const {
 }
 
 inline Real IrLgm1fStateProcess::stdDeviation(Time t0, Real x0, Time dt) const {
-    return std::sqrt(variance(t0, x0, dt));
+    return std::sqrt(variance(AAD_PASSIVE(t0), x0, AAD_PASSIVE(dt)));
 }
 
 inline void IrLgm1fStateProcess::resetCache(const Size timeSteps) const {

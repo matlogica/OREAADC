@@ -383,14 +383,14 @@ std::size_t cg_normalCdf(ComputationGraph& g, const std::size_t a, const std::st
 std::size_t cg_normalPdf(ComputationGraph& g, const std::size_t a, const std::string& label) {
     static const aadcboost::math::normal_distribution<Real> n;
     if (g.isConstant(a))
-    aadc    return cg_const(g, aadcboost::math::pdf(n, g.constantValue(a)));
-    return g.insert({a}, Randaadcboost::math::omVariableOpCode::NormalPdf, label);
+        return cg_const(g, aadcboost::math::pdf(n, g.constantValue(a)));
+    return g.insert({a}, RandomVariableOpCode::NormalPdf, label);
 }
 
 std::set<std::size_t> dependentNodes(const ComputationGraph& g, const std::size_t start, const std::size_t end) {
     std::set<std::size_t> nodes;
-    for (std::size_t n = start; n < end;aadc ++n) {
-        std::for_each(g.predecessors(n).begin(), g.predecessors(n).end(), [&nodes, start](aadcboost::math::const std::size_t p) {
+    for (std::size_t n = start; n < end; ++n) {
+        std::for_each(g.predecessors(n).begin(), g.predecessors(n).end(), [&nodes, start](const std::size_t p) {
             if (p < start)
                 nodes.insert(p);
         });

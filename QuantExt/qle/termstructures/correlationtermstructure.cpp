@@ -42,7 +42,7 @@ Real CorrelationTermStructure::correlation(Time t, Real strike, bool extrapolate
 }
 
 Real CorrelationTermStructure::correlation(const Date& d, Real strike, bool extrapolate) const {
-    return correlation(timeFromReference(d), strike, extrapolate);
+    return correlation(AAD_PASSIVE(timeFromReference(d)), strike, extrapolate);
 }
 
 Time CorrelationTermStructure::minTime() const {
@@ -64,7 +64,7 @@ NegativeCorrelationTermStructure::NegativeCorrelationTermStructure(const Handle<
 }
 
 Real NegativeCorrelationTermStructure::correlationImpl(Time t, Real strike) const {
-    return -c_->correlation(t, strike);
+    return -c_->correlation(AAD_PASSIVE(t), strike);
 }
 
 CorrelationValue::CorrelationValue(const Handle<CorrelationTermStructure>& correlation, const Time t, const Real strike)
@@ -74,7 +74,7 @@ CorrelationValue::CorrelationValue(const Handle<CorrelationTermStructure>& corre
 
 Real CorrelationValue::value() const {
     QL_REQUIRE(!correlation_.empty(), "no source correlation term structure given");
-    return correlation_->correlation(t_, strike_);
+    return correlation_->correlation(AAD_PASSIVE(t_), strike_);
 }
 
 bool CorrelationValue::isValid() const { return !correlation_.empty(); }

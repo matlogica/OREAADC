@@ -181,14 +181,14 @@ BOOST_AUTO_TEST_CASE(testEquityCoupon) {
     BOOST_CHECK_CLOSE(eq3.amount(), expectedAmount, Real(1e-10));
 
     // Total Return Coupon with fixing lag
-    dt = dc.yearFraction(today, fixingDate2);
+    dt = AAD_PASSIVE(dc.yearFraction(today, fixingDate2));
     forward = spot->value() * std::exp(0.02 * dt);
     expectedAmount = nominal * (forward - eqIndex->fixing(fixingDate1)) / eqIndex->fixing(fixingDate1);
     BOOST_TEST_MESSAGE("Check Total Return fixing lag handling is correct.");
     BOOST_CHECK_CLOSE(eq4.amount(), expectedAmount, Real(1e-10));
 
     // Total return coupon with underlying in different ccy
-    dt = dc.yearFraction(today, cfDate2);
+    dt = AAD_PASSIVE(dc.yearFraction(today, cfDate2));
     forward = spot->value() * std::exp((0.02 - 0.01) * dt);
     div = spot->value() * std::exp((0.02) * dt) - forward;
     expectedAmount =

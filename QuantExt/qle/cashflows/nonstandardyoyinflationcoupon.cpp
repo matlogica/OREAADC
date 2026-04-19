@@ -91,7 +91,7 @@ Date NonStandardYoYInflationCoupon::fixingDate() const { return fixingDateNumera
 Rate NonStandardYoYInflationCoupon::rate() const {
     Rate r = InflationCoupon::rate();
     if (addInflationNotional_) {
-        r = gearing() * ((r - spread()) / gearing() + 1.0) + spread();
+        r = AAD_PASSIVE(gearing() * ((r - spread()) / gearing() + 1.0) + spread());
     }
     return r;
 }

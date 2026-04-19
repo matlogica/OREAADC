@@ -328,7 +328,7 @@ BOOST_AUTO_TEST_CASE(testBermudanEngines) {
         Real lgmPrice = swaption->NPV(); 
 
         // Get Bermudan Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
         Period period(6, Months);
         ext::shared_ptr<IborIndex> liborIndex(new Euribor(period, eurYtsHandle));
@@ -386,7 +386,7 @@ BOOST_AUTO_TEST_CASE(testBermudanEngines) {
         Real lgmPrice = swaption->NPV(); 
 
         // Get Bermudan Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
         Period period(6, Months);
         ext::shared_ptr<IborIndex> liborIndex(new Euribor(period, eurYtsHandle));
@@ -500,7 +500,7 @@ BOOST_AUTO_TEST_CASE(testBermudanEnginesEdgeCase) {
         Real lgmPrice = swaption->NPV(); 
 
         // Get Bermudan Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
         Period period(6, Months);
         ext::shared_ptr<IborIndex> liborIndex(new Euribor(period, eurYtsHandle));
@@ -561,7 +561,7 @@ BOOST_AUTO_TEST_CASE(testBermudanEnginesEdgeCase) {
         Real lgmPrice = swaption->NPV(); 
 
         // Get Bermudan Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
         Period period(6, Months);
         ext::shared_ptr<IborIndex> liborIndex(new Euribor(period, eurYtsHandle));

@@ -474,8 +474,8 @@ void PostProcess::updateNettingSetKVA() {
             Real kvaCCRIncrement2 =
                 kvaRC2 * kvaCapitalDiscount * dc.yearFraction(d0, d1) * kvaCapitalHurdle_ * kvaRegAdjustment_;
 
-            ourNettingSetKVACCR_[nettingSetId] += kvaCCRIncrement1;
-            theirNettingSetKVACCR_[nettingSetId] += kvaCCRIncrement2;
+            ourNettingSetKVACCR_[nettingSetId] += AAD_PASSIVE(kvaCCRIncrement1);
+            theirNettingSetKVACCR_[nettingSetId] += AAD_PASSIVE(kvaCCRIncrement2);
 
             DLOG("Our KVA-CCR for " << nettingSetId << ": " << j << " EEPE=" << setprecision(2) << eepe_kva_1
                                     << " EPE=" << epe[j] << " RC=" << kvaRC1 << " M=" << setprecision(6)
@@ -503,8 +503,8 @@ void PostProcess::updateNettingSetKVA() {
             DLOG("Their KVA-CVA for " << nettingSetId << ": " << j << " EENE=" << eepe_kva_2 << " SCVA=" << scva2
                                       << " Cost=" << kvaCVAIncrement2);
 
-            ourNettingSetKVACVA_[nettingSetId] += kvaCVAIncrement1;
-            theirNettingSetKVACVA_[nettingSetId] += kvaCVAIncrement2;
+            ourNettingSetKVACVA_[nettingSetId] += AAD_PASSIVE(kvaCVAIncrement1);
+            theirNettingSetKVACVA_[nettingSetId] += AAD_PASSIVE(kvaCVAIncrement2);
         }
     }
 

@@ -63,9 +63,9 @@ void OptionletStripper1::performCalculations() const {
     if (floatingSwitchStrike_) {
         Rate averageAtmOptionletRate = 0.0;
         for (Size i = 0; i < nOptionletTenors_; ++i) {
-            averageAtmOptionletRate += atmOptionletRate_[i];
+            averageAtmOptionletRate += AAD_PASSIVE(atmOptionletRate_[i]);
         }
-        switchStrike_ = averageAtmOptionletRate / nOptionletTenors_;
+        switchStrike_ = AAD_PASSIVE(averageAtmOptionletRate / nOptionletTenors_);
     }
 
     const Handle<YieldTermStructure>& discountCurve =
@@ -129,7 +129,7 @@ void OptionletStripper1::performCalculations() const {
         // now copy
         for (Size i = 0; i < nOptionletTenors_; ++i) {
             optionletStDevs_[i][j] = optionletStrip[i];
-            optionletVolatilities_[i][j] = optionletStDevs_[i][j] / std::sqrt(optionletTimes_[i]);
+            optionletVolatilities_[i][j] = AAD_PASSIVE(optionletStDevs_[i][j] / std::sqrt(optionletTimes_[i]));
         }
     }
 }
@@ -156,12 +156,12 @@ bool OptionletStripper1::stripOptionlets(std::vector<Real>& out, CapFloor::Type 
         DiscountFactor optionletAnnuity = optionletAccrualPeriods_[i] * d;
         try {
             if (volatilityType_ == ShiftedLognormal) {
-                out[i] = blackFormulaImpliedStdDev(optionletType, strike, atmOptionletRate_[i], optionletPrice,
-                                                   optionletAnnuity, displacement_, firstGuess, accuracy_, maxIter_);
+                out[i] = AAD_PASSIVE(blackFormulaImpliedStdDev(optionletType, strike, atmOptionletRate_[i], optionletPrice,
+                                                   optionletAnnuity, displacement_, firstGuess, accuracy_, maxIter_));
             } else if (volatilityType_ == Normal) {
-                out[i] = std::sqrt(optionletTimes_[i]) *
+                out[i] = AAD_PASSIVE(std::sqrt(optionletTimes_[i]) *
                          bachelierBlackFormulaImpliedVol(optionletType, strike, atmOptionletRate_[i],
-                                                         optionletTimes_[i], optionletPrice, optionletAnnuity);
+                                                         optionletTimes_[i], optionletPrice, optionletAnnuity));
             } else {
                 QL_FAIL("Unknown target volatility type: " << volatilityType_);
             }

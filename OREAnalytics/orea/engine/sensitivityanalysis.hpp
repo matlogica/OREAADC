@@ -139,6 +139,11 @@ public:
         return sensiCubes_.front();
     }
 
+    //! A setter for market configurations used by EngineFactory (pricing, calibration, etc.)
+    void setMarketConfigurations(const std::map<ore::data::MarketContext, std::string>& configs) {
+        marketConfigurations_ = configs;
+    }
+
     //! A setter for the offset simMarket scenario
     void setOffsetScenario(const QuantLib::ext::shared_ptr<Scenario>& offsetScenario) {
         offsetScenario_ = offsetScenario;
@@ -189,6 +194,7 @@ private:
     std::string context_;
     bool useAtParCouponsCurves_ = true;
     bool useAtParCouponsTrades_ = true;
+    std::map<ore::data::MarketContext, std::string> marketConfigurations_;
 
 protected:
     QuantLib::ext::shared_ptr<Scenario> offsetScenario_;

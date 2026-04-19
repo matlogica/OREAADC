@@ -48,16 +48,16 @@ void DiscountingBondFutureEngine::calculate() const {
     CashFlowResults strikeFlow;
     strikeFlow.payDate = arguments_.futureSettlement;
     strikeFlow.amount =
-        strike * conversionFactor_->value() * (arguments_.isLong ? -1.0 : 1.0) * arguments_.contractNotional;
+        AAD_PASSIVE(strike * conversionFactor_->value() * (arguments_.isLong ? -1.0 : 1.0) * arguments_.contractNotional);
     strikeFlow.type = "StrikeFlow";
     cashFlowResults.push_back(strikeFlow);
 
     CashFlowResults bondFlow;
     bondFlow.payDate = arguments_.futureSettlement;
-    bondFlow.amount = fwd * conversionFactor_->value() * (arguments_.isLong ? 1.0 : -1.0) * arguments_.contractNotional;
+    bondFlow.amount = AAD_PASSIVE(fwd * conversionFactor_->value() * (arguments_.isLong ? 1.0 : -1.0) * arguments_.contractNotional);
     bondFlow.type = "BondValueFlow";
     bondFlow.fixingDate = arguments_.index->futureExpiryDate();
-    bondFlow.fixingValue = fwd;
+    bondFlow.fixingValue = AAD_PASSIVE(fwd);
     cashFlowResults.push_back(bondFlow);
 
     results_.additionalResults["cashFlowResults"] = cashFlowResults;

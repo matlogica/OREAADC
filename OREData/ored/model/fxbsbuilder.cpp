@@ -223,7 +223,7 @@ bool FxBsBuilder::volSurfaceChanged(const bool updateCache) const {
         Real vol = fxVol_->blackVol(optionExpiry(j), optionStrike(j));
         if (!close_enough(fxVolCache_[optionCounter], vol)) {
             if (updateCache)
-                fxVolCache_[optionCounter] = vol;
+                fxVolCache_[optionCounter] = AAD_PASSIVE(vol);
             hasUpdated = true;
         }
         optionCounter++;

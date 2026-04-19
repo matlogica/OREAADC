@@ -163,16 +163,16 @@ void ShiftScenarioGenerator::applyShift(Size j, Real shiftSize, bool up, ShiftTy
 
     if (initialise) {
         for (Size i = 0; i < values.size(); ++i)
-            shiftedValues[i] = values[i];
+            shiftedValues[i] = AAD_PASSIVE(values[i]);
     }
 
     if (tenors.size() == 1) { // single shift tenor means parallel shift
         Real w = up ? 1.0 : -1.0;
         for (Size k = 0; k < times.size(); k++) {
             if (shiftType == ShiftType::Absolute)
-                shiftedValues[k] += w * shiftSize;
+                shiftedValues[k] += AAD_PASSIVE(w * shiftSize);
             else
-                shiftedValues[k] += values[k] * (w * shiftSize);
+                shiftedValues[k] += AAD_PASSIVE(values[k] * (w * shiftSize));
         }
     } else if (j == 0) { // first shift tenor, flat extrapolation to the left
         Time t2 = tenors[j + 1];
@@ -185,9 +185,9 @@ void ShiftScenarioGenerator::applyShift(Size j, Real shiftSize, bool up, ShiftTy
             if (!up)
                 w *= -1.0;
             if (shiftType == ShiftType::Absolute)
-                shiftedValues[k] += w * shiftSize;
+                shiftedValues[k] += AAD_PASSIVE(w * shiftSize);
             else
-                shiftedValues[k] += values[k] * (w * shiftSize);
+                shiftedValues[k] += AAD_PASSIVE(values[k] * (w * shiftSize));
         }
     } else if (j == tenors.size() - 1) { // last shift tenor, flat extrapolation to the right
         Time t0 = tenors[j - 1];
@@ -200,9 +200,9 @@ void ShiftScenarioGenerator::applyShift(Size j, Real shiftSize, bool up, ShiftTy
             if (!up)
                 w *= -1.0;
             if (shiftType == ShiftType::Absolute)
-                shiftedValues[k] += w * shiftSize;
+                shiftedValues[k] += AAD_PASSIVE(w * shiftSize);
             else
-                shiftedValues[k] += values[k] * (w * shiftSize);
+                shiftedValues[k] += AAD_PASSIVE(values[k] * (w * shiftSize));
         }
     } else { // intermediate shift tenor
         Time t0 = tenors[j - 1];
@@ -216,9 +216,9 @@ void ShiftScenarioGenerator::applyShift(Size j, Real shiftSize, bool up, ShiftTy
             if (!up)
                 w *= -1.0;
             if (shiftType == ShiftType::Absolute)
-                shiftedValues[k] += w * shiftSize;
+                shiftedValues[k] += AAD_PASSIVE(w * shiftSize);
             else
-                shiftedValues[k] += values[k] * (w * shiftSize);
+                shiftedValues[k] += AAD_PASSIVE(values[k] * (w * shiftSize));
         }
     }
 }
@@ -236,7 +236,7 @@ void ShiftScenarioGenerator::applyShift(Size i, Size j, Real shiftSize, bool up,
     if (initialise) {
         for (Size k = 0; k < dataX.size(); ++k) {
             for (Size l = 0; l < dataY.size(); ++l)
-                shiftedData[k][l] = data[k][l];
+                shiftedData[k][l] = AAD_PASSIVE(data[k][l]);
         }
     }
 
@@ -246,9 +246,9 @@ void ShiftScenarioGenerator::applyShift(Size i, Size j, Real shiftSize, bool up,
         for (Size k = 0; k < dataX.size(); ++k) {
             for (Size l = 0; l < dataY.size(); ++l) {
                 if (shiftType == ShiftType::Absolute)
-                    shiftedData[k][l] += w * shiftSize;
+                    shiftedData[k][l] += AAD_PASSIVE(w * shiftSize);
                 else
-                    shiftedData[k][l] += data[k][l] * (w * shiftSize);
+                    shiftedData[k][l] += AAD_PASSIVE(data[k][l] * (w * shiftSize));
             }
         }
         return;
@@ -303,9 +303,9 @@ void ShiftScenarioGenerator::applyShift(Size i, Size j, Real shiftSize, bool up,
 
             Real w = up ? 1.0 : -1.0;
             if (shiftType == ShiftType::Absolute)
-                shiftedData[ix][iy] += w * wx * wy * shiftSize;
+                shiftedData[ix][iy] += AAD_PASSIVE(w * wx * wy * shiftSize);
             else
-                shiftedData[ix][iy] += data[ix][iy] * (w * wx * wy * shiftSize);
+                shiftedData[ix][iy] += AAD_PASSIVE(data[ix][iy] * (w * wx * wy * shiftSize));
         }
     }
 }

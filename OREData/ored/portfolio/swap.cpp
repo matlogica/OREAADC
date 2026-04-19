@@ -159,13 +159,13 @@ void Swap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) 
             // on or after last schedule date => zero notional
             // in between => notional of current period
             if (d == schedule.dates().begin())
-                notional_ = notional.at(0);
+                notional_ = AAD_PASSIVE(notional.at(0));
             else if (d == schedule.dates().end())
                 notional_ = 0.0;
             else
-                notional_ = notional.at(std::distance(schedule.dates().begin(), d) - 1);
+                notional_ = AAD_PASSIVE(notional.at(std::distance(schedule.dates().begin(), d) - 1));
         } else {
-            notional_ = legData_[notionalTakenFromLeg_].notionals().at(0);
+            notional_ = AAD_PASSIVE(legData_[notionalTakenFromLeg_].notionals().at(0));
         }
         // parse for currency in case leg is Equity, we only want the major currency for NPV and Notional
         notionalCurrency_ = parseCurrencyWithMinors(legData_[notionalTakenFromLeg_].currency()).code();

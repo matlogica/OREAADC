@@ -93,7 +93,7 @@ void SimmAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::data::In
     ReportWriter(inputs_->reportNaString())
         .writeSIMMReport(simm->simmResults(), simmRegulationBreakdownReport, simmAnalytic->hasNettingSetDetails(),
                          inputs_->simmResultCurrency(), inputs_->simmCalculationCurrencyCall(),
-                         inputs_->simmCalculationCurrencyPost(), inputs_->simmReportingCurrency(), false, fxSpot);
+                         inputs_->simmCalculationCurrencyPost(), inputs_->simmReportingCurrency(), false, AAD_PASSIVE(fxSpot));
     LOG("SIMM regulation breakdown report generated");
     analytic()->addReport(LABEL, "regulation_breakdown_simm", simmRegulationBreakdownReport);
 
@@ -102,7 +102,7 @@ void SimmAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::data::In
     ReportWriter(inputs_->reportNaString())
         .writeSIMMReport(simm->finalSimmResults(), simmReport, simmAnalytic->hasNettingSetDetails(),
                          inputs_->simmResultCurrency(), inputs_->simmCalculationCurrencyCall(),
-                         inputs_->simmCalculationCurrencyPost(), inputs_->simmReportingCurrency(), fxSpot);
+                         inputs_->simmCalculationCurrencyPost(), inputs_->simmReportingCurrency(), AAD_PASSIVE(fxSpot));
     analytic()->addReport(LABEL, "simm", simmReport);
     CONSOLE("OK");    
     LOG("SIMM report generated");

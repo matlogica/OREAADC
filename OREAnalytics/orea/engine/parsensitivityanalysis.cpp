@@ -187,7 +187,7 @@ void writeSensitivity(const RiskFactorKey& a, const RiskFactorKey& b, const Real
         return;
     parKeysNonZero.insert(a);
     rawKeysNonZero.insert(b);
-    parSensi[std::make_pair(a, b)] = value;
+    parSensi[std::make_pair(a, b)] = AAD_PASSIVE(value);
     DLOG("ParInstrument Sensi " << a << " w.r.t. " << b << " " << setprecision(6) << value);
 }
 } // namespace
@@ -226,7 +226,7 @@ void ParSensitivityAnalysis::computeParInstrumentSensitivities(const QuantLib::e
             QL_DEPRECATED_DISABLE_WARNING
             for (auto const& p : savedFixings_) {
                 TimeSeries<Real> t = IndexManager::instance().getHistory(p.first);
-                t[today_] = p.second;
+                t[today_] = AAD_PASSIVE(p.second);
                 IndexManager::instance().setHistory(p.first, t);
                 DLOG("restored todays fixing (" << std::setprecision(6) << p.second << ") for " << p.first);
             }
@@ -274,10 +274,10 @@ void ParSensitivityAnalysis::computeParInstrumentSensitivities(const QuantLib::e
     for (auto& p : instruments_.parHelpers_) {
         try {
             Real parRate = impliedQuote(p.second);
-            parRatesBase[p.first] = parRate;
+            parRatesBase[p.first] = AAD_PASSIVE(parRate);
 
             // Populate zero and par shift size for the current risk factor
-            populateShiftSizes(p.first, parRate, simMarket);
+            populateShiftSizes(p.first, AAD_PASSIVE(parRate), simMarket);
             auto shiftSize = shiftSizes_.at(p.first).second;
             parRatesBaseAndScenarioValue_[p.first] = std::make_pair(parRate, parRate + shiftSize);
 
@@ -293,7 +293,7 @@ void ParSensitivityAnalysis::computeParInstrumentSensitivities(const QuantLib::e
         QL_REQUIRE(instruments_.parCapsVts_.count(c.first) > 0,
                    "computeParInstrumentSensitivities(): no cap vts found for key " << c.first);
         Volatility parVol = impliedVolatility(c.first, instruments_);
-        parCapVols[c.first] = parVol;
+        parCapVols[c.first] = AAD_PASSIVE(parVol);
         TLOG("Fair implied cap volatility for key " << c.first << " is " << std::fixed << std::setprecision(12)
                                                     << parVol << ".");
 
@@ -311,7 +311,7 @@ void ParSensitivityAnalysis::computeParInstrumentSensitivities(const QuantLib::e
                    "computeParInstrumentSensitivities(): no cap vts found for key " << c.first);
 
         Volatility parVol = impliedVolatility(c.first, instruments_);
-        parCapVols[c.first] = parVol;
+        parCapVols[c.first] = AAD_PASSIVE(parVol);
         TLOG("Fair implied cap volatility for key " << c.first << " is " << std::fixed << std::setprecision(12)
                                                     << parVol << ".");
 
@@ -333,7 +333,7 @@ void ParSensitivityAnalysis::computeParInstrumentSensitivities(const QuantLib::e
                    "computeParInstrumentSensitivities(): no cap vts found for key " << c.first);
 
         Volatility parVol = impliedVolatility(c.first, instruments_);
-        parCapVols[c.first] = parVol;
+        parCapVols[c.first] = AAD_PASSIVE(parVol);
         TLOG("Fair implied yoy cap volatility for key " << c.first << " is " << std::fixed << std::setprecision(12)
                                                         << parVol << ".");
 
@@ -723,8 +723,8 @@ ParSensitivityConverter::ParSensitivityConverter(const ParSensitivityAnalysis::P
         QL_REQUIRE(shiftSizes.count(key) == 1, "ParSensitivityConverter is missing shift sizes for key " << key);
         // avoid division by zero below: if we have a zero shift, the corresponding zero sensi will be zero, too,
         // but if we divide this sensi by zero, we will get nan instead of zero
-        zeroShifts_[i] = std::max(shiftSizes.at(key).first, 1E-10);
-        parShifts_[i] = shiftSizes.at(key).second;
+        zeroShifts_[i] = AAD_PASSIVE(std::max(shiftSizes.at(key).first, 1E-10));
+        parShifts_[i] = AAD_PASSIVE(shiftSizes.at(key).second);
         i++;
     }
 

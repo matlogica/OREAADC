@@ -139,10 +139,10 @@ void ParConversionAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore:
                             sr.isPar = true;
                             sr.key_1 = rf;
                             sr.desc_1 = desc;
-                            sr.delta = zero.delta;
-                            sr.baseNpv = zero.baseNpv;
+                            sr.delta = AAD_PASSIVE(zero.delta);
+                            sr.baseNpv = AAD_PASSIVE(zero.baseNpv);
                             sr.currency = zero.currency;
-                            sr.shift_1 = zero.shiftSize;
+                            sr.shift_1 = AAD_PASSIVE(zero.shiftSize);
                             sr.gamma = QuantLib::Null<QuantLib::Real>();
                             excludedDeltas.push_back(sr);
                         }
@@ -155,7 +155,7 @@ void ParConversionAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore:
                             break;
                         }
 
-                        zeroDeltas[it->second] = zero.delta;
+                        zeroDeltas[it->second] = AAD_PASSIVE(zero.delta);
                     }
                 }
             }
@@ -169,10 +169,10 @@ void ParConversionAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore:
                         sr.isPar = true;
                         sr.key_1 = key;
                         sr.desc_1 = descriptions[key];
-                        sr.delta = parDeltas[counter];
-                        sr.baseNpv = sensis.begin()->baseNpv;
+                        sr.delta = AAD_PASSIVE(parDeltas[counter]);
+                        sr.baseNpv = AAD_PASSIVE(sensis.begin()->baseNpv);
                         sr.currency = sensis.begin()->currency;
-                        sr.shift_1 = shiftSizes[key].second;
+                        sr.shift_1 = AAD_PASSIVE(shiftSizes[key].second);
                         sr.gamma = QuantLib::Null<QuantLib::Real>();
                         results.push_back(sr);
                     }

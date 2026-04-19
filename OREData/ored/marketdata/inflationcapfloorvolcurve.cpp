@@ -677,26 +677,26 @@ void InflationCapFloorVolCurve::setCalibrationInfo(
         Real t = times[i];
         bool validSlice = true;
         Time ttm = optionLifeTimes[i];
-        atmGrowths[i] = std::pow(1.0 + forwards[i], ttm);
-        calibrationInfo_->forwardCPI[i] = atmGrowths[i] * baseCPI;
+        atmGrowths[i] = AAD_PASSIVE(std::pow(1.0 + forwards[i], ttm));
+        calibrationInfo_->forwardCPI[i] = AAD_PASSIVE(atmGrowths[i] * baseCPI);
         for (Size j = 0; j < strikes.size(); ++j) {
             try {
                 Real strike = strikes[j];
-                Real vol = cpiVolSurface_->volatility(calibrationInfo_->optionObservationDates[i], strike, 0 * Days);
+                Real vol = cpiVolSurface_->volatility(calibrationInfo_->optionObservationDates[i], AAD_PASSIVE(strike), 0 * Days);
                 Real stddev;
                 if (config->useLastAvailableFixingDate()) {
                     auto ttm = inflationYearFraction(cpiVolSurface_->frequency(), cpiVolSurface_->indexIsInterpolated(),
                         cpiVolSurface_->dayCounter(), lastKnownFixingDate, calibrationInfo_->optionObservationDates[i]);
                     stddev = std::sqrt(ttm * vol * vol);
                 } else {
-                    stddev = std::sqrt(cpiVolSurface_->totalVariance(calibrationInfo_->optionObservationDates[i], strike, 0 * Days));
+                    stddev = std::sqrt(cpiVolSurface_->totalVariance(calibrationInfo_->optionObservationDates[i], AAD_PASSIVE(strike), 0 * Days));
                 }
 
-                strikeGrowths[i][j] = std::pow(1.0 + strike, ttm);
-                calibrationInfo_->strikeCPI[i][j] = strikeGrowths[i][j] * baseCPI;
-                callPricesStrike[i][j] = blackFormula(Option::Call, strikeGrowths[i][j], atmGrowths[i], stddev);
+                strikeGrowths[i][j] = AAD_PASSIVE(std::pow(1.0 + strike, ttm));
+                calibrationInfo_->strikeCPI[i][j] = AAD_PASSIVE(strikeGrowths[i][j] * baseCPI);
+                callPricesStrike[i][j] = AAD_PASSIVE(blackFormula(Option::Call, strikeGrowths[i][j], atmGrowths[i], stddev));
 
-                calibrationInfo_->strikeGridImpliedVolatility[i][j] = stddev / std::sqrt(t);
+                calibrationInfo_->strikeGridImpliedVolatility[i][j] = AAD_PASSIVE(stddev / std::sqrt(t));
             } catch (const std::exception& e) {
                 validSlice = false;
                 TLOG("error for time " << t << " strikes " << strikes[j] << ": " << e.what());

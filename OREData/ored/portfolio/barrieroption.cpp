@@ -270,7 +270,7 @@ void FxOptionWithBarrier::build(const QuantLib::ext::shared_ptr<ore::data::Engin
     additionalData_["soldCurrency"] = soldCurrency_;
 
     npvCurrency_ = soldCurrency_; // sold is the domestic
-    notional_ = soldAmount_;
+    notional_ = AAD_PASSIVE(soldAmount_);
     notionalCurrency_ = soldCurrency_; // sold is the domestic
 
     QuantLib::Date expiryDate = parseDate(option().exerciseDates().front());
@@ -304,8 +304,8 @@ void FxOptionWithBarrier::additionalFromXml(XMLNode* node) {
     fxIndexDailyHighsStr_ = XMLUtils::getChildValue(node, "FXIndexDailyHighs", false);
     boughtCurrency_ = XMLUtils::getChildValue(node, "BoughtCurrency", true);
     soldCurrency_ = XMLUtils::getChildValue(node, "SoldCurrency", true);
-    boughtAmount_ = XMLUtils::getChildValueAsDouble(node, "BoughtAmount", true);
-    soldAmount_ = XMLUtils::getChildValueAsDouble(node, "SoldAmount", true);
+    boughtAmount_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "BoughtAmount", true));
+    soldAmount_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "SoldAmount", true));
 }
 
 void FxOptionWithBarrier::additionalToXml(XMLDocument& doc, XMLNode* node) const {
@@ -344,7 +344,7 @@ void EquityOptionWithBarrier::build(const QuantLib::ext::shared_ptr<ore::data::E
 
     // Notional - we really need todays spot to get the correct notional.
     // But rather than having it move around we use strike * quantity
-    notional_ = tradeStrike_.value() * quantity_;
+    notional_ = AAD_PASSIVE(tradeStrike_.value() * quantity_);
     notionalCurrency_ = parseCurrencyWithMinors(tradeStrike_.currency()).code();
 
     eqIndex_ = ef->market()->equityCurve(equityName()).currentLink();
@@ -365,7 +365,7 @@ void EquityOptionWithBarrier::additionalFromXml(XMLNode* node) {
     currencyStr_ = XMLUtils::getChildValue(node, "Currency", true);
     currency_ = parseCurrencyWithMinors(currencyStr_);
     tradeStrike_.fromXML(node);
-    quantity_ = XMLUtils::getChildValueAsDouble(node, "Quantity", true);
+    quantity_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "Quantity", true));
 }
 
 void EquityOptionWithBarrier::additionalToXml(XMLDocument& doc, XMLNode* node) const {

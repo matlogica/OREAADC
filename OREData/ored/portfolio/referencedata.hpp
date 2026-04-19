@@ -284,7 +284,7 @@ public:
     // Set all underlying (or reset)
     void setUnderlyings(const std::map<string, Real>& data) { data_ = data; }
     // add a new underlying
-    void addUnderlying(const string& name, Real weight) { data_[name]+=weight; }
+    void addUnderlying(const string& name, Real weight) { data_[name]+=AAD_PASSIVE(weight); }
 
 private:
     std::map<std::string, Real> data_;

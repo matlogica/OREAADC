@@ -172,7 +172,7 @@ void BaroneAdesiWhaleyApproximationEngine::calculate() const {
     // and we cannot solve for critical price, the newton raphson solver diverges
     // with Si turning negative
     try {
-        Sk = criticalPrice(payoff, riskFreeDiscount, dividendDiscount, variance, tolerance);
+        Sk = criticalPrice(payoff, AAD_PASSIVE(riskFreeDiscount), AAD_PASSIVE(dividendDiscount), variance, tolerance);
     } catch (...) {
         // failed to calculate the critical price
         useEuropeanPrice = true;
@@ -192,13 +192,13 @@ void BaroneAdesiWhaleyApproximationEngine::calculate() const {
         Time t = rfdc.yearFraction(process_->riskFreeRate()->referenceDate(), arguments_.exercise->lastDate());
         results_.rho = black.rho(t);
 
-        t = divdc.yearFraction(process_->dividendYield()->referenceDate(), arguments_.exercise->lastDate());
+        t = AAD_PASSIVE(divdc.yearFraction(process_->dividendYield()->referenceDate(), arguments_.exercise->lastDate()));
         results_.dividendRho = black.dividendRho(t);
 
-        t = voldc.yearFraction(process_->blackVolatility()->referenceDate(), arguments_.exercise->lastDate());
+        t = AAD_PASSIVE(voldc.yearFraction(process_->blackVolatility()->referenceDate(), arguments_.exercise->lastDate()));
         results_.vega = black.vega(t);
-        results_.theta = black.theta(spot, t);
-        results_.thetaPerDay = black.thetaPerDay(spot, t);
+        results_.theta = black.theta(spot, AAD_PASSIVE(t));
+        results_.thetaPerDay = black.thetaPerDay(spot, AAD_PASSIVE(t));
 
         results_.strikeSensitivity = black.strikeSensitivity();
         results_.itmCashProbability = black.itmCashProbability();

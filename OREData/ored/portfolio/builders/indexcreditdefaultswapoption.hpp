@@ -45,7 +45,7 @@ class IndexCreditDefaultSwapOptionEngineBuilder
     : public ore::data::CachingPricingEngineBuilder<std::vector<std::string>, const QuantLib::Currency&,
                                                     const std::string&, const std::string&,
                                                     const std::vector<std::string>&,
-                                                    const std::vector<double>&> {
+                                                    const std::vector<QuantLib::Real>&> {
 public:
     CreditPortfolioSensitivityDecomposition sensitivityDecomposition();
 
@@ -54,12 +54,12 @@ protected:
     IndexCreditDefaultSwapOptionEngineBuilder(const std::string& model, const std::string& engine)
         : ore::data::CachingEngineBuilder<std::vector<std::string>, QuantLib::PricingEngine, const QuantLib::Currency&,
                                           const std::string&, const std::string&, const std::vector<std::string>&,
-                                          const std::vector<double>&>(
+                                          const std::vector<QuantLib::Real>&>(
               model, engine, {"IndexCreditDefaultSwapOption"}) {}
 
     std::vector<std::string> keyImpl(const QuantLib::Currency& ccy, const std::string& creditCurveId,
                                      const std::string& volCurveId, const std::vector<std::string>& creditCurveIds,
-                                     const std::vector<double>&) override;
+                                     const std::vector<QuantLib::Real>&) override;
 };
 
 //! Black CDS option engine builder for index CDS options.
@@ -76,7 +76,7 @@ protected:
     virtual QuantLib::ext::shared_ptr<QuantLib::PricingEngine>
     engineImpl(const QuantLib::Currency& ccy, const std::string& creditCurveId, const std::string& volCurveId,
                const std::vector<std::string>& creditCurveIds,
-               const std::vector<double>& constituentNotionals) override;
+               const std::vector<QuantLib::Real>& constituentNotionals) override;
 };
 
 //! Numerical Integration index CDS option engine.
@@ -89,7 +89,7 @@ protected:
     virtual QuantLib::ext::shared_ptr<QuantLib::PricingEngine>
     engineImpl(const QuantLib::Currency& ccy, const std::string& creditCurveId, const std::string& volCurveId,
                const std::vector<std::string>& creditCurveIds,
-               const std::vector<double>& constituentNotionals) override;
+               const std::vector<QuantLib::Real>& constituentNotionals) override;
 };
 
 } // namespace data

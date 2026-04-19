@@ -92,7 +92,7 @@ void IMScheduleAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::da
     ore::analytics::ReportWriter(inputs_->reportNaString())
             .writeIMScheduleSummaryReport(imSchedule->finalImScheduleSummaryResults(), imScheduleSummaryReport,
                                           imAnalytic->hasNettingSetDetails(), inputs_->simmResultCurrency(),
-                                          inputs_->simmReportingCurrency(), fxSpotReport);
+                                          inputs_->simmReportingCurrency(), AAD_PASSIVE(fxSpotReport));
 
     LOG("Schedule IM reports generated");
     MEM_LOG;

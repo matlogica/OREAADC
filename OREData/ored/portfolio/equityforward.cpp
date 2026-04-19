@@ -70,7 +70,7 @@ void EquityForward::build(const QuantLib::ext::shared_ptr<EngineFactory>& engine
     additionalData_["strike"] = strike;
     // Notional - we really need todays spot to get the correct notional.
     // But rather than having it move around we use strike * quantity
-    notional_ = strike * quantity_;
+    notional_ = AAD_PASSIVE(strike * quantity_);
     notionalCurrency_ = strikeCcy.code();
 
     Date maturity = parseDate(maturityDate_);
@@ -145,9 +145,9 @@ void EquityForward::fromXML(XMLNode* node) {
         tmp = XMLUtils::getChildNode(eNode, "Name");
     equityUnderlying_.fromXML(tmp);
     currency_ = XMLUtils::getChildValue(eNode, "Currency", true);
-    strike_ = XMLUtils::getChildValueAsDouble(eNode, "Strike", true);
+    strike_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(eNode, "Strike", true));
     strikeCurrency_ = XMLUtils::getChildValue(eNode, "StrikeCurrency", false);
-    quantity_ = XMLUtils::getChildValueAsDouble(eNode, "Quantity", true);
+    quantity_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(eNode, "Quantity", true));
     
     if (XMLNode* settlementDataNode = XMLUtils::getChildNode(eNode, "SettlementData")) {
         fxIndex_ = XMLUtils::getChildValue(settlementDataNode, "FXIndex", false);

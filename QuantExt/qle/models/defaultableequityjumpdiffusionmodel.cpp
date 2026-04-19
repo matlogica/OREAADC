@@ -241,7 +241,7 @@ Real DefaultableEquityJumpDiffusionModel::dividendYield(const Real s, const Real
     if (close_enough(s, t)) {
         tmp = s + fh_;
     }
-    return -std::log(equity_->equityDividendCurve()->discount(tmp) / equity_->equityDividendCurve()->discount(s)) /
+    return -std::log(equity_->equityDividendCurve()->discount(AAD_PASSIVE(tmp)) / equity_->equityDividendCurve()->discount(AAD_PASSIVE(s))) /
            (tmp - s);
 }
 
@@ -255,7 +255,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
 
     Real forward = equity_->equitySpot()->value() * equity_->equityDividendCurve()->discount(stepTimes_.back()) /
                    equity_->equityForecastCurve()->discount(stepTimes_.back());
-    totalBlackVariance_ = volatility->blackVariance(stepTimes_.back(), forward);
+    totalBlackVariance_ = volatility->blackVariance(AAD_PASSIVE(stepTimes_.back()), forward);
 
     // check validity of credit curve, otherwise we might divide by zero below
 
@@ -278,9 +278,9 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
 
             // 1.1 the stepwise model h is just the average hazard rate over each interval
 
-            h0_[i] = -std::log(creditCurve_->survivalProbability(stepTimes_[i]) /
+            h0_[i] = AAD_PASSIVE(-std::log(creditCurve_->survivalProbability(stepTimes_[i]) /
                                (i == 0 ? Real(1.0) : creditCurve_->survivalProbability(stepTimes_[i - 1]))) /
-                     (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1]));
+                     (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1])));
 
             // 1.2 determine the implied equity vol in our model
 
@@ -292,14 +292,14 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
 
                 // 1.2.1 if we do not adjust the equity vol, we just read it from the market surface
 
-                impliedModelVol = volatility->blackVol(stepTimes_[i], forward);
+                impliedModelVol = volatility->blackVol(AAD_PASSIVE(stepTimes_[i]), forward);
 
             } else {
 
                 // 1.2.2 if we adjust the equity vol, we first compute the market atm option price
 
                 Real marketPrice = blackFormula(Option::Call, forward, forward,
-                                                std::sqrt(volatility->blackVariance(stepTimes_[i], forward)),
+                                                std::sqrt(volatility->blackVariance(AAD_PASSIVE(stepTimes_[i]), forward)),
                                                 equity_->equityForecastCurve()->discount(stepTimes_[i]));
 
                 // 1.2.2 adjust the forward and the discount factor by the credit drift / jump intensity and back out
@@ -327,10 +327,10 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
             // 1.3 bootstrap the stepwise model sigma
 
             sigma_[i] =
-                i == 0
+                AAD_PASSIVE(i == 0
                     ? impliedModelVol
                     : std::sqrt(std::max(impliedModelVol * impliedModelVol * stepTimes_[i] - accumulatedVariance, 0.0) /
-                                (stepTimes_[i] - stepTimes_[i - 1]));
+                                (stepTimes_[i] - stepTimes_[i - 1])));
 
             accumulatedVariance += sigma_[i] * sigma_[i] * (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1]));
         }
@@ -363,7 +363,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                 ma = std::max(ma, forward);
             }
 
-            Real sigmaSqrtT = std::max(1E-4, std::sqrt(volatility->blackVariance(tmpGrid.back(), forward)));
+            Real sigmaSqrtT = std::max(1E-4, std::sqrt(volatility->blackVariance(AAD_PASSIVE(tmpGrid.back()), forward)));
             Real normInvEps = InverseCumulativeNormal()(1.0 - mesherEpsilon);
             Real xMin = std::log(mi) - sigmaSqrtT * normInvEps * mesherScaling;
             Real xMax = std::log(ma) + sigmaSqrtT * normInvEps * mesherScaling;
@@ -438,7 +438,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
             Real forward = equity_->equitySpot()->value() / equity_->equityForecastCurve()->discount(stepTimes_[i]) *
                            equity_->equityDividendCurve()->discount(stepTimes_[i]);
             Real marketEquityOption = blackFormula(Option::Call, forward, forward,
-                                                   std::sqrt(volatility->blackVariance(stepTimes_[i], forward)),
+                                                   std::sqrt(volatility->blackVariance(AAD_PASSIVE(stepTimes_[i]), forward)),
                                                    equity_->equityForecastCurve()->discount(stepTimes_[i]));
 
             struct TargetFunction : public QuantLib::CostFunction {
@@ -475,7 +475,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                     // 2.2.2.1 roll density back (in "time to maturity", not in calendar time, which rolls forward)
 
                     Array pTmp = p_;
-                    solver_->rollback(pTmp, t_from_, t_to_, steps_, dampingSteps_);
+                    solver_->rollback(pTmp, AAD_PASSIVE(t_from_), AAD_PASSIVE(t_to_), steps_, dampingSteps_);
 
                     // 2.2.2.2 compute model defaultable zero bond and equity call option
 
@@ -540,7 +540,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                 guess[0] = -std::log(creditCurve_->survivalProbability(stepTimes_[i]) /
                                      (i == 0 ? Real(1.0) : creditCurve_->survivalProbability(stepTimes_[i - 1]))) /
                            (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1]));
-                guess[1] = std::sqrt(volatility->blackVariance(stepTimes_[i], forward) /
+                guess[1] = std::sqrt(volatility->blackVariance(AAD_PASSIVE(stepTimes_[i]), forward) /
                                      (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1])));
                 lastValidGuess = guess;
             } else {
@@ -574,8 +574,8 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                                               solver, t_from, t_to, steps, i == 0 ? dampingSteps : 0);
                 Problem problem(targetFunction, noConstraint, guess);
                 lm.minimize(problem, endCriteria);
-                h0_[i] = TargetFunction::hToReal(problem.currentValue()[0]);
-                sigma_[i] = TargetFunction::sigmaToReal(problem.currentValue()[1]);
+                h0_[i] = AAD_PASSIVE(TargetFunction::hToReal(problem.currentValue()[0]));
+                sigma_[i] = AAD_PASSIVE(TargetFunction::sigmaToReal(problem.currentValue()[1]));
                 lastOptimizationError = problem.functionValue();
             } else {
                 // alternating optimization of h0 and sigma
@@ -594,14 +594,14 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                     // optimize h0
                     Problem p0(target_function_h0, noConstraint, Array(1, current0));
                     lm.minimize(p0, endCriteria);
-                    h0_[i] = TargetFunction::hToReal(p0.currentValue()[0]);
+                    h0_[i] = AAD_PASSIVE(TargetFunction::hToReal(p0.currentValue()[0]));
                     delta0 = std::abs(h0_[i] - TargetFunction::hToReal(current0));
                     current0 = p0.currentValue()[0];
                     functionValue0 = p0.functionValue();
                     // optimize sigma
                     Problem p1(target_function_sigma, noConstraint, Array(1, current1));
                     lm.minimize(p1, endCriteria);
-                    sigma_[i] = TargetFunction::sigmaToReal(p1.currentValue()[0]);
+                    sigma_[i] = AAD_PASSIVE(TargetFunction::sigmaToReal(p1.currentValue()[0]));
                     delta1 = std::abs(sigma_[i] - TargetFunction::sigmaToReal(current1));
                     current1 = p1.currentValue()[0];
                     functionValue1 = p1.functionValue();
@@ -612,7 +612,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
 
             // 2.2.2.6 we still have to do the actual roll back with the solution we have found
 
-            solver->rollback(p, t_from, t_to, steps, i == 0 ? dampingSteps : 0);
+            solver->rollback(p, AAD_PASSIVE(t_from), AAD_PASSIVE(t_to), steps, i == 0 ? dampingSteps : 0);
 
         } // bootstrap over step times
     }     // case p!= 0
@@ -623,7 +623,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
     Real v = 0.0;
     for (Size i = 0; i < sigma_.size(); ++i) {
         v += sigma_[i] * sigma_[i] * (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1]));
-        variance_[i] = v;
+        variance_[i] = AAD_PASSIVE(v);
     }
 }
 

@@ -64,7 +64,7 @@ DecomposedSensitivityStream::DecomposedSensitivityStream(
             std::map<std::string, Real> decompositionIndexQuanities;
             for (const auto& [datum, value] : trade->additionalData()) {
                 if (value.has_value() && boost::starts_with(datum, "underlying_quantity_")) {
-                    decompositionIndexQuanities[datum.substr(20)] = QuantLib::ext::any_cast<Real>(value);
+                    decompositionIndexQuanities[datum.substr(20)] = AAD_PASSIVE(QuantLib::ext::any_cast<Real>(value));
                 }
             }
             if (!decompositionIndexQuanities.empty()) {
@@ -179,7 +179,7 @@ std::map<std::string, Real> DecomposedSensitivityStream::constituentSpotRiskFrom
     const Real spotDelta, const std::map<std::string, Real>& indexWeights) const {
     std::map<std::string, Real> results;
     for (const auto& [constituent, weight] : indexWeights) {
-        results[constituent] = weight * spotDelta;
+        results[constituent] = AAD_PASSIVE(weight * spotDelta);
     }
     return results;
 }
@@ -194,7 +194,7 @@ std::map<std::string, Real> DecomposedSensitivityStream::fxRiskFromDecomposition
             QL_REQUIRE(fxSpotShiftSize.count(currency) == 1, "Can not find fxSpotShiftSize for currency " << currency);
             for (const auto& constituent : constituents) {
                 QL_REQUIRE(spotRisk.count(constituent) == 1, "Can not find spotDelta for " << constituent);
-                results[currency] += spotRisk.at(constituent) * fxSpotShiftSize.at(currency) / eqShiftSize;
+                results[currency] += AAD_PASSIVE(spotRisk.at(constituent) * fxSpotShiftSize.at(currency) / eqShiftSize);
             }
         }
     }
@@ -216,7 +216,7 @@ DecomposedSensitivityStream::fxRiskShiftSizes(const std::map<std::string, std::v
     for (const auto& [ccy,_] : currencies) {
         if (ccy != baseCurrency_) {
             Real shiftSize = fxRiskShiftSize(ccy);
-            results[ccy] = shiftSize;
+            results[ccy] = AAD_PASSIVE(shiftSize);
         }
     }
     return results;
@@ -346,7 +346,7 @@ DecomposedSensitivityStream::decomposeCurrencyHedgedIndexRisk(const SensitivityR
         // Correct FX Delta from FxForwards
         for (const auto& [ccy, fxRisk] :
              decomposeCurrencyHedgedIndexHelper->fxSpotRiskFromForwards(quantity, today, todaysMarket_, 1.0)) {
-            decompResults.fxRisk[ccy] = decompResults.fxRisk[ccy] - fxRisk * fxRiskShiftSize(ccy);
+            decompResults.fxRisk[ccy] = AAD_PASSIVE(decompResults.fxRisk[ccy] - fxRisk * fxRiskShiftSize(ccy));
         }
         
         return sensitivityRecords(decompResults.spotRisk, decompResults.fxRisk, indexCurrency, sr);

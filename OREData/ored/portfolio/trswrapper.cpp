@@ -147,8 +147,8 @@ void TRSWrapper::setupArguments(PricingEngine::arguments* args) const {
     a->underlyingIndex_ = underlyingIndex_;
     a->underlyingMultiplier_ = underlyingMultiplier_;
     a->includeUnderlyingCashflowsInReturn_ = includeUnderlyingCashflowsInReturn_;
-    a->initialPrice_ = initialPrice_;
-    a->portfolioInitialPrice_ = portfolioInitialPrice_;
+    a->initialPrice_ = AAD_PASSIVE(initialPrice_);
+    a->portfolioInitialPrice_ = AAD_PASSIVE(portfolioInitialPrice_);
     a->portfolioId_ = portfolioId_;
     a->initialPriceCurrency_ = initialPriceCurrency_;
     a->assetCurrency_ = assetCurrency_;
@@ -228,8 +228,8 @@ bool TRSWrapperAccrualEngine::computeStartValue(std::vector<Real>& underlyingSta
                         DLOG("start value (underlying "
                              << std::to_string(i + 1) << "): s0=" << s0 << " (from fixed initial price), fx0=" << fx0
                              << " => " << fx0 * s0 << " on today (valuation start date is " << v0 << ")");
-                        underlyingStartValue[i] = s0;
-                        fxConversionFactor[i] = fx0;
+                        underlyingStartValue[i] = AAD_PASSIVE(s0);
+                        fxConversionFactor[i] = AAD_PASSIVE(fx0);
                         startDate = v0;
                         if(v1 <= today)
                             endDate = v1;
@@ -271,8 +271,8 @@ bool TRSWrapperAccrualEngine::computeStartValue(std::vector<Real>& underlyingSta
                 }
                 DLOG("start value (underlying " << std::to_string(i + 1) << "): s0=" << s0 << " fx0=" << fx0 << " => "
                                                 << fx0 * s0 << " on " << v0 << " in nth current period " << nth);
-                underlyingStartValue[i] = s0;
-                fxConversionFactor[i] = fx0;
+                underlyingStartValue[i] = AAD_PASSIVE(s0);
+                fxConversionFactor[i] = AAD_PASSIVE(fx0);
                 startDate = v0;
                 if(v1 <= today)
                     endDate = v1;
@@ -470,31 +470,31 @@ void TRSWrapperAccrualEngine::calculate() const {
 
                 // add return cashflow to additional results
                 cfResults.emplace_back();
-                cfResults.back().amount = fx1 * s1;
+                cfResults.back().amount = AAD_PASSIVE(fx1 * s1);
                 if (arguments_.underlying_.size() == 1 || !usingInitialPrice) {
-                    cfResults.back().amount -= underlyingStartValue[i] * fxConversionFactor[i];
+                    cfResults.back().amount -= AAD_PASSIVE(underlyingStartValue[i] * fxConversionFactor[i]);
                 }
-                cfResults.back().amount *= assetMultiplier;
+                cfResults.back().amount *= AAD_PASSIVE(assetMultiplier);
                 cfResults.back().payDate = today;
                 cfResults.back().currency = arguments_.returnCurrency_.code();
                 cfResults.back().legNumber = 0;
                 cfResults.back().type = "AccruedReturn" + resultSuffix;
                 cfResults.back().accrualStartDate = startDate;
                 cfResults.back().accrualEndDate = endDate == Null<Date>() ? today : endDate;
-                cfResults.back().fixingValue = s1 / arguments_.underlyingMultiplier_[i];
-                cfResults.back().notional = underlyingStartValue[i] * fxConversionFactor[i];
+                cfResults.back().fixingValue = AAD_PASSIVE(s1 / arguments_.underlyingMultiplier_[i]);
+                cfResults.back().notional = AAD_PASSIVE(underlyingStartValue[i] * fxConversionFactor[i]);
 
                 // if initial price is used and there is more than one underlying, add cf for initialPrice
                 if (arguments_.underlying_.size() > 1 && usingInitialPrice && i == 0) {
                     cfResults.emplace_back();
-                    cfResults.back().amount = -underlyingStartValue[i] * fxConversionFactor[i];
+                    cfResults.back().amount = AAD_PASSIVE(-underlyingStartValue[i] * fxConversionFactor[i]);
                     cfResults.back().payDate = today;
                     cfResults.back().currency = arguments_.returnCurrency_.code();
                     cfResults.back().legNumber = 0;
                     cfResults.back().type = "AccruedReturn" + resultSuffix;
                     cfResults.back().accrualStartDate = startDate;
                     cfResults.back().accrualEndDate = endDate == Null<Date>() ? today : endDate;
-                    cfResults.back().notional = underlyingStartValue[i] * fxConversionFactor[i];
+                    cfResults.back().notional = AAD_PASSIVE(underlyingStartValue[i] * fxConversionFactor[i]);
                 }
 
                 // startDate might be >= today, if an initial price is given, see the comment in startValue() above
@@ -508,12 +508,12 @@ void TRSWrapperAccrualEngine::calculate() const {
                                 cf += tmp;
                                 // add intermediate cashflows to additional results
                                 cfResults.emplace_back();
-                                cfResults.back().amount = assetMultiplier * (tmp * fx1);
+                                cfResults.back().amount = AAD_PASSIVE(assetMultiplier * (tmp * fx1));
                                 cfResults.back().payDate = c->date();
                                 cfResults.back().currency = arguments_.returnCurrency_.code();
                                 cfResults.back().legNumber = 1;
                                 cfResults.back().type = "UnderlyingCashFlow" + resultSuffix;
-                                cfResults.back().notional = underlyingStartValue[i] * fxConversionFactor[i];
+                                cfResults.back().notional = AAD_PASSIVE(underlyingStartValue[i] * fxConversionFactor[i]);
                             }
                         }
                     }
@@ -530,12 +530,12 @@ void TRSWrapperAccrualEngine::calculate() const {
                     if (!close_enough(dividends, 0.0)) {
                         // add dividends as one cashflow to additional results
                         cfResults.emplace_back();
-                        cfResults.back().amount = assetMultiplier * (dividends * fx1);
+                        cfResults.back().amount = AAD_PASSIVE(assetMultiplier * (dividends * fx1));
                         cfResults.back().payDate = today;
                         cfResults.back().currency = arguments_.returnCurrency_.code();
                         cfResults.back().legNumber = 2;
                         cfResults.back().type = "UnderlyingDividends" + resultSuffix;
-                        cfResults.back().notional = underlyingStartValue[i] * fxConversionFactor[i];
+                        cfResults.back().notional = AAD_PASSIVE(underlyingStartValue[i] * fxConversionFactor[i]);
                     }
 
                     DLOG("add cashflows in return period (" << io::iso_date(startDate) << ", " << io::iso_date(today)
@@ -754,16 +754,16 @@ void TRSWrapperAccrualEngine::calculate() const {
 
             // add funding leg cashflow to addtional results
             cfResults.emplace_back();
-            cfResults.back().amount = fundingMultiplier * localFundingLegNpv;
+            cfResults.back().amount = AAD_PASSIVE(fundingMultiplier * localFundingLegNpv);
             cfResults.back().payDate = today;
             cfResults.back().currency = arguments_.fundingCurrency_.code();
             cfResults.back().legNumber = 3 + i;
             cfResults.back().type = "AccruedFunding" + (nthCpn > 0 ? "_nth(" + std::to_string(nthCpn) + ")" : "");
             cfResults.back().accrualStartDate = std::min(fundingStartDate, today);
             cfResults.back().accrualEndDate = today;
-            cfResults.back().notional = arguments_.fundingNotionalTypes_[i] == TRS::FundingData::NotionalType::Fixed
+            cfResults.back().notional = AAD_PASSIVE(arguments_.fundingNotionalTypes_[i] == TRS::FundingData::NotionalType::Fixed
                                             ? fundingCouponNotional
-                                            : fundingLegNotionalFactor;
+                                            : fundingLegNotionalFactor);
 
             results_.additionalResults["fundingLegNotional" + resultSuffix] = cfResults.back().notional;
 
@@ -790,8 +790,8 @@ void TRSWrapperAccrualEngine::calculate() const {
             additionalCashflowLegNpv += tmp * discountFactor;
             // add additional cashflows to additional results
             cfResults.emplace_back();
-            cfResults.back().amount = tmp;
-            cfResults.back().discountFactor = discountFactor;
+            cfResults.back().amount = AAD_PASSIVE(tmp);
+            cfResults.back().discountFactor = AAD_PASSIVE(discountFactor);
             cfResults.back().payDate = cf->date();
             cfResults.back().currency = arguments_.additionalCashflowCurrency_.code();
             cfResults.back().legNumber = 0;

@@ -181,8 +181,8 @@ std::vector<ore::analytics::CrifRecord> CrifGenerator::processSensitivityStream(
                     CrifRecord cr = *record;
                     cr.qualifier = simmStandardCurrency(record->qualifier);
                     cr.riskType = RiskType::Inflation;
-                    cr.amount = -cr.amount;
-                    cr.amountUsd = -cr.amountUsd;
+                    cr.amount = AAD_PASSIVE(-cr.amount);
+                    cr.amountUsd = AAD_PASSIVE(-cr.amountUsd);
                     cr.bucket = "";
                     cr.label1 = "";
                     cr.label2 = "";
@@ -223,9 +223,9 @@ std::vector<ore::analytics::CrifRecord> CrifGenerator::processSensitivityStream(
                         cr.bucket = "";
                         cr.label1 = "";
                         cr.label2 = "";
-                        cr.amount = sr.baseNpv * 0.01;
+                        cr.amount = AAD_PASSIVE(sr.baseNpv * 0.01);
                         cr.amountCurrency = currency_;
-                        cr.amountUsd = usdSpot_ * cr.amount;
+                        cr.amountUsd = AAD_PASSIVE(usdSpot_ * cr.amount);
                         fxRiskRecords[srKey] = cr;
                     }
                 }
@@ -242,8 +242,8 @@ std::vector<ore::analytics::CrifRecord> CrifGenerator::processSensitivityStream(
                     auto srKey = r->tradeId;
                     QL_REQUIRE(fxRiskRecords[srKey].amountCurrency == r->amountCurrency,
                                "CrifGenerator: Cannot subtract Risk_FX amounts with different amount currencies");
-                    fxRiskRecords[srKey].amount -= r->amount;
-                    fxRiskRecords[srKey].amountUsd = usdSpot_ * fxRiskRecords[srKey].amount;
+                    fxRiskRecords[srKey].amount -= AAD_PASSIVE(r->amount);
+                    fxRiskRecords[srKey].amountUsd = AAD_PASSIVE(usdSpot_ * fxRiskRecords[srKey].amount);
                 }
             }
         }

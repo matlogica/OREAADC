@@ -74,8 +74,8 @@ void CounterpartyInformation::fromXML(XMLNode* node) {
     }
     std::string cq = XMLUtils::getChildValue(node, "CreditQuality", false);
     creditQuality_ = cq.empty() ? CounterpartyCreditQuality::NR : parseCounterpartyCreditQuality(cq);
-    baCvaRiskWeight_ = XMLUtils::getChildValueAsDouble(node, "BaCvaRiskWeight", false, 0.0);
-    saCcrRiskWeight_ = XMLUtils::getChildValueAsDouble(node, "SaCcrRiskWeight", false, 1.0);
+    baCvaRiskWeight_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "BaCvaRiskWeight", false, 0.0));
+    saCcrRiskWeight_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "SaCcrRiskWeight", false, 1.0));
     saCvaRiskBucket_ = XMLUtils::getChildValue(node, "SaCvaRiskBucket", false);
 
 }

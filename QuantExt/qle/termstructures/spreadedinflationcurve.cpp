@@ -57,7 +57,7 @@ Natural SpreadedZeroInflationCurve::settlementDays() const { return referenceCur
 void SpreadedZeroInflationCurve::performCalculations() const {
     for (Size i = 0; i < times_.size(); ++i) {
         QL_REQUIRE(!quotes_[i].empty(), "SpreadedZeroInflationCurve: quote at index " << i << " is empty");
-        data_[i] = quotes_[i]->value();
+        data_[i] = AAD_PASSIVE(quotes_[i]->value());
     }
     interpolation_->update();
 }
@@ -107,7 +107,7 @@ Natural SpreadedYoYInflationCurve::settlementDays() const { return referenceCurv
 void SpreadedYoYInflationCurve::performCalculations() const {
     for (Size i = 0; i < times_.size(); ++i) {
         QL_REQUIRE(!quotes_[i].empty(), "SpreadedYoYInflationCurve: quote at index " << i << " is empty");
-        data_[i] = quotes_[i]->value();
+        data_[i] = AAD_PASSIVE(quotes_[i]->value());
     }
     interpolation_->update();
 }

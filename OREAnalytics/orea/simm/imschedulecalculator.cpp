@@ -151,17 +151,17 @@ IMScheduleCalculator::IMScheduleCalculator(const QuantLib::ext::shared_ptr<Crif>
                     IMScheduleTradeData& tradeData = td.second;
 
                     // Calculate gross IM for each IM Schedule trade
-                    tradeData.maturity = dayCounter.yearFraction(today, tradeData.endDate);
+                    tradeData.maturity = AAD_PASSIVE(dayCounter.yearFraction(today, tradeData.endDate));
                     tradeData.label = label(tradeData.productClass, tradeData.maturity);
                     tradeData.labelString = labelString(tradeData.label);
-                    tradeData.multiplier = multiplier(tradeData.label);
-                    tradeData.grossMarginUsd = tradeData.multiplier * tradeData.notionalUsd;
+                    tradeData.multiplier = AAD_PASSIVE(multiplier(tradeData.label));
+                    tradeData.grossMarginUsd = AAD_PASSIVE(tradeData.multiplier * tradeData.notionalUsd);
 
                     // Convert some trade data values into calculation currency
                     const Real usdSpot = calculationCcy_ != "USD" ? market_->fxRate(calculationCcy_ + "USD")->value() : Real(1.0);
-                    tradeData.notionalCalc = tradeData.notionalUsd / usdSpot;
-                    tradeData.presentValueCalc = tradeData.presentValueUsd / usdSpot;
-                    tradeData.grossMarginCalc = tradeData.grossMarginUsd / usdSpot;
+                    tradeData.notionalCalc = AAD_PASSIVE(tradeData.notionalUsd / usdSpot);
+                    tradeData.presentValueCalc = AAD_PASSIVE(tradeData.presentValueUsd / usdSpot);
+                    tradeData.grossMarginCalc = AAD_PASSIVE(tradeData.grossMarginUsd / usdSpot);
                     if (side == SimmSide::Call)
                         tradeData.collectRegulations = {regulation};
                     else
@@ -439,16 +439,16 @@ void IMScheduleCalculator::collectTradeData(const CrifRecord& cr, const bool enf
                         QL_REQUIRE(tradeData.missingPVData(), "Adding PV data for trade that already has PV data, i.e. "
                                                               "multiple PV records found for the same trade: "
                                                                   << tradeData.tradeId);
-                        tradeData.presentValue = amount;
-                        tradeData.presentValueUsd = amountUsd;
+                        tradeData.presentValue = AAD_PASSIVE(amount);
+                        tradeData.presentValueUsd = AAD_PASSIVE(amountUsd);
                         tradeData.presentValueCcy = cr.amountCurrency;
                     } else {
                         QL_REQUIRE(tradeData.missingNotionalData(),
                                    "Adding Notional data for trade that already has PV data, i.e. "
                                    "multiple Notional records found for the same trade: "
                                        << tradeData.tradeId);
-                        tradeData.notional = amount;
-                        tradeData.notionalUsd = amountUsd;
+                        tradeData.notional = AAD_PASSIVE(amount);
+                        tradeData.notionalUsd = AAD_PASSIVE(amountUsd);
                         tradeData.notionalCcy = cr.amountCurrency;
                     }
                 } else {

@@ -72,9 +72,9 @@ void CommodityForward::setupArguments(PricingEngine::arguments* args) const {
     arguments->index = index_;
     arguments->currency = currency_;
     arguments->position = position_;
-    arguments->quantity = quantity_;
+    arguments->quantity = AAD_PASSIVE(quantity_);
     arguments->maturityDate = maturityDate_;
-    arguments->strike = strike_;
+    arguments->strike = AAD_PASSIVE(strike_);
     arguments->physicallySettled = physicallySettled_;
     arguments->paymentDate = paymentDate_;
     arguments->payCcy = payCcy_;

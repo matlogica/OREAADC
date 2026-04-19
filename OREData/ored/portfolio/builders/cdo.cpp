@@ -87,7 +87,7 @@ std::vector<Handle<DefaultProbabilityTermStructure>> buildPerformanceOptimizedDe
 QuantLib::ext::shared_ptr<PricingEngine>
 CdoEngineBuilder::engineImpl(const Currency& ccy, bool isIndex, const std::string& qualifier,
                              const std::vector<std::string>& creditCurves,
-                             const std::vector<Handle<DefaultProbabilityTermStructure>>& dpts, const std::vector<double>& recovery,
+                             const std::vector<Handle<DefaultProbabilityTermStructure>>& dpts, const std::vector<Real>& recovery,
                              const bool calibrated, const Real fixedRecovery) {
     if (isIndex) {
         Handle<YieldTermStructure> yts = market_->discountCurve(ccy.code(), configuration(MarketContext::pricing));

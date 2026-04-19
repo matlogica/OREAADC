@@ -77,7 +77,7 @@ void SensitivityScenarioData::shiftDataFromXML(XMLNode* child, ShiftData& data) 
                    << XMLUtils::getNodeName(child) << "'");
 
     data.shiftType = QuantExt::parseShiftType(shiftTypes.at(std::distance(shiftTypeKeys.begin(), shiftTypeEmptyKey)));
-    data.shiftSize = shiftSizes.at(std::distance(shiftSizeKeys.begin(), shiftSizeEmptyKey));
+    data.shiftSize = AAD_PASSIVE(shiftSizes.at(std::distance(shiftSizeKeys.begin(), shiftSizeEmptyKey)));
 
     if (shiftSchemeEmptyKey == shiftSchemeKeys.end())
         data.shiftScheme = ShiftScheme::Forward;
@@ -94,7 +94,7 @@ void SensitivityScenarioData::shiftDataFromXML(XMLNode* child, ShiftData& data) 
     }
     for (Size i = 0; i < shiftSizeKeys.size(); ++i) {
         if (!shiftSizeKeys[i].empty()) {
-            data.keyedShiftSize[shiftSizeKeys[i]] = shiftSizes[i];
+            data.keyedShiftSize[shiftSizeKeys[i]] = AAD_PASSIVE(shiftSizes[i]);
         }
     }
     for (Size i = 0; i < shiftSchemeKeys.size(); ++i) {

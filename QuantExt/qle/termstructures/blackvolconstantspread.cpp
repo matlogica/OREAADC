@@ -70,13 +70,13 @@ void BlackVolatilityConstantSpread::deepUpdate() {
 }
 
 Volatility BlackVolatilityConstantSpread::blackVolImpl(Time t, Rate strike) const {
-    Real s = surface_->blackVol(t, strike, true) - surface_->blackVol(t, Null<Real>(), true);
-    Real v = atm_->blackVol(t, Null<Real>(), true);
+    Real s = surface_->blackVol(t, strike, true) - surface_->blackVol(AAD_PASSIVE(t), Null<Real>(), true);
+    Real v = atm_->blackVol(AAD_PASSIVE(t), Null<Real>(), true);
     return v + s;
 }
 
 Real BlackVolatilityConstantSpread::blackVarianceImpl(Time t, Real strike) const {
-    Real vol = blackVolImpl(t, strike);
+    Real vol = blackVolImpl(AAD_PASSIVE(t), AAD_PASSIVE(strike));
     return vol * vol * t;
 }
 

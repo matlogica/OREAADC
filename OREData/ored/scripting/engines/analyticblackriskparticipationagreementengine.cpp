@@ -133,7 +133,7 @@ Real AnalyticBlackRiskParticipationAgreementEngine::protectionLegNpv() const {
                                                         std::get<2>(results_.optionRepresentationPeriods[i]));
             Real swpNpv = s ? s->NPV() : Real(0.0); // if s = null, there are no underlying flows left => NPV = 0
             cva += pd * (1.0 - effectiveRecoveryRate_) * swpNpv * fxSpots_[arguments_.underlyingCcys[0]]->value();
-            optionPv[i] = swpNpv;
+            optionPv[i] = AAD_PASSIVE(swpNpv);
         }
     }
 

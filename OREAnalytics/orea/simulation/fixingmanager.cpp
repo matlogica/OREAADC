@@ -183,9 +183,9 @@ void FixingManager::applyFixings(Date start, Date end) {
             Rate currentFixing;
             if (auto comm = QuantLib::ext::dynamic_pointer_cast<QuantExt::CommodityIndex>(m.first);
                 comm != nullptr && comm->expiryDate() < currentFixingDate) {
-                currentFixing = comm->priceCurve()->price(currentFixingDate);
+                currentFixing = AAD_PASSIVE(comm->priceCurve()->price(currentFixingDate));
             } else {
-                currentFixing = m.first->fixing(currentFixingDate);
+                currentFixing = AAD_PASSIVE(m.first->fixing(currentFixingDate));
             }
             // if we read the fixing from an inverted FxIndex we have to undo the inversion
             TimeSeries<Real> history;
@@ -194,7 +194,7 @@ void FixingManager::applyFixings(Date start, Date end) {
                     // Fixing dates include the valuation grid dates which might not be valid fixing dates (BMA/SIFMA)
                     bool valid = m.first->isValidFixingDate(d);
                     if (valid) {
-                        history[d] = currentFixing;
+                        history[d] = AAD_PASSIVE(currentFixing);
                         modifiedFixingHistory_ = true;
                     }
                 }

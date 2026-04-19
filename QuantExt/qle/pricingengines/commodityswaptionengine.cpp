@@ -182,7 +182,7 @@ void CommoditySwaptionEngine::calculate() const {
     Real normFactor = maxQuantity(idxFloat);
 
     // E[A(t_e)] from the ORE+ Product Catalogue
-    Real EA = expA(idxFloat, normFactor);
+    Real EA = expA(idxFloat, AAD_PASSIVE(normFactor));
 
     // Fixed leg strike price. This determines the strike at which we query the volatility surface in the
     // calculations. The implementation here just looks at the fixed price in the first period of the fixed leg. If
@@ -191,7 +191,7 @@ void CommoditySwaptionEngine::calculate() const {
     Real strikePrice = strike(idxFixed);
 
     // E[A^2(t_e)] from the ORE+ Product Catalogue
-    Real EAA = expASquared(idxFloat, strikePrice, normFactor);
+    Real EAA = expASquared(idxFloat, AAD_PASSIVE(strikePrice), AAD_PASSIVE(normFactor));
 
     // Discount factor to the exercise date, P(0, t_e) from the ORE+ Product Catalogue
     Date exercise = arguments_.exercise->dateAt(0);
@@ -251,7 +251,7 @@ Real CommoditySwaptionEngine::expASquared(Size floatLegIndex, Real strike, Real 
         for (Size j = 0; j <= i; j++) {
             Real factor = i == j ? 1.0 : 2.0;
             value += factor * crossTerms(arguments_.legs[floatLegIndex][i], arguments_.legs[floatLegIndex][j],
-                                         isAveraging, strike, normFactor);
+                                         isAveraging, AAD_PASSIVE(strike), AAD_PASSIVE(normFactor));
         }
     }
 
@@ -306,8 +306,8 @@ Real CommoditySwaptionEngine::crossTerms(const QuantLib::ext::shared_ptr<CashFlo
                 Real fxRate{1.};
                 if (ccf_1->fxIndex())
                     fxRate = ccf_1->fxIndex()->fixing(expiries1[i]);
-                prices1[i] = fxRate * p->fixing(expiries1[i]);
-                vol1[i] = volStructure_->blackVol(expiries1[i], strike);
+                prices1[i] = AAD_PASSIVE(fxRate * p->fixing(expiries1[i]));
+                vol1[i] = AAD_PASSIVE(volStructure_->blackVol(expiries1[i], strike));
                 ++i;
             }
 
@@ -317,8 +317,8 @@ Real CommoditySwaptionEngine::crossTerms(const QuantLib::ext::shared_ptr<CashFlo
                 Real fxRate{1.};
                 if (ccf_2->fxIndex())
                     fxRate = ccf_2->fxIndex()->fixing(expiries2[i]);
-                prices2[i] = fxRate * p->fixing(expiries2[i]);
-                vol2[i] = volStructure_->blackVol(expiries2[i], strike);
+                prices2[i] = AAD_PASSIVE(fxRate * p->fixing(expiries2[i]));
+                vol2[i] = AAD_PASSIVE(volStructure_->blackVol(expiries2[i], strike));
                 ++i;
             }
 
@@ -337,7 +337,7 @@ Real CommoditySwaptionEngine::crossTerms(const QuantLib::ext::shared_ptr<CashFlo
                 Real fxRate{1.};
                 if (ccf_1->fxIndex())
                     fxRate = ccf_1->fxIndex()->fixing(d);
-                prices1[i] = fxRate * p->fixing(d);
+                prices1[i] = AAD_PASSIVE(fxRate * p->fixing(d));
                 ++i;
             }
 
@@ -346,7 +346,7 @@ Real CommoditySwaptionEngine::crossTerms(const QuantLib::ext::shared_ptr<CashFlo
                 Real fxRate{1.};
                 if (ccf_2->fxIndex())
                     fxRate = ccf_2->fxIndex()->fixing(d);
-                prices2[i] = fxRate * p->fixing(d);
+                prices2[i] = AAD_PASSIVE(fxRate * p->fixing(d));
                 ++i;
             }
 
@@ -356,7 +356,7 @@ Real CommoditySwaptionEngine::crossTerms(const QuantLib::ext::shared_ptr<CashFlo
                 }
             }
 
-            cross *= exp(volStructure_->blackVariance(t_e, strike));
+            cross *= exp(volStructure_->blackVariance(AAD_PASSIVE(t_e), strike));
         }
         result *= cross;
 
@@ -395,7 +395,7 @@ Real CommoditySwaptionEngine::crossTerms(const QuantLib::ext::shared_ptr<CashFlo
             v *= t_e;
 
         } else {
-            v = volStructure_->blackVariance(t_e, strike);
+            v = volStructure_->blackVariance(AAD_PASSIVE(t_e), strike);
         }
         result *= exp(v);
 
@@ -437,9 +437,9 @@ void CommoditySwaptionMonteCarloEngine::calculate() const {
 
     // Switch implementation depending on whether underlying swap references a spot or future price
     if (referencesFuturePrice(arguments_.legs[idxFloat])) {
-        calculateFuture(idxFixed, idxFloat, strikePrice);
+        calculateFuture(idxFixed, idxFloat, AAD_PASSIVE(strikePrice));
     } else {
-        calculateSpot(idxFixed, idxFloat, strikePrice);
+        calculateSpot(idxFixed, idxFloat, AAD_PASSIVE(strikePrice));
     }
 }
 
@@ -459,7 +459,7 @@ void CommoditySwaptionMonteCarloEngine::calculateSpot(Size idxFixed, Size idxFlo
     Real discountExercise = discountCurve_->discount(exercise);
 
     // Variance of spot process to expiry
-    Real var = volStructure_->blackVariance(t_e, strike);
+    Real var = volStructure_->blackVariance(AAD_PASSIVE(t_e), strike);
     Real stdDev = sqrt(var);
 
     // Sample spot is S_i(t_e) = F(0, t_e) exp(-var / 2) exp(stdDev z_i). factor is second two term here.
@@ -474,7 +474,7 @@ void CommoditySwaptionMonteCarloEngine::calculateSpot(Size idxFixed, Size idxFlo
     LowDiscrepancy::rsg_type rsg = LowDiscrepancy::make_sequence_generator(1, seed_);
 
     // Get the value that when multiplied by the sample value gives the float leg value
-    Real floatFactor = spotFloatLegFactor(idxFloat, discountExercise);
+    Real floatFactor = spotFloatLegFactor(idxFloat, AAD_PASSIVE(discountExercise));
 
     // Value swap at swaption exercise date over a number, i = 1, ..., N of samples i.e. \hat{V}_i(t_e) from ORE+
     // Product Catalogue. Value of the swaption at time 0 is then P(0, t_e) \sum_{i=1}^{N} \hat{V}^{+}_i(t_e) / N
@@ -501,7 +501,7 @@ void CommoditySwaptionMonteCarloEngine::calculateSpot(Size idxFixed, Size idxFlo
 
     std::vector<QuantExt::CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = optionValue;
+    cfResults.back().amount = AAD_PASSIVE(optionValue);
     cfResults.back().payDate = exercise;
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";
@@ -518,7 +518,7 @@ void CommoditySwaptionMonteCarloEngine::calculateFuture(Size idxFixed, Size idxF
 
     // Unique expiry dates
     Matrix sqrtCorr;
-    map<Date, Real> expiries = futureExpiries(idxFloat, sqrtCorr, strike);
+    map<Date, Real> expiries = futureExpiries(idxFloat, sqrtCorr, AAD_PASSIVE(strike));
 
     // Generate n _independent_ standard normal variables {Z_{i,1}, ..., Z_{i,n}} where n is the number of future
     // contracts that we are modelling and i = 1, ..., N is the number of samples. It is a speed-up to set n = 1 if
@@ -557,7 +557,7 @@ void CommoditySwaptionMonteCarloEngine::calculateFuture(Size idxFixed, Size idxF
     Matrix factors(numCfs, expiries.size(), 0.0);
     Array discounts(numCfs, 0.0);
     Array amounts(numCfs, 0.0);
-    futureFloatLegFactors(idxFloat, discountExercise, expiryDates, factors, discounts, amounts);
+    futureFloatLegFactors(idxFloat, AAD_PASSIVE(discountExercise), expiryDates, factors, discounts, amounts);
     Array factor = (discounts * amounts) * factors;
 
     // Value swap at swaption exercise date over a number, i = 1, ..., N of samples i.e. \hat{V}_i(t_e) from ORE+
@@ -710,7 +710,7 @@ map<Date, Real> CommoditySwaptionMonteCarloEngine::futureExpiries(Size idxFloat,
     // dates for use in the loop below where we populate the sqrt correlation matrix.
     vector<Date> expiryDates;
     for (auto& p : result) {
-        p.second = volStructure_->blackVol(p.first, strike);
+        p.second = AAD_PASSIVE(volStructure_->blackVol(p.first, strike));
         expiryDates.push_back(p.first);
     }
 

@@ -140,14 +140,14 @@ void NumericLgmRiskParticipationAgreementEngineTLock::calculate() const {
             // roll back the payoff and positive pv of the TLock from the termination date, and calculate the option pvs
 
             underlyingPv = computePayoff();
-            optionPv.back() = expectation(max(underlyingPv, QuantExt::RandomVariable(gridSize(), 0.0))).at(0);
+            optionPv.back() = AAD_PASSIVE(expectation(max(underlyingPv, QuantExt::RandomVariable(gridSize(), 0.0))).at(0));
 
             for (Size i = grid.size() - 1; i > 0; --i) {
                 Real t_from = grid[i];
                 Real t_to = grid[i - 1];
 
                 underlyingPv = rollback(underlyingPv, t_from, t_to);
-                optionPv[i - 1] = expectation(max(underlyingPv, QuantExt::RandomVariable(gridSize(), 0.0))).at(0);
+                optionPv[i - 1] = AAD_PASSIVE(expectation(max(underlyingPv, QuantExt::RandomVariable(gridSize(), 0.0))).at(0));
             }
 
             // compute the protection npv
@@ -190,7 +190,7 @@ QuantExt::RandomVariable NumericLgmRiskParticipationAgreementEngineTLock::comput
         Real yield =
             BondFunctions::yield(*arguments_.bond, price, arguments_.dayCounter, Compounded, Semiannual, settlement);
         Real dv01 = price.amount() / 100.0 *
-                    BondFunctions::duration(*arguments_.bond, yield, arguments_.dayCounter, Compounded, Semiannual,
+                    BondFunctions::duration(*arguments_.bond, AAD_PASSIVE(yield), arguments_.dayCounter, Compounded, Semiannual,
                                             Duration::Modified, settlement);
         return QuantExt::RandomVariable(gridSize(), multiplier * (arguments_.referenceRate - yield) * dv01 *
                                               discountCurves_[baseCcy_]->discount(arguments_.paymentDate));
@@ -215,7 +215,7 @@ QuantExt::RandomVariable NumericLgmRiskParticipationAgreementEngineTLock::comput
         Real yield =
             BondFunctions::yield(*arguments_.bond, price, arguments_.dayCounter, Compounded, Semiannual, settlement);
         Real dv01 = price.amount() / 100.0 *
-                    BondFunctions::duration(*arguments_.bond, yield, arguments_.dayCounter, Compounded, Semiannual,
+                    BondFunctions::duration(*arguments_.bond, AAD_PASSIVE(yield), arguments_.dayCounter, Compounded, Semiannual,
                                             Duration::Modified, settlement);
 
         result.set(i, multiplier * (arguments_.referenceRate - yield) * dv01 *

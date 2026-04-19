@@ -96,8 +96,8 @@ void NettedExposureCalculator::build() {
     vector<Real> times(cube_->dates().size(), 0.0);
     vector<Real> timeDeltas(cube_->dates().size(), 0.0); 
     for (Size i = 0; i < cube_->dates().size(); i++) {
-        times[i] = dc.yearFraction(today, cube_->dates()[i]);
-        timeDeltas[i] = times[i] - (i > 0 ? times[i - 1] : Real(0.0));
+        times[i] = AAD_PASSIVE(dc.yearFraction(today, cube_->dates()[i]));
+        timeDeltas[i] = AAD_PASSIVE(times[i] - (i > 0 ? times[i - 1] : Real(0.0)));
     }
     
     map<string, Real> nettingSetValueToday;
@@ -125,7 +125,7 @@ void NettedExposureCalculator::build() {
             nettingSetSize[nettingSetId] = 0;
         }
 
-        nettingSetValueToday[nettingSetId] += npv;
+        nettingSetValueToday[nettingSetId] += AAD_PASSIVE(npv);
 
         if (trade->maturity() > nettingSetMaturity[nettingSetId])
             nettingSetMaturity[nettingSetId] = trade->maturity();
@@ -240,17 +240,17 @@ void NettedExposureCalculator::build() {
             pfe[0] = 0.0;
         } else {
             initalVmCollateralMismatch = firstMporCollateralAdjustment_ ? std::min(0.0, initialVMbase - npv) : Real(0.0);
-            epe[0] = std::max(npv - initialVMbase - initialIMbase, 0.0);
-            ene[0] = std::max(-npv + initialVMbase, 0.0);
-            pfe[0] = std::max(npv - initialVMbase - initialIMbase, 0.0);
+            epe[0] = AAD_PASSIVE(std::max(npv - initialVMbase - initialIMbase, 0.0));
+            ene[0] = AAD_PASSIVE(std::max(-npv + initialVMbase, 0.0));
+            pfe[0] = AAD_PASSIVE(std::max(npv - initialVMbase - initialIMbase, 0.0));
         }
         // The fullInitialCollateralisation flag doesn't affect the eab, which feeds into the "ExpectedCollateral"
         // column of the 'exposure_nettingset_*' reports.  We always assume the full collateral here.
-        eab[0] = npv;
-        ee_b[0] = epe[0];
-        eee_b[0] = ee_b[0];
-        epe_b[0] = ee_b[0];
-        eepe_b[0] = eee_b[0];
+        eab[0] = AAD_PASSIVE(npv);
+        ee_b[0] = AAD_PASSIVE(epe[0]);
+        eee_b[0] = AAD_PASSIVE(ee_b[0]);
+        epe_b[0] = AAD_PASSIVE(ee_b[0]);
+        eepe_b[0] = AAD_PASSIVE(eee_b[0]);
         nettedCube_->setT0(npv, nettingSetCount);
         exposureCube_->setT0(epe[0], nettingSetCount, ExposureIndex::EPE);
         exposureCube_->setT0(ene[0], nettingSetCount, ExposureIndex::ENE);
@@ -274,7 +274,7 @@ void NettedExposureCalculator::build() {
                     }
                 }
                 
-                eab[j + 1] += balance / cube_->samples();
+                eab[j + 1] += AAD_PASSIVE(balance / cube_->samples());
                 
                 Real mporCashFlow = 0.0;
                 // If ActualDate is active, then the cash flows over mpor can be configured.
@@ -325,10 +325,10 @@ void NettedExposureCalculator::build() {
                     dim_ene = dim;
                 
                 // dim here represents the held IM, and is expressed as a positive number
-                epe[j + 1] += std::max(exposure - dim_epe, 0.0) / cube_->samples(); 
+                epe[j + 1] += AAD_PASSIVE(std::max(exposure - dim_epe, 0.0) / cube_->samples()); 
                 // dim here represents the posted IM, and is expressed as a positive number
-                ene[j + 1] += std::max(-exposure - dim_ene, 0.0) / cube_->samples(); 
-                distribution[k] = exposure - dim_epe;
+                ene[j + 1] += AAD_PASSIVE(std::max(-exposure - dim_ene, 0.0) / cube_->samples()); 
+                distribution[k] = AAD_PASSIVE(exposure - dim_epe);
                 nettedCube_->set(exposure, nettingSetCount, j, k);
                 
                 Real epeIncrement = std::max(exposure - dim_epe, 0.0) / cube_->samples();
@@ -362,10 +362,10 @@ void NettedExposureCalculator::build() {
                     // -balance * (max(indexValue - collateralSpread,0) - (indexValue - collateralSpread)) * dcf /
                     // samples
                     Real floorDelta = -balance * std::max(-(indexValue - collateralSpread), 0.0) * dcf / numeraire / cube_->samples();
-                    colvaInc[j + 1] += colvaDelta;
-                    colva_[nettingSetId] += colvaDelta;
-                    eoniaFloorInc[j + 1] += floorDelta;
-                    collateralFloor_[nettingSetId] += floorDelta;
+                    colvaInc[j + 1] += AAD_PASSIVE(colvaDelta);
+                    colva_[nettingSetId] += AAD_PASSIVE(colvaDelta);
+                    eoniaFloorInc[j + 1] += AAD_PASSIVE(floorDelta);
+                    collateralFloor_[nettingSetId] += AAD_PASSIVE(floorDelta);
                 }
 
                 if (marginalAllocation_) {
@@ -413,21 +413,21 @@ void NettedExposureCalculator::build() {
                 exposureCube_->set(epe[j + 1], nettingSetCount, j, 0, ExposureIndex::EPE);
                 exposureCube_->set(ene[j + 1], nettingSetCount, j, 0, ExposureIndex::ENE);
             }
-            ee_b[j + 1] = epe[j + 1] / curve->discount(cube_->dates()[j]);
-            eee_b[j + 1] = std::max(eee_b[j], ee_b[j + 1]);
+            ee_b[j + 1] = AAD_PASSIVE(epe[j + 1] / curve->discount(cube_->dates()[j]));
+            eee_b[j + 1] = AAD_PASSIVE(std::max(eee_b[j], ee_b[j + 1]));
             if(date <= nettingSetMaturity[nettingSetId]){
                 epe_b_runningSum += ee_b[j + 1] * timeDeltas[j];
                 eepe_b_runningSum += eee_b[j + 1] * timeDeltas[j];
-                epe_b[j + 1] = epe_b_runningSum / times[j];
-                eepe_b[j + 1] = eepe_b_runningSum / times[j];
+                epe_b[j + 1] = AAD_PASSIVE(epe_b_runningSum / times[j]);
+                eepe_b[j + 1] = AAD_PASSIVE(eepe_b_runningSum / times[j]);
                 if(date <= baselMaxEEPDate){
-                    epe_b_[nettingSetId] = epe_b[j + 1];
-                    eepe_b_[nettingSetId] = eepe_b[j + 1];
+                    epe_b_[nettingSetId] = AAD_PASSIVE(epe_b[j + 1]);
+                    eepe_b_[nettingSetId] = AAD_PASSIVE(eepe_b[j + 1]);
                 }
             }
             std::sort(distribution.begin(), distribution.end());
             Size index = Size(floor(quantile_ * (cube_->samples() - 1) + 0.5));
-            pfe[j + 1] = std::max(distribution[index], 0.0);
+            pfe[j + 1] = AAD_PASSIVE(std::max(distribution[index], 0.0));
         }
         ee_b_[nettingSetId] = ee_b;
         eee_b_[nettingSetId] = eee_b;
@@ -511,13 +511,13 @@ NettedExposureCalculator::collateralPaths(const string& nettingSetId, const Real
     for (Size j = 0; j < cube_->dates().size(); ++j) {
         for (Size k = 0; k < cube_->samples(); ++k) {
 	  if (netting->csaDetails()->csaCurrency() != baseCurrency_)
-              csaScenFxRates[j][k] = cubeInterpretation_->getDefaultAggregationScenarioData(
-                  scenarioData_, AggregationScenarioDataType::FXSpot, j, k, netting->csaDetails()->csaCurrency());
+              csaScenFxRates[j][k] = AAD_PASSIVE(cubeInterpretation_->getDefaultAggregationScenarioData(
+                  scenarioData_, AggregationScenarioDataType::FXSpot, j, k, netting->csaDetails()->csaCurrency()));
             else
                 csaScenFxRates[j][k] = 1.0;
             if (csaIndexName != "") {
-                csaScenRates[j][k] = cubeInterpretation_->getDefaultAggregationScenarioData(
-                    scenarioData_, AggregationScenarioDataType::IndexFixing, j, k, csaIndexName);
+                csaScenRates[j][k] = AAD_PASSIVE(cubeInterpretation_->getDefaultAggregationScenarioData(
+                    scenarioData_, AggregationScenarioDataType::IndexFixing, j, k, csaIndexName));
             }
         }
     }
@@ -543,16 +543,16 @@ NettedExposureCalculator::collateralPaths(const string& nettingSetId, const Real
 vector<Real> NettedExposureCalculator::getMeanExposure(const string& tid, ExposureIndex index) {
     std::size_t tidx = exposureCube_->getTradeIndex(tid);
     vector<Real> exp(cube_->dates().size() + 1, 0.0);
-    exp[0] = exposureCube_->getT0(tid, index);
+    exp[0] = AAD_PASSIVE(exposureCube_->getT0(tid, index));
     for (Size i = 0; i < cube_->dates().size(); i++) {
         if (multiPath_) {
 	        for (Size k = 0; k < exposureCube_->samples(); k++) {
-	            exp[i + 1] += exposureCube_->get(tidx, i, k, index);
+	            exp[i + 1] += AAD_PASSIVE(exposureCube_->get(tidx, i, k, index));
 	        }
-	        exp[i + 1] /= exposureCube_->samples();
+	        exp[i + 1] /= AAD_PASSIVE(exposureCube_->samples());
 	    }
 	    else {
-	        exp[i + 1] = exposureCube_->get(tidx, i, 0, index);
+	        exp[i + 1] = AAD_PASSIVE(exposureCube_->get(tidx, i, 0, index));
 	    }
     }
     return exp;

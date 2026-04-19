@@ -519,7 +519,7 @@ void CapFloor::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
     legPayers_.push_back(false); // already accounted for via the instrument multiplier
     npvCurrency_ = legData_.currency();
     notionalCurrency_ = legData_.currency();
-    notional_ = currentNotional(legs_[0]);
+    notional_ = AAD_PASSIVE(currentNotional(legs_[0]));
 
     // add premiums
 

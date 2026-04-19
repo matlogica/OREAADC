@@ -611,8 +611,8 @@ void ScriptedTradeEngineBuilder::populateModelParameters() {
         } else {
             params_.trainingSamples = Null<Size>();
         }
-        params_.regressionVarianceCutoff = parseRealOrNull(
-            engineParameter("RegressionVarianceCutoff", getModelEngineQualifiers(), false, std::string()));
+        params_.regressionVarianceCutoff = AAD_PASSIVE(parseRealOrNull(
+            engineParameter("RegressionVarianceCutoff", getModelEngineQualifiers(), false, std::string())));
         params_.externalDeviceCompatibilityMode = externalDeviceCompatibilityMode_;
     } else if (engineParam_ == "FD") {
         modelSize_ = parseInteger(engineParameter("StateGridPoints", getModelEngineQualifiers()));
@@ -1093,7 +1093,7 @@ void ScriptedTradeEngineBuilder::setupIrReversions() {
         QL_REQUIRE(!revStr.empty(), "Did not find reversion for "
                                         << ccy
                                         << ", need IrReversion_CCY or IrReversion parameter in pricing engine config.");
-        irReversions_[ccy] = parseReal(revStr);
+        irReversions_[ccy] = AAD_PASSIVE(parseReal(revStr));
         DLOG("got Hull White reversion " << irReversions_[ccy] << " for " << ccy);
     }
 }
@@ -1238,10 +1238,10 @@ std::map<std::string, std::vector<Real>> filterBlackScholesCalibrationStrikes(
         auto m = std::find(modelIndices.begin(), modelIndices.end(), ks.first);
         if (m != modelIndices.end()) {
             Size index = std::distance(modelIndices.begin(), m);
-            Real atmf = processes[index]->x0() / processes[index]->riskFreeRate()->discount(T) *
-                        processes[index]->dividendYield()->discount(T);
+            Real atmf = processes[index]->x0() / processes[index]->riskFreeRate()->discount(AAD_PASSIVE(T)) *
+                        processes[index]->dividendYield()->discount(AAD_PASSIVE(T));
             Real sigmaSqrtT =
-                std::max(processes[index]->blackVolatility()->blackVol(T, atmf), 0.1) * std::sqrt(std::max(T, 1.0));
+                std::max(processes[index]->blackVolatility()->blackVol(AAD_PASSIVE(T), atmf), 0.1) * std::sqrt(std::max(T, 1.0));
             Real xmin = std::exp(std::log(atmf) - normInvEps * sigmaSqrtT);
             Real xmax = std::exp(std::log(atmf) + normInvEps * sigmaSqrtT);
             for (auto const k : ks.second) {
@@ -1637,10 +1637,10 @@ void ScriptedTradeEngineBuilder::buildGaussianCam(
                                           ->volatilityParameter()
                                           .volatilityType();
                     VolatilityParameter realRateVol(irVolType, false, ParamType::Piecewise,
-                                                    parseListOfValues<double>(tmp, parseReal),
-                                                    parseListOfValues<double>(tmp2, parseReal));
-                    VolatilityParameter indexVol(false, ParamType::Piecewise, parseListOfValues<double>(tmp, parseReal),
-                                                 parseListOfValues<double>(tmp3, parseReal));
+                                                    parseListOfValues<Real>(tmp, parseReal),
+                                                    parseListOfValues<Real>(tmp2, parseReal));
+                    VolatilityParameter indexVol(false, ParamType::Piecewise, parseListOfValues<Real>(tmp, parseReal),
+                                                 parseListOfValues<Real>(tmp3, parseReal));
                     ReversionParameter realRateRev(LgmData::ReversionType::HullWhite, false, ParamType::Piecewise, {},
                                                    {parseReal(tmp4)});
                     config = QuantLib::ext::make_shared<InfJyData>(

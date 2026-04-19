@@ -125,7 +125,7 @@ void SpreadedBlackVolatilitySurfaceMoneyness::performCalculations() const {
 Real SpreadedBlackVolatilitySurfaceMoneyness::blackVolImpl(Time t, Real strike) const {
     calculate();
     QL_REQUIRE(!referenceVol_.empty(), "SpreadedBlackVolatilitySurfaceMoneyness: reference vol is empty");
-    Real m = moneynessFromStrike(t, strike, false);
+    Real m = moneynessFromStrike(AAD_PASSIVE(t), strike, false);
     QL_REQUIRE(std::isfinite(m),
                "SpreadedBlackVolatilitySurfaceMoneyness: got invalid moneyness (dynamic reference) at t = "
                    << t << ", strike = " << strike << ": " << m);
@@ -133,16 +133,16 @@ Real SpreadedBlackVolatilitySurfaceMoneyness::blackVolImpl(Time t, Real strike) 
     if (stickyStrike_)
         effStrike = strike;
     else {
-        effStrike = strikeFromMoneyness(t, m, true);
+        effStrike = strikeFromMoneyness(AAD_PASSIVE(t), m, true);
         QL_REQUIRE(std::isfinite(effStrike),
                    "SpreadedBlackVolatilitySurfaceMoneyness: got invalid strike from moneyness at t = "
                        << t << ", input strike = " << strike << ", moneyness = " << m);
     }
-    Real m2 = moneynessFromStrike(t, strike, false);
+    Real m2 = moneynessFromStrike(AAD_PASSIVE(t), strike, false);
     QL_REQUIRE(std::isfinite(m2),
                "SpreadedBlackVolatilitySurfaceMoneyness: got invalid moneyness (sticky reference) at t = "
                    << t << ", strike = " << strike << ": " << m2);
-    return std::max(0.0, referenceVol_->blackVol(t, effStrike) + volSpreadSurface_(t, m2));
+    return std::max(0.0, referenceVol_->blackVol(AAD_PASSIVE(t), effStrike) + volSpreadSurface_(t, m2));
 }
 
 Real SpreadedBlackVolatilitySurfaceMoneynessSpot::moneynessFromStrike(Time t, Real strike,
@@ -301,7 +301,7 @@ Real SpreadedBlackVolatilitySurfaceStdDevs::moneynessFromStrike(Time t, Real str
         // We use the sticky forward to read the vol for the definition of the standardised moneyness to
         // avoid that this changes under forward curve changes. In the end this is a matter of definition and
         // we might want to revise this later.
-        Real vol = referenceVol_->blackVol(t, stickyForward);
+        Real vol = referenceVol_->blackVol(AAD_PASSIVE(t), stickyForward);
         return std::log(strike / forward) / (vol * std::sqrt(t));
     }
 }
@@ -321,7 +321,7 @@ Real SpreadedBlackVolatilitySurfaceStdDevs::strikeFromMoneyness(Time t, Real mon
     // We use the sticky forward to read the vol for the definition of the standardised moneyness to
     // avoid that this changes under forward curve changes. In the end this is a matter of definition and
     // we might want to revise this later.
-    Real vol = referenceVol_->blackVol(t, stickyForward);
+    Real vol = referenceVol_->blackVol(AAD_PASSIVE(t), stickyForward);
     return std::exp(moneyness * vol * std::sqrt(t)) * forward;
 }
 

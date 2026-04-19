@@ -865,8 +865,8 @@ BOOST_AUTO_TEST_CASE(testNormalOptionletVolatility) {
                 "\nstrike:            " << io::rate(strikes[j]) <<
                 "\ncached volatility: " << io::volatility(cachedValues[i][j]) <<
                 "\nvolatility:        " << io::volatility(v) <<
-                "\nerror:             " << io::rate(error) <<
-                "\ntolerance:         " << io::rate(tolerance));
+                "\nerror:             " << io::rate(AAD_PASSIVE(error)) <<
+                "\ntolerance:         " << io::rate(AAD_PASSIVE(tolerance)));
             // clang-format on
         }
     }

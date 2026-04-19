@@ -36,13 +36,13 @@ void BootstrapConfig::fromXML(XMLNode* node) {
 
     accuracy_ = 1e-12;
     if (XMLNode* n = XMLUtils::getChildNode(node, "Accuracy")) {
-        accuracy_ = parseReal(XMLUtils::getNodeValue(n));
+        accuracy_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
         QL_REQUIRE(accuracy_ > 0.0, "Accuracy (" << accuracy_ << ") must be a positive number");
     }
 
-    globalAccuracy_ = accuracy_;
+    globalAccuracy_ = AAD_PASSIVE(accuracy_);
     if (XMLNode* n = XMLUtils::getChildNode(node, "GlobalAccuracy")) {
-        globalAccuracy_ = parseReal(XMLUtils::getNodeValue(n));
+        globalAccuracy_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
         QL_REQUIRE(globalAccuracy_ > 0.0, "GlobalAccuracy (" << globalAccuracy_ << ") must be a positive number");
     }
 
@@ -60,12 +60,12 @@ void BootstrapConfig::fromXML(XMLNode* node) {
 
     maxFactor_ = 2.0;
     if (XMLNode* n = XMLUtils::getChildNode(node, "MaxFactor")) {
-        maxFactor_ = parseReal(XMLUtils::getNodeValue(n));
+        maxFactor_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
     }
 
     minFactor_ = 2.0;
     if (XMLNode* n = XMLUtils::getChildNode(node, "MinFactor")) {
-        minFactor_ = parseReal(XMLUtils::getNodeValue(n));
+        minFactor_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
     }
 
     dontThrowSteps_ = 10;
@@ -82,7 +82,7 @@ void BootstrapConfig::fromXML(XMLNode* node) {
 
     smoothnessLambda_ = 0.0;
     if (XMLNode* n = XMLUtils::getChildNode(node, "SmoothnessLambda")) {
-        smoothnessLambda_ = parseReal(XMLUtils::getNodeValue(n));
+        smoothnessLambda_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
     }
 }
 

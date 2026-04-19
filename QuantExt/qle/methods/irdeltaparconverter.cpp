@@ -116,7 +116,7 @@ IrDeltaParConverter::IrDeltaParConverter(const std::vector<QuantLib::Period>& te
         }
         ~FixingRemover() {
             TimeSeries<Real> s = IndexManager::instance().getHistory(index->name());
-            s[today] = savedFixing;
+            s[today] = AAD_PASSIVE(savedFixing);
             IndexManager::instance().setHistory(index->name(), s);
         }
         Date today;

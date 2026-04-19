@@ -29,8 +29,8 @@ void AverageONIndexedCouponPricer::initialize(const FloatingRateCoupon& coupon) 
     QL_REQUIRE(overnightIndex_, "OvernightIndex required");
 
     gearing_ = coupon_->gearing();
-    spread_ = coupon_->spread();
-    accrualPeriod_ = coupon_->accrualPeriod();
+    spread_ = AAD_PASSIVE(coupon_->spread());
+    accrualPeriod_ = AAD_PASSIVE(coupon_->accrualPeriod());
 }
 
 Rate AverageONIndexedCouponPricer::swapletRate() const {
@@ -82,7 +82,7 @@ Rate AverageONIndexedCouponPricer::swapletRate() const {
                                                     projectionCurve->discount(coupon_->valueDates()[nCutoff]);
                 // keep the above forward discount factor constant during the cutoff period
                 endDiscount *=
-                    std::pow(discountCutoffDate, coupon_->valueDates()[numPeriods] - coupon_->valueDates()[nCutoff]);
+                    AAD_PASSIVE(std::pow(discountCutoffDate, coupon_->valueDates()[numPeriods] - coupon_->valueDates()[nCutoff]));
             }
 
             accumulatedRate += log(startDiscount / endDiscount);

@@ -96,9 +96,9 @@ createOvs(const string& key, const Date& asof, const QuantLib::ext::shared_ptr<S
 	    Date maturityDate = iborIndex->fixingCalendar().advance(startDate, rateComputationPeriod);
             QuantExt::OvernightIndexedCoupon coupon(maturityDate, 1.0, iborIndex->valueDate(optionDate), maturityDate,
                                                     QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(iborIndex));
-            forward = coupon.rate();
+            forward = AAD_PASSIVE(coupon.rate());
         } else {
-            forward = iborIndex->fixing(optionDate);
+            forward = AAD_PASSIVE(iborIndex->fixing(optionDate));
         }
 	// skip duplicate or non-monotonic tenors
         if (!expiries.empty() && optionDate <= expiries.back())
@@ -149,7 +149,7 @@ Handle<SwaptionVolatilityStructure> createSvs(const string& key, const Date& aso
         for (Size j = 0; j < sd.shiftTerms.size(); j++) {
             Period tenor = sd.shiftExpiries[i];
             Period term = sd.shiftTerms[j];
-            vols[i][j] = svs->volatility(tenor, term, strike);
+            vols[i][j] = svs->volatility(tenor, term, AAD_PASSIVE(strike));
             if (svs->volatilityType() == ShiftedLognormal) {
                 shifts[i][j] = svs->shift(tenor, term);
             }

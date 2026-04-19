@@ -362,8 +362,8 @@ RandomVariable AssetModel::npv(const RandomVariable& amount, const Date& obsdate
 
         // might throw if t0, t1 are not found in timeGrid_
 
-        Size ind1 = timeGrid_.index(t1);
-        Size ind0 = timeGrid_.index(t0);
+        Size ind1 = timeGrid_.index(AAD_PASSIVE(t1));
+        Size ind0 = timeGrid_.index(AAD_PASSIVE(t0));
 
         // check t0 <= t1, i.e. ind0 <= ind1
 

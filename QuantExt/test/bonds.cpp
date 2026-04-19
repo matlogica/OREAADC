@@ -67,7 +67,7 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     Real redemption = 100.0;
     Real couponRate = 0.04;
     Leg leg =
-        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
+        FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(AAD_PASSIVE(couponRate), dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
     Handle<Quote> recovery;
@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     QuantLib::ext::shared_ptr<PricingEngine> tmpEngine;
     tmpEngine.reset(new QuantExt::DiscountingRiskyBondEngine(yts, dpts, recovery, tmpSpreadH, 1 * Months));
 
-    Real impliedSpread = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, price, false,
+    Real impliedSpread = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, AAD_PASSIVE(price), false,
                                                                               1.e-12, 10000, -0.02, 1.00);
     BOOST_TEST_MESSAGE("Implied spread = " << impliedSpread);
     BOOST_CHECK_CLOSE(impliedSpread, bondSpecificSpread->value(), Real(0.0001));
@@ -95,7 +95,7 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     // which spread would mean the bond price is par?
     Real parRedemption = 100.0;
     Real impliedSpreadPar = QuantExt::detail::ImpliedBondSpreadHelper::calculate(
-        bond, tmpEngine, tmpSpread, parRedemption, false, 1.e-12, 10000, -0.02, 1.00);
+        bond, tmpEngine, tmpSpread, AAD_PASSIVE(parRedemption), false, 1.e-12, 10000, -0.02, 1.00);
     BOOST_TEST_MESSAGE("Par bond price would require spread of " << impliedSpreadPar);
     BOOST_CHECK_EQUAL(
         price, bond->dirtyPrice()); // ensure hypothetical impliedSpread calc has not affected the original position
@@ -113,13 +113,13 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     bond->setPricingEngine(pricingEngine);
     Real priceNoIssuerCurve = bond->dirtyPrice();
     BOOST_TEST_MESSAGE("Bond price (ignoring issuer spread) = " << priceNoIssuerCurve);
-    impliedSpread = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, priceNoIssuerCurve,
+    impliedSpread = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, AAD_PASSIVE(priceNoIssuerCurve),
                                                                          false, 1.e-12, 10000, -0.02, 1.00);
     BOOST_TEST_MESSAGE("Bond spread (ignoring issuer spread) = " << impliedSpread);
     BOOST_CHECK_CLOSE(impliedSpread, bondSpecificSpread->value(), Real(0.0001));
 
     // which spread would mean the bond price is par?
-    impliedSpreadPar = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, parRedemption,
+    impliedSpreadPar = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, AAD_PASSIVE(parRedemption),
                                                                             false, 1.e-12, 10000, -0.02, 1.00);
     BOOST_TEST_MESSAGE("Par bond price would require spread of " << impliedSpreadPar);
     BOOST_CHECK_CLOSE(impliedSpreadPar, bondSpecificSpread->value() + issuerSpreadQuote->value(), Real(0.0001));

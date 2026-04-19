@@ -59,10 +59,10 @@ namespace QuantExt {
         iFlows[ccy][j].flow_  -= amount;
         iFlows[ccy][j].discountedFlow_ -= amount * ccyDis;
 
-        interest[ccy] -= amount;
+        interest[ccy] -= AAD_PASSIVE(amount);
 
         // Truncate rounding errors
-        balance[ccy][j][i] = std::max(balance[ccy][j][i], 0.0);
+        balance[ccy][j][i] = AAD_PASSIVE(std::max(balance[ccy][j][i], 0.0));
         iFlows[ccy][j].flow_ = std::max(iFlows[ccy][j].flow_, 0.0);
         iFlows[ccy][j].discountedFlow_ = std::max(iFlows[ccy][j].discountedFlow_, 0.0);
         tranche[ccy].discountedFlow_ = std::max(tranche[ccy].discountedFlow_, 0.0);
@@ -97,12 +97,12 @@ namespace QuantExt {
             iFlows[ccy][j].flow_           -= amount;
             iFlows[ccy][j].discountedFlow_ -= amount * ccyDis;
 
-            balances[k][ccy][j][i] -= amount;
+            balances[k][ccy][j][i] -= AAD_PASSIVE(amount);
 
             cureAvailable -= amount;
 
             // truncate rounding errors
-            balances[k][ccy][j][i] = std::max(balances[k][ccy][j][i], 0.0);
+            balances[k][ccy][j][i] = AAD_PASSIVE(std::max(balances[k][ccy][j][i], 0.0));
             iFlows[ccy][j].flow_ = std::max(iFlows[ccy][j].flow_, 0.0);
             iFlows[ccy][j].discountedFlow_ = std::max(iFlows[ccy][j].discountedFlow_, 0.0);
             tranches[k][ccy].discountedFlow_ = std::max(tranches[k][ccy].discountedFlow_, 0.0);
@@ -133,15 +133,15 @@ namespace QuantExt {
         pFlows[ccy][j].flow_           -= amount;
         pFlows[ccy][j].discountedFlow_ -= amount * ccyDis;
 
-        balance[ccy][j][i] -= amount;
+        balance[ccy][j][i] -= AAD_PASSIVE(amount);
 
         // truncate rounding errors
-        balance[ccy][j][i] = std::max(balance[ccy][j][i], 0.0);
+        balance[ccy][j][i] = AAD_PASSIVE(std::max(balance[ccy][j][i], 0.0));
         pFlows[ccy][j].flow_ = std::max(pFlows[ccy][j].flow_, 0.0);
         pFlows[ccy][j].discountedFlow_ = std::max(pFlows[ccy][j].discountedFlow_, 0.0);
         tranche[ccy].discountedFlow_ = std::max(tranche[ccy].discountedFlow_, 0.0);
 
-        interest[ccy] -= std::min(interest[ccy], amount);
+        interest[ccy] -= AAD_PASSIVE(std::min(interest[ccy], amount));
     }
 
     //- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -321,7 +321,7 @@ namespace QuantExt {
             rdm_->nextSequence(tmax);
 
             for( Size k = 0 ; k < tranches.size() ; k++){
-                trancheBalance[k][ccy][0][i] = arguments_.tranches[k].faceAmount;
+                trancheBalance[k][ccy][0][i] = AAD_PASSIVE(arguments_.tranches[k].faceAmount);
             }
 
             vector< map<Currency, Real> >trancheInterest;
@@ -431,11 +431,11 @@ namespace QuantExt {
                         tranches[k].faceAmount;
                     trancheInterestRates.push_back(trancheInterestRate);
                     //ccy
-                    trancheIntAcc[k][ccy] = trancheBalance[k][ccy][j-1][i]
-                        * (trancheInterestRate);
-                    trancheInterest[k][ccy] += trancheIntAcc[k][ccy];
+                    trancheIntAcc[k][ccy] = AAD_PASSIVE(trancheBalance[k][ccy][j-1][i]
+                        * (trancheInterestRate));
+                    trancheInterest[k][ccy] += AAD_PASSIVE(trancheIntAcc[k][ccy]);
                     trancheBalance[k][ccy][j][i]
-                        = trancheBalance[k][ccy][j-1][i];
+                        = AAD_PASSIVE(trancheBalance[k][ccy][j-1][i]);
                 }
                 /**************************************************************
                  * Collections
@@ -457,7 +457,7 @@ namespace QuantExt {
                 cf[ccy][j].flow_ -= ccyFeeFlow;
                 cf[ccy][j].discountedFlow_ -= ccyFeeFlow * intCcyDis;
 
-                feeValue[i] += ccyFeeFlow * intCcyDis;
+                feeValue[i] += AAD_PASSIVE(ccyFeeFlow * intCcyDis);
 
                 QL_REQUIRE(cf[ccy][j].flow_ >= 0.0, "ccy flows < 0");
 
@@ -526,7 +526,7 @@ namespace QuantExt {
                 cf[ccy][j].flow_ -= ccysubFeeFlow;
                 cf[ccy][j].discountedFlow_ -= ccysubFeeFlow * intCcyDis;
 
-                subfeeValue[i] += ccysubFeeFlow * intCcyDis;
+                subfeeValue[i] += AAD_PASSIVE(ccysubFeeFlow * intCcyDis);
                 QL_REQUIRE(cf[ccy][j].flow_ >= -1.0E-5, "ccy flows < 0");
 
                 /**************************************************************
@@ -542,7 +542,7 @@ namespace QuantExt {
                 tranche.back()[ccy].flow_ += residual.flow_ * (1.0 - x);
                 tranche.back()[ccy].discountedFlow_ +=  residual.discountedFlow_ * (1.0 - x);
 
-                feeValue[i] += residual.discountedFlow_ * x;
+                feeValue[i] += AAD_PASSIVE(residual.discountedFlow_ * x);
 
                 cf[ccy][j].flow_ -= residual.flow_;
                 cf[ccy][j].discountedFlow_ -= residual.discountedFlow_;
@@ -563,9 +563,9 @@ namespace QuantExt {
                 }
 
 
-                basketValue[i] += ccyDFlow;
+                basketValue[i] += AAD_PASSIVE(ccyDFlow);
                 for(Size k = 0 ; k < tranches.size() ; k ++){
-                    trancheValue[k][i] += tranche[k][ccy].discountedFlow_;
+                    trancheValue[k][i] += AAD_PASSIVE(tranche[k][ccy].discountedFlow_);
                 }
                 Real tranchenpvError(0.);
                 for(Size k = 0 ; k < tranches.size() ; k ++){
@@ -600,8 +600,8 @@ namespace QuantExt {
                     string dateString = lossDistributionDates[d];
 
                     QuantLib::ext::shared_ptr<BucketedDistribution> bd = lossDistributionMap[dateString];
-                    Size index = bd->bucket(loss); // find the bucket we need to update
-                    bd->probabilities()[index] += 1.0 / samples_;
+                    Size index = bd->bucket(AAD_PASSIVE(loss)); // find the bucket we need to update
+                    bd->probabilities()[index] += AAD_PASSIVE(1.0 / samples_);
                 }
             }
 

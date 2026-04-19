@@ -92,7 +92,7 @@ vector<Real> Basket::probabilities(const Date& d) const {
     vector<Real> prob(size());
     vector<DefaultProbKey> defKeys = defaultKeys();
     for (Size j = 0; j < size(); j++)
-        prob[j] = pool_->get(pool_->names()[j]).defaultProbability(defKeys[j])->defaultProbability(d);
+        prob[j] = AAD_PASSIVE(pool_->get(pool_->names()[j]).defaultProbability(defKeys[j])->defaultProbability(d));
     return prob;
 }
 

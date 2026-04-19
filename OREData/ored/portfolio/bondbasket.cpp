@@ -97,7 +97,7 @@ QuantLib::ext::shared_ptr<QuantExt::BondBasket> BondBasket::build(const QuantLib
                     QuantLib::ext::make_shared<QuantExt::HazardSpreadedDefaultTermStructure>(defaultOriginal, scaledSpread));
 
             bonds_[i]->instrument()->qlInstrument()->registerWith(scaledSpread);
-            recoveries[bonds_[i]->id()] = rr;
+            recoveries[bonds_[i]->id()] = AAD_PASSIVE(rr);
 
         } catch (...) {
             defaultTS = defaultOriginal;
@@ -114,7 +114,7 @@ QuantLib::ext::shared_ptr<QuantExt::BondBasket> BondBasket::build(const QuantLib
         QL_REQUIRE(qlBond, "ql bond expected " << bonds_[i]->id());
         qlBonds[bonds_[i]->id()]= qlBond;
 
-        multipliers[bonds_[i]->id()] = bonds_[i]->instrument()->multiplier();
+        multipliers[bonds_[i]->id()] = AAD_PASSIVE(bonds_[i]->instrument()->multiplier());
         yieldTermStructures[bonds_[i]->id()] = market->discountCurve(bonds_[i]->bondData().currency());
         currencies[bonds_[i]->id()] = parseCurrency(bonds_[i]->bondData().currency());
 
@@ -246,7 +246,7 @@ void BondBasket::setReinvestmentScalar(){
                         currentScalar = baseNotional/periodNotional;
                 }
             }
-            scalars[j] = currentScalar;
+            scalars[j] = AAD_PASSIVE(currentScalar);
         }
         reinvestmentScalar_[name] = scalars;
         flowType_[name] = flowType;

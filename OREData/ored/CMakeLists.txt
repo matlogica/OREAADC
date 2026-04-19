@@ -25,6 +25,7 @@ configuration/parametricsmileconfiguration.cpp
 configuration/reportconfig.cpp
 configuration/volatilityconfig.cpp
 configuration/yieldcurveconfig.cpp
+marketdata/aadcloader.cpp
 marketdata/adjustedinmemoryloader.cpp
 marketdata/adjustmentfactors.cpp
 marketdata/basecorrelationcurve.cpp
@@ -120,6 +121,9 @@ portfolio/basketoption.cpp
 portfolio/basketvarianceswap.cpp
 portfolio/bestentryoption.cpp
 portfolio/bond.cpp
+portfolio/discountbondprobe.cpp
+portfolio/swaptionvolprobe.cpp
+portfolio/lgmalphaprobe.cpp
 portfolio/bondbasket.cpp
 portfolio/bondfuture.cpp
 portfolio/bondoption.cpp
@@ -436,6 +440,7 @@ configuration/swaptionvolcurveconfig.hpp
 configuration/volatilityconfig.hpp
 configuration/yieldcurveconfig.hpp
 configuration/yieldvolcurveconfig.hpp
+marketdata/aadcloader.hpp
 marketdata/adjustedinmemoryloader.hpp
 marketdata/adjustmentfactors.hpp
 marketdata/basecorrelationcurve.hpp
@@ -536,6 +541,9 @@ portfolio/basketoption.hpp
 portfolio/basketvarianceswap.hpp
 portfolio/bestentryoption.hpp
 portfolio/bond.hpp
+portfolio/discountbondprobe.hpp
+portfolio/swaptionvolprobe.hpp
+portfolio/lgmalphaprobe.hpp
 portfolio/bondbasket.hpp
 portfolio/bondfuture.hpp
 portfolio/bondoption.hpp

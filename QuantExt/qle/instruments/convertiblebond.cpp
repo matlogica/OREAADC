@@ -99,8 +99,8 @@ void ConvertibleBond::option::setupArguments(PricingEngine::arguments* args) con
             moreArgs->callabilityPrices.push_back(bond_->callability()[i]->price().amount() *
                                                   bond_->notional(bond_->callability()[i]->date()));
             if (bond_->callability()[i]->price().type() == Bond::Price::Clean)
-                moreArgs->callabilityPrices.back() += bond_->accruedAmount(bond_->callability()[i]->date()) / 100.0 *
-                                                      bond_->notional(bond_->callability()[i]->date());
+                moreArgs->callabilityPrices.back() += AAD_PASSIVE(bond_->accruedAmount(bond_->callability()[i]->date()) / 100.0 *
+                                                      bond_->notional(bond_->callability()[i]->date()));
             QuantLib::ext::shared_ptr<SoftCallability> softCall =
                 QuantLib::ext::dynamic_pointer_cast<SoftCallability>(bond_->callability()[i]);
             if (softCall)

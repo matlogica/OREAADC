@@ -77,24 +77,24 @@ std::vector<Real> SabrParametricVolatility::getGuess(const std::vector<std::pair
     std::vector<Real> result(4);
     for (Size i = 0, j = 0; i < 4; ++i) {
         if (params[i].second != ParametricVolatility::ParameterCalibration::Calibrated) {
-            result[i] = params[i].first;
+            result[i] = AAD_PASSIVE(params[i].first);
         } else {
             switch (i) {
             case 0: {
                 Real fbeta = std::pow(forward + lognormalShift, params[1].first);
-                result[0] = (eps1 + randomSeq[j] * 0.01) / fbeta;
+                result[0] = AAD_PASSIVE((eps1 + randomSeq[j] * 0.01) / fbeta);
                 break;
             }
             case 1: {
-                result[1] = eps1 + randomSeq[j] * eps2;
+                result[1] = AAD_PASSIVE(eps1 + randomSeq[j] * eps2);
                 break;
             }
             case 2: {
-                result[2] = eps1 + randomSeq[j] * max_nu;
+                result[2] = AAD_PASSIVE(eps1 + randomSeq[j] * max_nu);
                 break;
             }
             case 3: {
-                result[3] = (randomSeq[j] * 2.0 - 1.0) * eps2;
+                result[3] = AAD_PASSIVE((randomSeq[j] * 2.0 - 1.0) * eps2);
                 break;
             }
             default:
@@ -207,7 +207,7 @@ std::vector<Real> SabrParametricVolatility::evaluateSabr(const std::vector<Real>
         for (Size i = 0; i < strikes.size(); ++i) {
             try {
                 result[i] =
-                    QuantExt::normalSabrVolatility(strikes[i], forward, timeToExpiry, params[0], params[2], params[3]);
+                    AAD_PASSIVE(QuantExt::normalSabrVolatility(strikes[i], forward, timeToExpiry, params[0], params[2], params[3]));
             } catch (...) {
                 result[i] = 0.0;
             }
@@ -357,9 +357,9 @@ std::tuple<std::vector<Real>, Real, Real, Size> SabrParametricVolatility::calibr
             std::vector<Real> params(4);
             for (Size i = 0, j = 0; i < params_.size(); ++i) {
                 if (params_[i].second != ParametricVolatility::ParameterCalibration::Calibrated)
-                    params[i] = invParams_[i];
+                    params[i] = AAD_PASSIVE(invParams_[i]);
                 else
-                    params[i] = x[j++];
+                    params[i] = AAD_PASSIVE(x[j++]);
             }
             params = direct_(params);
             return evalSabr_(params_[0].second == ParametricVolatility::ParameterCalibration::Implied
@@ -463,9 +463,9 @@ std::tuple<std::vector<Real>, Real, Real, Size> SabrParametricVolatility::calibr
             bestError = thisError;
             for (Size i = 0, j = 0; i < bestResult.size(); ++i) {
                 if (params[i].second != ParametricVolatility::ParameterCalibration::Calibrated)
-                    bestResult[i] = t.invParams_[i];
+                    bestResult[i] = AAD_PASSIVE(t.invParams_[i]);
                 else
-                    bestResult[i] = problem.currentValue()[j++];
+                    bestResult[i] = AAD_PASSIVE(problem.currentValue()[j++]);
             }
             bestResult = direct(bestResult, t.forward_, t.lognormalShift_);
             if (params[0].second == ParametricVolatility::ParameterCalibration::Implied)
@@ -508,7 +508,7 @@ std::vector<Real> SabrParametricVolatility::implyAlpha(const std::vector<Real>& 
 
     switch (modelVariant_) {
     case ModelVariant::Hagan2002NormalZeroBeta:
-        result[0] = normalSabrAlphaFromAtmVol(forward, tte, atmVol, params[2], params[3]);
+        result[0] = AAD_PASSIVE(normalSabrAlphaFromAtmVol(forward, tte, atmVol, params[2], params[3]));
         break;
     case ModelVariant::Hagan2002Lognormal:
     case ModelVariant::Hagan2002Normal:
@@ -521,7 +521,7 @@ std::vector<Real> SabrParametricVolatility::implyAlpha(const std::vector<Real>& 
         Brent brent;
         brent.setLowerBound(Real(0.0));
         try {
-            result[0] = brent.solve(target, 1E-6, params[0], 1E-5);
+            result[0] = AAD_PASSIVE(brent.solve(target, 1E-6, params[0], 1E-5));
         } catch (const std::exception& e) {
             QL_FAIL("SabrParametricVolatility::implyAlpha() failed: " << e.what());
         }

@@ -132,7 +132,7 @@ Real parseRealOrNull(const string& s) {
 
 bool tryParseReal(const string& s, QuantLib::Real& result) {
     try {
-        result = std::stod(s);
+        result = AAD_PASSIVE(std::stod(s));
     } catch (...) {
         result = Null<Real>();
         return false;
@@ -1770,7 +1770,7 @@ QuantLib::ext::shared_ptr<Integrator> parseIntegrationPolicy(const std::string& 
                                                            parseInteger(tokens[3]));
     } else if (tokens[0] == "Segment") {
         QL_REQUIRE(tokens.size() == 2, "parseIntegrationPolicy(" << s << "): expected 2 tokens.");
-        return QuantLib::ext::make_shared<SegmentIntegral>(static_cast<Size>(AAD_PASSIVE(parseReal(tokens[1]))));
+        return QuantLib::ext::make_shared<SegmentIntegral>(parseInteger(tokens[1]));
     } else if (tokens[0] == "GaussKronrodNonAdaptive") {
         QL_REQUIRE(tokens.size() == 4, "parseIntegrationPolicy(" << s << "): expected 4 tokens.");
         return QuantLib::ext::make_shared<GaussKronrodNonAdaptive>(parseReal(tokens[1]), parseInteger(tokens[2]),

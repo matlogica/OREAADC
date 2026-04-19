@@ -603,16 +603,16 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                                         stddev = std::sqrt(
                                             vol_->blackVariance(expiries[i], underlyingTenorsReport[u], strikes[j]));
                                         callPricesStrike[i][u][j] =
-                                            blackFormula(Option::Type::Call, strikes[j], forwards[i][u], stddev);
+                                            AAD_PASSIVE(blackFormula(Option::Type::Call, strikes[j], forwards[i][u], stddev));
                                     }
                                 } else {
                                     stddev = std::sqrt(
                                         vol_->blackVariance(expiries[i], underlyingTenorsReport[u], strikes[j]));
                                     callPricesStrike[i][u][j] =
-                                        bachelierBlackFormula(Option::Type::Call, strikes[j], forwards[i][u], stddev);
+                                        AAD_PASSIVE(bachelierBlackFormula(Option::Type::Call, strikes[j], forwards[i][u], stddev));
                                 }
-                                calibrationInfo_->strikeGridStrikes[i][u][j] = strikes[j];
-                                calibrationInfo_->strikeGridImpliedVolatility[i][u][j] = stddev / std::sqrt(t);
+                                calibrationInfo_->strikeGridStrikes[i][u][j] = AAD_PASSIVE(strikes[j]);
+                                calibrationInfo_->strikeGridImpliedVolatility[i][u][j] = AAD_PASSIVE(stddev / std::sqrt(t));
                             } catch (const std::exception& e) {
                                 validSlice = false;
                                 TLOG("error for time " << t << " strike " << strikes[j] << ": " << e.what());

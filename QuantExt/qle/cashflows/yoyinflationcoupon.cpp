@@ -63,10 +63,10 @@ CappedFlooredYoYInflationCoupon::CappedFlooredYoYInflationCoupon(
     : QuantLib::CappedFlooredYoYInflationCoupon(underlying, cap, floor), addInflationNotional_(addInflationNotional) {
     if (addInflationNotional_) {
         if (isCapped_) {
-            cap_ = cap_ - 1.0;
+            cap_ = AAD_PASSIVE(cap_ - 1.0);
         }
         if (isFloored_) {
-            floor_ = floor_ - 1.0;
+            floor_ = AAD_PASSIVE(floor_ - 1.0);
         }
     }
 }
@@ -82,10 +82,10 @@ CappedFlooredYoYInflationCoupon::CappedFlooredYoYInflationCoupon(
       addInflationNotional_(addInflationNotional) {
     if (addInflationNotional_) {
         if (isCapped_) {
-            cap_ = cap_ - 1.0;
+            cap_ = AAD_PASSIVE(cap_ - 1.0);
         }
         if (isFloored_) {
-            floor_ = floor_ - 1.0;
+            floor_ = AAD_PASSIVE(floor_ - 1.0);
         }
     }
 }

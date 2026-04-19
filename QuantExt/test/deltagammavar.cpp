@@ -188,7 +188,7 @@ BOOST_AUTO_TEST_CASE(testNegativeGamma) {
     Real var_cf = deltaGammaVarCornishFisher(omega, delta, gamma_m, p);
     Real var_sd = deltaGammaVarSaddlepoint(omega, delta, gamma_m, p);
 
-    Real refVaaadcboost::math::l = 0.5 * gamma * aadcboost::math::quantile(chisq, 1.0 - p);
+    Real refVal = 0.5 * gamma * aadcboost::math::quantile(chisq, 1.0 - p);
 
     BOOST_TEST_MESSAGE("mc  = " << var_mc);
     BOOST_TEST_MESSAGE("cf  = " << var_cf);
@@ -234,7 +234,7 @@ BOOST_AUTO_TEST_CASE(testCase002) {
     Matrix omega(1, 1, 1.0E6);
     Real p = 0.99;
 
-    Real var_sd = deltaGammaVarSaddlepoint(omega, aadcboost::math::delta, gamma, p);
+    Real var_sd = deltaGammaVarSaddlepoint(omega, delta, gamma, p);
     Real refVal = 0.5 * 1E6 * aadcboost::math::quantile(chisq, p);
     Real var_mc = deltaGammaVarMc<PseudoRandom>(omega, delta, gamma, p, 1000000, 42);
 

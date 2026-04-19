@@ -199,13 +199,13 @@ void LognormalCmsSpreadPricer::initialize(const FloatingRateCoupon& coupon) {
             // not easily convert volatilities and just forbid it
             QL_REQUIRE(inheritedVolatilityType_, "if only an atm surface is given, the volatility "
                                                  "type must be inherited");
-            vol1_ = swvol->volatility(fixingDate_, index_->swapIndex1()->tenor(), swapRate1_);
-            vol2_ = swvol->volatility(fixingDate_, index_->swapIndex2()->tenor(), swapRate2_);
+            vol1_ = swvol->volatility(fixingDate_, index_->swapIndex1()->tenor(), AAD_PASSIVE(swapRate1_));
+            vol2_ = swvol->volatility(fixingDate_, index_->swapIndex2()->tenor(), AAD_PASSIVE(swapRate2_));
         } else {
             vol1_ = swcub->smileSection(fixingDate_, index_->swapIndex1()->tenor())
-                        ->volatility(swapRate1_, volType_, shift1_);
+                        ->volatility(AAD_PASSIVE(swapRate1_), volType_, shift1_);
             vol2_ = swcub->smileSection(fixingDate_, index_->swapIndex2()->tenor())
-                        ->volatility(swapRate2_, volType_, shift2_);
+                        ->volatility(AAD_PASSIVE(swapRate2_), volType_, shift2_);
         }
 
         if (volType_ == ShiftedLognormal) {

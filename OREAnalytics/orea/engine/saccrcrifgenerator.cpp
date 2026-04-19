@@ -128,25 +128,25 @@ QuantLib::ext::shared_ptr<Crif> SaccrCrifGenerator::generateCrif() const {
 
                 CrifRecord mtaRecord = baseRecord;
                 mtaRecord.hedgingSet = "MTA";
-                mtaRecord.amount = ndef->csaDetails()->mtaRcv();
+                mtaRecord.amount = AAD_PASSIVE(ndef->csaDetails()->mtaRcv());
                 mtaRecord.amountCurrency = ccy;
-                mtaRecord.amountUsd = mtaRecord.amount * fxRateCSA;
+                mtaRecord.amountUsd = AAD_PASSIVE(mtaRecord.amount * fxRateCSA);
                 results->addRecord(mtaRecord);
 
                 CrifRecord taRecord = baseRecord;
                 taRecord.hedgingSet = "TA";
-                taRecord.amount = ndef->csaDetails()->thresholdRcv();
+                taRecord.amount = AAD_PASSIVE(ndef->csaDetails()->thresholdRcv());
                 taRecord.amountCurrency = ccy;
-                taRecord.amountUsd = taRecord.amount * fxRateCSA;
+                taRecord.amountUsd = AAD_PASSIVE(taRecord.amount * fxRateCSA);
                 results->addRecord(taRecord);
 
                 // FIXME/TODO: Not sure if this is right - the docs don't specify how to add IA to CRIF,
                 // but given its similarity to IM, we add it there.
                 CrifRecord iaRecord = baseRecord;
                 iaRecord.hedgingSet = "IA";
-                iaRecord.amount = ndef->csaDetails()->independentAmountHeld();
+                iaRecord.amount = AAD_PASSIVE(ndef->csaDetails()->independentAmountHeld());
                 iaRecord.amountCurrency = ccy;
-                iaRecord.amountUsd = iaRecord.amount * fxRateCSA;
+                iaRecord.amountUsd = AAD_PASSIVE(iaRecord.amount * fxRateCSA);
                 results->addRecord(iaRecord);
             } else {
                 CrifRecord settlementTypeRecord = baseRecord;
@@ -213,9 +213,9 @@ QuantLib::ext::shared_ptr<Crif> SaccrCrifGenerator::generateCrif() const {
         CrifRecord imRecord = baseRecord;
         imRecord.hedgingSet = "IM";
         imRecord.saccrLabel2 = "Cash";
-        imRecord.amount = initialMargin;
+        imRecord.amount = AAD_PASSIVE(initialMargin);
         imRecord.amountCurrency = imCurrency;
-        imRecord.amountUsd = initialMargin * tradeData_->getFxRate(imCurrency + "USD");
+        imRecord.amountUsd = AAD_PASSIVE(initialMargin * tradeData_->getFxRate(imCurrency + "USD"));
         results->addRecord(imRecord);
 
         // Records for variation margin
@@ -253,9 +253,9 @@ QuantLib::ext::shared_ptr<Crif> SaccrCrifGenerator::generateCrif() const {
         CrifRecord vmRecord = baseRecord;
         vmRecord.hedgingSet = "VM";
         vmRecord.saccrLabel2 = "Cash";
-        vmRecord.amount = variationMargin;
+        vmRecord.amount = AAD_PASSIVE(variationMargin);
         vmRecord.amountCurrency = vmCurrency;
-        vmRecord.amountUsd = variationMargin * tradeData_->getFxRate(vmCurrency + "USD");
+        vmRecord.amountUsd = AAD_PASSIVE(variationMargin * tradeData_->getFxRate(vmCurrency + "USD"));
         results->addRecord(vmRecord);
     }
 
@@ -320,7 +320,7 @@ vector<CrifRecord> SaccrCrifGenerator::generateTradeCrifRecords(
             record.qualifier = c.underlyingData.qualifier;
 
             // Dates
-            record.saccrEndDate = c.maturity;
+            record.saccrEndDate = AAD_PASSIVE(c.maturity);
             if (c.startDate.has_value())
                 record.saccrLabel1 = c.startDate.value();
             if (c.endDate.has_value())
@@ -328,11 +328,11 @@ vector<CrifRecord> SaccrCrifGenerator::generateTradeCrifRecords(
 
             record.bucket = c.bucket;
 
-            record.saccrLabel3 = c.delta;
+            record.saccrLabel3 = AAD_PASSIVE(c.delta);
 
-            record.amount = c.adjustedNotional * c.delta * c.maturityFactor;
+            record.amount = AAD_PASSIVE(c.adjustedNotional * c.delta * c.maturityFactor);
             record.amountCurrency = c.currency;
-            record.amountUsd = record.amount * tradeDataImpl->getFxRate(c.currency + "USD");
+            record.amountUsd = AAD_PASSIVE(record.amount * tradeDataImpl->getFxRate(c.currency + "USD"));
             records.push_back(record);
         }
 
@@ -342,9 +342,9 @@ vector<CrifRecord> SaccrCrifGenerator::generateTradeCrifRecords(
         pvRecord.saccrLabel2 = Null<Real>();
         pvRecord.saccrEndDate = Null<Real>();
         pvRecord.riskType = RiskType::PV;
-        pvRecord.amount = tradeDataImpl->NPV();
+        pvRecord.amount = AAD_PASSIVE(tradeDataImpl->NPV());
         pvRecord.amountCurrency = tradeDataImpl->trade()->npvCurrency();
-        pvRecord.amountUsd = pvRecord.amount * tradeDataImpl->getFxRate(pvRecord.amountCurrency + "USD");
+        pvRecord.amountUsd = AAD_PASSIVE(pvRecord.amount * tradeDataImpl->getFxRate(pvRecord.amountCurrency + "USD"));
         records.push_back(pvRecord);
     } catch (const std::exception& e) {
         ore::data::StructuredTradeErrorMessage(tradeDataImpl->trade(), "Failed to generate SA-CCR trade data CRIF records", e.what())

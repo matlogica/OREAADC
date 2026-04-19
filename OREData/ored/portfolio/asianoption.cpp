@@ -206,7 +206,7 @@ void AsianOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFa
     instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(asian, mult, additionalInstruments, additionalMultipliers);
 
     npvCurrency_ = currency_;
-    notional_ = tradeStrike_.value() * quantity_;
+    notional_ = AAD_PASSIVE(tradeStrike_.value() * quantity_);
     notionalCurrency_ = currency_;
 }
 

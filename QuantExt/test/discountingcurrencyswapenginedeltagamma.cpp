@@ -127,7 +127,7 @@ void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngin
     Schedule scheduleUsd(settlement, UnitedStates(UnitedStates::Settlement).advance(settlement, 10 * Years), 3 * Months, UnitedStates(UnitedStates::Settlement),
                          ModifiedFollowing, ModifiedFollowing, DateGeneration::Forward, false);
     Leg eurLeg = IborLeg(scheduleEur, d.forwardIndex).withNotionals(10.0);
-    Leg usdLeg = IborLeg(scheduleUsd, d.forwardIndexFor).withNotionals(10.0).withSpreads(spread);
+    Leg usdLeg = IborLeg(scheduleUsd, d.forwardIndexFor).withNotionals(10.0).withSpreads(AAD_PASSIVE(spread));
     std::vector<Leg> legs;
     legs.push_back(eurLeg);
     legs.push_back(usdLeg);

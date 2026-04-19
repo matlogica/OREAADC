@@ -169,7 +169,7 @@ inline QuantLib::Rate StrippedOptionletAdapter<TimeInterpolator, SmileInterpolat
     // Return the minimum strike over all optionlet tenors
     QuantLib::Rate minStrike = optionletBase_->optionletStrikes(0).front();
     for (QuantLib::Size i = 1; i < optionletBase_->optionletMaturities(); ++i) {
-        minStrike = std::min(optionletBase_->optionletStrikes(i).front(), minStrike);
+        minStrike = AAD_PASSIVE(std::min(optionletBase_->optionletStrikes(i).front(), minStrike));
     }
     return minStrike;
 }
@@ -185,7 +185,7 @@ inline QuantLib::Rate StrippedOptionletAdapter<TimeInterpolator, SmileInterpolat
     // Return the maximum strike over all optionlet tenors
     QuantLib::Rate maxStrike = optionletBase_->optionletStrikes(0).back();
     for (QuantLib::Size i = 1; i < optionletBase_->optionletMaturities(); ++i) {
-        maxStrike = std::max(optionletBase_->optionletStrikes(i).back(), maxStrike);
+        maxStrike = AAD_PASSIVE(std::max(optionletBase_->optionletStrikes(i).back(), maxStrike));
     }
     return maxStrike;
 }
@@ -303,7 +303,7 @@ StrippedOptionletAdapter<TimeInterpolator, SmileInterpolator>::volatilityImpl(Qu
 
     vector<Volatility> vols(optionletBase_->optionletMaturities());
     for (Size i = 0; i < optionletBase_->optionletMaturities(); ++i) {
-        vols[i] = oneStrike_ ? optionletBase_->optionletVolatilities(i)[0] : strikeSections_[i](strike);
+        vols[i] = AAD_PASSIVE(oneStrike_ ? optionletBase_->optionletVolatilities(i)[0] : strikeSections_[i](strike));
     }
 
     vector<Time> fixingTimes = optionletBase_->optionletFixingTimes();

@@ -973,8 +973,8 @@ BOOST_AUTO_TEST_CASE(testSensitivities) {
     for (auto [pid,p] : portfolio->trades()) {
         for (const auto& f : sa->sensiCube()->factors()) {
             auto des = sa->sensiCube()->factorDescription(f);
-            deltaMap[make_pair(pid, des)] = sa->sensiCube()->delta(pid, f);
-            gammaMap[make_pair(pid, des)] = sa->sensiCube()->gamma(pid, f);
+            deltaMap[make_pair(pid, des)] = AAD_PASSIVE(sa->sensiCube()->delta(pid, f));
+            gammaMap[make_pair(pid, des)] = AAD_PASSIVE(sa->sensiCube()->gamma(pid, f));
         }
     }
     std::vector<ore::analytics::SensitivityScenarioGenerator::ScenarioDescription> scenDesc =

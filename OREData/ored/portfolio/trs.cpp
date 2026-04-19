@@ -402,7 +402,7 @@ void TRS::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
         auto underlyingIndex = QuantLib::ext::make_shared<QuantExt::GenericIndex>(indexName);
         // The try-catch is used to avoid a failure as we load the data (i.e fixings) at the second run after portfolio construction.
         try {
-            portfolioInitialPrice = underlyingIndex->fixing(date);
+            portfolioInitialPrice = AAD_PASSIVE(underlyingIndex->fixing(date));
         } catch (...) { }                
     }
 
@@ -514,7 +514,7 @@ void TRS::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
 
     for (int i = 0; i < underlyingMultiplier.size(); i++) {
         if (!portfolioId_.empty()) {
-            underlyingMultiplier[i] = indexQuantity_;
+            underlyingMultiplier[i] = AAD_PASSIVE(indexQuantity_);
         } else {
             underlyingMultiplier[i] = 1.0;
         }
@@ -572,7 +572,7 @@ void TRS::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
         // update global indexNames and  fxIndices
 
         for (const auto& [indexName, qty] : localIndexNamesAndQuantities) {
-            indexNamesAndQty[indexName] += (returnData_.payer() ? -1.0 : 1.0) * qty;
+            indexNamesAndQty[indexName] += AAD_PASSIVE((returnData_.payer() ? -1.0 : 1.0) * qty);
         }
 
         fxIndices.insert(localFxIndices.begin(), localFxIndices.end());

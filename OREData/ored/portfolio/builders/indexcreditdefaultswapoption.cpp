@@ -53,7 +53,7 @@ bool IndexCreditDefaultSwapOptionEngineBuilder::calibrateUnderlyingCurves() cons
 
 std::vector<std::string> IndexCreditDefaultSwapOptionEngineBuilder::keyImpl(
     const QuantLib::Currency& ccy, const std::string& creditCurveId, const std::string& volCurveId,
-    const std::vector<std::string>& creditCurveIds, const std::vector<double>& constituentNotionals) {
+    const std::vector<std::string>& creditCurveIds, const std::vector<Real>& constituentNotionals) {
 
     std::vector<std::string> res{ccy.code()};
     res.insert(res.end(), creditCurveIds.begin(), creditCurveIds.end());
@@ -69,7 +69,7 @@ genericEngineImpl(const std::string& curve, const QuantLib::ext::shared_ptr<Mark
                   const std::string& configurationInCcy, const std::string& configurationPricing,
                   const QuantLib::Currency& ccy, const std::string& creditCurveId, const std::string& volCurveId,
                   const std::vector<std::string>& creditCurveIds, const bool generateAdditionalResults,
-                  const bool calibrateToIndexLevel, const std::vector<double>& constituentNotionals) {
+                  const bool calibrateToIndexLevel, const std::vector<Real>& constituentNotionals) {
 
     QuantLib::Handle<QuantLib::YieldTermStructure> ytsInCcy = market->discountCurve(ccy.code(), configurationInCcy);
     QuantLib::Handle<QuantLib::YieldTermStructure> ytsPricing = market->discountCurve(ccy.code(), configurationPricing);
@@ -139,7 +139,7 @@ QuantLib::ext::shared_ptr<QuantLib::PricingEngine>
 BlackIndexCdsOptionEngineBuilder::engineImpl(const QuantLib::Currency& ccy, const std::string& creditCurveId,
                                              const std::string& volCurveId,
                                              const std::vector<std::string>& creditCurveIds,
-                                             const std::vector<double>& constituentNotionals) {
+                                             const std::vector<Real>& constituentNotionals) {
 
     bool generateAdditionalResults = false;
     if (auto genAddParam = globalParameters_.find("GenerateAdditionalResults");
@@ -156,7 +156,7 @@ BlackIndexCdsOptionEngineBuilder::engineImpl(const QuantLib::Currency& ccy, cons
 
 QuantLib::ext::shared_ptr<QuantLib::PricingEngine> NumericalIntegrationIndexCdsOptionEngineBuilder::engineImpl(
     const QuantLib::Currency& ccy, const std::string& creditCurveId, const std::string& volCurveId,
-    const std::vector<std::string>& creditCurveIds, const std::vector<double>& constituentNotionals) {
+    const std::vector<std::string>& creditCurveIds, const std::vector<Real>& constituentNotionals) {
 
     bool generateAdditionalResults = false;
     if (auto genAddParam = globalParameters_.find("GenerateAdditionalResults");

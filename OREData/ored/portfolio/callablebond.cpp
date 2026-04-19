@@ -317,7 +317,7 @@ void CallableBond::build(const QuantLib::ext::shared_ptr<ore::data::EngineFactor
     instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(qlInstr, multiplier);
     npvCurrency_ = notionalCurrency_ = data_.bondData().currency();
     maturity_ = qlUnderlyingBond->maturityDate();
-    notional_ = qlUnderlyingBond->notional() * data_.bondData().bondNotional();
+    notional_ = AAD_PASSIVE(qlUnderlyingBond->notional() * data_.bondData().bondNotional());
     legs_ = {qlUnderlyingBond->cashflows()};
     legCurrencies_ = {npvCurrency_};
     legPayers_ = {data_.bondData().isPayer()};

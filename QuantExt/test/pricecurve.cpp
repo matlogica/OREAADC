@@ -117,7 +117,7 @@ public:
         interpolationDates[2] = Date(1, Aug, 2025);
 
         for (Size i = 0; i < interpolationDates.size(); i++) {
-            interpolationTimes[i] = curveDayCounter.yearFraction(testDates[0], interpolationDates[i]);
+            interpolationTimes[i] = AAD_PASSIVE(curveDayCounter.yearFraction(testDates[0], interpolationDates[i]));
         }
 
         baseExpInterpResults[0] = 19.1173913043478;

@@ -1027,8 +1027,8 @@ void ParSensitivityAnalysisTest::testPortfolioZeroSensitivity() {
     std::map<pair<string, string>, Real> npvMap, sensiMap;
     for (Size i = 0; i < cachedResults.size(); ++i) {
         pair<string, string> p(cachedResults[i].id, cachedResults[i].label);
-        npvMap[p] = cachedResults[i].npv;
-        sensiMap[p] = cachedResults[i].sensi;
+        npvMap[p] = AAD_PASSIVE(cachedResults[i].npv);
+        sensiMap[p] = AAD_PASSIVE(cachedResults[i].sensi);
     }
     vector<pair<string, string>> ids;
     Real tiny = 1.0e-10;
@@ -1196,7 +1196,7 @@ void testParConversion(ObservationMode::Mode om) {
             // We only care about the actual "converted" par deltas here
             if (ParSensitivityAnalysis::isParType(kv.first.keytype)) {
                 string des = sensiCube->factorDescription(kv.first);
-                parDelta[make_pair(tradeId, des)] = kv.second;
+                parDelta[make_pair(tradeId, des)] = AAD_PASSIVE(kv.second);
             }
         }
     }
@@ -1330,7 +1330,7 @@ void testParConversion(ObservationMode::Mode om) {
     std::map<pair<string, string>, Real> sensiMap;
     for (Size i = 0; i < cachedResults.size(); ++i) {
         pair<string, string> p(cachedResults[i].id, cachedResults[i].label);
-        sensiMap[p] = cachedResults[i].sensi;
+        sensiMap[p] = AAD_PASSIVE(cachedResults[i].sensi);
     }
 
     Real tolerance = 0.01;
@@ -1438,7 +1438,7 @@ void ParSensitivityAnalysisTest::test1dZeroShifts() {
     vector<Period> shiftTenors = sensiData->discountCurveShiftData()["EUR"]->shiftTenors;
     vector<Time> shiftTimes(shiftTenors.size());
     for (Size i = 0; i < shiftTenors.size(); ++i)
-        shiftTimes[i] = dc.yearFraction(today, today + shiftTenors[i]);
+        shiftTimes[i] = AAD_PASSIVE(dc.yearFraction(today, today + shiftTenors[i]));
 
     vector<Real> shiftedZeros(tenors.size());
     vector<Real> diffAbsolute(tenors.size(), 0.0);
@@ -1450,11 +1450,11 @@ void ParSensitivityAnalysisTest::test1dZeroShifts() {
         scenarioGenerator->applyShift(i, shiftSize, true, shiftTypeAbsolute, shiftTimes, initialZeros, times,
                                       shiftedZeros, true);
         for (Size j = 0; j < tenors.size(); ++j)
-            diffAbsolute[j] += shiftedZeros[j] - initialZeros[j];
+            diffAbsolute[j] += AAD_PASSIVE(shiftedZeros[j] - initialZeros[j]);
         scenarioGenerator->applyShift(i, shiftSize, true, shiftTypeRelative, shiftTimes, initialZeros, times,
                                       shiftedZeros, true);
         for (Size j = 0; j < tenors.size(); ++j)
-            diffRelative[j] += shiftedZeros[j] / initialZeros[j] - 1.0;
+            diffRelative[j] += AAD_PASSIVE(shiftedZeros[j] / initialZeros[j] - 1.0);
     }
 
     Real tolerance = 1.0e-10;
@@ -1521,12 +1521,12 @@ void ParSensitivityAnalysisTest::test2dZeroShifts() {
     Handle<SwaptionVolatilityStructure> ts = initMarket->swaptionVol(ccy);
     DayCounter dc = ts->dayCounter();
     for (Size i = 0; i < expiries.size(); ++i)
-        expiryTimes[i] = dc.yearFraction(today, today + expiries[i]);
+        expiryTimes[i] = AAD_PASSIVE(dc.yearFraction(today, today + expiries[i]));
     for (Size j = 0; j < terms.size(); ++j)
-        termTimes[j] = dc.yearFraction(today, today + terms[j]);
+        termTimes[j] = AAD_PASSIVE(dc.yearFraction(today, today + terms[j]));
     for (Size i = 0; i < expiries.size(); ++i) {
         for (Size j = 0; j < terms.size(); ++j)
-            initialData[i][j] = ts->volatility(expiries[i], terms[j], Null<Real>()); // ATM
+            initialData[i][j] = AAD_PASSIVE(ts->volatility(expiries[i], terms[j], Null<Real>())); // ATM
     }
 
     // apply shifts for tenors on the 2d shift grid
@@ -1538,9 +1538,9 @@ void ParSensitivityAnalysisTest::test2dZeroShifts() {
     vector<Real> shiftExpiryTimes(expiryShiftTenors.size());
     vector<Real> shiftTermTimes(termShiftTenors.size());
     for (Size i = 0; i < expiryShiftTenors.size(); ++i)
-        shiftExpiryTimes[i] = dc.yearFraction(today, today + expiryShiftTenors[i]);
+        shiftExpiryTimes[i] = AAD_PASSIVE(dc.yearFraction(today, today + expiryShiftTenors[i]));
     for (Size j = 0; j < termShiftTenors.size(); ++j)
-        shiftTermTimes[j] = dc.yearFraction(today, today + termShiftTenors[j]);
+        shiftTermTimes[j] = AAD_PASSIVE(dc.yearFraction(today, today + termShiftTenors[j]));
 
     vector<vector<Real>> shiftedData(expiries.size(), vector<Real>(terms.size(), 0.0));
     vector<vector<Real>> diffAbsolute(expiries.size(), vector<Real>(terms.size(), 0.0));
@@ -1554,13 +1554,13 @@ void ParSensitivityAnalysisTest::test2dZeroShifts() {
                                           expiryTimes, termTimes, initialData, shiftedData, true);
             for (Size k = 0; k < expiries.size(); ++k) {
                 for (Size l = 0; l < terms.size(); ++l)
-                    diffAbsolute[k][l] += shiftedData[k][l] - initialData[k][l];
+                    diffAbsolute[k][l] += AAD_PASSIVE(shiftedData[k][l] - initialData[k][l]);
             }
             scenarioGenerator->applyShift(i, j, shiftSize, true, shiftTypeRelative, shiftExpiryTimes, shiftTermTimes,
                                           expiryTimes, termTimes, initialData, shiftedData, true);
             for (Size k = 0; k < expiries.size(); ++k) {
                 for (Size l = 0; l < terms.size(); ++l)
-                    diffRelative[k][l] += shiftedData[k][l] / initialData[k][l] - 1.0;
+                    diffRelative[k][l] += AAD_PASSIVE(shiftedData[k][l] / initialData[k][l] - 1.0);
             }
         }
     }

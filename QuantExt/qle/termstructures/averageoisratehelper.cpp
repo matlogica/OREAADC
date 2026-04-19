@@ -74,7 +74,7 @@ void AverageOISRateHelper::initializeDates() {
 
     spreadLeg_ = FixedRateLeg(averageOIS_->onSchedule())
                      .withNotionals(1.0)
-                     .withCouponRates(onSpread_.empty() ? Real(0.0) : onSpread_->value(), overnightIndex_->dayCounter())
+                     .withCouponRates(AAD_PASSIVE(onSpread_.empty() ? Real(0.0) : onSpread_->value()), overnightIndex_->dayCounter())
                      .withPaymentAdjustment(overnightIndex_->businessDayConvention())
                      .withPaymentCalendar(overnightIndex_->fixingCalendar());
 

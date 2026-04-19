@@ -231,7 +231,7 @@ void CommodityCurve::populateData(map<Date, Handle<Quote>>& data, const Date& as
                                  << " a commodity spot quote needs to be configured");
     } else {
         auto spot = loader.get(config->commoditySpotQuoteId(), asof)->quote();
-        commoditySpot_ = spot->value();
+        commoditySpot_ = AAD_PASSIVE(spot->value());
         data[spotDate] = spot;
     }
 
@@ -244,25 +244,25 @@ void CommodityCurve::populateData(map<Date, Handle<Quote>>& data, const Date& as
         Real value = q->quote()->value();
         if (!q->tenorBased()) {
             expiry = q->expiryDate();
-            add(asof, expiry, value, data, outright, pointsFactor);
+            add(asof, expiry, AAD_PASSIVE(value), data, outright, AAD_PASSIVE(pointsFactor));
         } else {
             if (!q->startTenor().has_value()) {
                 expiry = cal.advance(spotRelative ? spotDate : asof, q->tenor(), bdc);
-                add(asof, expiry, value, data, outright, pointsFactor);
+                add(asof, expiry, AAD_PASSIVE(value), data, outright, AAD_PASSIVE(pointsFactor));
             } else {
                 if (*q->startTenor() == 0 * Days && q->tenor() == 1 * Days) {
-                    onValue_ = q->quote()->value();
+                    onValue_ = AAD_PASSIVE(q->quote()->value());
                     if (outright)
-                        add(asof, asof, value, data, outright);
+                        add(asof, asof, AAD_PASSIVE(value), data, outright);
                 } else if (*q->startTenor() == 1 * Days && q->tenor() == 1 * Days) {
-                    tnValue_ = q->quote()->value();
+                    tnValue_ = AAD_PASSIVE(q->quote()->value());
                     if (outright) {
                         expiry = cal.advance(asof, 1 * Days, bdc);
-                        add(asof, expiry, value, data, outright);
+                        add(asof, expiry, AAD_PASSIVE(value), data, outright);
                     }
                 } else {
                     expiry = cal.advance(cal.advance(asof, *q->startTenor(), bdc), q->tenor(), bdc);
-                    add(asof, expiry, value, data, outright, pointsFactor);
+                    add(asof, expiry, AAD_PASSIVE(value), data, outright, AAD_PASSIVE(pointsFactor));
                 }
             }
         }
@@ -805,7 +805,7 @@ void CommodityCurve::addOffPeakPowerInstruments(const Date& asof, const Loader& 
             TLOG("Already have a peak quote with expiry " << io::iso_date(expiry) << " so skipping " << q->name());
         } else {
             TLOG("Adding peak quote " << q->name() << ": " << io::iso_date(expiry) << "," << value);
-            it->second.second = value;
+            it->second.second = AAD_PASSIVE(value);
         }
     }
 

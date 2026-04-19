@@ -88,7 +88,7 @@ map<RiskFactorKey, Real> ZeroToParCube::parDeltas(QuantLib::Size cubeIdx, QuantL
                 }
             }
         } else {
-            zeroDeltas[it->second] = zeroCube->delta(tradeIdx, rk);
+            zeroDeltas[it->second] = AAD_PASSIVE(zeroCube->delta(tradeIdx, rk));
         }
     }
 
@@ -97,7 +97,7 @@ map<RiskFactorKey, Real> ZeroToParCube::parDeltas(QuantLib::Size cubeIdx, QuantL
     Size counter = 0;
     for (const auto& key : parConverter_->parKeys()) {
         if (!close(parDeltas[counter], 0.0)) {
-            result[key] = parDeltas[counter];
+            result[key] = AAD_PASSIVE(parDeltas[counter]);
         }
         counter++;
     }
@@ -107,7 +107,7 @@ map<RiskFactorKey, Real> ZeroToParCube::parDeltas(QuantLib::Size cubeIdx, QuantL
         if (!ParSensitivityAnalysis::isParType(f.keytype) || typesDisabled_.count(f.keytype) == 1) {
             Real delta = zeroCube->delta(tradeIdx, f);
             if (!close(delta, 0.0)) {
-                result[f] = delta;
+                result[f] = AAD_PASSIVE(delta);
             }
         }
     }

@@ -217,18 +217,18 @@ BOOST_AUTO_TEST_CASE(testBalckVarianceEdgeCases) {
     Real strikeNeg = -1000.0;
     // at reference date
     QuantExt::BlackVarianceSurfaceSparse surface(today, cal, dates, strikes, vols, dc);
-    BOOST_CHECK_CLOSE(surface.blackVol(t, strike1), Real(0.1), Real(1e-12));
-    BOOST_CHECK_CLOSE(surface.blackVol(t, strike2), Real(0.1), Real(1e-12));
-    BOOST_CHECK_CLOSE(surface.blackVol(t, strike3), Real(0.1), Real(1e-12));
-    BOOST_CHECK_CLOSE(surface.blackVol(t, strike4), Real(0.1), Real(1e-12));
+    BOOST_CHECK_CLOSE(surface.blackVol(AAD_PASSIVE(t), strike1), Real(0.1), Real(1e-12));
+    BOOST_CHECK_CLOSE(surface.blackVol(AAD_PASSIVE(t), strike2), Real(0.1), Real(1e-12));
+    BOOST_CHECK_CLOSE(surface.blackVol(AAD_PASSIVE(t), strike3), Real(0.1), Real(1e-12));
+    BOOST_CHECK_CLOSE(surface.blackVol(AAD_PASSIVE(t), strike4), Real(0.1), Real(1e-12));
 
     // passed reference date
     Time t1 = surface.timeFromReference(Date(1, Mar, 2014));
     Real expectedVol = 0.1;
-    BOOST_CHECK_CLOSE(surface.blackVol(t1, strike2), expectedVol, Real(1e-12));
+    BOOST_CHECK_CLOSE(surface.blackVol(AAD_PASSIVE(t1), strike2), expectedVol, Real(1e-12));
 
     // negative strike
-    BOOST_CHECK_THROW(surface.blackVol(t, strikeNeg), QuantLib::Error);
+    BOOST_CHECK_THROW(surface.blackVol(AAD_PASSIVE(t), strikeNeg), QuantLib::Error);
 }
 
 BOOST_AUTO_TEST_CASE(testBlackVarianceSinglePoint) {
@@ -296,11 +296,11 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceAxisInterp) {
     Volatility e5 = 0.140795255664746;
 
     // checks
-    BOOST_CHECK_CLOSE(e1, surface->blackVol(t2, s1), Real(1e-12));
-    BOOST_CHECK_CLOSE(e2, surface->blackVol(t1, s2), Real(1e-12));
-    BOOST_CHECK_CLOSE(e3, surface->blackVol(t2, s2), Real(1e-12));
-    BOOST_CHECK_CLOSE(e4, surface->blackVol(t3, s2), Real(1e-12));
-    BOOST_CHECK_CLOSE(e5, surface->blackVol(t2, s3), Real(1e-12));
+    BOOST_CHECK_CLOSE(e1, surface->blackVol(AAD_PASSIVE(t2), s1), Real(1e-12));
+    BOOST_CHECK_CLOSE(e2, surface->blackVol(AAD_PASSIVE(t1), s2), Real(1e-12));
+    BOOST_CHECK_CLOSE(e3, surface->blackVol(AAD_PASSIVE(t2), s2), Real(1e-12));
+    BOOST_CHECK_CLOSE(e4, surface->blackVol(AAD_PASSIVE(t3), s2), Real(1e-12));
+    BOOST_CHECK_CLOSE(e5, surface->blackVol(AAD_PASSIVE(t2), s3), Real(1e-12));
 }
 
 BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceFlatExtrapolation) {

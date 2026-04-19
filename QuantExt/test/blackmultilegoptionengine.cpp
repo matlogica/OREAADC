@@ -105,7 +105,7 @@ BOOST_AUTO_TEST_CASE(testSwapCase) {
         Real swapPrice = swap -> NPV();
        
         // Get Black Multileg Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
         Period period(6, Months);
         ext::shared_ptr<IborIndex> liborIndex(new Euribor(period, eurYtsHandle));
@@ -151,7 +151,7 @@ BOOST_AUTO_TEST_CASE(testSwapCase) {
         Real swapPrice = swap -> NPV();
 
         // Get Black Multileg Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
         Period period(6, Months);
         ext::shared_ptr<IborIndex> liborIndex(new Euribor(period, eurYtsHandle));
@@ -249,7 +249,7 @@ BOOST_AUTO_TEST_CASE(testBlack76Displacement) {
             schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());        
 
         // Get Black Multileg Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
         Period period(6, Months);
         ext::shared_ptr<IborIndex> liborIndex(new Euribor(period, eurYtsHandle));
@@ -292,7 +292,7 @@ BOOST_AUTO_TEST_CASE(testBlack76Displacement) {
             schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());     
 
         // Get Black Multileg Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
         Period period(6, Months);
         ext::shared_ptr<IborIndex> liborIndex(new Euribor(period, eurYtsHandle));
@@ -389,7 +389,7 @@ BOOST_AUTO_TEST_CASE(testBlack76DisplacementLongTerm) {
             schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());    
                 
         // Get Black Multileg Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
 
         Real Annuity=0.0;
@@ -440,7 +440,7 @@ BOOST_AUTO_TEST_CASE(testBlack76DisplacementLongTerm) {
             schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());     
 
         // Get Black Multileg Price
-        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
+        Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(AAD_PASSIVE(strike), Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
 
         Real Annuity=0.0;

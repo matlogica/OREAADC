@@ -66,7 +66,7 @@ LgmSwaptionVegaParConverter::LgmSwaptionVegaParConverter(const QuantLib::ext::sh
         Real bumpedVol = helpers[i]->impliedVolatility(helpers[i]->modelValue(), 1E-6, 100, 0.0, 0.03);
         dpardzero_(i, i) = (bumpedVol - baseVol) / shift;
         engine->resetZetaShift();
-        baseImpliedVols_[i] = baseVol;
+        baseImpliedVols_[i] = AAD_PASSIVE(baseVol);
     }
 
     dzerodpar_ = inverse(dpardzero_);

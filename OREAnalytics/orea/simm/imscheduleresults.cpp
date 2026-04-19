@@ -43,7 +43,7 @@ void IMScheduleResults::add(const CrifRecord::ProductClass& pc, const string& ca
 
     if (has(pc)) {
         QL_REQUIRE(grossIM != Null<Real>(), "IMScheduleResults: Gross IM cannot be null.");
-        data_[pc].grossIM += grossIM;
+        data_[pc].grossIM += AAD_PASSIVE(grossIM);
     } else {
         IMScheduleResult result = IMScheduleResult(grossIM, grossRC, netRC, ngr, scheduleIM);
         data_[pc] = result;

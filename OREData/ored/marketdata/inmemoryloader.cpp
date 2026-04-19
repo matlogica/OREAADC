@@ -217,7 +217,7 @@ void load(InMemoryLoader& loader, const vector<string>& data, bool isMarket, boo
                 // process market
                 // build market datum and add to map
                 try {
-                    loader.add(date, key, value);
+                    loader.add(date, key, AAD_PASSIVE(value));
                     TLOG("Added MarketDatum " << key);
                 } catch (std::exception& e) {
                     WLOG("Failed to parse MarketDatum " << key << ": " << e.what());
@@ -226,7 +226,7 @@ void load(InMemoryLoader& loader, const vector<string>& data, bool isMarket, boo
                 // process fixings
                 if (date < today || (date == today && !implyTodaysFixings) ||
                     (fixingCutOffDate != Date() && date <= fixingCutOffDate))
-                    loader.addFixing(date, key, value);
+                    loader.addFixing(date, key, AAD_PASSIVE(value));
             }
         }
     }

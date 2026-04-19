@@ -58,15 +58,15 @@ Natural SpreadedDiscountCurve::settlementDays() const { return referenceCurve_->
 void SpreadedDiscountCurve::performCalculations() const {
     for (Size i = 0; i < times_.size(); ++i) {
         QL_REQUIRE(!quotes_[i].empty(), "SpreadedDiscountCurve: quote at index " << i << " is empty");
-        data_[i] = quotes_[i]->value();
+        data_[i] = AAD_PASSIVE(quotes_[i]->value());
         for (Size j = 0; j < bases_.size(); ++j) {
-            data_[i] *= std::pow(bases_[j]->discount(times_[i]) / basesOffset_[j][i], multiplier_[j]);
+            data_[i] *= AAD_PASSIVE(std::pow(bases_[j]->discount(times_[i]) / basesOffset_[j][i], multiplier_[j]));
         }
         QL_REQUIRE(data_[i] > 0.0, "SpreadedDiscountCurve: invalid value " << data_[i] << " at index " << i);
     }
     if (interpolation_ == Interpolation::linearZero) {
         for (Size i = 0; i < times_.size(); ++i) {
-            data_[i] = -std::log(data_[std::max<Size>(i, 1)]) / times_[std::max<Size>(i, 1)];
+            data_[i] = AAD_PASSIVE(-std::log(data_[std::max<Size>(i, 1)]) / times_[std::max<Size>(i, 1)]);
         }
     }
     dataInterpolation_->update();
@@ -111,7 +111,7 @@ void SpreadedDiscountCurve::makeThisCurveSpreaded(const std::vector<Handle<Yield
     for (Size i = 0; i < bases_.size(); ++i) {
         basesOffset_[i].resize(times_.size());
         for (Size j = 0; j < times_.size(); ++j) {
-            basesOffset_[i][j] = bases_[i].empty() ? Real(1.0) : bases_[i]->discount(times_[j]);
+            basesOffset_[i][j] = AAD_PASSIVE(bases_[i].empty() ? Real(1.0) : bases_[i]->discount(times_[j]));
         }
     }
 

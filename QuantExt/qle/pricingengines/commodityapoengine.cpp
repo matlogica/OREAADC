@@ -133,9 +133,9 @@ MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
                     auto [volatility, volType, shift] =
                         convertInputVolatility(modelType, displacement, vol->volType(), vol->shift(),
                                                vol->blackVol(volDate, K), atmUnderlyingCcy, K, res.times.back());
-                    futureVols[volDate] = volatility;
+                    futureVols[volDate] = AAD_PASSIVE(volatility);
                     res.volType = volType;
-                    res.displacement = shift;
+                    res.displacement = AAD_PASSIVE(shift);
                 }
                 res.futureVols.push_back(futureVols[volDate]);
             } else {
@@ -144,7 +144,7 @@ MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
                     convertInputVolatility(modelType, displacement, vol->volType(), vol->shift(),
                                            vol->blackVol(pricingDate, K), atmUnderlyingCcy, K, res.times.back());
                 res.volType = volType;
-                res.displacement = shift;
+                res.displacement = AAD_PASSIVE(shift);
                 res.spotVols.push_back(spotVol);
                 spotVariances.push_back(spotVol * spotVol * tte);
             }
@@ -170,7 +170,7 @@ MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
 
     // Calculate value
     if (!res.times.empty()) {
-        res.tn = res.times.back();
+        res.tn = AAD_PASSIVE(res.times.back());
         res.sigma = calcualteSigma(EA, EA2, res.tn, useBachelierModel);
     } else {
         res.tn = 0.0;
@@ -344,7 +344,7 @@ void CommodityAveragePriceOptionAnalyticalEngine::calculate() const {
         arguments_.flow, *volStructure_,
         std::bind(&CommodityAveragePriceOptionAnalyticalEngine::rho, this, std::placeholders::_1,
                   std ::placeholders::_2),
-        effectiveStrike, Date(), modelType_, displacement_);
+        AAD_PASSIVE(effectiveStrike), Date(), modelType_, displacement_);
 
     if (arguments_.flow->useFuturePrice()) {
         mp["futureVols"] = matchedMoments.futureVols;
@@ -364,7 +364,7 @@ void CommodityAveragePriceOptionAnalyticalEngine::calculate() const {
     }
     std::vector<QuantExt::CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = results_.value / discount;
+    cfResults.back().amount = AAD_PASSIVE(results_.value / discount);
     cfResults.back().payDate = arguments_.flow->date();
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";
@@ -430,8 +430,8 @@ void CommodityAveragePriceOptionMonteCarloEngine::calculateSpot() const {
     Array fwdRatio(dt.size(), 0.0);
     Time t = 0.0;
     for (Size i = 0; i < dt.size(); i++) {
-        t += dt[i];
-        expHalfFwdVar[i] = volStructure_->blackForwardVariance(t - dt[i], t, effectiveStrike);
+        t += AAD_PASSIVE(dt[i]);
+        expHalfFwdVar[i] = volStructure_->blackForwardVariance(AAD_PASSIVE(t - dt[i]), AAD_PASSIVE(t), effectiveStrike);
         fwdStdDev[i] = sqrt(expHalfFwdVar[i]);
         expHalfFwdVar[i] = exp(-expHalfFwdVar[i] / 2.0);
         Real fxRate{1.};
@@ -494,7 +494,7 @@ void CommodityAveragePriceOptionMonteCarloEngine::calculateSpot() const {
 
     std::vector<QuantExt::CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = results_.value / discount;
+    cfResults.back().amount = AAD_PASSIVE(results_.value / discount);
     cfResults.back().payDate = arguments_.flow->date();
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";
@@ -527,7 +527,7 @@ void CommodityAveragePriceOptionMonteCarloEngine::calculateFuture() const {
     vector<Real> vols;
     vector<Real> prices;
     vector<Size> futureIndex;
-    setupFuture(vols, sqrtCorr, prices, futureIndex, effectiveStrike);
+    setupFuture(vols, sqrtCorr, prices, futureIndex, AAD_PASSIVE(effectiveStrike));
 
     // Vector of timesteps from today = t_0 out to last pricing date t_n
     // i.e. {t_1 - t_0, t_2 - t_1,..., t_n - t_{n-1}}. Don't need the dates here.
@@ -609,7 +609,7 @@ void CommodityAveragePriceOptionMonteCarloEngine::calculateFuture() const {
 
     std::vector<QuantExt::CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = results_.value / discount;
+    cfResults.back().amount = AAD_PASSIVE(results_.value / discount);
     cfResults.back().payDate = arguments_.flow->date();
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";

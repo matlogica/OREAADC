@@ -20,7 +20,13 @@
 
 #include <ql/math/distributions/normaldistribution.hpp>
 
+#ifdef AADC_QL
+#include <qle/models/lgmrollbackextfunc.hpp>
+#endif
+
 namespace QuantExt {
+
+bool LgmConvolutionSolver2::useAADCExtFunc = true;
 
 LgmConvolutionSolver2::LgmConvolutionSolver2(const QuantLib::ext::shared_ptr<LinearGaussMarkovModel>& model, const Real sy,
                                              const Size ny, const Real sx, const Size nx)
@@ -68,9 +74,130 @@ RandomVariable LgmConvolutionSolver2::stateGrid(const Real t) const {
     return x;
 }
 
+#ifdef AADC_QL
+RandomVariable LgmConvolutionSolver2::aadcRollback(
+    const RandomVariable& v, const Real t1, const Real t0) const {
+
+    // Compute derived quantities ON TAPE so chain rule flows to alpha/kappa
+    Real zeta_t1 = model_->parametrization()->zeta(t1);
+    Real sigma = std::sqrt(zeta_t1);
+    Real dx = sigma / static_cast<Real>(nx_);
+
+    // Capture constant values for the ext func (not tape-tracked)
+    double dx_const = AAD_PASSIVE(dx);
+
+    RandomVariable result(2 * mx_ + 1, 0.0);
+    result.expand();
+
+    if (QuantLib::close_enough(AAD_PASSIVE(t0), 0.0)) {
+        // t0 = 0: rollback produces a single scalar value replicated to all grid points.
+        // For this case, kp = y[i] * sigma / dx + mx = y[i] * nx + mx, which is constant
+        // w.r.t. sigma. So the ext func only needs v[j] inputs.
+        aadc::addConstStateExtFunction(
+            std::make_shared<LgmRollbackExtFunc>(
+                result, v, sigma, dx,
+                mx_, my_, nx_, w_, y_));
+    } else {
+        // t0 > 0: kp = (dx2*(k-mx) + y[i]*std_dev) / dx + mx
+        // The result depends on dx, std_dev, dx2 through kp.
+        // We use a linearization approach:
+        //   1. Ext func computes rollback at CONSTANT dx_c, std_dev_c, dx2_c (no tape tracking)
+        //   2. On tape, we add a first-order correction:
+        //      result[k] += d(result[k])/d(dx) * (dx_tape - dx_c) + ...
+        //   At recording time, dx_tape == dx_c so correction is zero (correct forward).
+        //   In reverse, d(correction)/d(dx_tape) = d(result[k])/d(dx), which flows to alpha.
+        Real zeta_t0 = model_->parametrization()->zeta(t0);
+        Real std_dev = std::sqrt(zeta_t1 - zeta_t0);
+        Real dx2 = std::sqrt(zeta_t0) / static_cast<Real>(nx_);
+
+        double std_dev_const = AAD_PASSIVE(std_dev);
+        double dx2_const = AAD_PASSIVE(dx2);
+
+        // Step 1: Ext func with CONSTANT params (v[j]-only inputs)
+        aadc::addConstStateExtFunction(
+            std::make_shared<LgmRollbackExtFunc>(
+                result, v, sigma, dx,   // sigma/dx passed but stored as constants now
+                std_dev, dx2,
+                mx_, my_, nx_, w_, y_));
+
+        // Step 2: Compute FD partial derivatives at constant values
+        const double h = 1e-7;
+        int N = 2 * mx_ + 1;
+        int Nw = 2 * my_ + 1;
+
+        // d(result)/d(dx) via FD — for each output grid point
+        std::vector<double> drdx(N, 0.0), drds(N, 0.0), drdx2(N, 0.0);
+
+        // Get recording-time v values
+        std::vector<double> v_vals(N);
+        for (int j = 0; j < N; ++j)
+            v_vals[j] = AAD_PASSIVE(v[j]);
+
+        // Base
+        std::vector<double> r_base(N), r_up(N);
+        auto computeGeneric = [&](double sd, double d, double d2, double* out) {
+            for (int k = 0; k < N; ++k) {
+                out[k] = 0.0;
+                for (int i = 0; i < Nw; ++i) {
+                    double kp = (d2 * (k - mx_) + AAD_PASSIVE(y_[i]) * sd) / d + mx_;
+                    int kk = static_cast<int>(std::floor(kp));
+                    if (kk < 0)
+                        out[k] += AAD_PASSIVE(w_[i]) * v_vals[0];
+                    else if (kk + 1 > 2 * mx_)
+                        out[k] += AAD_PASSIVE(w_[i]) * v_vals[2 * mx_];
+                    else
+                        out[k] += AAD_PASSIVE(w_[i]) * ((kp - kk) * v_vals[kk + 1] + (1.0 + kk - kp) * v_vals[kk]);
+                }
+            }
+        };
+
+        computeGeneric(std_dev_const, dx_const, dx2_const, r_base.data());
+
+        // d/d(dx)
+        computeGeneric(std_dev_const, dx_const + h, dx2_const, r_up.data());
+        for (int k = 0; k < N; ++k)
+            drdx[k] = (r_up[k] - r_base[k]) / h;
+
+        // d/d(std_dev)
+        computeGeneric(std_dev_const + h, dx_const, dx2_const, r_up.data());
+        for (int k = 0; k < N; ++k)
+            drds[k] = (r_up[k] - r_base[k]) / h;
+
+        // d/d(dx2)
+        computeGeneric(std_dev_const, dx_const, dx2_const + h, r_up.data());
+        for (int k = 0; k < N; ++k)
+            drdx2[k] = (r_up[k] - r_base[k]) / h;
+
+        // Step 3: Add correction ON TAPE
+        // correction[k] = drdx[k] * (dx - dx_const) + drds[k] * (std_dev - std_dev_const) + drdx2[k] * (dx2 - dx2_const)
+        // At recording time dx == dx_const so correction is zero.
+        // In reverse, d(correction)/d(dx) = drdx[k] which flows through tape to alpha.
+        Real dx_delta = dx - Real(dx_const);
+        Real sd_delta = std_dev - Real(std_dev_const);
+        Real dx2_delta = dx2 - Real(dx2_const);
+
+        for (int k = 0; k < N; ++k) {
+            Real correction = Real(drdx[k]) * dx_delta
+                            + Real(drds[k]) * sd_delta
+                            + Real(drdx2[k]) * dx2_delta;
+            result.set(k, result[k] + correction);
+        }
+    }
+
+    return result;
+}
+#endif
+
 RandomVariable LgmConvolutionSolver2::rollback(const RandomVariable& v, const Real t1, const Real t0, Size) const {
     if (QuantLib::close_enough(t0, t1) || v.deterministic())
         return v;
+
+#ifdef AADC_QL
+    if (useAADCExtFunc && idouble::isRecording()) {
+        return aadcRollback(v, t1, t0);
+    }
+#endif
+
     QL_REQUIRE(t0 < t1, "LgmConvolutionSolver2::rollback(): t0 (" << t0 << ") < t1 (" << t1 << ") required.");
     Real sigma = std::sqrt(model_->parametrization()->zeta(t1));
     Real dx = sigma / static_cast<Real>(nx_);

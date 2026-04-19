@@ -57,7 +57,7 @@ InterpolatedDiscountCurve2::InterpolatedDiscountCurve2(const std::vector<Date>& 
     : YieldTermStructure(dc), times_(dates.size(), 0.0), quotes_(quotes), interpolation_(interpolation),
       extrapolation_(extrapolation), data_(dates.size(), 1.0), today_(Settings::instance().evaluationDate()) {
     for (Size i = 0; i < dates.size(); ++i)
-        times_[i] = dc.yearFraction(today_, dates[i]);
+        times_[i] = AAD_PASSIVE(dc.yearFraction(today_, dates[i]));
     for (Size i = 0; i < quotes.size(); ++i) {
         QL_REQUIRE(times_.size() > 1, "at least two times required");
         QL_REQUIRE(times_.size() == quotes.size(), "size of time and quote vectors do not match");
@@ -88,15 +88,15 @@ const Date& InterpolatedDiscountCurve2::referenceDate() const {
 void InterpolatedDiscountCurve2::performCalculations() const {
     today_ = Settings::instance().evaluationDate();
     for (Size i = 0; i < times_.size(); ++i) {
-        data_[i] = quotes_[i]->value();
+        data_[i] = AAD_PASSIVE(quotes_[i]->value());
         QL_REQUIRE(data_[i] > 0.0, "InterpolatedDiscountCurve2: invalid value " << data_[i] << " at index " << i);
         for (Size j = 0; j < bases_.size(); ++j) {
-            data_[i] *= std::pow(bases_[j]->discount(times_[i]) / basesOffset_[j][i], multiplier_[j]);
+            data_[i] *= AAD_PASSIVE(std::pow(bases_[j]->discount(times_[i]) / basesOffset_[j][i], multiplier_[j]));
         }
     }
     if (interpolation_ == Interpolation::linearZero) {
         for (Size i = 0; i < times_.size(); ++i) {
-            data_[i] = -std::log(data_[std::max<Size>(i, 1)]) / times_[std::max<Size>(i, 1)];
+            data_[i] = AAD_PASSIVE(-std::log(data_[std::max<Size>(i, 1)]) / times_[std::max<Size>(i, 1)]);
         }
     }
     dataInterpolation_->update();
@@ -141,7 +141,7 @@ void InterpolatedDiscountCurve2::makeThisCurveSpreaded(const std::vector<Handle<
     for (Size i = 0; i < bases_.size(); ++i) {
         basesOffset_[i].resize(times_.size());
         for (Size j = 0; j < times_.size(); ++j) {
-            basesOffset_[i][j] = bases_[i].empty() ? Real(1.0) : bases_[i]->discount(times_[j]);
+            basesOffset_[i][j] = AAD_PASSIVE(bases_[i].empty() ? Real(1.0) : bases_[i]->discount(times_[j]));
         }
     }
 

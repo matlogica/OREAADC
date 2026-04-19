@@ -56,21 +56,21 @@ SimmConcentrationCalibration::SimmConcentrationCalibration(const QuantLib::ext::
 
         // Delta concentration thresholds
         if (delta.size() == 1) {
-            flatThresholds_[deltaRiskType] = ore::data::parseReal(delta.begin()->second);
+            flatThresholds_[deltaRiskType] = AAD_PASSIVE(ore::data::parseReal(delta.begin()->second));
         } else if (delta.size() > 1) {
             for (const auto& [key, dTh] : delta) {
                 const string& bucket = std::get<0>(key);
-                bucketedThresholds_[deltaRiskType][bucket] = ore::data::parseReal(dTh);
+                bucketedThresholds_[deltaRiskType][bucket] = AAD_PASSIVE(ore::data::parseReal(dTh));
             }
         }
 
         // Vega concentration thresholds
         if (vega.size() == 1) {
-            flatThresholds_[vegaRiskType] = ore::data::parseReal(vega.begin()->second);
+            flatThresholds_[vegaRiskType] = AAD_PASSIVE(ore::data::parseReal(vega.begin()->second));
         } else if (vega.size() > 1) {
             for (const auto& [key, vTh] : vega) {
                 const string& bucket = std::get<0>(key);
-                bucketedThresholds_[vegaRiskType][bucket] = ore::data::parseReal(vTh);
+                bucketedThresholds_[vegaRiskType][bucket] = AAD_PASSIVE(ore::data::parseReal(vTh));
             }
         }
     }

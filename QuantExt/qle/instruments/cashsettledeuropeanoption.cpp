@@ -76,7 +76,7 @@ CashSettledEuropeanOption::CashSettledEuropeanOption(Option::Type type, Real str
       paymentDate_(paymentDate), automaticExercise_(automaticExercise), underlying_(underlying), exercised_(false),
       priceAtExercise_(Null<Real>()), fxIndex_(fxIndex), cashSettlementFxFixingDate_(cashSettlementFxFixingDate) {
 
-    init(exercised, priceAtExercise);
+    init(exercised, AAD_PASSIVE(priceAtExercise));
 
     check(exercise_->lastDate(), paymentDate_, automaticExercise_, underlying_, exercised_, priceAtExercise_);
 }
@@ -93,7 +93,7 @@ CashSettledEuropeanOption::CashSettledEuropeanOption(Option::Type type, Real str
       automaticExercise_(automaticExercise), underlying_(underlying), exercised_(false),
       priceAtExercise_(Null<Real>()), fxIndex_(fxIndex), cashSettlementFxFixingDate_(cashSettlementFxFixingDate) { 
 
-    init(exercised, priceAtExercise);
+    init(exercised, AAD_PASSIVE(priceAtExercise));
 
     // Derive payment date from exercise date using the lag, calendar and convention.
     paymentDate_ = paymentCalendar.advance(expiryDate, paymentLag * QuantLib::Days, paymentConvention);
@@ -112,7 +112,7 @@ CashSettledEuropeanOption::CashSettledEuropeanOption(Option::Type type, Real str
       paymentDate_(paymentDate), automaticExercise_(automaticExercise), underlying_(underlying), exercised_(false),
       priceAtExercise_(Null<Real>()), fxIndex_(fxIndex), cashSettlementFxFixingDate_(cashSettlementFxFixingDate) {
 
-    init(exercised, priceAtExercise);
+    init(exercised, AAD_PASSIVE(priceAtExercise));
 
     check(exercise_->lastDate(), paymentDate_, automaticExercise_, underlying_, exercised_, priceAtExercise_);
 }
@@ -130,7 +130,7 @@ CashSettledEuropeanOption::CashSettledEuropeanOption(Option::Type type, Real str
       automaticExercise_(automaticExercise), underlying_(underlying), exercised_(false),
       priceAtExercise_(Null<Real>()), fxIndex_(fxIndex), cashSettlementFxFixingDate_(cashSettlementFxFixingDate) {
 
-    init(exercised, priceAtExercise);
+    init(exercised, AAD_PASSIVE(priceAtExercise));
 
     // Derive payment date from exercise date using the lag, calendar and convention.
     paymentDate_ = paymentCalendar.advance(expiryDate, paymentLag * QuantLib::Days, paymentConvention);
@@ -140,7 +140,7 @@ CashSettledEuropeanOption::CashSettledEuropeanOption(Option::Type type, Real str
 
 void CashSettledEuropeanOption::init(bool exercised, Real priceAtExercise) {
     if (exercised)
-        exercise(priceAtExercise);
+        exercise(AAD_PASSIVE(priceAtExercise));
 
     registerWith(underlying_);
     registerWith(fxIndex_);
@@ -163,7 +163,7 @@ void CashSettledEuropeanOption::setupArguments(PricingEngine::arguments* args) c
     arguments->automaticExercise = automaticExercise_;
     arguments->underlying = underlying_;
     arguments->exercised = exercised_;
-    arguments->priceAtExercise = priceAtExercise_;
+    arguments->priceAtExercise = AAD_PASSIVE(priceAtExercise_);
     arguments->fxIndex = fxIndex_;
     arguments->cashSettlementFxFixingDate = cashSettlementFxFixingDate_;
 }
@@ -175,7 +175,7 @@ void CashSettledEuropeanOption::exercise(Real priceAtExercise) {
                    << "exercised before expiry date. Valuation date " << iso_date(Settings::instance().evaluationDate())
                    << " is before expiry date " << iso_date(exercise_->lastDate()) << ".");
     exercised_ = true;
-    priceAtExercise_ = priceAtExercise;
+    priceAtExercise_ = AAD_PASSIVE(priceAtExercise);
     update();
 }
 

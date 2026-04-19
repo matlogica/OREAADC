@@ -90,11 +90,11 @@ void CBO::setupArguments(PricingEngine::arguments* args) const {
     QL_REQUIRE(arguments != 0, "wrong argument type");
     arguments->basket = basket_;
     arguments->schedule = schedule_;
-    arguments->seniorFee = seniorFee_;
+    arguments->seniorFee = AAD_PASSIVE(seniorFee_);
     arguments->feeDayCounter = feeDayCounter_;
     arguments->tranches = tranches_;
     arguments->equityKicker = equityKicker_;
-    arguments->subordinatedFee = subordinatedFee_;
+    arguments->subordinatedFee = AAD_PASSIVE(subordinatedFee_);
     arguments->ccy = ccy_;
     arguments->investedTrancheName = investedTrancheName_;
 

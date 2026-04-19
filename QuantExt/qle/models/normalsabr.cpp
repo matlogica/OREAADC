@@ -117,7 +117,7 @@ Real normalFreeBoundarySabrPrice(Rate strike, Rate forward, Time expiryTime, Rea
 
 Real normalFreeBoundarySabrVolatility(Rate strike, Rate forward, Time expiryTime, Real alpha, Real nu, Real rho) {
     return exactBachelierImpliedVolatility(Option::Call, strike, forward, expiryTime,
-                                           normalFreeBoundarySabrPrice(strike, forward, expiryTime, alpha, nu, rho));
+                                           normalFreeBoundarySabrPrice(AAD_PASSIVE(strike), AAD_PASSIVE(forward), AAD_PASSIVE(expiryTime), alpha, nu, rho));
 }
 
 } // namespace QuantExt

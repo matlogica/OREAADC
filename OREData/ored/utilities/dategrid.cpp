@@ -131,7 +131,7 @@ DateGrid::DateGrid(const vector<Date>& dates, const QuantLib::Calendar& cal, con
     times_.resize(dates_.size());
     for (Size i = 0; i < dates_.size(); i++) {
         tenors_[i] = (dates_[i] - today_) * Days;
-        times_[i] = dayCounter.yearFraction(today_, dates_[i]);
+        times_[i] = AAD_PASSIVE(dayCounter.yearFraction(today_, dates_[i]));
     }
     timeGrid_ = TimeGrid(times_.begin(), times_.end());
     isValuationDate_ = std::vector<bool>(dates_.size(), true);
@@ -161,7 +161,7 @@ void DateGrid::buildDates(const QuantLib::Calendar& cal, const QuantLib::DayCoun
 
     times_.resize(dates_.size());
     for (Size i = 0; i < dates_.size(); i++)
-        times_[i] = dc.yearFraction(today, dates_[i]);
+        times_[i] = AAD_PASSIVE(dc.yearFraction(today, dates_[i]));
 
     timeGrid_ = TimeGrid(times_.begin(), times_.end());
     isValuationDate_ = std::vector<bool>(dates_.size(), true);
@@ -223,7 +223,7 @@ void DateGrid::addCloseOutDates(const QuantLib::Period& p) {
         times_.resize(dates_.size());
         for(Size i=0;i<dates_.size();++i) {
             tenors_[i] = (dates_[i] - today_) * Days;
-            times_[i] = dayCounter_.yearFraction(today_, dates_[i]);
+            times_[i] = AAD_PASSIVE(dayCounter_.yearFraction(today_, dates_[i]));
         }
         timeGrid_ = TimeGrid(times_.begin(), times_.end());
     }

@@ -102,7 +102,7 @@ inline Real StaticallyCorrectedYieldTermStructure::discountImpl(Time t) const {
         cache_key k = { t0, t };
         boost::unordered_map<cache_key, Real>::const_iterator i = cache_c_.find(k);
         if (i == cache_c_.end()) {
-            c = source_->discount(t0) / source_->discount(t0 + t) * target_->discount(t0 + t) / target_->discount(t0);
+            c = source_->discount(AAD_PASSIVE(t0)) / source_->discount(AAD_PASSIVE(t0 + t)) * target_->discount(AAD_PASSIVE(t0 + t)) / target_->discount(AAD_PASSIVE(t0));
             cache_c_.insert(std::make_pair(k, c));
         } else {
             c = i->second;

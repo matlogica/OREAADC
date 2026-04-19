@@ -57,47 +57,47 @@ Strike parseStrike(const std::string& s) {
     }
     if (std::regex_match(s, m2)) {
         result.type = Strike::Type::ATM_Offset;
-        result.value = parseReal(regex_replace(s, m1, std::string("")));
+        result.value = AAD_PASSIVE(parseReal(regex_replace(s, m1, std::string(""))));
         return result;
     }
     if (std::regex_match(s, m3)) {
         result.type = Strike::Type::Absolute;
-        result.value = parseReal(s);
+        result.value = AAD_PASSIVE(parseReal(s));
         return result;
     }
     if (std::regex_match(s, m4)) {
         result.type = Strike::Type::Delta;
-        result.value = parseReal(regex_replace(s, m4b, std::string("")));
+        result.value = AAD_PASSIVE(parseReal(regex_replace(s, m4b, std::string(""))));
         return result;
     }
     if (std::regex_match(s, m5)) {
         result.type = Strike::Type::DeltaCall;
-        result.value = parseReal(regex_replace(s, m5b, std::string("")));
+        result.value = AAD_PASSIVE(parseReal(regex_replace(s, m5b, std::string(""))));
         return result;
     }
     if (std::regex_match(s, m6)) {
         result.type = Strike::Type::DeltaPut;
-        result.value = parseReal(regex_replace(s, m6b, std::string("")));
+        result.value = AAD_PASSIVE(parseReal(regex_replace(s, m6b, std::string(""))));
         return result;
     }
     if (std::regex_match(s, m7)) {
         result.type = Strike::Type::BF;
-        result.value = parseReal(regex_replace(s, m7b, std::string("")));
+        result.value = AAD_PASSIVE(parseReal(regex_replace(s, m7b, std::string(""))));
         return result;
     }
     if (std::regex_match(s, m8)) {
         result.type = Strike::Type::RR;
-        result.value = parseReal(regex_replace(s, m8b, std::string("")));
+        result.value = AAD_PASSIVE(parseReal(regex_replace(s, m8b, std::string(""))));
         return result;
     }
     if (std::regex_match(s, m9)) {
         result.type = Strike::Type::ATMF_Moneyness;
-        result.value = parseReal(regex_replace(s, m9b, std::string("")));
+        result.value = AAD_PASSIVE(parseReal(regex_replace(s, m9b, std::string(""))));
         return result;
     }
     if (std::regex_match(s, m10)) {
         result.type = Strike::Type::ATM_Moneyness;
-        result.value = parseReal(regex_replace(s, m10b, std::string("")));
+        result.value = AAD_PASSIVE(parseReal(regex_replace(s, m10b, std::string(""))));
         return result;
     }
     QL_FAIL("could not parse strike given by " << s);

@@ -80,9 +80,9 @@ void DiscountingCreditLinkedSwapEngine::calculate() const {
 
                 if (generateAdditionalResults_) {
                     cfResults.push_back(standardCashFlowResults(c, multiplier, "CreditLinked", 1, arguments_.currency));
-                    cfResults.back().amount *= P;
-                    cfResults.back().discountFactor = dsc;
-                    cfResults.back().presentValue = cfResults.back().amount * dsc;
+                    cfResults.back().amount *= AAD_PASSIVE(P);
+                    cfResults.back().discountFactor = AAD_PASSIVE(dsc);
+                    cfResults.back().presentValue = AAD_PASSIVE(cfResults.back().amount * dsc);
                 }
 
                 if (arguments_.settlesAccrual) {
@@ -97,15 +97,15 @@ void DiscountingCreditLinkedSwapEngine::calculate() const {
 
                             if (generateAdditionalResults_) {
                                 cfResults.push_back(CashFlowResults());
-                                cfResults.back().amount = multiplier * cpn->accruedAmount(mid) * P;
+                                cfResults.back().amount = AAD_PASSIVE(multiplier * cpn->accruedAmount(mid) * P);
                                 cfResults.back().accrualStartDate = cpn->accrualStartDate();
                                 cfResults.back().accrualEndDate = cpn->accrualEndDate();
                                 cfResults.back().payDate = mid;
                                 cfResults.back().currency = arguments_.currency.code();
                                 cfResults.back().legNumber = 2;
                                 cfResults.back().type = "CreditLinkedDefaultAccrual";
-                                cfResults.back().discountFactor = dsc;
-                                cfResults.back().presentValue = cfResults.back().amount * dsc;
+                                cfResults.back().discountFactor = AAD_PASSIVE(dsc);
+                                cfResults.back().presentValue = AAD_PASSIVE(cfResults.back().amount * dsc);
                             }
                         }
                     }
@@ -153,7 +153,7 @@ void DiscountingCreditLinkedSwapEngine::calculate() const {
                     QL_REQUIRE(
                         index < defaultPaymentTimes.size(),
                         "DiscountingCreditLinkedSwapEngine: internal error: default payment times index out of range");
-                    defaultPaymentAmounts[index] += c->amount() * multiplier;
+                    defaultPaymentAmounts[index] += AAD_PASSIVE(c->amount() * multiplier);
                     defaultPeriodEndDates[index] = c->date();
                 }
             }
@@ -165,7 +165,7 @@ void DiscountingCreditLinkedSwapEngine::calculate() const {
                     QL_REQUIRE(
                         index < recoveryPaymentTimes.size(),
                         "DiscountingCreditLinkedSwapEngine: internal error: recovery payment times index out of range");
-                    recoveryPaymentAmounts[index] += c->amount() * multiplier;
+                    recoveryPaymentAmounts[index] += AAD_PASSIVE(c->amount() * multiplier);
                     recoveryPeriodEndDates[index] = c->date();
                 }
             }
@@ -192,12 +192,12 @@ void DiscountingCreditLinkedSwapEngine::calculate() const {
             Size index_d = std::distance(defaultPaymentTimes.begin(), defaultPayTime);
             Size index_r = std::distance(recoveryPaymentTimes.begin(), recoveryPayTime);
 
-            Real P = creditCurve_->survivalProbability(t0) - creditCurve_->survivalProbability(t1);
+            Real P = creditCurve_->survivalProbability(AAD_PASSIVE(t0)) - creditCurve_->survivalProbability(AAD_PASSIVE(t1));
 
             Real dscDefault = 0.0, dscRecovery = 0.0;
             Date payDateDefault, payDateRecovery;
             if (arguments_.defaultPaymentTime == QuantExt::CreditDefaultSwap::ProtectionPaymentTime::atDefault) {
-                dscDefault = dscRecovery = irCurve_->discount(0.5 * (t0 + t1));
+                dscDefault = dscRecovery = irCurve_->discount(AAD_PASSIVE(0.5 * (t0 + t1)));
                 // interpolate a date for display in the cashflow report, since we can not determine it exactly
                 if (defaultPayTime != defaultPaymentTimes.end()) {
                     Date start = today;
@@ -247,23 +247,23 @@ void DiscountingCreditLinkedSwapEngine::calculate() const {
             if (generateAdditionalResults_) {
                 if (!close_enough(defaultPaymentAmounts[index_d], 0.0)) {
                     cfResults.push_back(CashFlowResults());
-                    cfResults.back().amount = defaultPaymentAmounts[index_d] * P * (1.0 - rr);
+                    cfResults.back().amount = AAD_PASSIVE(defaultPaymentAmounts[index_d] * P * (1.0 - rr));
                     cfResults.back().payDate = payDateDefault;
                     cfResults.back().currency = arguments_.currency.code();
                     cfResults.back().legNumber = 3;
                     cfResults.back().type = "DefaultPayment";
-                    cfResults.back().discountFactor = dscDefault;
-                    cfResults.back().presentValue = cfResults.back().discountFactor * cfResults.back().amount;
+                    cfResults.back().discountFactor = AAD_PASSIVE(dscDefault);
+                    cfResults.back().presentValue = AAD_PASSIVE(cfResults.back().discountFactor * cfResults.back().amount);
                 }
                 if (!close_enough(recoveryPaymentAmounts[index_r], 0.0)) {
                     cfResults.push_back(CashFlowResults());
-                    cfResults.back().amount = recoveryPaymentAmounts[index_r] * P * rr;
+                    cfResults.back().amount = AAD_PASSIVE(recoveryPaymentAmounts[index_r] * P * rr);
                     cfResults.back().payDate = payDateRecovery;
                     cfResults.back().currency = arguments_.currency.code();
                     cfResults.back().legNumber = 3;
                     cfResults.back().type = "RecoveryPayment";
-                    cfResults.back().discountFactor = dscRecovery;
-                    cfResults.back().presentValue = cfResults.back().discountFactor * cfResults.back().amount;
+                    cfResults.back().discountFactor = AAD_PASSIVE(dscRecovery);
+                    cfResults.back().presentValue = AAD_PASSIVE(cfResults.back().discountFactor * cfResults.back().amount);
                 }
             }
         }

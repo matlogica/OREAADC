@@ -111,7 +111,7 @@ void FxDigitalBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactory
     additionalData_["effectiveDomesticCurrency"] = soldCcy.code();
 
     npvCurrency_ = soldCcy.code(); // sold is the domestic
-    notional_ = payoffAmount_;
+    notional_ = AAD_PASSIVE(payoffAmount_);
     notionalCurrency_ = payoffCurrency_ != "" ? payoffCurrency_ : domesticCurrency_; // see logic above
     
     // Exercise

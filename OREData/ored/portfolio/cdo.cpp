@@ -231,7 +231,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
                 Real scaledNotional = basketNotionals[i] * notionalCorrectionFactor;
                 TLOG("Trade " << id() << ", Issuer" << creditCurves[i] << " unscaled Notional: " << basketNotionals[i]
                               << ", scaled Notional: " << scaledNotional);
-                basketNotionals[i] = scaledNotional;
+                basketNotionals[i] = AAD_PASSIVE(scaledNotional);
                 totalRemainingNtl += scaledNotional;
             }
             lostNotional *= notionalCorrectionFactor;
@@ -328,7 +328,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
     QL_REQUIRE(!close(currTrancheNtl, 0.0), "Trade " << id() << " has a current tranche notional of 0.0.");
     Real adjAttachPoint = currEquityNtl / currTotalNtl;
     Real adjDetachPoint = (currEquityNtl + currTrancheNtl) / currTotalNtl;
-    notional_ = currTrancheNtl;
+    notional_ = AAD_PASSIVE(currTrancheNtl);
 
     DLOG("Original tranche notional: " << std::fixed << std::setprecision(4) << origTrancheNtl);
     DLOG("Original equity notional:  " << std::fixed << std::setprecision(4) << origEquityNtl);
@@ -503,9 +503,9 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
             string& creditCurve = creditCurves[basketIdx];
             Real weight = expLoss[basketIdx];
             if (basketConstituents_.count(creditCurve) == 0) {
-                basketConstituents_[creditCurve] = weight / totalWeight;
+                basketConstituents_[creditCurve] = AAD_PASSIVE(weight / totalWeight);
             } else {
-                basketConstituents_[creditCurve] += weight / totalWeight;
+                basketConstituents_[creditCurve] += AAD_PASSIVE(weight / totalWeight);
             }
         }
     } else if (sensitivityDecomposition == CreditPortfolioSensitivityDecomposition::NotionalWeighted) {
@@ -515,9 +515,9 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
             string& creditCurve = creditCurves[basketIdx];
             Real weight = basketNotionals[basketIdx];
             if (basketConstituents_.count(creditCurve) == 0) {
-                basketConstituents_[creditCurve] = weight / totalWeight;
+                basketConstituents_[creditCurve] = AAD_PASSIVE(weight / totalWeight);
             } else {
-                basketConstituents_[creditCurve] += weight / totalWeight;
+                basketConstituents_[creditCurve] += AAD_PASSIVE(weight / totalWeight);
             }
         }
     } else if (sensitivityDecomposition == CreditPortfolioSensitivityDecomposition::DeltaWeighted) {
@@ -536,7 +536,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         }
         // Normalize
         for (auto& decompWeight : basketConstituents_) {
-            decompWeight.second /= totalWeight;
+            decompWeight.second /= AAD_PASSIVE(totalWeight);
         }
     }
 

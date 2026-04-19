@@ -44,7 +44,7 @@ void curveShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData
         shiftData.shifts = std::vector<Real>(tenors.size(), 0.0);
         data[key.name] = ext::make_shared<StressTestScenarioData::CurveShiftData>(shiftData);
     }
-    data[key.name]->shifts[key.index] = shift;
+    data[key.name]->shifts[key.index] = AAD_PASSIVE(shift);
 }
 
 void volShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData::VolShiftData>>& volData,
@@ -57,7 +57,7 @@ void volShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData::
         shiftData.shifts = std::vector<Real>(shiftData.shiftExpiries.size(), 0.0);
         volData[key.name] = ext::make_shared<StressTestScenarioData::VolShiftData>(shiftData);
     }
-    volData[key.name]->shifts[key.index] = shift;
+    volData[key.name]->shifts[key.index] = AAD_PASSIVE(shift);
 }
 
 void fxVolShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData::FXVolShiftData>>& volData,
@@ -73,7 +73,7 @@ void fxVolShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData
     }
     QL_REQUIRE(volData[key.name]->mode == StressTestScenarioData::FXVolShiftData::AtmShiftMode::Explicit,
                "Internal error, for XvA Explain use only explicit fx vol stress data, contact dev");
-    volData[key.name]->shifts[key.index] = shift;
+    volData[key.name]->shifts[key.index] = AAD_PASSIVE(shift);
 }
 
 void swaptionVolShiftData(std::map < std::string,
@@ -100,7 +100,7 @@ void swaptionVolShiftData(std::map < std::string,
     size_t termIndex = key.index % shiftData->shiftTerms.size();
     auto expiry = shiftData->shiftExpiries[expiryIndex];
     auto term = shiftData->shiftTerms[termIndex];
-    shiftData->shifts[std::make_pair(expiry, term)] = shift;
+    shiftData->shifts[std::make_pair(expiry, term)] = AAD_PASSIVE(shift);
 }
 
 void capFloorVolShiftData(std::map < std::string,
@@ -121,7 +121,7 @@ void capFloorVolShiftData(std::map < std::string,
     size_t expiryIndex = key.index / volData[key.name]->shiftStrikes.size();
     size_t strikeIndex = key.index % volData[key.name]->shiftStrikes.size();
     auto expiry = volData[key.name]->shiftExpiries[expiryIndex];
-    volData[key.name]->shifts[expiry][strikeIndex] = shift;
+    volData[key.name]->shifts[expiry][strikeIndex] = AAD_PASSIVE(shift);
 }
 
 ext::shared_ptr<StressTestScenarioData::SpotShiftData> spotShiftData(const RiskFactorKey& key, Real shift) {
@@ -151,16 +151,16 @@ XvaExplainResults::XvaExplainResults(const QuantLib::ext::shared_ptr<InMemoryRep
         if (scenario != "BASE" && scenario != "t1") {
             try {
                 auto rfKey = parseRiskFactorKey(scenario);
-                fullRevalScenarioCva_[rfKey][key] = cva;
+                fullRevalScenarioCva_[rfKey][key] = AAD_PASSIVE(cva);
                 keyTypes_.insert(rfKey.keytype);
             } catch (const std::exception&) {
                 StructuredAnalyticsErrorMessage("XvaExplain", "Unexpected RiskFactor",
                                                 scenario + "is not a valid riskfactor, skip it in xva explain report");
             }
         } else if (scenario == "BASE") {
-            baseCvaData_[key] = cva;
+            baseCvaData_[key] = AAD_PASSIVE(cva);
         } else {
-            fullRevalCva_[key] = cva;
+            fullRevalCva_[key] = AAD_PASSIVE(cva);
         }
     }
 }

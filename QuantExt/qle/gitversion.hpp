@@ -1,3 +1,3 @@
 #pragma once
 
-#define GIT_HASH "6ed5a978"
+#define GIT_HASH "b6a22ca82"

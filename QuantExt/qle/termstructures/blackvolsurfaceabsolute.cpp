@@ -137,16 +137,16 @@ Volatility BlackVolatilitySurfaceAbsolute::blackVolImpl(Time t, Real strike) con
     Volatility vol_p = 0.0, vol_m = 0.0;
     if (index_p != Null<Size>()) {
         if (strikeQuotes_[index_p].size() == 1) {
-            vol_p = strikeQuotes_[index_p][0];
+            vol_p = AAD_PASSIVE(strikeQuotes_[index_p][0]);
         } else {
-            vol_p = (*interpolation_[index_p])(strike);
+            vol_p = AAD_PASSIVE((*interpolation_[index_p])(strike));
         }
     }
     if (index_m != Null<Size>()) {
         if (strikeQuotes_[index_m].size() == 1) {
-            vol_m = strikeQuotes_[index_m][0];
+            vol_m = AAD_PASSIVE(strikeQuotes_[index_m][0]);
         } else {
-            vol_m = (*interpolation_[index_m])(strike);
+            vol_m = AAD_PASSIVE((*interpolation_[index_m])(strike));
         }
     }
 
@@ -166,7 +166,7 @@ Volatility BlackVolatilitySurfaceAbsolute::blackVolImpl(Time t, Real strike) con
 
     /* store the new smile in the cache */
 
-    cachedInterpolatedVols_[std::make_pair(t, strike)] = vol;
+    cachedInterpolatedVols_[std::make_pair(t, strike)] = AAD_PASSIVE(vol);
 
     return vol;
 }

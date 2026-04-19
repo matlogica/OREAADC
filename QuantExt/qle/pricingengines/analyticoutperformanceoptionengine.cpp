@@ -94,18 +94,18 @@ Real AnalyticOutperformanceOptionEngine::integrand(const Real x, Real phi, Real 
     Real phi1, phi2;
     phi1 = cnd(
         phi * (std::log(a * s1 / h) +
-                (m1 + (0.5 - rho(fixingTime) * rho(fixingTime)) * v1 * v1) * fixingTime +
-                rho(fixingTime) * v1 * std::sqrt(fixingTime) * v) /
-        (v1 * std::sqrt(fixingTime * (1.0 - rho(fixingTime) * rho(fixingTime)))));
+                (m1 + (0.5 - rho(AAD_PASSIVE(fixingTime)) * rho(AAD_PASSIVE(fixingTime))) * v1 * v1) * fixingTime +
+                rho(AAD_PASSIVE(fixingTime)) * v1 * std::sqrt(fixingTime) * v) /
+        (v1 * std::sqrt(fixingTime * (1.0 - rho(AAD_PASSIVE(fixingTime)) * rho(AAD_PASSIVE(fixingTime))))));
     phi2 = cnd(
         phi * (std::log(a * s1 / h) +
                 (m1 - 0.5 * v1 * v1) * fixingTime +
-                rho(fixingTime) * v1 * std::sqrt(fixingTime) * v) /
-        (v1 * std::sqrt(fixingTime * (1.0 - rho(fixingTime) * rho(fixingTime)))));
+                rho(AAD_PASSIVE(fixingTime)) * v1 * std::sqrt(fixingTime) * v) /
+        (v1 * std::sqrt(fixingTime * (1.0 - rho(AAD_PASSIVE(fixingTime)) * rho(AAD_PASSIVE(fixingTime))))));
     Real f = a * phi * s1 *
                  std::exp(m1 * fixingTime -
-                          0.5 * rho(fixingTime) * rho(fixingTime) * v1 * v1 * fixingTime +
-                          rho(fixingTime) * v1 * std::sqrt(fixingTime) * v) *
+                          0.5 * rho(AAD_PASSIVE(fixingTime)) * rho(AAD_PASSIVE(fixingTime)) * v1 * v1 * fixingTime +
+                          rho(AAD_PASSIVE(fixingTime)) * v1 * std::sqrt(fixingTime) * v) *
                  phi1 -
              phi * h * phi2;
     return std::exp(-x * x) * f;

@@ -79,7 +79,7 @@ public:
         InstrumentConventions::instance().setConventions(conventions);
 
         // build fx vols
-        fxVols_[make_pair(Market::defaultConfiguration, "JPYEUR")] = flatRateFxv(vol, Actual360());
+        fxVols_[make_pair(Market::defaultConfiguration, "JPYEUR")] = flatRateFxv(AAD_PASSIVE(vol), Actual360());
 
         if (withFixings) {
             // add fixings

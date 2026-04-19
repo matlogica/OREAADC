@@ -321,7 +321,7 @@ void NumericLgmCallableBondEngineBase::calculate() const {
             if (Date tmp = events.getAssociatedDate(i); tmp != Date())
                 currentDate = tmp;
             if (Real tmp = gridCashflows[i]; !QuantLib::close_enough(tmp, 0.0)) {
-                cf[currentDate] += tmp;
+                cf[currentDate] += AAD_PASSIVE(tmp);
             }
         }
 

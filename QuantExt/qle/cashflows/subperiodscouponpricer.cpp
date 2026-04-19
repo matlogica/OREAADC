@@ -29,8 +29,8 @@ void SubPeriodsCouponPricer1::initialize(const FloatingRateCoupon& coupon) {
     QL_REQUIRE(index_, "InterestRateIndex required");
 
     gearing_ = coupon_->gearing();
-    spread_ = coupon_->spread();
-    accrualPeriod_ = coupon_->accrualPeriod();
+    spread_ = AAD_PASSIVE(coupon_->spread());
+    accrualPeriod_ = AAD_PASSIVE(coupon_->accrualPeriod());
     type_ = coupon_->type();
     includeSpread_ = coupon_->includeSpread();
 }
@@ -50,13 +50,13 @@ Rate SubPeriodsCouponPricer1::swapletRate() const {
         for (Size i = 0; i < numPeriods; ++i) {
             accumulatedRate += (fixings[i] + incSpread) * accrualFractions[i];
         }
-        rate = gearing_ * accumulatedRate / accrualPeriod_ + excSpread;
+        rate = AAD_PASSIVE(gearing_ * accumulatedRate / accrualPeriod_ + excSpread);
     } else if (type_ == SubPeriodsCoupon1::Compounding) {
         accumulatedRate = 1.0;
         for (Size i = 0; i < numPeriods; ++i) {
             accumulatedRate *= (1.0 + (fixings[i] + incSpread) * accrualFractions[i]);
         }
-        rate = gearing_ * (accumulatedRate - 1.0) / accrualPeriod_ + excSpread;
+        rate = AAD_PASSIVE(gearing_ * (accumulatedRate - 1.0) / accrualPeriod_ + excSpread);
     } else {
         QL_FAIL("Invalid sub-period coupon type");
     }

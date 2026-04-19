@@ -89,7 +89,7 @@ struct SurvivalProbability {
 
     // root-finding update
     static void updateGuess(std::vector<QuantLib::Real>& data, QuantLib::Probability p, QuantLib::Size i) {
-        data[i] = p;
+        data[i] = AAD_PASSIVE(p);
     }
 
     // upper bound for convergence loop

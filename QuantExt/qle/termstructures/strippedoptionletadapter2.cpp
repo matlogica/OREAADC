@@ -47,7 +47,7 @@ QuantLib::ext::shared_ptr<SmileSection> StrippedOptionletAdapter2::smileSectionI
     std::vector<Real> stddevs;
     Real tEff = flatExtrapolation_ ? std::min(t, optionletStripper_->optionletFixingTimes().back()) : t;
     for (Size i = 0; i < optionletStrikes.size(); i++) {
-        stddevs.push_back(volatilityImpl(tEff, optionletStrikes[i]) * std::sqrt(tEff));
+        stddevs.push_back(volatilityImpl(AAD_PASSIVE(tEff), AAD_PASSIVE(optionletStrikes[i])) * std::sqrt(tEff));
     }
     // Use a linear interpolated smile section.
     // TODO: possibly make this configurable?
@@ -66,14 +66,14 @@ Volatility StrippedOptionletAdapter2::volatilityImpl(Time length, Rate strike) c
 
     vector<Volatility> vol(nInterpolations_);
     for (Size i = 0; i < nInterpolations_; ++i)
-        vol[i] = strikeInterpolations_[i]->operator()(strike, true);
+        vol[i] = AAD_PASSIVE(strikeInterpolations_[i]->operator()(strike, true));
 
     vector<Time> optionletTimes = optionletStripper_->optionletFixingTimes();
     LinearInterpolation timeInterpolator(optionletTimes.begin(), optionletTimes.end(), vol.begin());
 
     // If flat extrapolation is turned on, extrapolate flat after last expiry _and_ before first expiry
     if (flatExtrapolation_) {
-        length = max(min(length, optionletTimes.back()), optionletTimes.front());
+        length = AAD_PASSIVE(max(min(length, optionletTimes.back()), optionletTimes.front()));
     }
 
     return timeInterpolator(length, true);

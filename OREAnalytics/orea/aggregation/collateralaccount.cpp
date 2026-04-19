@@ -59,7 +59,7 @@ void CollateralAccount::updateAccountBalance(const Date& simulationDate, const R
 
         if (marginCalls_[i].marginPayDate() <= simulationDate) {
             if (marginCalls_[i].marginPayDate() == accountDates_.back()) {
-                accountBalances_.back() += marginCalls_[i].marginAmount();
+                accountBalances_.back() += AAD_PASSIVE(marginCalls_[i].marginAmount());
             } else {
                 QL_REQUIRE(marginCalls_[i].marginPayDate() > accountDates_.back(),
                            "CollateralAccount error; balance update failed due to invalid dates");

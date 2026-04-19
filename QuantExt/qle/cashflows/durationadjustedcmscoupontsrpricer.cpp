@@ -60,7 +60,7 @@ Real DurationAdjustedCmsCouponTsrPricer::floorletPrice(Rate effectiveFloor) cons
 }
 
 Rate DurationAdjustedCmsCouponTsrPricer::swapletRate() const {
-    return capletRate(swapRate_) - floorletRate(swapRate_) +
+    return capletRate(AAD_PASSIVE(swapRate_)) - floorletRate(AAD_PASSIVE(swapRate_)) +
            (coupon_->gearing() * swapRate_ + coupon_->spread()) * durationAdjustment_;
 }
 

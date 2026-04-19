@@ -30,10 +30,10 @@ namespace QuantExt {
 
 namespace {
 Real nccs(const Real df, const Real ncp, const Real x, const bool cumulative) {
-    QL_REQUIRE(AAD_BRANCH(std::isfinite(df)) && AAD_BRANCH(df > 0.0), "CrCirpp::density(): illegal df=" <aadc< df);
+    QL_REQUIRE(AAD_BRANCH(std::isfinite(df)) && AAD_BRANCH(df > 0.0), "CrCirpp::density(): illegal df=" << df);
     // boost
-    aadcboost::math::non_central_chi_squared_distribution<Real> d(df, ncaadcboost::math::p);
-    return cumulative ? aaadcboost::math::adcboost::math::cdf(d, x) : aadcboost::math::pdf(d, x);
+    aadcboost::math::non_central_chi_squared_distribution<Real> d(df, ncp);
+    return cumulative ? aadcboost::math::cdf(d, x) : aadcboost::math::pdf(d, x);
     // ql (use density from boost, there is none in ql?)
     // return cumulative ? NonCentralCumulativeChiSquareDistribution(df, ncp)(x) : pdf(d, x);
 }
@@ -126,9 +126,9 @@ Real CrCirpp::zeroBond(Real t, Real T, Real y) const { return A(t, T) * exp(-B(t
 Real CrCirpp::survivalProbability(Real t, Real T, Real y) const {
     Real P_Cir = zeroBond(t, T, y); // A(t,T) * exp(-B(t,T) * y);
     if (parametrization_->shifted()) {
-        Probability SP_t = parametrization_->termStructure()->survivalProbability(t);
+        Probability SP_t = parametrization_->termStructure()->survivalProbability(AAD_PASSIVE(t));
         // std::cout<<" SP_t  " << SP_t << std::endl;
-        Probability SP_T = parametrization_->termStructure()->survivalProbability(T);
+        Probability SP_T = parametrization_->termStructure()->survivalProbability(AAD_PASSIVE(T));
         // std::cout<<" SP_T " << SP_T << std::endl;
         // std::cout<<" y0  " << parametrization_->y0(t) << std::endl;
         Real A_bar = (SP_T * A(0.0, t) * exp(-B(0.0, t) * parametrization_->y0(t))) /
@@ -234,11 +234,11 @@ Real CrCirpp::zeroBondOption(Real eval_t, Real expiry_T, Real maturity_tau, Real
     Probability SP_T;
     Probability SP_tau;
     if (parametrization_->shifted()) {
-        SP_T = parametrization()->termStructure()->survivalProbability(expiry_T);
-        SP_tau = parametrization()->termStructure()->survivalProbability(maturity_tau);
+        SP_T = AAD_PASSIVE(parametrization()->termStructure()->survivalProbability(expiry_T));
+        SP_tau = AAD_PASSIVE(parametrization()->termStructure()->survivalProbability(maturity_tau));
     } else {
-        SP_T = survivalProbability(0.0, expiry_T, y0);
-        SP_tau = survivalProbability(0.0, maturity_tau, y0);
+        SP_T = AAD_PASSIVE(survivalProbability(0.0, expiry_T, y0));
+        SP_tau = AAD_PASSIVE(survivalProbability(0.0, maturity_tau, y0));
     }
 
     Real r_hat = 1.0 / B(expiry_T, maturity_tau) *

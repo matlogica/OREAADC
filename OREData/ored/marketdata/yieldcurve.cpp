@@ -604,6 +604,9 @@ YieldCurve::YieldCurve(Date asof, const std::vector<QuantLib::ext::shared_ptr<Yi
     for (std::size_t index = 0; index < curveSpec_.size(); ++index) {
 
         h_[index].linkTo(p_[index]);
+#ifdef AADC_QL
+        p_[index]->setCurveId(curveSpec_[index]->name());
+#endif
 
         try {
             // force calculation so that errors are thrown during the build, not later
@@ -2161,8 +2164,8 @@ void YieldCurve::buildBondYieldShiftedCurve(const std::size_t index) {
 
             Date thisMaturity = qlInstr->maturityDate();
             bondYield =
-                qlInstr->yield({rescaledBondQuote->value() * inflationQuoteFactor, QuantLib::Bond::Price::Clean},
-                               ActualActual(ActualActual::ISDA), Continuous, NoFrequency);
+                AAD_PASSIVE(qlInstr->yield({rescaledBondQuote->value() * inflationQuoteFactor, QuantLib::Bond::Price::Clean},
+                               ActualActual(ActualActual::ISDA), Continuous, NoFrequency));
 
             thisDuration = QuantLib::BondFunctions::duration(
                 *qlInstr, InterestRate(bondYield, ActualActual(ActualActual::ISDA), Continuous, NoFrequency),

@@ -135,7 +135,7 @@ SimmConfigurationCalibration::SimmConfigurationCalibration(const QuantLib::ext::
         // Risk weights unique to each risk class
         auto singleRiskWeights = riskWeights->uniqueRiskWeights();
         for (const auto& [riskType, rw] : singleRiskWeights) {
-            rwRiskType_[riskType] = ore::data::parseReal(rw.at(mporDays_)->value());
+            rwRiskType_[riskType] = AAD_PASSIVE(ore::data::parseReal(rw.at(mporDays_)->value()));
         }
 
         // Delta risk weights
@@ -143,40 +143,40 @@ SimmConfigurationCalibration::SimmConfigurationCalibration(const QuantLib::ext::
         const auto& vegaRiskWeights = riskWeights->vega().at(mporDays_);
 
         if (deltaRiskWeights.size() == 1) {
-            rwRiskType_[deltaRiskType] = ore::data::parseReal(deltaRiskWeights.begin()->second);
+            rwRiskType_[deltaRiskType] = AAD_PASSIVE(ore::data::parseReal(deltaRiskWeights.begin()->second));
         } else {
             // IR risk weights
             if (riskClass == RiskClass::InterestRate) {
                 for (const auto& [rwKey, weight] : deltaRiskWeights) {
-                    rwLabel_1_[deltaRiskType][rwKey] = ore::data::parseReal(weight);
+                    rwLabel_1_[deltaRiskType][rwKey] = AAD_PASSIVE(ore::data::parseReal(weight));
                 }
             } else {
                 for (const auto& [rwKey, weight] : deltaRiskWeights) {
-                    rwBucket_[deltaRiskType][rwKey] = ore::data::parseReal(weight);
+                    rwBucket_[deltaRiskType][rwKey] = AAD_PASSIVE(ore::data::parseReal(weight));
                 }
             }
         }
 
         // Vega risk weights
         if (vegaRiskWeights.size() == 1) {
-            rwRiskType_[vegaRiskType] = ore::data::parseReal(vegaRiskWeights.begin()->second);
+            rwRiskType_[vegaRiskType] = AAD_PASSIVE(ore::data::parseReal(vegaRiskWeights.begin()->second));
             if (vegaRiskType == RiskType::IRVol)
-                rwRiskType_[RiskType::InflationVol] = rwRiskType_[RiskType::IRVol];
+                rwRiskType_[RiskType::InflationVol] = AAD_PASSIVE(rwRiskType_[RiskType::IRVol]);
         } else {
             for (const auto& [rwKey, weight] : vegaRiskWeights) {
-                rwBucket_[vegaRiskType][rwKey] = ore::data::parseReal(weight);
+                rwBucket_[vegaRiskType][rwKey] = AAD_PASSIVE(ore::data::parseReal(weight));
             }
         }
 
         // Historical volatility ratio
         // IR
         if (riskClass == RiskClass::InterestRate) {
-            hvr_ir_ = ore::data::parseReal(riskWeights->historicalVolatilityRatio().at(mporDays)->value());
+            hvr_ir_ = AAD_PASSIVE(ore::data::parseReal(riskWeights->historicalVolatilityRatio().at(mporDays)->value()));
         }
         // EQ, COMM, FX
         if (riskClass == RiskClass::Equity || riskClass == RiskClass::Commodity || riskClass == RiskClass::FX)
             historicalVolatilityRatios_[vegaRiskType] =
-                ore::data::parseReal(riskWeights->historicalVolatilityRatio().at(mporDays_)->value());
+                AAD_PASSIVE(ore::data::parseReal(riskWeights->historicalVolatilityRatio().at(mporDays_)->value()));
 
         // Correlations
         const auto& correlations = rcData->correlations();
@@ -191,50 +191,50 @@ SimmConfigurationCalibration::SimmConfigurationCalibration(const QuantLib::ext::
                 if (riskClass == RiskClass::CreditQualifying) {
                     if (label1 == "aggregate") {
                         if (label2 == "same") {
-                            crqSameIntraCorr_ = correlation;
+                            crqSameIntraCorr_ = AAD_PASSIVE(correlation);
                         } else {
-                            crqDiffIntraCorr_ = correlation;
+                            crqDiffIntraCorr_ = AAD_PASSIVE(correlation);
                         }
                     } else {
-                        crqResidualIntraCorr_ = correlation;
+                        crqResidualIntraCorr_ = AAD_PASSIVE(correlation);
                     }
                 } else {
                     if (label1 == "aggregate") {
                         if (label2 == "same") {
-                            crnqSameIntraCorr_ = correlation;
+                            crnqSameIntraCorr_ = AAD_PASSIVE(correlation);
                         } else {
-                            crnqDiffIntraCorr_ = correlation;
+                            crnqDiffIntraCorr_ = AAD_PASSIVE(correlation);
                         }
                     } else {
-                        crnqResidualIntraCorr_ = correlation;
+                        crnqResidualIntraCorr_ = AAD_PASSIVE(correlation);
                     }
                 }
             } else {
-                intraBucketCorrelation_[deltaRiskType][corrKey] = ore::data::parseReal(corr);
+                intraBucketCorrelation_[deltaRiskType][corrKey] = AAD_PASSIVE(ore::data::parseReal(corr));
             }
         }
         for (const auto& [corrKey, corr] : rcData->correlations()->interBucketCorrelations()) {
-            interBucketCorrelation_[deltaRiskType][corrKey] = ore::data::parseReal(corr);
+            interBucketCorrelation_[deltaRiskType][corrKey] = AAD_PASSIVE(ore::data::parseReal(corr));
         }
 
         // Correlations unique to other risk class
         if (riskClass == RiskClass::InterestRate) {
             const auto& irCorrelations = QuantLib::ext::dynamic_pointer_cast<SimmCalibration::RiskClassData::IRCorrelations>(correlations);
-            irSubCurveCorr_ = ore::data::parseReal(irCorrelations->subCurves()->value());
-            infCorr_ = ore::data::parseReal(irCorrelations->inflation()->value());
-            infVolCorr_ = ore::data::parseReal(irCorrelations->inflation()->value());
-            xccyCorr_ = ore::data::parseReal(irCorrelations->xCcyBasis()->value());
-            irInterCurrencyCorr_ = ore::data::parseReal(irCorrelations->outer()->value());
+            irSubCurveCorr_ = AAD_PASSIVE(ore::data::parseReal(irCorrelations->subCurves()->value()));
+            infCorr_ = AAD_PASSIVE(ore::data::parseReal(irCorrelations->inflation()->value()));
+            infVolCorr_ = AAD_PASSIVE(ore::data::parseReal(irCorrelations->inflation()->value()));
+            xccyCorr_ = AAD_PASSIVE(ore::data::parseReal(irCorrelations->xCcyBasis()->value()));
+            irInterCurrencyCorr_ = AAD_PASSIVE(ore::data::parseReal(irCorrelations->outer()->value()));
         } else if (riskClass == RiskClass::FX) {
             const auto& fxCorrelations =
                 QuantLib::ext::dynamic_pointer_cast<SimmCalibration::RiskClassData::FXCorrelations>(correlations);
-            fxCorr_ = ore::data::parseReal(fxCorrelations->volatility()->value());
+            fxCorr_ = AAD_PASSIVE(ore::data::parseReal(fxCorrelations->volatility()->value()));
         } else if (riskClass == RiskClass::CreditQualifying) {
             const auto& creditQCorrelations =
                 QuantLib::ext::dynamic_pointer_cast<SimmCalibration::RiskClassData::CreditQCorrelations>(correlations);
-            basecorrCorr_ = ore::data::parseReal(creditQCorrelations->baseCorrelation()->value());
+            basecorrCorr_ = AAD_PASSIVE(ore::data::parseReal(creditQCorrelations->baseCorrelation()->value()));
         } else if (riskClass == RiskClass::CreditNonQualifying) {
-            crnqInterCorr_ = ore::data::parseReal(correlations->interBucketCorrelations().begin()->second);
+            crnqInterCorr_ = AAD_PASSIVE(ore::data::parseReal(correlations->interBucketCorrelations().begin()->second));
         }
     }
 
@@ -347,7 +347,7 @@ SimmConfigurationCalibration::SimmConfigurationCalibration(const QuantLib::ext::
     // Risk class correlation matrix
     const auto& rcCorrelations = simmCalibration->riskClassCorrelations();
     for (const auto& [rcCorrKey, rcCorr] : rcCorrelations) {
-        riskClassCorrelation_[rcCorrKey] = ore::data::parseReal(rcCorr);
+        riskClassCorrelation_[rcCorrKey] = AAD_PASSIVE(ore::data::parseReal(rcCorr));
     }
 }
 

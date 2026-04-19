@@ -116,13 +116,13 @@ Rate NonStandardCappedFlooredYoYInflationCoupon::rate() const {
 
     Rate floorletRate = 0.;
     if (isFloored_) {
-        floorletRate = underlying_ ? underlying_->pricer()->floorletRate(effectiveFloor())
-                                   : pricer()->floorletRate(effectiveFloor());
+        floorletRate = AAD_PASSIVE(underlying_ ? underlying_->pricer()->floorletRate(effectiveFloor())
+                                   : pricer()->floorletRate(effectiveFloor()));
     }
     Rate capletRate = 0.;
     if (isCapped_) {
         capletRate =
-            underlying_ ? underlying_->pricer()->capletRate(effectiveCap()) : pricer()->capletRate(effectiveCap());
+            AAD_PASSIVE(underlying_ ? underlying_->pricer()->capletRate(effectiveCap()) : pricer()->capletRate(effectiveCap()));
     }
 
     return swapletRate + floorletRate - capletRate;

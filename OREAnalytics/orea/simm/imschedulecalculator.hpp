@@ -55,12 +55,12 @@ public:
               calculationCcy(calculationCcy), collectRegulations(collectRegulations), postRegulations(postRegulations) {
 
             if (rt == RiskType::PV) {
-                presentValue = amount;
-                presentValueUsd = amountUsd;
+                presentValue = AAD_PASSIVE(amount);
+                presentValueUsd = AAD_PASSIVE(amountUsd);
                 presentValueCcy = amountCcy;
             } else {
-                notional = amount;
-                notionalUsd = amountUsd;
+                notional = AAD_PASSIVE(amount);
+                notionalUsd = AAD_PASSIVE(amountUsd);
                 notionalCcy = amountCcy;
             }
         }

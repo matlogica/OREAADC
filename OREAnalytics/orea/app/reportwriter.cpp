@@ -258,7 +258,7 @@ void ReportWriter::writeCashflowNpv(ore::data::Report& report, const ore::data::
         if (npvMap.find(tradeId) == npvMap.end())
             npvMap[tradeId] = 0.0;
         if (payDate > asof && payDate <= horizon) {
-            npvMap[tradeId] += pv * fx;
+            npvMap[tradeId] += AAD_PASSIVE(pv * fx);
             DLOG("Cashflow NPV for trade " << tradeId << ": pv " << pv << " fx " << fx << " sum " << npvMap[tradeId]);
         }   
     }   
@@ -1421,7 +1421,7 @@ void ReportWriter::writeSIMMReport(
     }
 
     writeSIMMReport(finalSimmResults, report, hasNettingSetDetails, simmResultCcy, simmCalcCcyCall, simmCalcCcyPost,
-                    reportCcy, true, fxSpot, outputThreshold);
+                    reportCcy, true, AAD_PASSIVE(fxSpot), AAD_PASSIVE(outputThreshold));
 }
 
 void ReportWriter::writeSIMMReport(
@@ -1867,7 +1867,7 @@ void ReportWriter::writeScenarioDistributions(const QuantLib::ext::shared_ptr<Sc
         for (Size d = 0; d < dates.size(); ++d) {
             QuantLib::ext::shared_ptr<Scenario> currentScenario = generator->next(dates[d]);
             for (Size k = 0; k < keys.size(); ++k) {
-                values[d][k][i] = currentScenario->get(keys[k]);
+                values[d][k][i] = AAD_PASSIVE(currentScenario->get(keys[k]));
             }
         }
     }
@@ -2515,7 +2515,7 @@ void ReportWriter::writeXvaExplainSummary(ore::data::Report& report, const ore::
                 auto it = scenarioValues.find(key);
                 auto scenarioValue = it == scenarioValues.end() ? Real(0.0) : it->second;
                 auto diff = scenarioValue - baseValue;
-                aggData[key][rfKey.keytype] += diff;
+                aggData[key][rfKey.keytype] += AAD_PASSIVE(diff);
             }
         }
 

@@ -254,7 +254,7 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
             QL_DEPRECATED_ENABLE_WARNING
         }
         for (Size i = 0; i < nTimes; ++i) {
-            epe_sim[i] = mean(acc[i]);
+            epe_sim[i] = AAD_PASSIVE(mean(acc[i]));
             BOOST_TEST_MESSAGE(epe_sim[i] << (i < nTimes - 1 ? "," : ""));
         }
         timer.stop();
@@ -262,7 +262,7 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
     } else {
         BOOST_REQUIRE(cachedSimResults.size() == nTimes);
         for (Size i = 0; i < nTimes; ++i)
-            epe_sim[i] = cachedSimResults[i];
+            epe_sim[i] = AAD_PASSIVE(cachedSimResults[i]);
     }
 
     // compare results

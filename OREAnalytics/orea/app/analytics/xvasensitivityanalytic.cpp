@@ -61,15 +61,15 @@ XvaResults::XvaResults(const QuantLib::ext::shared_ptr<InMemoryReport>& xvaRepor
             tradeNettingSetMapping_[tradeId] = nettingset;
         }
         if (tradeId.empty()) {
-            nettingSetValueAdjustments_[Adjustment::CVA][nettingset] = cva;
-            nettingSetValueAdjustments_[Adjustment::DVA][nettingset] = dva;
-            nettingSetValueAdjustments_[Adjustment::FBA][nettingset] = fba;
-            nettingSetValueAdjustments_[Adjustment::FCA][nettingset] = fca;
+            nettingSetValueAdjustments_[Adjustment::CVA][nettingset] = AAD_PASSIVE(cva);
+            nettingSetValueAdjustments_[Adjustment::DVA][nettingset] = AAD_PASSIVE(dva);
+            nettingSetValueAdjustments_[Adjustment::FBA][nettingset] = AAD_PASSIVE(fba);
+            nettingSetValueAdjustments_[Adjustment::FCA][nettingset] = AAD_PASSIVE(fca);
         } else {
-            tradeValueAdjustments_[Adjustment::CVA][tradeId] = cva;
-            tradeValueAdjustments_[Adjustment::DVA][tradeId] = dva;
-            tradeValueAdjustments_[Adjustment::FBA][tradeId] = fba;
-            tradeValueAdjustments_[Adjustment::FCA][tradeId] = fca;
+            tradeValueAdjustments_[Adjustment::CVA][tradeId] = AAD_PASSIVE(cva);
+            tradeValueAdjustments_[Adjustment::DVA][tradeId] = AAD_PASSIVE(dva);
+            tradeValueAdjustments_[Adjustment::FBA][tradeId] = AAD_PASSIVE(fba);
+            tradeValueAdjustments_[Adjustment::FCA][tradeId] = AAD_PASSIVE(fca);
         }
     }
 }

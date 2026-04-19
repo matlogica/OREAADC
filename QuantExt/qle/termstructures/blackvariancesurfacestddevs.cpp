@@ -114,7 +114,7 @@ void BlackVarianceSurfaceStdDevs::populateVolMatrix(
     for (Size j = 0; j < times.size(); j++) {
         for (Size i = 0; i < stdDevPoints.size(); i++) {
             Real tmpStrike = forwardCurve(times[j]) * exp(atmVolCurve(times[j]) * sqrt(times[j]) * stdDevPoints[i]);
-            Volatility vol = termStructre->blackVol(times[j], tmpStrike, true);
+            Volatility vol = termStructre->blackVol(AAD_PASSIVE(times[j]), tmpStrike, true);
             QuantLib::ext::shared_ptr<QuantLib::SimpleQuote> q(new SimpleQuote(vol));
             quotesToPopulate[i][j] = Handle<Quote>(q);
         }

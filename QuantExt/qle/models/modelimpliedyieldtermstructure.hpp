@@ -200,7 +200,7 @@ inline Real ModelImpliedYtsFwdFwdCorrected::discountImpl(Time t) const {
 inline Real ModelImpliedYtsSpotCorrected::discountImpl(Time t) const {
     QL_REQUIRE(t >= 0.0, "negative time (" << t << ") given");
     return ModelImpliedYieldTermStructure::discountImpl(t) * targetCurve_->discount(t) *
-           model_->termStructure()->discount(relativeTime_) / model_->termStructure()->discount(relativeTime_ + t);
+           model_->termStructure()->discount(AAD_PASSIVE(relativeTime_)) / model_->termStructure()->discount(AAD_PASSIVE(relativeTime_ + t));
 }
 
 } // namespace QuantExt

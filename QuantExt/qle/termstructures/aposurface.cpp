@@ -163,7 +163,7 @@ void ApoFutureSurface::performCalculations() const {
 
             auto it = apo.additionalResults().find("sigma");
             if (it != apo.additionalResults().end())
-                sigmas[i] = QuantLib::ext::any_cast<Real>(it->second);
+                sigmas[i] = AAD_PASSIVE(QuantLib::ext::any_cast<Real>(it->second));
             else
                 sigmas[i] = Null<Real>();
         }
@@ -186,7 +186,7 @@ const QuantLib::ext::shared_ptr<BlackVarianceSurfaceMoneyness>& ApoFutureSurface
 
 Volatility ApoFutureSurface::blackVolImpl(Time t, Real strike) const {
     calculate();
-    return vts_->blackVol(t, strike, true);
+    return vts_->blackVol(AAD_PASSIVE(t), strike, true);
 }
 
 } // namespace QuantExt

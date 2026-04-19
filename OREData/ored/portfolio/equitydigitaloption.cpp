@@ -93,7 +93,7 @@ void EquityDigitalOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& 
     instrument_ = QuantLib::ext::shared_ptr<InstrumentWrapper>(
         new VanillaInstrument(vanilla, mult*quantity_, additionalInstruments, additionalMultipliers));
 
-    notional_ = payoffAmount_;
+    notional_ = AAD_PASSIVE(payoffAmount_);
     notionalCurrency_ = payoffCurrency_; 
     npvCurrency_ = payoffCurrency_;
     maturity_ = std::max(lastPremiumDate, expiryDate);

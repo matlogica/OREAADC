@@ -241,7 +241,7 @@ RandomVariable LgmVectorised::compoundedOnRate(const QuantLib::ext::shared_ptr<O
                                                    << fixingDates[std::min(i, nCutoff)]);
         if (includeSpread) {
             compoundFactorWithoutSpread *= (1.0 + pastFixing * dt[i]);
-            pastFixing += spread;
+            pastFixing += AAD_PASSIVE(spread);
         }
         compoundFactor *= (1.0 + pastFixing * dt[i]);
         ++i;
@@ -286,7 +286,7 @@ RandomVariable LgmVectorised::compoundedOnRate(const QuantLib::ext::shared_ptr<O
             if (endValueDatePreCutoff < endValueDate) {
                 DiscountFactor discountCutoffDate =
                     curve->discount(valueDates[nCutoff] + 1) / curve->discount(valueDates[nCutoff]);
-                endDiscount *= std::pow(discountCutoffDate, valueDates[n] - valueDates[nCutoff]);
+                endDiscount *= AAD_PASSIVE(std::pow(discountCutoffDate, valueDates[n] - valueDates[nCutoff]));
             }
 
             // the times associated to the projection on the T0 curve
@@ -310,8 +310,8 @@ RandomVariable LgmVectorised::compoundedOnRate(const QuantLib::ext::shared_ptr<O
 
             // apply a correction to the discount factors
 
-            disc1 *= RandomVariable(sample, startDiscount / curve->discount(T1_lgm));
-            disc2 *= RandomVariable(sample, endDiscount / curve->discount(T2_lgm));
+            disc1 *= RandomVariable(sample, startDiscount / curve->discount(AAD_PASSIVE(T1_lgm)));
+            disc2 *= RandomVariable(sample, endDiscount / curve->discount(AAD_PASSIVE(T2_lgm)));
 
             // continue with the usual computation
 
@@ -460,7 +460,7 @@ RandomVariable LgmVectorised::averagedOnRate(const QuantLib::ext::shared_ptr<Ove
             if (endValueDatePreCutoff < endValueDate) {
                 DiscountFactor discountCutoffDate =
                     curve->discount(valueDates[nCutoff] + 1) / curve->discount(valueDates[nCutoff]);
-                endDiscount *= std::pow(discountCutoffDate, valueDates[n] - valueDates[nCutoff]);
+                endDiscount *= AAD_PASSIVE(std::pow(discountCutoffDate, valueDates[n] - valueDates[nCutoff]));
             }
 
             // the times associated to the projection on the T0 curve
@@ -484,8 +484,8 @@ RandomVariable LgmVectorised::averagedOnRate(const QuantLib::ext::shared_ptr<Ove
 
             // apply a correction to the discount factors
 
-            disc1 *= RandomVariable(sample, startDiscount / curve->discount(T1_lgm));
-            disc2 *= RandomVariable(sample, endDiscount / curve->discount(T2_lgm));
+            disc1 *= RandomVariable(sample, startDiscount / curve->discount(AAD_PASSIVE(T1_lgm)));
+            disc2 *= RandomVariable(sample, endDiscount / curve->discount(AAD_PASSIVE(T2_lgm)));
 
             // continue with the usual computation
 
@@ -598,8 +598,8 @@ RandomVariable LgmVectorised::averagedBmaRate(const QuantLib::ext::shared_ptr<BM
 
             // apply a correction to the discount factors
 
-            disc1 *= RandomVariable(x.size(), startDiscount / curve->discount(T1_lgm));
-            disc2 *= RandomVariable(x.size(), endDiscount / curve->discount(T2_lgm));
+            disc1 *= RandomVariable(x.size(), startDiscount / curve->discount(AAD_PASSIVE(T1_lgm)));
+            disc2 *= RandomVariable(x.size(), endDiscount / curve->discount(AAD_PASSIVE(T2_lgm)));
 
             // estimate the fixing
 

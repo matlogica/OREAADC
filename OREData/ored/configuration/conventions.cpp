@@ -1755,7 +1755,7 @@ CommodityFutureConvention::OffPeakPowerIndexData::OffPeakPowerIndexData(
 }
 
 void CommodityFutureConvention::OffPeakPowerIndexData::build() {
-    offPeakHours_ = parseReal(strOffPeakHours_);
+    offPeakHours_ = AAD_PASSIVE(parseReal(strOffPeakHours_));
     peakCalendar_ = parseCalendar(strPeakCalendar_);
 }
 
@@ -2531,13 +2531,13 @@ void FxOptionTimeWeightingConvention::fromXML(XMLNode* node) {
     weekdayWeights_.resize(7);
     auto w = XMLUtils::getChildNode(node, "WeekdayWeights");
     QL_REQUIRE(w, "FxOptionTimeWeightingConventions::fromXML(): 'WeekdayWeights' node not found.");
-    weekdayWeights_[QuantLib::Weekday::Monday - 1] = parseReal(XMLUtils::getChildValue(w, "Monday"));
-    weekdayWeights_[QuantLib::Weekday::Tuesday - 1] = parseReal(XMLUtils::getChildValue(w, "Tuesday"));
-    weekdayWeights_[QuantLib::Weekday::Wednesday - 1] = parseReal(XMLUtils::getChildValue(w, "Wednesday"));
-    weekdayWeights_[QuantLib::Weekday::Thursday - 1] = parseReal(XMLUtils::getChildValue(w, "Thursday"));
-    weekdayWeights_[QuantLib::Weekday::Friday - 1] = parseReal(XMLUtils::getChildValue(w, "Friday"));
-    weekdayWeights_[QuantLib::Weekday::Saturday - 1] = parseReal(XMLUtils::getChildValue(w, "Saturday"));
-    weekdayWeights_[QuantLib::Weekday::Sunday - 1] = parseReal(XMLUtils::getChildValue(w, "Sunday"));
+    weekdayWeights_[QuantLib::Weekday::Monday - 1] = AAD_PASSIVE(parseReal(XMLUtils::getChildValue(w, "Monday")));
+    weekdayWeights_[QuantLib::Weekday::Tuesday - 1] = AAD_PASSIVE(parseReal(XMLUtils::getChildValue(w, "Tuesday")));
+    weekdayWeights_[QuantLib::Weekday::Wednesday - 1] = AAD_PASSIVE(parseReal(XMLUtils::getChildValue(w, "Wednesday")));
+    weekdayWeights_[QuantLib::Weekday::Thursday - 1] = AAD_PASSIVE(parseReal(XMLUtils::getChildValue(w, "Thursday")));
+    weekdayWeights_[QuantLib::Weekday::Friday - 1] = AAD_PASSIVE(parseReal(XMLUtils::getChildValue(w, "Friday")));
+    weekdayWeights_[QuantLib::Weekday::Saturday - 1] = AAD_PASSIVE(parseReal(XMLUtils::getChildValue(w, "Saturday")));
+    weekdayWeights_[QuantLib::Weekday::Sunday - 1] = AAD_PASSIVE(parseReal(XMLUtils::getChildValue(w, "Sunday")));
 
     tradingCenters_.clear();
     if (auto t = XMLUtils::getChildNode(node, "TradingCenters")) {
@@ -2635,9 +2635,9 @@ void BondYieldConvention::fromXML(XMLNode* node) {
     compoundingName_ = XMLUtils::getChildValue(node, "Compounding", true);
     frequencyName_ = XMLUtils::getChildValue(node, "Frequency", false, "Annual");
     priceTypeName_ = XMLUtils::getChildValue(node, "PriceType", false, "Clean");
-    accuracy_ = XMLUtils::getChildValueAsDouble(node, "Accuracy", false, 1.0e-8);
+    accuracy_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "Accuracy", false, 1.0e-8));
     maxEvaluations_ = XMLUtils::getChildValueAsInt(node, "MaxEvaluations", false, 100);
-    guess_ = XMLUtils::getChildValueAsDouble(node, "Guess", false, 0.05);
+    guess_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "Guess", false, 0.05));
    
     build();
 }

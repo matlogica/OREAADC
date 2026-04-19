@@ -90,7 +90,7 @@ void Ascot::build(const QuantLib::ext::shared_ptr<ore::data::EngineFactory>& eng
     legCurrencies_ = {npvCurrency_};
     legPayers_ = {parsePositionType(optionData_.longShort()) == Position::Long};
 
-    notional_ = bond_.data().bondData().bondNotional();
+    notional_ = AAD_PASSIVE(bond_.data().bondData().bondNotional());
     maturity_ = bond_.maturity();
     maturityType_ = "Bond Maturity Date";
 }

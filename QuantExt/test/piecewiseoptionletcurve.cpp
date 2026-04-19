@@ -128,7 +128,7 @@ vector<VolatilityColumn> generateVolatilityColumns() {
     volatilityColumn.displacement = 0.0;
     for (Size j = 0; j < testVols.strikes.size(); j++) {
         for (Size i = 0; i < testVols.tenors.size(); i++) {
-            volatilities[i] = testVols.nVols[i][j];
+            volatilities[i] = AAD_PASSIVE(testVols.nVols[i][j]);
         }
         volatilityColumn.strike = testVols.strikes[j];
         volatilityColumn.volatilities = volatilities;
@@ -140,7 +140,7 @@ vector<VolatilityColumn> generateVolatilityColumns() {
     volatilityColumn.displacement = testVols.shift_1;
     for (Size j = 0; j < testVols.strikes.size(); j++) {
         for (Size i = 0; i < testVols.tenors.size(); i++) {
-            volatilities[i] = testVols.slnVols_1[i][j];
+            volatilities[i] = AAD_PASSIVE(testVols.slnVols_1[i][j]);
         }
         volatilityColumn.strike = testVols.strikes[j];
         volatilityColumn.volatilities = volatilities;
@@ -152,7 +152,7 @@ vector<VolatilityColumn> generateVolatilityColumns() {
     volatilityColumn.displacement = testVols.shift_2;
     for (Size j = 0; j < testVols.strikes.size(); j++) {
         for (Size i = 0; i < testVols.tenors.size(); i++) {
-            volatilities[i] = testVols.slnVols_2[i][j];
+            volatilities[i] = AAD_PASSIVE(testVols.slnVols_2[i][j]);
         }
         volatilityColumn.strike = testVols.strikes[j];
         volatilityColumn.volatilities = volatilities;

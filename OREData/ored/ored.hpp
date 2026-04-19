@@ -34,6 +34,7 @@
 #include <ored/configuration/volatilityconfig.hpp>
 #include <ored/configuration/yieldcurveconfig.hpp>
 #include <ored/configuration/yieldvolcurveconfig.hpp>
+#include <ored/marketdata/aadcloader.hpp>
 #include <ored/marketdata/adjustedinmemoryloader.hpp>
 #include <ored/marketdata/adjustmentfactors.hpp>
 #include <ored/marketdata/basecorrelationcurve.hpp>
@@ -252,6 +253,7 @@
 #include <ored/portfolio/creditdefaultswapoption.hpp>
 #include <ored/portfolio/creditlinkedswap.hpp>
 #include <ored/portfolio/crosscurrencyswap.hpp>
+#include <ored/portfolio/discountbondprobe.hpp>
 #include <ored/portfolio/doubledigitaloption.hpp>
 #include <ored/portfolio/durationadjustedcmslegbuilder.hpp>
 #include <ored/portfolio/durationadjustedcmslegdata.hpp>
@@ -307,6 +309,7 @@
 #include <ored/portfolio/legbuilders.hpp>
 #include <ored/portfolio/legdata.hpp>
 #include <ored/portfolio/legdatafactory.hpp>
+#include <ored/portfolio/lgmalphaprobe.hpp>
 #include <ored/portfolio/makenonstandardlegs.hpp>
 #include <ored/portfolio/multilegoption.hpp>
 #include <ored/portfolio/nettingsetdefinition.hpp>
@@ -335,6 +338,7 @@
 #include <ored/portfolio/structuredtradewarning.hpp>
 #include <ored/portfolio/swap.hpp>
 #include <ored/portfolio/swaption.hpp>
+#include <ored/portfolio/swaptionvolprobe.hpp>
 #include <ored/portfolio/tarf.hpp>
 #include <ored/portfolio/tlockdata.hpp>
 #include <ored/portfolio/trade.hpp>

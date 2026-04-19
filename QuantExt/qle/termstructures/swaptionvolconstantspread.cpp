@@ -24,8 +24,8 @@ namespace QuantExt {
 
 Volatility ConstantSpreadSmileSection::volatilityImpl(Rate strike) const {
     Real t = exerciseTime();
-    Real s = section_->volatility(strike) - section_->volatility(atmStrike_);
-    Real v = atm_->volatility(t, swapLength_, strike);
+    Real s = section_->volatility(strike) - section_->volatility(AAD_PASSIVE(atmStrike_));
+    Real v = atm_->volatility(AAD_PASSIVE(t), AAD_PASSIVE(swapLength_), AAD_PASSIVE(strike));
     return v + s;
 }
 

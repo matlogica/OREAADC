@@ -94,10 +94,10 @@ void SwaptionSabrCube::performCalculations() const {
     outputShiftX_.resize(allSwapTenors.size());
     outputShiftY_.resize(allSwapTenors.size());
     for (Size j = 0; j < allSwapTenors.size(); ++j) {
-        outputShiftX_[j] = allSwapLengths[j];
-        outputShiftY_[j] = outputShift_.empty()
+        outputShiftX_[j] = AAD_PASSIVE(allSwapLengths[j]);
+        outputShiftY_[j] = AAD_PASSIVE(outputShift_.empty()
                                ? SwaptionVolatilityCube::shiftImpl(allOptionTimes.front(), allSwapLengths[j])
-                               : outputShift_[j];
+                               : outputShift_[j]);
     }
 
     outputShiftInt_ = LinearInterpolation(outputShiftX_.begin(), outputShiftX_.end(), outputShiftY_.begin());
@@ -133,7 +133,7 @@ void SwaptionSabrCube::performCalculations() const {
     for (Size i = 0; i < allOptionTenors.size(); ++i) {
         for (Size j = 0; j < allSwapTenors.size(); ++j) {
             Real forward = atmStrike(allOptionTenors[i], allSwapTenors[j]);
-            Real sigma = atmVol()->volatility(allOptionTenors[i], allSwapTenors[j], forward);
+            Real sigma = atmVol()->volatility(allOptionTenors[i], allSwapTenors[j], AAD_PASSIVE(forward));
             std::vector<Real> strikes;
             std::vector<Real> vols;
             for (Size k = 0; k < strikeSpreads_.size(); ++k) {
@@ -171,7 +171,7 @@ void SwaptionSabrCube::performCalculations() const {
                    "SwaptionSabrCube::performCalculations(): model shift size ("
                        << modelShift_.size() << ") does not match swap tenors size (" << allSwapTenors.size() << ")");
         for (Size j = 0; j < allSwapTenors.size(); ++j) {
-            modelShift[allSwapLengths[j]] = modelShift_[j];
+            modelShift[allSwapLengths[j]] = AAD_PASSIVE(modelShift_[j]);
         }
     }
 

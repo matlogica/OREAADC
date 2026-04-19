@@ -48,7 +48,7 @@
 
      std::vector<DiscountFactor> dfs(l.size(), 0.0);
      for (Size i = 0; i < l.size(); ++i) {
-         dfs[i] = std::exp(-l[i]);
+         dfs[i] = AAD_PASSIVE(std::exp(-l[i]));
      }
      LogQuadraticInterpolation q(t.begin(), t.end(), dfs.begin(), 1.0, 0.0, -1.0, 0.0);
 
@@ -116,7 +116,7 @@
 
      std::vector<Time> times(dates.size());
      for(Size i = 0; i < dates.size(); ++i)
-         times[i] = Actual365Fixed().yearFraction(today, dates[i]);
+         times[i] = AAD_PASSIVE(Actual365Fixed().yearFraction(today, dates[i]));
      LogQuadraticInterpolation q(times.begin(), times.end(), dfs.begin(),
                                  params[0], params[1], params[2], params[3]);
 

@@ -54,7 +54,7 @@ public:
     void label(const string& s) override { label_ = s; }
 
     QuantLib::Real getNumeraire() const override { return numeraire_; }
-    void setNumeraire(QuantLib::Real n) override { numeraire_ = n; }
+    void setNumeraire(QuantLib::Real n) override { numeraire_ = AAD_PASSIVE(n); }
 
     const bool isAbsolute() const override { return isAbsolute_; }
     const bool isPar() const override { return isPar_; }

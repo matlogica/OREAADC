@@ -64,7 +64,7 @@ ExposureCalculator::ExposureCalculator(
 
     times_ = vector<Real>(dates_.size(), 0.0);
     for (Size i = 0; i < dates_.size(); i++)
-        times_[i] = dc_.yearFraction(today_, cube_->dates()[i]);
+        times_[i] = AAD_PASSIVE(dc_.yearFraction(today_, cube_->dates()[i]));
 
     isRegularCubeStorage_ = !cubeInterpretation_->withCloseOutLag();
 }
@@ -77,8 +77,8 @@ void ExposureCalculator::build() {
     vector<Real> times(cube_->dates().size(), 0.0);
     vector<Real> timeDeltas(cube_->dates().size(), 0.0);
     for (Size i = 0; i < cube_->dates().size(); i++) {
-        times[i] = dc.yearFraction(today, cube_->dates()[i]);
-        timeDeltas[i] = times[i] - (i > 0 ? times[i - 1] : Real(0.0));
+        times[i] = AAD_PASSIVE(dc.yearFraction(today, cube_->dates()[i]));
+        timeDeltas[i] = AAD_PASSIVE(times[i] - (i > 0 ? times[i - 1] : Real(0.0)));
     }
     /*The time average in the EEPE calculation is taken over the first year of the exposure evolution
         (or until maturity if all positions of the netting set mature before one year).
@@ -162,13 +162,13 @@ void ExposureCalculator::build() {
         vector<Real> pfe(dates_.size() + 1, 0.0);
         vector<Real> epe_b(dates_.size() + 1, 0.0);
         vector<Real> eepe_b(dates_.size() + 1, 0.0);
-        epe[0] = std::max(npv0, 0.0);
-        ene[0] = std::max(-npv0, 0.0);
-        ee_b[0] = epe[0];
-        eee_b[0] = ee_b[0];
-        epe_b[0] = ee_b[0];
-        eepe_b[0] = eee_b[0];
-        pfe[0] = std::max(npv0, 0.0);
+        epe[0] = AAD_PASSIVE(std::max(npv0, 0.0));
+        ene[0] = AAD_PASSIVE(std::max(-npv0, 0.0));
+        ee_b[0] = AAD_PASSIVE(epe[0]);
+        eee_b[0] = AAD_PASSIVE(ee_b[0]);
+        epe_b[0] = AAD_PASSIVE(ee_b[0]);
+        eepe_b[0] = AAD_PASSIVE(eee_b[0]);
+        pfe[0] = AAD_PASSIVE(std::max(npv0, 0.0));
         exposureCube_->setT0(epe[0], tradeId, ExposureIndex::EPE);
         exposureCube_->setT0(ene[0], tradeId, ExposureIndex::ENE);
         for (Size j = 0; j < dates_.size(); ++j) {
@@ -197,13 +197,13 @@ void ExposureCalculator::build() {
                 // for single trade exposures, the default value is relevant, unless we force
 		// using the close out value instead
                 Real npv = exposureProfilesUseCloseOutValues_ ? closeOutValue : defaultValue;
-                epe[j + 1] += std::max(npv, 0.0) / cube_->samples();
-                ene[j + 1] += std::max(-npv, 0.0) / cube_->samples();
-                nettingSetDefaultValue_[nettingSetId][j][k] += defaultValue;
-                nettingSetCloseOutValue_[nettingSetId][j][k] += closeOutValue;
-                nettingSetMporPositiveFlow_[nettingSetId][j][k] += positiveCashFlow;
-                nettingSetMporNegativeFlow_[nettingSetId][j][k] += negativeCashFlow;
-                distribution[k] = npv;
+                epe[j + 1] += AAD_PASSIVE(std::max(npv, 0.0) / cube_->samples());
+                ene[j + 1] += AAD_PASSIVE(std::max(-npv, 0.0) / cube_->samples());
+                nettingSetDefaultValue_[nettingSetId][j][k] += AAD_PASSIVE(defaultValue);
+                nettingSetCloseOutValue_[nettingSetId][j][k] += AAD_PASSIVE(closeOutValue);
+                nettingSetMporPositiveFlow_[nettingSetId][j][k] += AAD_PASSIVE(positiveCashFlow);
+                nettingSetMporNegativeFlow_[nettingSetId][j][k] += AAD_PASSIVE(negativeCashFlow);
+                distribution[k] = AAD_PASSIVE(npv);
                 if (multiPath_) {
                     exposureCube_->set(std::max(npv, 0.0), tradeId, d, k, ExposureIndex::EPE);
                     exposureCube_->set(std::max(-npv, 0.0), tradeId, d, k, ExposureIndex::ENE);
@@ -213,21 +213,21 @@ void ExposureCalculator::build() {
                 exposureCube_->set(epe[j + 1], tradeId, d, 0, ExposureIndex::EPE);
                 exposureCube_->set(ene[j + 1], tradeId, d, 0, ExposureIndex::ENE);
             }
-            ee_b[j + 1] = epe[j + 1] / curve->discount(cube_->dates()[j]);
-            eee_b[j + 1] = std::max(eee_b[j], ee_b[j + 1]);
+            ee_b[j + 1] = AAD_PASSIVE(epe[j + 1] / curve->discount(cube_->dates()[j]));
+            eee_b[j + 1] = AAD_PASSIVE(std::max(eee_b[j], ee_b[j + 1]));
             if (d <= trade->maturity()) {
                 epe_b_runningSum += ee_b[j + 1] * timeDeltas[j];
                 eepe_b_runningSum += eee_b[j + 1] * timeDeltas[j];
-                epe_b[j + 1] = epe_b_runningSum / times[j];
-                eepe_b[j + 1] = eepe_b_runningSum / times[j];
+                epe_b[j + 1] = AAD_PASSIVE(epe_b_runningSum / times[j]);
+                eepe_b[j + 1] = AAD_PASSIVE(eepe_b_runningSum / times[j]);
                 if(d <= baselMaxEEPDate){
-                    epe_b_[tradeId] = epe_b[j + 1];
-                    eepe_b_[tradeId] = eepe_b[j + 1];
+                    epe_b_[tradeId] = AAD_PASSIVE(epe_b[j + 1]);
+                    eepe_b_[tradeId] = AAD_PASSIVE(eepe_b[j + 1]);
                 }
             }
             std::sort(distribution.begin(), distribution.end());
             Size index = Size(floor(quantile_ * (cube_->samples() - 1) + 0.5));
-            pfe[j + 1] = std::max(distribution[index], 0.0);
+            pfe[j + 1] = AAD_PASSIVE(std::max(distribution[index], 0.0));
         }
         ee_b_[tradeId] = ee_b;
         eee_b_[tradeId] = eee_b;
@@ -240,12 +240,12 @@ void ExposureCalculator::build() {
 vector<Real> ExposureCalculator::getMeanExposure(const string& tid, ExposureIndex index) {
     Size tidx = exposureCube_->getTradeIndex(tid);
     vector<Real> exp(dates_.size() + 1, 0.0);
-    exp[0] = exposureCube_->getT0(tidx, index);
+    exp[0] = AAD_PASSIVE(exposureCube_->getT0(tidx, index));
     for (Size i = 0; i < dates_.size(); i++) {
         for (Size k = 0; k < exposureCube_->samples(); k++) {
-            exp[i + 1] += exposureCube_->get(tidx, i, k, index);
+            exp[i + 1] += AAD_PASSIVE(exposureCube_->get(tidx, i, k, index));
         }
-        exp[i + 1] /= exposureCube_->samples();
+        exp[i + 1] /= AAD_PASSIVE(exposureCube_->samples());
     }
     return exp;
 }

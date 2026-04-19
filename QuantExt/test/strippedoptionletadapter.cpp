@@ -100,17 +100,17 @@ BOOST_FIXTURE_TEST_CASE(testFlatExtrapAfterLastExpiry, F) {
     }
 
     // Check flat extrapolation below first strike
-    Volatility testVol = adapter->volatility(testDate, strikes.front() / 2.0, true);
+    Volatility testVol = adapter->volatility(testDate, AAD_PASSIVE(strikes.front() / 2.0), true);
     BOOST_CHECK_CLOSE(testVol, vols.back().front()->value(), Real(1e-12));
 
     // Check flat extrapolation above last strike
-    testVol = adapter->volatility(testDate, 2.0 * strikes.back(), true);
+    testVol = AAD_PASSIVE(adapter->volatility(testDate, 2.0 * strikes.back(), true));
     BOOST_CHECK_CLOSE(testVol, vols.back().back()->value(), Real(1e-12));
 
     // Check flat extrapolation between two strikes
     Rate avgStrike = (strikes[0] + strikes[1]) / 2.0;
     Volatility expectedVol = (vols.back()[0]->value() + vols.back()[1]->value()) / 2.0;
-    testVol = adapter->volatility(testDate, avgStrike, true);
+    testVol = AAD_PASSIVE(adapter->volatility(testDate, avgStrike, true));
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 }
 
@@ -123,10 +123,10 @@ BOOST_FIXTURE_TEST_CASE(testFlatExtrapBetweenFirstLastExpiry, F) {
     // Check flat extrapolation on expiry pillars
     for (Size i = 0; i < expiries.size(); i++) {
         // Below first strike
-        Volatility testVol = adapter->volatility(expiries[i], strikes.front() / 2.0, true);
+        Volatility testVol = adapter->volatility(expiries[i], AAD_PASSIVE(strikes.front() / 2.0), true);
         BOOST_CHECK_CLOSE(testVol, vols[i].front()->value(), Real(1e-12));
         // Above last strike
-        testVol = adapter->volatility(expiries[i], 2.0 * strikes.back(), true);
+        testVol = AAD_PASSIVE(adapter->volatility(expiries[i], 2.0 * strikes.back(), true));
         BOOST_CHECK_CLOSE(testVol, vols[i].back()->value(), Real(1e-12));
     }
 
@@ -135,13 +135,13 @@ BOOST_FIXTURE_TEST_CASE(testFlatExtrapBetweenFirstLastExpiry, F) {
     Date testDate = expiries.front() + numDays * Days;
 
     // Check flat extrapolation below first strike
-    Volatility testVol = adapter->volatility(testDate, strikes.front() / 2.0, true);
+    Volatility testVol = adapter->volatility(testDate, AAD_PASSIVE(strikes.front() / 2.0), true);
     Volatility expectedVol = adapter->volatility(testDate, strikes.front(), true);
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
     // Check flat extrapolation above last strike
-    testVol = adapter->volatility(testDate, 2.0 * strikes.back(), true);
-    expectedVol = adapter->volatility(testDate, strikes.back(), true);
+    testVol = AAD_PASSIVE(adapter->volatility(testDate, 2.0 * strikes.back(), true));
+    expectedVol = AAD_PASSIVE(adapter->volatility(testDate, strikes.back(), true));
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 }
 
@@ -162,17 +162,17 @@ BOOST_FIXTURE_TEST_CASE(testFlatExtrapBeforeFirstExpiry, F) {
     }
 
     // Check flat extrapolation below first strike
-    Volatility testVol = adapter->volatility(testDate, strikes.front() / 2.0, true);
+    Volatility testVol = adapter->volatility(testDate, AAD_PASSIVE(strikes.front() / 2.0), true);
     BOOST_CHECK_CLOSE(testVol, vols.front().front()->value(), Real(1e-12));
 
     // Check flat extrapolation above last strike
-    testVol = adapter->volatility(testDate, 2.0 * strikes.back(), true);
+    testVol = AAD_PASSIVE(adapter->volatility(testDate, 2.0 * strikes.back(), true));
     BOOST_CHECK_CLOSE(testVol, vols.front().back()->value(), Real(1e-12));
 
     // Check flat extrapolation between two strikes
     Rate avgStrike = (strikes[0] + strikes[1]) / 2.0;
     Volatility expectedVol = (vols.front()[0]->value() + vols.front()[1]->value()) / 2.0;
-    testVol = adapter->volatility(testDate, avgStrike, true);
+    testVol = AAD_PASSIVE(adapter->volatility(testDate, avgStrike, true));
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 }
 
@@ -212,20 +212,20 @@ BOOST_AUTO_TEST_CASE(testOneStrikeColumn) {
     Volatility expectedVol = vols[0][0]->value();
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
-    testVol = adapter->volatility(expiries[0], 0.0 + strikeShift, true);
+    testVol = AAD_PASSIVE(adapter->volatility(expiries[0], 0.0 + strikeShift, true));
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
-    testVol = adapter->volatility(expiries[0], 0.0 - strikeShift, true);
+    testVol = AAD_PASSIVE(adapter->volatility(expiries[0], 0.0 - strikeShift, true));
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
-    testVol = adapter->volatility(expiries[0] - 1 * Weeks, 0.0, true);
+    testVol = AAD_PASSIVE(adapter->volatility(expiries[0] - 1 * Weeks, 0.0, true));
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
-    testVol = adapter->volatility(expiries[1], 0.0, true);
-    expectedVol = vols[1][0]->value();
+    testVol = AAD_PASSIVE(adapter->volatility(expiries[1], 0.0, true));
+    expectedVol = AAD_PASSIVE(vols[1][0]->value());
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
-    testVol = adapter->volatility(expiries[1] + 1 * Weeks, 0.0, true);
+    testVol = AAD_PASSIVE(adapter->volatility(expiries[1] + 1 * Weeks, 0.0, true));
     BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 }
 

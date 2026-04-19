@@ -38,13 +38,13 @@ CVASpreadSensitivityCalculator::CVASpreadSensitivityCalculator(const string& key
     hazardRateSensitivities_ = vector<Real>(shiftTenors.size(), 0.0);
     cdsSpreadSensitivities_ = vector<Real>(shiftTenors.size(), 0.0);
     for (Size i = 0; i < shiftTenors_.size(); ++i)
-        shiftTimes_[i] = dts_->timeFromReference(asof_ + shiftTenors_[i]);
+        shiftTimes_[i] = AAD_PASSIVE(dts_->timeFromReference(asof_ + shiftTenors_[i]));
 
     Real cvaBase = cva();
     Array input(shiftTenors_.size(), 0.0);
     for (Size i = 0; i < shiftTenors_.size(); ++i) {
         Real cvaShifted = cva(true, i);
-        hazardRateSensitivities_[i] = cvaShifted - cvaBase;
+        hazardRateSensitivities_[i] = AAD_PASSIVE(cvaShifted - cvaBase);
         input[i] = hazardRateSensitivities_[i];
     }
     DLOG("CVA Calculator key=" << key_ << " cvaBase=" << cvaBase);
@@ -65,7 +65,7 @@ CVASpreadSensitivityCalculator::CVASpreadSensitivityCalculator(const string& key
 
     Array output = inverse(jacobi_) * input;
     for (Size i = 0; i < shiftTenors_.size(); ++i)
-        cdsSpreadSensitivities_[i] = output[i];
+        cdsSpreadSensitivities_[i] = AAD_PASSIVE(output[i]);
 }
 
 Real CVASpreadSensitivityCalculator::survivalProbability(Time t, bool shift, Size index) {
@@ -90,7 +90,7 @@ Real CVASpreadSensitivityCalculator::survivalProbability(Time t, bool shift, Siz
 
 Real CVASpreadSensitivityCalculator::survivalProbability(Date d, bool shift, Size index) {
     Real t = dts_->timeFromReference(d);
-    return survivalProbability(t, shift, index);
+    return survivalProbability(AAD_PASSIVE(t), shift, index);
 }
 
 Real CVASpreadSensitivityCalculator::cva(bool shift, Size index) {
@@ -118,9 +118,9 @@ Real CVASpreadSensitivityCalculator::fairCdsSpread(Size term, bool shift, Size i
     for (Size i = 1; i <= n; ++i) {
         Real t0 = dt * (i - 1);
         Real t1 = dt * i;
-        Real s0 = survivalProbability(t0, shift, index);
-        Real s1 = survivalProbability(t1, shift, index);
-        Real dis = yts_->discount(t1);
+        Real s0 = survivalProbability(AAD_PASSIVE(t0), shift, index);
+        Real s1 = survivalProbability(AAD_PASSIVE(t1), shift, index);
+        Real dis = yts_->discount(AAD_PASSIVE(t1));
         enumerator += (s0 - s1) * dis;
         denominator += dt * s1 * dis;
     }

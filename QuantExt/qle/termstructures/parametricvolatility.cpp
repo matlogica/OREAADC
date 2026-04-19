@@ -60,7 +60,7 @@ Real ParametricVolatility::convert(const Real inputQuote, const MarketQuoteType 
     switch (marketModelType_) {
     case MarketModelType::Black76:
         if (inputMarketQuoteType == MarketQuoteType::Price) {
-            forwardPremium = inputQuote / (discountCurve_.empty() ? Real(1.0) : discountCurve_->discount(timeToExpiry));
+            forwardPremium = inputQuote / (discountCurve_.empty() ? Real(1.0) : discountCurve_->discount(AAD_PASSIVE(timeToExpiry)));
         } else if (inputMarketQuoteType == MarketQuoteType::NormalVolatility) {
             forwardPremium =
                 bachelierBlackFormula(inputOptionType, strike, forward, inputQuote * std::sqrt(timeToExpiry));
@@ -88,7 +88,7 @@ Real ParametricVolatility::convert(const Real inputQuote, const MarketQuoteType 
         switch (marketModelType_) {
         case MarketModelType::Black76: {
             if (outputMarketQuoteType == MarketQuoteType::Price) {
-                return forwardPremium * (discountCurve_.empty() ? Real(1.0) : discountCurve_->discount(timeToExpiry));
+                return forwardPremium * (discountCurve_.empty() ? Real(1.0) : discountCurve_->discount(AAD_PASSIVE(timeToExpiry)));
             } else if (outputMarketQuoteType == MarketQuoteType::NormalVolatility) {
                 return exactBachelierImpliedVolatility(outputOptionType, strike, forward, timeToExpiry, forwardPremium);
             } else if (outputMarketQuoteType == MarketQuoteType::ShiftedLognormalVolatility) {

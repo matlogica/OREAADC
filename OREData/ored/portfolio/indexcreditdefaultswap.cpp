@@ -85,7 +85,7 @@ void IndexCreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory
     BusinessDayConvention payConvention = parseBusinessDayConvention(swap_.leg().paymentConvention());
     Protection::Side prot = swap_.leg().isPayer() ? Protection::Side::Buyer : Protection::Side::Seller;
 
-    notional_ = notional();
+    notional_ = AAD_PASSIVE(notional());
     DayCounter dc = parseDayCounter(swap_.leg().dayCounter());
 
     // In general for CDS and CDS index trades, the standard day counter is Actual/360 and the final
@@ -122,7 +122,7 @@ void IndexCreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory
                 if (std::find(basketCreditCurves.begin(), basketCreditCurves.end(), creditCurve) ==
                     basketCreditCurves.end()) {
                     DLOG("Adding underlying " << creditCurve << " with notional " << ntl);
-                    constituents_[creditCurve] = ntl;
+                    constituents_[creditCurve] = AAD_PASSIVE(ntl);
                     basketCreditCurves.push_back(creditCurve);
                     basketNotionals.push_back(ntl);
                     totalNtl += ntl;

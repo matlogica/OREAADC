@@ -75,7 +75,7 @@ void CalibrationConfiguration::fromXML(XMLNode* node) {
     
     rmseTolerance_ = 0.0001;
     if (XMLNode* n = XMLUtils::getChildNode(node, "RmseTolerance")) {
-        rmseTolerance_ = parseReal(XMLUtils::getNodeValue(n));
+        rmseTolerance_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
     }
 
     maxIterations_ = 50;

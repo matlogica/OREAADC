@@ -98,9 +98,9 @@ namespace QuantExt {
                                              arguments_.forwardDate);
         DiscountFactor df;
         if (arguments_.paymentDate != Date())
-            df = discountPtr->discount(arguments_.paymentDate);
+            df = AAD_PASSIVE(discountPtr->discount(arguments_.paymentDate));
         else
-            df = discountPtr->discount(arguments_.exercise->lastDate());
+            df = AAD_PASSIVE(discountPtr->discount(arguments_.exercise->lastDate()));
         DiscountFactor riskFreeDiscountForFwdEstimation =
             process_->riskFreeRate()->discount(arguments_.forwardDate);
         Real spot = process_->stateVariable()->value();
@@ -136,17 +136,17 @@ namespace QuantExt {
                                    arguments_.exercise->lastDate());
         results_.rho = black.rho(t);
 
-        t = divdc.yearFraction(process_->dividendYield()->referenceDate(),
-                               arguments_.exercise->lastDate());
+        t = AAD_PASSIVE(divdc.yearFraction(process_->dividendYield()->referenceDate(),
+                               arguments_.exercise->lastDate()));
         results_.dividendRho = black.dividendRho(t);
 
-        t = voldc.yearFraction(process_->blackVolatility()->referenceDate(),
-                               arguments_.exercise->lastDate());
+        t = AAD_PASSIVE(voldc.yearFraction(process_->blackVolatility()->referenceDate(),
+                               arguments_.exercise->lastDate()));
         results_.vega = black.vega(t);
         try {
-            results_.theta = black.theta(spot, t);
+            results_.theta = black.theta(spot, AAD_PASSIVE(t));
             results_.thetaPerDay =
-                black.thetaPerDay(spot, t);
+                black.thetaPerDay(spot, AAD_PASSIVE(t));
         } catch (Error&) {
             results_.theta = Null<Real>();
             results_.thetaPerDay = Null<Real>();
@@ -167,7 +167,7 @@ namespace QuantExt {
 
         std::vector<QuantExt::CashFlowResults> cfResults;
         cfResults.emplace_back();
-        cfResults.back().amount = results_.value / df;
+        cfResults.back().amount = AAD_PASSIVE(results_.value / df);
         cfResults.back().payDate = arguments_.exercise->lastDate();
         cfResults.back().legNumber = 0;
         cfResults.back().type = "ExpectedFlow";

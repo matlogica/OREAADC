@@ -58,7 +58,7 @@ std::vector<QuantLib::Handle<QuantLib::DefaultProbabilityTermStructure>> buildPe
 class CdoEngineBuilder : public CachingPricingEngineBuilder<vector<string>, const Currency&, bool, const std::string&,
                                                             const std::vector<std::string>&,
                                                             const std::vector<Handle<DefaultProbabilityTermStructure>>&,
-                                                            const std::vector<double>&, const bool, const Real> {
+                                                            const std::vector<Real>&, const bool, const Real> {
 public:
     CdoEngineBuilder(const std::string& model, const std::string& engine)
         : CachingEngineBuilder(model, engine, {"SyntheticCDO"}) {}
@@ -91,7 +91,7 @@ public:
 
     bool useAssumedRecoveries() const { return parseBool(modelParameter("useAssumedRecovery", {}, false, "false")); }
 
-    vector<double> recoveryGrid(const std::string& indexSubFamily, const std::string& tier) const {
+    vector<Real> recoveryGrid(const std::string& indexSubFamily, const std::string& tier) const {
         const vector<string> qualifiers = {indexSubFamily + "_" + tier, tier};
         string rrGridStr = modelParameter("recoveryRateGrid", qualifiers);
         vector<string> rrGridToken;
@@ -99,7 +99,7 @@ public:
         return parseVectorOfValues<Real>(rrGridToken, &parseReal);
     }
 
-    vector<double> recoveryProbabilities(const std::string& indexSubFamily, const std::string& tier) const {
+    vector<Real> recoveryProbabilities(const std::string& indexSubFamily, const std::string& tier) const {
         const vector<string> qualifiers = {indexSubFamily + "_" + tier, tier};
         string rrProbString = modelParameter("recoveryRateProbabilities", qualifiers);
         vector<string> rrProbStringTokens;
@@ -110,11 +110,11 @@ public:
     double assumedRecovery(const std::string& indexSubFamily, const std::string& tier) const {
         auto rrGrid = recoveryGrid(indexSubFamily, tier);
         auto rrProbs = recoveryProbabilities(indexSubFamily, tier);
-        return std::inner_product(rrGrid.begin(), rrGrid.end(), rrProbs.begin(), 0.0);
+        return AAD_PASSIVE(std::inner_product(rrGrid.begin(), rrGrid.end(), rrProbs.begin(), Real(0.0)));
     }
 
     void updateRecoveryGrids(vector<vector<double>>& recoveryGrids, vector<vector<double>>& recoveryProbabilities,
-                             const vector<string>& names, const vector<double>& recoveryRates,
+                             const vector<string>& names, const vector<Real>& recoveryRates,
                              const string& indexFamilyName, const bool useStochasticRecovery) {
         if (useStochasticRecovery) {
             for (size_t i = 0; i < names.size(); ++i) {
@@ -139,36 +139,44 @@ public:
                 vector<string> rrProbStringTokens;
                 boost::split(rrProbStringTokens, rrProbString, boost::is_any_of(","));
                 auto rrProb = parseVectorOfValues<Real>(rrProbStringTokens, &parseReal);
-                recoveryProbabilities.push_back(rrProb);
+                std::vector<double> rrProbPassive;
+                rrProbPassive.reserve(rrProb.size());
+                for (const auto& v : rrProb)
+                    rrProbPassive.push_back(AAD_PASSIVE(v));
+                recoveryProbabilities.push_back(rrProbPassive);
 
                 string rrGridString = modelParameter("recoveryRateGrid", qualifiers);
                 if (rrGridString == "Markit2020") {
                     WLOG("The recovery rate grid 'Markit2020' is deprecated. Please use the 'recoveryRateGrid' "
                          "parameter to specify the recovery rate grid explicitily (e.g. 0.7,0.4,0.1).");
                     if (recoveryRate >= 0.1 && recoveryRate <= 0.55) {
-                        recoveryGrids.push_back({2 * recoveryRate - 0.1, recoveryRate, 0.1});
+                        recoveryGrids.push_back({AAD_PASSIVE(2 * recoveryRate - 0.1), AAD_PASSIVE(recoveryRate), 0.1});
 
                     } else {
                         ALOG("Market recovery rate " << recoveryRates[i] << " for entity " << i
                                                      << " out of range [0.1, 0.55], using constant recovery");
-                        recoveryGrids.push_back(std::vector<double>(rrProb.size(), recoveryRate));
+                        recoveryGrids.push_back(std::vector<double>(rrProb.size(), AAD_PASSIVE(recoveryRate)));
                     }
                 } else if (rrGridString == "Constant") {
                     WLOG("The recovery rate grid 'Constant' is deprecated. Please use the 'recoveryRateGrid' "
                          "parameter to specify the recovery rate grid explicitily (e.g. 0.7,0.4,0.1).");
-                    recoveryGrids.push_back(std::vector<double>(rrProb.size(), recoveryRate));
+                    recoveryGrids.push_back(std::vector<double>(rrProb.size(), AAD_PASSIVE(recoveryRate)));
                 } else {
                     vector<string> rrGridTokens;
                     boost::split(rrGridTokens, rrGridString, boost::is_any_of(","));
                     auto rrGrid = parseVectorOfValues<Real>(rrGridTokens, &parseReal);
-                    recoveryGrids.push_back(rrGrid);
+                    std::vector<double> rrGridPassive;
+                    rrGridPassive.reserve(rrGrid.size());
+                    for (const auto& v : rrGrid)
+                        rrGridPassive.push_back(AAD_PASSIVE(v));
+                    recoveryGrids.push_back(rrGridPassive);
                 }
             }
         } else {
             for (Size i = 0; i < recoveryRates.size(); ++i) {
                 // Use the same recovery rate probabilities across all entites
                 recoveryProbabilities.push_back({1.0});
-                recoveryGrids.push_back({recoveryRates[i]});
+                recoveryGrids.push_back({AAD_PASSIVE(recoveryRates[i])});
             }
         }
     }
@@ -176,7 +184,7 @@ public:
 protected:
     vector<string> keyImpl(const Currency& ccy, bool isIndex, const std::string& qualifier,
                            const std::vector<std::string>& creditCurves,
-                           const std::vector<Handle<DefaultProbabilityTermStructure>>&, const std::vector<double>&,
+                           const std::vector<Handle<DefaultProbabilityTermStructure>>&, const std::vector<Real>&,
                            const bool calibrated = false, const Real fixedRecovery = Null<Real>()) override {
         vector<string> res;
         res.reserve(creditCurves.size() + 5);
@@ -195,7 +203,7 @@ protected:
     QuantLib::ext::shared_ptr<PricingEngine> engineImpl(const Currency&, bool isIndex, const std::string& qualifier,
                                                         const std::vector<std::string>& creditCurves,
                                                         const std::vector<Handle<DefaultProbabilityTermStructure>>&,
-                                                        const std::vector<double>&, const bool calibrated = false,
+                                                        const std::vector<Real>&, const bool calibrated = false,
                                                         const Real fixedRecovery = Null<Real>()) override;
 };
 
@@ -241,9 +249,14 @@ public:
 
         DLOG("Build ExtendedGaussianConstantLossLM");
 
+        std::vector<std::vector<Real>> rrGridsReal, rrProbsReal;
+        rrGridsReal.reserve(rrGrids.size());
+        rrProbsReal.reserve(rrProbs.size());
+        for (const auto& g : rrGrids) rrGridsReal.emplace_back(g.begin(), g.end());
+        for (const auto& p : rrProbs) rrProbsReal.emplace_back(p.begin(), p.end());
         QuantLib::ext::shared_ptr<QuantExt::ExtendedGaussianConstantLossLM> gaussLM =
             QuantLib::ext::make_shared<QuantExt::ExtendedGaussianConstantLossLM>(
-                baseCorrelation, recoveryRates, rrProbs, rrGrids, LatentModelIntegrationType::GaussianQuadrature,
+                baseCorrelation, recoveryRates, rrProbsReal, rrGridsReal, LatentModelIntegrationType::GaussianQuadrature,
                 poolSize, GaussianCopulaPolicy::initTraits(), checkExpectedRecovery);
 
         bool homogeneous = poolIsHomogenous && homogeneousPoolWhenJustified_;
@@ -272,8 +285,8 @@ public:
               const QuantLib::Date& trancheMaturity, bool homogeneous, const std::vector<std::string>& names,
               const std::string& indexFamilyName, bool checkExpectedRecovery) override {
 
-        Real gaussCopulaMin = parseReal(modelParameter("min"));
-        Real gaussCopulaMax = parseReal(modelParameter("max"));
+        double gaussCopulaMin = AAD_PASSIVE(parseReal(modelParameter("min")));
+        double gaussCopulaMax = AAD_PASSIVE(parseReal(modelParameter("max")));
         Size gaussCopulaSteps = parseInteger(modelParameter("steps"));
         bool useQuadrature = parseBool(modelParameter("useQuadrature", {}, false, "false"));
         bool homogeneousPoolWhenJustified =
@@ -356,8 +369,13 @@ public:
                             useStochasticRecovery);
         DLOG("Build MonteCarloModel");
         Size nSimulations = parseInteger(engineParameter("nSimulations"));
+        std::vector<std::vector<Real>> recoveryGridsReal, recoveryProbabilitiesReal;
+        recoveryGridsReal.reserve(recoveryGrids.size());
+        recoveryProbabilitiesReal.reserve(recoveryProbabilities.size());
+        for (const auto& g : recoveryGrids) recoveryGridsReal.emplace_back(g.begin(), g.end());
+        for (const auto& p : recoveryProbabilities) recoveryProbabilitiesReal.emplace_back(p.begin(), p.end());
         auto model = ext::make_shared<QuantExt::GaussianOneFactorMonteCarloLossModel>(
-            correlation, recoveryGrids, recoveryProbabilities, nSimulations);
+            correlation, recoveryGridsReal, recoveryProbabilitiesReal, nSimulations);
         return model;
     }
 };

@@ -1136,8 +1136,8 @@ BOOST_AUTO_TEST_CASE(testLgm31fMoments) {
     Size seed = 42;
     TimeGrid grid(T, steps);
 
-    Array e_an = p_exact->expectation(0.0, x0, T);
-    Matrix v_an = p_exact->covariance(0.0, x0, T);
+    Array e_an = p_exact->expectation(0.0, x0, AAD_PASSIVE(T));
+    Matrix v_an = p_exact->covariance(0.0, x0, AAD_PASSIVE(T));
 
     const Size dim = 31;
 

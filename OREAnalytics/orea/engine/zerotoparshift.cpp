@@ -98,7 +98,7 @@ ZeroToParShiftConverter::parShifts(QuantLib::ext::shared_ptr<Scenario> scenario)
     QL_REQUIRE(sameKeys, "ZeroToParShiftConverter: internal error, both maps should have the same entries");
     std::unordered_map<RiskFactorKey, Real> shifts;
     for (const auto& [key, amount] : baseValues_) {
-        shifts[key] = scenarioValues[key] - amount;
+        shifts[key] = AAD_PASSIVE(scenarioValues[key] - amount);
     }
     return shifts;
 }
@@ -106,13 +106,13 @@ ZeroToParShiftConverter::parShifts(QuantLib::ext::shared_ptr<Scenario> scenario)
 std::unordered_map<RiskFactorKey, Real> ZeroToParShiftConverter::parRates() const {
     std::unordered_map<RiskFactorKey, Real> results;
     for (const auto& [key, parInstrument] : instruments_.parHelpers_) {
-        results[key] = impliedQuote(parInstrument);
+        results[key] = AAD_PASSIVE(impliedQuote(parInstrument));
     }
     for (const auto& [key, cap] : instruments_.parCaps_) {
-        results[key] = impliedVolatility(key, instruments_);
+        results[key] = AAD_PASSIVE(impliedVolatility(key, instruments_));
     }
     for (const auto& [key, cap] : instruments_.parYoYCaps_) {
-        results[key] = impliedVolatility(key, instruments_);
+        results[key] = AAD_PASSIVE(impliedVolatility(key, instruments_));
     }
     return results;
 }

@@ -193,7 +193,7 @@ void CommoditySpreadOptionAnalyticalEngine::calculate() const {
 
     vector<CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = results_.value / df;
+    cfResults.back().amount = AAD_PASSIVE(results_.value / df);
     cfResults.back().payDate = paymentDate;
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";
@@ -211,14 +211,14 @@ CommoditySpreadOptionAnalyticalEngine::derivePricingParameterFromFlow(const ext:
                       ? vol->volType()
                       : (modelType_ == QuantLib::DiffusionModelType::Black ? VolatilityType::ShiftedLognormal
                                                                            : VolatilityType::Normal);
-    res.displacement = modelType_ == QuantLib::DiffusionModelType::AsInputVolatilityType
+    res.displacement = AAD_PASSIVE(modelType_ == QuantLib::DiffusionModelType::AsInputVolatilityType
                            ? vol->shift()
-                           : (modelType_ == QuantLib::DiffusionModelType::Black ? displacement_ : Real(0.0));
+                           : (modelType_ == QuantLib::DiffusionModelType::Black ? displacement_ : Real(0.0)));
     if (auto cf = ext::dynamic_pointer_cast<CommodityIndexedCashFlow>(flow)) {
         res.accruals = 0.0;
         // In case exercise is after future expiry (e.g. calendar spreads)
         auto pricingDate = std::min(exerciseDate, cf->pricingDate());
-        res.tn = std::max(vol->timeFromReference(pricingDate), 0.0);
+        res.tn = AAD_PASSIVE(std::max(vol->timeFromReference(pricingDate), 0.0));
         Real fxSpot = 1.0;
         if (fxIndex) {
             fxSpot = fxIndex->fixing(pricingDate);
@@ -231,7 +231,7 @@ CommoditySpreadOptionAnalyticalEngine::derivePricingParameterFromFlow(const ext:
                 convertInputVolatility(modelType_, displacement_, vol, res.atm, res.atm, res.tn);
             res.sigma = volatility;
             res.volType = volType;
-            res.displacement = displacement;
+            res.displacement = AAD_PASSIVE(displacement);
         }
         res.indexNames.push_back(cf->index()->name());
         res.expiries.push_back(cf->index()->expiryDate());
@@ -243,12 +243,12 @@ CommoditySpreadOptionAnalyticalEngine::derivePricingParameterFromFlow(const ext:
             std::bind(&CommoditySpreadOptionAnalyticalEngine::intraAssetCorrelation, this, std::placeholders::_1,
                       std::placeholders::_2, vol),
             Null<Real>(), exerciseDate, modelType_, displacement_);
-        res.tn = parameter.tn;
+        res.tn = AAD_PASSIVE(parameter.tn);
         res.atm = parameter.forward;
         res.accruals = parameter.accruals;
         res.sigma = parameter.sigma;
         res.volType = parameter.volType;
-        res.displacement = parameter.displacement;
+        res.displacement = AAD_PASSIVE(parameter.displacement);
         res.indexNames = parameter.indexNames;
         res.expiries = parameter.indexExpiries;
         res.fixings = parameter.fixings;

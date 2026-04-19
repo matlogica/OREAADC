@@ -70,7 +70,7 @@ void OptionletStripper2::performCalculations() const {
 
     for (Size j = 0; j < nOptionExpiries_; ++j) {
         // Dummy strike, doesn't get used for ATM curve
-        Volatility atmOptionVol = atmCapFloorTermVolCurve_->volatility(optionExpiriesTimes[j], 33.3333);
+        Volatility atmOptionVol = atmCapFloorTermVolCurve_->volatility(AAD_PASSIVE(optionExpiriesTimes[j]), 33.3333);
 
         // Create a cap for each pillar point on ATM curve and attach relevant pricing engine i.e. Black if
         // quotes are shifted lognormal and Bachelier if quotes are normal
@@ -92,8 +92,8 @@ void OptionletStripper2::performCalculations() const {
 
         // Now set correct engine and get the ATM rate and the price
         caps_[j]->setPricingEngine(engine);
-        atmCapFloorStrikes_[j] = caps_[j]->atmRate(**discountCurve);
-        atmCapFloorPrices_[j] = caps_[j]->NPV();
+        atmCapFloorStrikes_[j] = AAD_PASSIVE(caps_[j]->atmRate(**discountCurve));
+        atmCapFloorPrices_[j] = AAD_PASSIVE(caps_[j]->NPV());
     }
 
     spreadsVolImplied_ = spreadsVolImplied(discountCurve);
@@ -105,8 +105,8 @@ void OptionletStripper2::performCalculations() const {
     for (Size j = 0; j < nOptionExpiries_; ++j) {
         for (Size i = 0; i < optionletVolatilities_.size(); ++i) {
             if (i <= caps_[j]->floatingLeg().size()) {
-                unadjustedVol = adapter.volatility(optionletTimes_[i], atmCapFloorStrikes_[j]);
-                adjustedVol = unadjustedVol + spreadsVolImplied_[j];
+                unadjustedVol = AAD_PASSIVE(adapter.volatility(optionletTimes_[i], atmCapFloorStrikes_[j]));
+                adjustedVol = AAD_PASSIVE(unadjustedVol + spreadsVolImplied_[j]);
 
                 // insert adjusted volatility
                 vector<Rate>::const_iterator previous =
@@ -129,7 +129,7 @@ vector<Volatility> OptionletStripper2::spreadsVolImplied(const Handle<YieldTermS
         ObjectiveFunction f(stripper_, caps_[j], atmCapFloorPrices_[j], discount);
         solver.setMaxEvaluations(maxEvaluations_);
         Volatility root = solver.solve(f, accuracy_, guess, minSpread, maxSpread);
-        result[j] = root;
+        result[j] = AAD_PASSIVE(root);
     }
     return result;
 }

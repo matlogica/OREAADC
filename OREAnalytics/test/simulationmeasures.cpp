@@ -276,18 +276,18 @@ void test_measure(std::string measureName, Real shiftHorizon, std::string discNa
                 Real numeraire = simMarket->numeraire();
                 Real usdeurFX = simMarket->fxRate("USDEUR")->value();
                 Real gbpeurFX = simMarket->fxRate("GBPEUR")->value();
-                Real eurDiscount = simMarket->discountCurve("EUR")->discount(1.0 * horizon);
-                Real gbpDiscount = simMarket->discountCurve("GBP")->discount(1.0 * horizon);
+                Real eurDiscount = simMarket->discountCurve("EUR")->discount(AAD_PASSIVE(1.0 * horizon));
+                Real gbpDiscount = simMarket->discountCurve("GBP")->discount(AAD_PASSIVE(1.0 * horizon));
                 ;
-                Real usdDiscount = simMarket->discountCurve("USD")->discount(1.0 * horizon);
+                Real usdDiscount = simMarket->discountCurve("USD")->discount(AAD_PASSIVE(1.0 * horizon));
                 ;
                 Real eurIndex =
-                    simMarket->iborIndex("EUR-EURIBOR-6M")->forwardingTermStructure()->discount(1.0 * horizon);
+                    simMarket->iborIndex("EUR-EURIBOR-6M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
                 Real gbpIndex =
-                    simMarket->iborIndex("GBP-LIBOR-6M")->forwardingTermStructure()->discount(1.0 * horizon);
+                    simMarket->iborIndex("GBP-LIBOR-6M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
                 ;
                 Real usdIndex =
-                    simMarket->iborIndex("USD-LIBOR-3M")->forwardingTermStructure()->discount(1.0 * horizon);
+                    simMarket->iborIndex("USD-LIBOR-3M")->forwardingTermStructure()->discount(AAD_PASSIVE(1.0 * horizon));
                 ;
                 eur += eurDiscount / numeraire;
                 gbp += gbpDiscount * gbpeurFX / numeraire;

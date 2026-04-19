@@ -87,7 +87,7 @@ void BasketConstituent::fromXML(XMLNode* node) {
     bool zeroWeightOrZeroNotional = false;
     if (auto notionalNode = XMLUtils::getChildNode(node, "Notional")) {
         weightInsteadOfNotional_ = false;
-        notional_ = parseReal(XMLUtils::getNodeValue(notionalNode));
+        notional_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(notionalNode)));
         currency_ = XMLUtils::getChildValue(node, "Currency", true);
         if (close(notional_, 0.0))
             zeroWeightOrZeroNotional = true;
@@ -95,7 +95,7 @@ void BasketConstituent::fromXML(XMLNode* node) {
         auto weightNode = XMLUtils::getChildNode(node, "Weight");
         QL_REQUIRE(weightNode, "a 'Notional' or 'Weight' node is mandatory.");
         weightInsteadOfNotional_ = true;
-        weight_ = parseReal(XMLUtils::getNodeValue(weightNode));
+        weight_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(weightNode)));
         if (close(weight_, 0.0))
             zeroWeightOrZeroNotional = true;
         currency_ = "";
@@ -105,15 +105,15 @@ void BasketConstituent::fromXML(XMLNode* node) {
         priorWeight_ = Null<Real>();
         if (!weightInsteadOfNotional_) {
             if (auto n = XMLUtils::getChildNode(node, "PriorNotional"))
-                priorNotional_ = parseReal(XMLUtils::getNodeValue(n));
+                priorNotional_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
         } else {
             if (auto n = XMLUtils::getChildNode(node, "PriorWeight"))
-                priorWeight_ = parseReal(XMLUtils::getNodeValue(n));
+                priorWeight_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
         }
 
         recovery_ = Null<Real>();
         if (auto n = XMLUtils::getChildNode(node, "RecoveryRate"))
-            recovery_ = parseReal(XMLUtils::getNodeValue(n));
+            recovery_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
 
         auctionDate_ = Date();
         if (auto n = XMLUtils::getChildNode(node, "AuctionDate"))

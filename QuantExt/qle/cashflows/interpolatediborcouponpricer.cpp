@@ -66,8 +66,8 @@ namespace QuantExt {
             }
         }
 
-        coupon.spanningTime_ = coupon.iborIndex()->dayCounter().yearFraction(
-            coupon.fixingValueDate_, coupon.fixingEndDate_);
+        coupon.spanningTime_ = AAD_PASSIVE(coupon.iborIndex()->dayCounter().yearFraction(
+            coupon.fixingValueDate_, coupon.fixingEndDate_));
 
         QL_REQUIRE(coupon.spanningTime_ > 0.0,
                     "\n cannot calculate forward rate between "
@@ -75,8 +75,8 @@ namespace QuantExt {
                         << ":\n non positive time (" << coupon.spanningTime_ << ") using "
                         << coupon.iborIndex()->dayCounter().name() << " daycounter");
 
-        coupon.spanningTimeIndexMaturity_ = coupon.iborIndex()->dayCounter().yearFraction(
-            coupon.fixingValueDate_, coupon.fixingMaturityDate_);
+        coupon.spanningTimeIndexMaturity_ = AAD_PASSIVE(coupon.iborIndex()->dayCounter().yearFraction(
+            coupon.fixingValueDate_, coupon.fixingMaturityDate_));
 
         coupon.cachedDataIsInitialized_ = true;
     }
@@ -89,15 +89,15 @@ namespace QuantExt {
 
         index_ = coupon_->interpolatedIborIndex();
         gearing_ = coupon_->gearing();
-        spread_ = coupon_->spread();
-        accrualPeriod_ = coupon_->accrualPeriod();
+        spread_ = AAD_PASSIVE(coupon_->spread());
+        accrualPeriod_ = AAD_PASSIVE(coupon_->accrualPeriod());
         QL_REQUIRE(accrualPeriod_ != 0.0, "null accrual period");
 
         fixingDate_ = coupon_->fixingDate_;
         fixingValueDate_ = coupon_->fixingValueDate_;
         fixingMaturityDate_ = coupon_->fixingMaturityDate_;
-        spanningTime_ = coupon_->spanningTime_;
-        spanningTimeIndexMaturity_ = coupon_->spanningTimeIndexMaturity_;
+        spanningTime_ = AAD_PASSIVE(coupon_->spanningTime_);
+        spanningTimeIndexMaturity_ = AAD_PASSIVE(coupon_->spanningTimeIndexMaturity_);
     }
 
 void BlackInterpolatedIborCouponPricer::initialize(const FloatingRateCoupon& coupon) {
@@ -142,7 +142,7 @@ Real BlackInterpolatedIborCouponPricer::optionletRate(Option::Type optionType, R
                     "missing optionlet volatility");
         Real stdDev =
             std::sqrt(capletVolatility()->blackVariance(fixingDate_,
-                                                        effStrike));
+                                                        AAD_PASSIVE(effStrike)));
         Real shift = capletVolatility()->displacement();
         bool shiftedLn =
             capletVolatility()->volatilityType() == ShiftedLognormal;
@@ -192,7 +192,7 @@ Rate BlackInterpolatedIborCouponPricer::computeFixingAdjustment(
     if (d1 <= referenceDate)
         return 0.0;
     const Time& tau = index->dayCounter().yearFraction(d2, d3);
-    Real variance = capletVolatility()->blackVariance(d1, fixing);
+    Real variance = capletVolatility()->blackVariance(d1, AAD_PASSIVE(fixing));
 
     Real shift = capletVolatility()->displacement();
     bool shiftedLn = capletVolatility()->volatilityType() == ShiftedLognormal;
@@ -217,12 +217,12 @@ Rate BlackInterpolatedIborCouponPricer::computeFixingAdjustment(
                         index_->shortIndex()->forwardingTermStructure()->discount(d4) -
                     1.0) /
                 tau2;
-            adjustment -= shiftedLn
+            adjustment -= AAD_PASSIVE(shiftedLn
                               ? Real(correlation_->value() * tau2 * variance *
                                     (fixing + shift) * (fixing2 + shift) /
                                     (1.0 + fixing2 * tau2))
                               : Real(correlation_->value() * tau2 * variance /
-                                    (1.0 + fixing2 * tau2));
+                                    (1.0 + fixing2 * tau2)));
         }
     }
     return adjustment;
@@ -233,7 +233,7 @@ Rate BlackInterpolatedIborCouponPricer::adjustedFixing(Rate fixing) const {
     QL_REQUIRE(fixing == Null<Rate>(),
                "BlackInterpolatedIborCouponPricer::adjustedFixing(): prescribed fixing not supported");
 
-    fixing = index_->fixing(coupon_->fixingDate());
+    fixing = AAD_PASSIVE(index_->fixing(coupon_->fixingDate()));
 
     // we overlay the convexity adjustments for the two indices;
     // notice that in the standard case, where the interpolation is done in a way

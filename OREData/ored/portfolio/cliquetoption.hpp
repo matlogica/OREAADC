@@ -52,7 +52,7 @@ public:
           callPut_(callPut), scheduleData_(scheduleData), moneyness_(moneyness), localCap_(localCap),
           localFloor_(localFloor), globalCap_(globalCap), globalFloor_(globalFloor), settlementDays_(settlementDays),
           premium_(premium), premiumCcy_(premiumCcy), premiumPayDate_(premiumPayDate) {
-        notional_ = notional;
+        notional_ = AAD_PASSIVE(notional);
     }
 
     //! Build QuantLib/QuantExt instrument, link pricing engine

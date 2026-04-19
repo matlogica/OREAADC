@@ -163,7 +163,7 @@ void FlexiSwap::setupArguments(PricingEngine::arguments* args) const {
         QL_REQUIRE(coupon != nullptr, "FlexiSwap::setupArguments(): expected fixed rate coupon");
         arguments->fixedPayDates[i] = coupon->date();
         arguments->fixedResetDates[i] = coupon->accrualStartDate();
-        arguments->fixedCoupons[i] = coupon->amount();
+        arguments->fixedCoupons[i] = AAD_PASSIVE(coupon->amount());
     }
 
     const Leg& floatingCoupons = floatingLeg();
@@ -181,11 +181,11 @@ void FlexiSwap::setupArguments(PricingEngine::arguments* args) const {
         arguments->floatingResetDates[i] = coupon->accrualStartDate();
         arguments->floatingPayDates[i] = coupon->date();
         arguments->floatingFixingDates[i] = coupon->fixingDate();
-        arguments->floatingAccrualTimes[i] = coupon->accrualPeriod();
-        arguments->floatingSpreads[i] = coupon->spread();
-        arguments->floatingGearings[i] = coupon->gearing();
+        arguments->floatingAccrualTimes[i] = AAD_PASSIVE(coupon->accrualPeriod());
+        arguments->floatingSpreads[i] = AAD_PASSIVE(coupon->spread());
+        arguments->floatingGearings[i] = AAD_PASSIVE(coupon->gearing());
         try {
-            arguments->floatingCoupons[i] = coupon->amount();
+            arguments->floatingCoupons[i] = AAD_PASSIVE(coupon->amount());
         } catch (const std::exception&) {
             arguments->floatingCoupons[i] = Null<Real>();
         }

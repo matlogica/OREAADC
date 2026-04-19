@@ -61,7 +61,7 @@ public:
         // build discount
         yieldCurves_[make_tuple(Market::defaultConfiguration, YieldCurveType::Discount, "EUR")] =
             flatRateYts(liborRate);
-        defaultCurves_[make_pair(Market::defaultConfiguration, "CreditCurve_A")] = flatRateDcs(hazardRate);
+        defaultCurves_[make_pair(Market::defaultConfiguration, "CreditCurve_A")] = flatRateDcs(AAD_PASSIVE(hazardRate));
         recoveryRates_[make_pair(Market::defaultConfiguration, "CreditCurve_A")] =
             Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(recoveryRate));
         // build ibor index

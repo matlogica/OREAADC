@@ -182,8 +182,8 @@ BOOST_AUTO_TEST_CASE(testCompiledFormula) {
     Real dummy = 0.0;
     std::vector<Real> v(2);
     for (Size i = 0; i < 100000; ++i) {
-        v[0] = static_cast<Real>(i) / static_cast<Real>(10000.0);
-        v[1] = static_cast<Real>(100000 - i) / static_cast<Real>(10000.0);
+        v[0] = AAD_PASSIVE(static_cast<Real>(i) / static_cast<Real>(10000.0));
+        v[1] = AAD_PASSIVE(static_cast<Real>(100000 - i) / static_cast<Real>(10000.0));
         dummy += f(v);
     }
     BOOST_TEST_MESSAGE("dummy = " << dummy);

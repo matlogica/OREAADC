@@ -52,7 +52,7 @@ void NPVCalculator::init(const QuantLib::ext::shared_ptr<Portfolio>& portfolio, 
 
 void NPVCalculator::initScenario() {
     for (Size i = 0; i < ccyQuotes_.size(); ++i)
-        fxRates_[i] = ccyQuotes_[i]->value();
+        fxRates_[i] = AAD_PASSIVE(ccyQuotes_[i]->value());
 }
 
 void NPVCalculator::calculate(const QuantLib::ext::shared_ptr<Trade>& trade, Size tradeIndex,
@@ -126,7 +126,7 @@ void CashflowCalculator::init(const QuantLib::ext::shared_ptr<Portfolio>& portfo
 
 void CashflowCalculator::initScenario() {
     for (Size i = 0; i < ccyQuotes_.size(); ++i)
-        fxRates_[i] = ccyQuotes_[i]->value();
+        fxRates_[i] = AAD_PASSIVE(ccyQuotes_[i]->value());
 }
 
 void CashflowCalculator::calculate(const QuantLib::ext::shared_ptr<Trade>& trade, Size tradeIndex,
@@ -211,8 +211,8 @@ void NPVCalculatorFXT0::init(const QuantLib::ext::shared_ptr<Portfolio>& portfol
     }
     fxRates_.resize(ccys.size());
     for (Size i = 0; i < ccys.size(); ++i)
-        fxRates_[i] = laxFxConversion_ ? t0Market_->fxSpot(*std::next(ccys.begin(), i) + baseCcyCode_)->value()
-                                       : t0Market_->fxRate(*std::next(ccys.begin(), i) + baseCcyCode_)->value();
+        fxRates_[i] = AAD_PASSIVE(laxFxConversion_ ? t0Market_->fxSpot(*std::next(ccys.begin(), i) + baseCcyCode_)->value()
+                                       : t0Market_->fxRate(*std::next(ccys.begin(), i) + baseCcyCode_)->value());
 }
 
 void NPVCalculatorFXT0::calculate(const QuantLib::ext::shared_ptr<Trade>& trade, Size tradeIndex,

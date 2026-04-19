@@ -72,8 +72,8 @@ void DiscountingForwardBondEngine::calculate() const {
 
         // t-lock payoff using hardcoded conventions (compounded / semi annual) for treasury bonds here
         Real yield = QuantExt::yield(arguments_.underlying,
-                                     forwardPrice / arguments_.bondNotional /
-                                         arguments_.underlying->notional(bondSettlementDate) * 100.0,
+                                     AAD_PASSIVE(forwardPrice / arguments_.bondNotional /
+                                         arguments_.underlying->notional(bondSettlementDate) * 100.0),
                                      arguments_.lockRateDayCounter, Compounded, Semiannual, arguments_.fwdMaturityDate,
                                      bondSettlementDate, 1E-10, 100, 0.05, QuantLib::Bond::Price::Dirty);
 

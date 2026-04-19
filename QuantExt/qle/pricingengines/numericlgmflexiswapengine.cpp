@@ -225,11 +225,11 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
                                        fltPayTime[n - 1], fixPayTime[n - 1]);
             // we can use the floating notional for both legs, since they have a consistent notional by construction
             if (n < undValAllIdx) {
-                uAll[k] = tmp * floatingNominal[fltCpnIndex[n - 1]];
+                uAll[k] = AAD_PASSIVE(tmp * floatingNominal[fltCpnIndex[n - 1]]);
             }
             if (effectiveMethod == Method::SingleSwaptions) {
-                u_s[k] = tmp * underlyingMultiplier[n - 1][sw];
-                v_s[k] = exerciseIndicator[n - 1][sw] * std::max(-phi * u_s[k], 0.0);
+                u_s[k] = AAD_PASSIVE(tmp * underlyingMultiplier[n - 1][sw]);
+                v_s[k] = AAD_PASSIVE(exerciseIndicator[n - 1][sw] * std::max(-phi * u_s[k], 0.0));
             } else {
                 u_a[k] = tmp * underlyingMultiplier[n - 1];
                 v_a[k] = exerciseIndicator[n - 1] * max(-phi * u_a[k], Real(0.0));
@@ -265,11 +265,11 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
             for (Size k = 0; k < gridSize(); ++k) {
                 Real tmp = underlyingValue(states[k], times[j - 1], dates[j - 1], fltCpnIndex[j - 1],
                                            fixCpnIndex[j - 1], fltPayTime[j - 1], fixPayTime[j - 1]);
-                uAll[k] += (j < undValAllIdx ? tmp * floatingNominal[fltCpnIndex[j - 1]] : Real(0.0));
+                uAll[k] += AAD_PASSIVE((j < undValAllIdx ? tmp * floatingNominal[fltCpnIndex[j - 1]] : Real(0.0)));
                 if (effectiveMethod == Method::SingleSwaptions) {
-                    u_s[k] += tmp * underlyingMultiplier[j - 1][sw];
-                    v_s[k] = exerciseIndicator[j - 1][sw] * std::max(v_s[k], -phi * u_s[k]) +
-                             (1.0 - exerciseIndicator[j - 1][sw]) * v_s[k];
+                    u_s[k] += AAD_PASSIVE(tmp * underlyingMultiplier[j - 1][sw]);
+                    v_s[k] = AAD_PASSIVE(exerciseIndicator[j - 1][sw] * std::max(v_s[k], -phi * u_s[k]) +
+                             (1.0 - exerciseIndicator[j - 1][sw]) * v_s[k]);
                 } else {
                     u_a[k] += tmp * underlyingMultiplier[j - 1];
                     v_a[k] = exerciseIndicator[j - 1] * max(v_a[k], -phi * u_a[k]) +

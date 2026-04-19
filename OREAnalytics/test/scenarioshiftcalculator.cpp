@@ -65,7 +65,7 @@ BOOST_AUTO_TEST_CASE(testAbsoluteDiscountShift) {
 
     // Scale the shift size and the calculated shift multiple should scale
     Real factor = 2.5;
-    ssd->discountCurveShiftData()["EUR"]->shiftSize *= factor;
+    ssd->discountCurveShiftData()["EUR"]->shiftSize *= AAD_PASSIVE(factor);
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
     BOOST_CHECK_CLOSE(cal, exp, tol);
@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE(testRelativeDiscountShift) {
 
     // Scale the shift size and the calculated shift multiple should scale
     Real factor = 1.5;
-    ssd->discountCurveShiftData()["EUR"]->shiftSize *= factor;
+    ssd->discountCurveShiftData()["EUR"]->shiftSize *= AAD_PASSIVE(factor);
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
     BOOST_CHECK_CLOSE(cal, exp, tol);
@@ -155,7 +155,7 @@ BOOST_AUTO_TEST_CASE(testAbsoluteSurvivalShift) {
 
     // Scale the shift size and the calculated shift multiple should scale
     Real factor = 2.0;
-    ssd->creditCurveShiftData()["APPLE"]->shiftSize *= factor;
+    ssd->creditCurveShiftData()["APPLE"]->shiftSize *= AAD_PASSIVE(factor);
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
     BOOST_CHECK_CLOSE(cal, exp, tol);
@@ -197,7 +197,7 @@ BOOST_AUTO_TEST_CASE(testRelativeSurvivalShift) {
 
     // Scale the shift size and the calculated shift multiple should scale
     Real factor = 2.0;
-    ssd->creditCurveShiftData()["APPLE"]->shiftSize *= factor;
+    ssd->creditCurveShiftData()["APPLE"]->shiftSize *= AAD_PASSIVE(factor);
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
     BOOST_CHECK_CLOSE(cal, exp, tol);
@@ -216,7 +216,7 @@ BOOST_AUTO_TEST_CASE(testAbsoluteFxShift) {
 
     // FX spot sensitivity set up to have 5bp absolute shift
     SensitivityScenarioData::SpotShiftData sfd;
-    sfd.shiftSize = shift;
+    sfd.shiftSize = AAD_PASSIVE(shift);
     sfd.shiftType = ShiftType::Absolute;
 
     ssd->fxShiftData()["EURUSD"] = QuantLib::ext::make_shared<SensitivityScenarioData::SpotShiftData>(sfd);
@@ -241,7 +241,7 @@ BOOST_AUTO_TEST_CASE(testAbsoluteFxShift) {
 
     // Scale the shift size and the calculated shift multiple should scale
     Real factor = 1.0 / 5.0;
-    ssd->fxShiftData()["EURUSD"]->shiftSize *= factor;
+    ssd->fxShiftData()["EURUSD"]->shiftSize *= AAD_PASSIVE(factor);
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
     BOOST_CHECK_CLOSE(cal, exp, tol);
@@ -260,7 +260,7 @@ BOOST_AUTO_TEST_CASE(testRelativeFxShift) {
 
     // FX spot sensitivity set up to have 2% relative shift
     ssd->fxShiftData()["EURUSD"] = QuantLib::ext::make_shared<SensitivityScenarioData::SpotShiftData>();
-    ssd->fxShiftData()["EURUSD"]->shiftSize = shift;
+    ssd->fxShiftData()["EURUSD"]->shiftSize = AAD_PASSIVE(shift);
     ssd->fxShiftData()["EURUSD"]->shiftType = ShiftType::Relative;
 
     // EURUSD spot scenario
@@ -283,7 +283,7 @@ BOOST_AUTO_TEST_CASE(testRelativeFxShift) {
 
     // Scale the shift size and the calculated shift multiple should scale
     Real factor = 1.0 / 2.0;
-    ssd->fxShiftData()["EURUSD"]->shiftSize *= factor;
+    ssd->fxShiftData()["EURUSD"]->shiftSize *= AAD_PASSIVE(factor);
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
     BOOST_CHECK_CLOSE(cal, exp, tol);
@@ -302,7 +302,7 @@ BOOST_AUTO_TEST_CASE(testAbsoluteSwaptionVolShift) {
 
     // Swaption volatility sensitivity set up to have 1bp absolute shift
     ssd->swaptionVolShiftData()["EUR"] = QuantLib::ext::make_shared<SensitivityScenarioData::GenericYieldVolShiftData>();
-    ssd->swaptionVolShiftData()["EUR"]->shiftSize = shift;
+    ssd->swaptionVolShiftData()["EUR"]->shiftSize = AAD_PASSIVE(shift);
     ssd->swaptionVolShiftData()["EUR"]->shiftType = ShiftType::Absolute;
 
     // Swaption volatility scenario (index will correspond to some point on
@@ -326,7 +326,7 @@ BOOST_AUTO_TEST_CASE(testAbsoluteSwaptionVolShift) {
 
     // Scale the shift size and the calculated shift multiple should scale
     Real factor = 1.0 / 2.0;
-    ssd->swaptionVolShiftData()["EUR"]->shiftSize *= factor;
+    ssd->swaptionVolShiftData()["EUR"]->shiftSize *= AAD_PASSIVE(factor);
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
     BOOST_CHECK_CLOSE(cal, exp, tol);
@@ -346,7 +346,7 @@ BOOST_AUTO_TEST_CASE(testRelativeSwaptionVolShift) {
     // Swaption volatility sensitivity set up to have 1% relative shift
     ssd->swaptionVolShiftData()["EUR"] =
         QuantLib::ext::make_shared<SensitivityScenarioData::GenericYieldVolShiftData>();
-    ssd->swaptionVolShiftData()["EUR"]->shiftSize = shift;
+    ssd->swaptionVolShiftData()["EUR"]->shiftSize = AAD_PASSIVE(shift);
     ssd->swaptionVolShiftData()["EUR"]->shiftType = ShiftType::Relative;
 
     // Swaption volatility scenario (index will correspond to some point on
@@ -370,7 +370,7 @@ BOOST_AUTO_TEST_CASE(testRelativeSwaptionVolShift) {
 
     // Scale the shift size and the calculated shift multiple should scale
     Real factor = 1.0 / 2.0;
-    ssd->swaptionVolShiftData()["EUR"]->shiftSize *= factor;
+    ssd->swaptionVolShiftData()["EUR"]->shiftSize *= AAD_PASSIVE(factor);
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
     BOOST_CHECK_CLOSE(cal, exp, tol);

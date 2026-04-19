@@ -81,11 +81,11 @@ protected:
     void setMonotoneVar(const Real& strike) const {
         QL_REQUIRE(timePoints_.size() > 0, "timePoints cannot be empty");
         std::vector<Real> vars(timePoints_.size());
-        vars[0] = vol_->blackVariance(timePoints_[0], strike);
+        vars[0] = AAD_PASSIVE(vol_->blackVariance(timePoints_[0], strike));
         for (Size i = 1; i < timePoints_.size(); i++) {
-            Real var = vol_->blackVariance(timePoints_[i], strike);
+            Real var = vol_->blackVariance(AAD_PASSIVE(timePoints_[i]), strike);
             var = std::max(var, vars[i - 1]);
-            vars[i] = var;
+            vars[i] = AAD_PASSIVE(var);
         }
         monoVars_[strike] = vars;
     }

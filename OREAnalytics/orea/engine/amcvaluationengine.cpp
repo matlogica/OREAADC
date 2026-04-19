@@ -215,13 +215,13 @@ PathData getPathData(const QuantLib::ext::shared_ptr<QuantExt::CrossAssetModel>&
             for (Size k = 0; k < data.fxBuffer.size(); ++k) {
                 for (Size j = 0; j < sgd->getGrid()->timeGrid().size(); ++j) {
                     data.fxBuffer[k][j][i] =
-                        std::exp(path[model->pIdx(CrossAssetModel::AssetType::FX, k)][gridIndexInPath[j]]);
+                        AAD_PASSIVE(std::exp(path[model->pIdx(CrossAssetModel::AssetType::FX, k)][gridIndexInPath[j]]));
                 }
             }
             for (Size k = 0; k < data.irStateBuffer.size(); ++k) {
                 for (Size j = 0; j < sgd->getGrid()->timeGrid().size(); ++j) {
                     data.irStateBuffer[k][j][i] =
-                        path[model->pIdx(CrossAssetModel::AssetType::IR, k)][gridIndexInPath[j]];
+                        AAD_PASSIVE(path[model->pIdx(CrossAssetModel::AssetType::IR, k)][gridIndexInPath[j]]);
                 }
             }
 

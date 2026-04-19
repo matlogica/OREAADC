@@ -49,7 +49,7 @@ QuantLib::ext::shared_ptr<SmileSection> DatedStrippedOptionletAdapter::smileSect
     vector<Real> stdDevs(optionletStrikes.size());
     Real tEff = flatExtrapolation_ ? std::min(t, optionletStripper_->optionletFixingTimes().back()) : t;
     for (Size i = 0; i < optionletStrikes.size(); ++i) {
-        stdDevs[i] = volatilityImpl(tEff, optionletStrikes[i]) * sqrt(tEff);
+        stdDevs[i] = AAD_PASSIVE(volatilityImpl(tEff, optionletStrikes[i]) * sqrt(tEff));
     }
 
     // Use a linear interpolated smile section.
@@ -68,7 +68,7 @@ Volatility DatedStrippedOptionletAdapter::volatilityImpl(Time length, Rate strik
 
     vector<Volatility> vol(nInterpolations_);
     for (Size i = 0; i < nInterpolations_; ++i)
-        vol[i] = strikeInterpolations_[i]->operator()(strike, true);
+        vol[i] = AAD_PASSIVE(strikeInterpolations_[i]->operator()(strike, true));
 
     const vector<Time>& optionletTimes = optionletStripper_->optionletFixingTimes();
     QuantLib::ext::shared_ptr<LinearInterpolation> timeInterpolator =
@@ -95,7 +95,7 @@ void DatedStrippedOptionletAdapter::performCalculations() const {
 Rate DatedStrippedOptionletAdapter::minStrike() const {
     Rate minStrike = optionletStripper_->optionletStrikes(0).front();
     for (Size i = 1; i < nInterpolations_; ++i) {
-        minStrike = min(optionletStripper_->optionletStrikes(i).front(), minStrike);
+        minStrike = AAD_PASSIVE(min(optionletStripper_->optionletStrikes(i).front(), minStrike));
     }
     return minStrike;
 }
@@ -103,7 +103,7 @@ Rate DatedStrippedOptionletAdapter::minStrike() const {
 Rate DatedStrippedOptionletAdapter::maxStrike() const {
     Rate maxStrike = optionletStripper_->optionletStrikes(0).back();
     for (Size i = 1; i < nInterpolations_; ++i) {
-        maxStrike = max(optionletStripper_->optionletStrikes(i).back(), maxStrike);
+        maxStrike = AAD_PASSIVE(max(optionletStripper_->optionletStrikes(i).back(), maxStrike));
     }
     return maxStrike;
 }

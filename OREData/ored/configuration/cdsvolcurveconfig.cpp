@@ -152,7 +152,7 @@ void CDSVolatilityCurveConfig::fromXML(XMLNode* node) {
 
     strikeFactor_ = 1.0;
     if (auto n = XMLUtils::getChildNode(node, "StrikeFactor"))
-        strikeFactor_ = parseReal(XMLUtils::getNodeValue(n));
+        strikeFactor_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
 
     populateQuotes();
 }

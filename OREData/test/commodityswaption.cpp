@@ -108,13 +108,13 @@ void run_test(bool averaging) {
             Leg floatLeg;
             if (averaging)
                 floatLeg = CommodityIndexedAverageLeg(schedule, index)
-                               .withQuantities(quantity)
+                               .withQuantities(AAD_PASSIVE(quantity))
                                .withPaymentCalendar(cal)
                                .withPricingCalendar(cal)
                                .withSpreads(0.0);
             else
                 floatLeg = CommodityIndexedLeg(schedule, index)
-                               .withQuantities(quantity)
+                               .withQuantities(AAD_PASSIVE(quantity))
                                .withPaymentCalendar(cal)
                                .withPricingLagCalendar(cal)
                                .withSpreads(0.0);

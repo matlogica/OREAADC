@@ -37,7 +37,7 @@ void FdBlackScholesVanillaEngine2::calculate() const {
     std::vector<QuantExt::CashFlowResults> cfResults;
 
     cfResults.emplace_back();
-    cfResults.back().amount = results_.value / process_->riskFreeRate()->discount(lastDate);
+    cfResults.back().amount = AAD_PASSIVE(results_.value / process_->riskFreeRate()->discount(lastDate));
     cfResults.back().payDate = lastDate;
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";

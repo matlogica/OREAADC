@@ -57,7 +57,7 @@ SubPeriodsSwap::SubPeriodsSwap(const Date& effectiveDate, Real nominal, const Pe
 
     legs_[0] = FixedRateLeg(fixedSchedule_)
                    .withNotionals(nominal_)
-                   .withCouponRates(fixedRate_, fixedDayCount_)
+                   .withCouponRates(AAD_PASSIVE(fixedRate_), fixedDayCount_)
                    .withPaymentAdjustment(fixedConvention);
 
     // Sub Periods Leg, schedule is the PAY schedule

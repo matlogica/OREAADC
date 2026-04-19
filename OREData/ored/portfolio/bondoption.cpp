@@ -117,9 +117,9 @@ void BondOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFac
             } catch (...) {
             }
             if (!d.notionals().empty())
-                notional_ = d.notionals().front();
+                notional_ = AAD_PASSIVE(d.notionals().front());
         }
-        notional_ *= bondNotional;
+        notional_ *= AAD_PASSIVE(bondNotional);
         throw;
     }
 
@@ -132,7 +132,7 @@ void BondOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFac
     legs_ = underlying_->legs();
     legCurrencies_ = underlying_->legCurrencies();
     legPayers_ = std::vector<bool>(legs_.size(), false); // always receive (long option view)
-    notional_ = underlying_->notional();
+    notional_ = AAD_PASSIVE(underlying_->notional());
     notionalCurrency_ = npvCurrency_ = underlying_->npvCurrency();
 
     maturity_ = std::max(optionData_.premiumData().latestPremiumDate(), underlying_->maturity());

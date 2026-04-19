@@ -327,7 +327,7 @@ void InterpolatedPriceCurve<Interpolator>::makeThisCurveSpreaded(const std::vect
     for (QuantLib::Size i = 0; i < bases_.size(); ++i) {
         basesOffset_[i].resize(this->times_.size());
         for (QuantLib::Size j = 0; j < this->times_.size(); ++j) {
-            basesOffset_[i][j] = bases_[i].empty() ? Real(0.0) : bases_[i]->price(this->times_[j]);
+            basesOffset_[i][j] = AAD_PASSIVE(bases_[i].empty() ? Real(0.0) : bases_[i]->price(this->times_[j]));
         }
     }
 

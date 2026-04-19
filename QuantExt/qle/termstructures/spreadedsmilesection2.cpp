@@ -69,11 +69,11 @@ Volatility SpreadedSmileSection2::volatilityImpl(Rate strike) const {
     }
     Real tmp;
     if (volSpreads_.size() == 1) {
-        tmp= base_->volatility(effStrike) + volSpreads_.front();
+        tmp= base_->volatility(AAD_PASSIVE(effStrike)) + volSpreads_.front();
     } else if (strikesRelativeToAtm_) {
-        tmp= std::max(1E-8, base_->volatility(effStrike) + volSpreadInterpolation_(strike - getSafeAtmLevel()));
+        tmp= std::max(1E-8, base_->volatility(AAD_PASSIVE(effStrike)) + volSpreadInterpolation_(strike - getSafeAtmLevel()));
     } else {
-        tmp= std::max(1E-8, base_->volatility(effStrike) + volSpreadInterpolation_(strike));
+        tmp= std::max(1E-8, base_->volatility(AAD_PASSIVE(effStrike)) + volSpreadInterpolation_(strike));
     }
     return tmp;
 }

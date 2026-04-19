@@ -51,14 +51,14 @@ public:
     void setBaseCurrency(const std::string& ccy) { baseCurrency_ = ccy; }
     void setForeignCurrencies(const std::vector<std::string>& ccy) { foreignCurrencies_ = ccy; }
     void setCurveTenors(const std::vector<Period>& v) { curveTenors_ = v; }
-    void setLambda(Real l) { lambda_ = l; }
+    void setLambda(Real l) { lambda_ = AAD_PASSIVE(l); }
     void setUseForwardRate(bool b) { useForwardRate_ = b; }
-    void setVarianceRetained(Real v) { varianceRetained_ = v; }
+    void setVarianceRetained(Real v) { varianceRetained_ = AAD_PASSIVE(v); }
     void setPcaCalibration(bool b) { pcaCalibration_ = b; }
     void setMeanReversionCalibration(bool b) { meanReversionCalibration_ = b; }
     void setMeanReversionParams(Size basisFunctionNumber, Real kappaUpperBound, Size haltonMaxGuess) {
         basisFunctionNumber_ = basisFunctionNumber;
-        kappaUpperBound_ = kappaUpperBound;
+        kappaUpperBound_ = AAD_PASSIVE(kappaUpperBound);
         haltonMaxGuess_ = haltonMaxGuess;
     }
     void setIrCurves(std::map<std::string, std::map<Date, std::vector<Real>>>&& v) { irCurves_ = std::move(v); }

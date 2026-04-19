@@ -62,7 +62,7 @@ Real SpreadedBaseCorrelationCurve::correlationImpl(Time t, Real detachmentPoint)
     calculate();
     return std::min(
         1.0 - QL_EPSILON,
-        std::max(baseCurve_->correlation(t, detachmentPoint) + interpolation_(t, detachmentPoint), QL_EPSILON));
+        std::max(baseCurve_->correlation(AAD_PASSIVE(t), detachmentPoint) + interpolation_(t, detachmentPoint), QL_EPSILON));
 }
 
 void SpreadedBaseCorrelationCurve::performCalculations() const {

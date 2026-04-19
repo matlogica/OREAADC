@@ -46,7 +46,7 @@ void SpreadedSurvivalProbabilityTermStructure::performCalculations() const {
     for (Size i = 0; i < times_.size(); ++i) {
         QL_REQUIRE(!spreads_[i].empty(),
                    "SpreadedSurvivalProbabilityTermStructure: quote at index " << i << " is empty");
-        data_[i] = spreads_[i]->value();
+        data_[i] = AAD_PASSIVE(spreads_[i]->value());
         QL_REQUIRE(data_[i] > 0.0,
                    "SpreadedSurvivalProbabilityTermStructure: invalid value " << data_[i] << " at index " << i);
     }

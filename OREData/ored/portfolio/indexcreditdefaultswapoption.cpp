@@ -106,7 +106,7 @@ void IndexCreditDefaultSwapOption::build(const QuantLib::ext::shared_ptr<EngineF
     const auto& ntls = legData.notionals();
     QL_REQUIRE(ntls.size() == 1, "IndexCreditDefaultSwapOption requires a single notional.");
     notionals_ = Notionals();
-    notionals_.full = ntls.front();
+    notionals_.full = AAD_PASSIVE(ntls.front());
     notionalCurrency_ = legData.currency();
     npvCurrency_ = legData.currency();
 
@@ -393,7 +393,7 @@ void IndexCreditDefaultSwapOption::fromXML(XMLNode* node) {
 
     XMLNode* iCdsOptionData = XMLUtils::getChildNode(node, "IndexCreditDefaultSwapOptionData");
     QL_REQUIRE(iCdsOptionData, "Expected IndexCreditDefaultSwapOptionData node on trade " << id() << ".");
-    strike_ = XMLUtils::getChildValueAsDouble(iCdsOptionData, "Strike", false, Null<Real>());
+    strike_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(iCdsOptionData, "Strike", false, Null<Real>()));
     indexTerm_ = XMLUtils::getChildValue(iCdsOptionData, "IndexTerm", false);
     strikeType_ = XMLUtils::getChildValue(iCdsOptionData, "StrikeType", false);
     tradeDate_ = Date();
@@ -512,7 +512,7 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
                                     << io::iso_date(c.auctionDate()) << ") of " << creditCurve
                                     << " so updating trade date "
                                     << "notional by amount " << priorNotional);
-                notionals_.tradeDate += priorNotional;
+                notionals_.tradeDate += AAD_PASSIVE(priorNotional);
             }
 
             if (fepStartDate_ < c.auctionDate()) {
@@ -522,7 +522,7 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
                                         << io::iso_date(c.auctionDate()) << ") of " << creditCurve
                                         << " so updating realised "
                                         << "FEP by amount " << fepAmount);
-                notionals_.realisedFep += fepAmount;
+                notionals_.realisedFep += AAD_PASSIVE(fepAmount);
             }
 
             defaultHasOccured_ = true;
@@ -533,11 +533,11 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
             // Note that it may have defaulted but its auction date is still in the future.
             auto it = outConstituents.find(creditCurve);
             if (it == outConstituents.end()) {
-                outConstituents[creditCurve] = ntl;
+                outConstituents[creditCurve] = AAD_PASSIVE(ntl);
                 TLOG("Adding underlying " << creditCurve << " with notional " << ntl);
                 totalNtl += ntl;
-                notionals_.tradeDate += ntl;
-                notionals_.valuationDate += ntl;
+                notionals_.tradeDate += AAD_PASSIVE(ntl);
+                notionals_.valuationDate += AAD_PASSIVE(ntl);
             } else {
                 StructuredTradeErrorMessage(id(), "IndexCDSOption", "Error building trade",
                                                  ("Invalid Basket: found a duplicate credit curve " + creditCurve +
@@ -560,13 +560,13 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
         for (auto& name_notional : outConstituents) {
             TLOG("Trade " << id() << ", Issuer" << name_notional.first << " unscaled Notional: " << name_notional.second
                           << ", scaled Notional: " << name_notional.second * correctionFactor);
-            name_notional.second *= correctionFactor;
+            name_notional.second *= AAD_PASSIVE(correctionFactor);
         }
 
         totalNtl *= correctionFactor;
-        notionals_.tradeDate *= correctionFactor;
-        notionals_.valuationDate *= correctionFactor;
-        notionals_.realisedFep *= correctionFactor;
+        notionals_.tradeDate *= AAD_PASSIVE(correctionFactor);
+        notionals_.valuationDate *= AAD_PASSIVE(correctionFactor);
+        notionals_.realisedFep *= AAD_PASSIVE(correctionFactor);
     }
 
     DLOG("All underlyings added, total notional = " << totalNtl);
@@ -625,7 +625,7 @@ void IndexCreditDefaultSwapOption::fromReferenceData(const Date& asof, map<strin
                 TLOG("Trade date (" << io::iso_date(tradeDate_) << ") is before auction date ("
                                     << io::iso_date(c.auctionDate()) << ") of " << name << " so updating trade date "
                                     << "notional by amount " << entityNtl);
-                notionals_.tradeDate += entityNtl;
+                notionals_.tradeDate += AAD_PASSIVE(entityNtl);
             }
 
             if (fepStartDate_ < c.auctionDate()) {
@@ -634,7 +634,7 @@ void IndexCreditDefaultSwapOption::fromReferenceData(const Date& asof, map<strin
                 TLOG("FEP start date (" << io::iso_date(fepStartDate_) << ") is before auction date ("
                                         << io::iso_date(c.auctionDate()) << ") of " << name << " so updating realised "
                                         << "FEP by amount " << fepAmount);
-                notionals_.realisedFep += fepAmount;
+                notionals_.realisedFep += AAD_PASSIVE(fepAmount);
             }
 
             defaultHasOccured_ = true;
@@ -646,17 +646,17 @@ void IndexCreditDefaultSwapOption::fromReferenceData(const Date& asof, map<strin
             Real entityNtl = weight * fullNtl;
             auto it = outConstituents.find(name);
             if (it == outConstituents.end()) {
-                outConstituents[name] = entityNtl;
+                outConstituents[name] = AAD_PASSIVE(entityNtl);
                 TLOG("Adding underlying " << name << " with weight " << weight << " (notional = " << entityNtl << ")");
             } else {
-                it->second += entityNtl;
+                it->second += AAD_PASSIVE(entityNtl);
                 TLOG("Updating underlying " << name << " with weight " << weight << " (notional = " << entityNtl
                                             << ")");
             }
 
             totalWeight += weight;
-            notionals_.tradeDate += entityNtl;
-            notionals_.valuationDate += entityNtl;
+            notionals_.tradeDate += AAD_PASSIVE(entityNtl);
+            notionals_.valuationDate += AAD_PASSIVE(entityNtl);
 
         } else {
             QL_FAIL("Constituent " << name << " in index CDS option trade " << id() << " has a negative weight "

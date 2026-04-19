@@ -390,7 +390,7 @@ void CommoditySpreadOptionData::fromXML(XMLNode* csoNode) {
     QL_REQUIRE(optionDataNode, "Invalid CommmoditySpreadOption trade xml: found no OptionData Node");
 
     optionData_.fromXML(optionDataNode);
-    strike_ = XMLUtils::getChildValueAsDouble(csoNode, "SpreadStrike", true);
+    strike_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(csoNode, "SpreadStrike", true));
 
     vector<XMLNode*> nodes = XMLUtils::getChildrenNodes(csoNode, "LegData");
     QL_REQUIRE(nodes.size() == 2, "CommoditySpreadOption: Exactly two LegData nodes expected");

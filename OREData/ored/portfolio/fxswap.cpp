@@ -46,7 +46,7 @@ void FxSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory
     maturity_ = farDate;
     maturityType_ = "Far Date";
 
-    notional_ = nearBoughtAmount_;
+    notional_ = AAD_PASSIVE(nearBoughtAmount_);
     notionalCurrency_ = nearBoughtCurrency_;
     npvCurrency_ = nearBoughtCurrency_;
 

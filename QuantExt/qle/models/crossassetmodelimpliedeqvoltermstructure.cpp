@@ -71,7 +71,7 @@ Real CrossAssetModelImpliedEqVolTermStructure::blackVarianceImpl(Time t, Real st
 
 Volatility CrossAssetModelImpliedEqVolTermStructure::blackVolImpl(Time t, Real strike) const {
     Real tmp = std::max(1.0E-6, t);
-    return std::sqrt(blackVarianceImpl(tmp, strike) / tmp);
+    return std::sqrt(blackVarianceImpl(AAD_PASSIVE(tmp), strike) / tmp);
 }
 
 const Date& CrossAssetModelImpliedEqVolTermStructure::referenceDate() const {

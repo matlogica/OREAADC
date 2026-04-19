@@ -117,9 +117,9 @@ public:
 
     void setCollectRegulations(const std::set<CrifRecord::Regulation>& value) { collectRegulations_ = value; }
     void setPostRegulations(const std::set<CrifRecord::Regulation>& value) { postRegulations_ = value; }
-    void setAmount(QuantLib::Real value) const { amount_ = value; }
-    void setAmountUsd(QuantLib::Real value) const { amountUsd_ = value; }
-    void setAmountResultCurrency(QuantLib::Real value) const { amountResultCcy_ = value; }
+    void setAmount(QuantLib::Real value) const { amount_ = AAD_PASSIVE(value); }
+    void setAmountUsd(QuantLib::Real value) const { amountUsd_ = AAD_PASSIVE(value); }
+    void setAmountResultCurrency(QuantLib::Real value) const { amountResultCcy_ = AAD_PASSIVE(value); }
     void setImModel(const CrifRecord::IMModel& value) { imModel_ = value; }
 
     void setCrif(const QuantLib::ext::weak_ptr<Crif>& crif);

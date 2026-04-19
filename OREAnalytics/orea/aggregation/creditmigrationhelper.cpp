@@ -168,7 +168,7 @@ void CreditMigrationHelper::init() {
         // don't optimise, code is simpler, matrix is small
         for (Size j = 0; j < loadings[i].size(); ++j) {
             for (Size k = 0; k < loadings[i].size(); ++k) {
-                globalVar_[i] += loadings[i][j] * loadings[i][k] * globalFactorCorrelation_[j][k];
+                globalVar_[i] += AAD_PASSIVE(loadings[i][j] * loadings[i][k] * globalFactorCorrelation_[j][k]);
             }
         }
     }
@@ -188,7 +188,7 @@ void CreditMigrationHelper::init() {
                 for (Size ii = 0; ii < f; ++ii) {
                     globalFactors[ii] = aggData_->get(d, j, AggregationScenarioDataType::CreditState, numStr[ii]);
                 }
-                globalStates_[d][i][j] = DotProduct(loadings[i], globalFactors / std::sqrt(cubeTimes_[d]));
+                globalStates_[d][i][j] = AAD_PASSIVE(DotProduct(loadings[i], globalFactors / std::sqrt(cubeTimes_[d])));
             }
         }
     }
@@ -601,7 +601,7 @@ void CreditMigrationHelper::build(const std::map<std::string, QuantLib::ext::sha
             if (bond) {
                 tradeCreditCurves_[t->id()] = bond->bondData().creditCurveId();
                 // FIXME: We actually need the notional schedule here to determine future notionals
-                tradeNotionals_[t->id()] = bond->notional();
+                tradeNotionals_[t->id()] = AAD_PASSIVE(bond->notional());
                 tradeCurrencies_[t->id()] = bond->bondData().currency();
             }
             QuantLib::ext::shared_ptr<CreditDefaultSwap> cds = QuantLib::ext::dynamic_pointer_cast<CreditDefaultSwap>(t);

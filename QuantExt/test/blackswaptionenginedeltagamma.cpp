@@ -123,7 +123,7 @@ void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngin
     QuantLib::ext::shared_ptr<VanillaSwap> swap = MakeVanillaSwap(11 * Years, d.forwardIndex, 0.04, 8 * Years)
                                                       .receiveFixed(receiveFixed)
                                                       .withNominal(10.0)
-                                                      .withFloatingLegSpread(spread);
+                                                      .withFloatingLegSpread(AAD_PASSIVE(spread));
     Date exerciseDate = d.refDate + 8 * Years;
     auto exercise = QuantLib::ext::make_shared<EuropeanExercise>(exerciseDate);
     auto swaption = QuantLib::ext::make_shared<MultiLegOption>(

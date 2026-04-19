@@ -174,16 +174,16 @@ CreditIndexConstituent::CreditIndexConstituent(const string& name, Real weight, 
 void CreditIndexConstituent::fromXML(XMLNode* node) {
 
     name_ = XMLUtils::getChildValue(node, "Name", true);
-    weight_ = XMLUtils::getChildValueAsDouble(node, "Weight", true);
+    weight_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(node, "Weight", true));
 
     if (close(weight_, 0.0)) {
         priorWeight_ = Null<Real>();
         if (auto n = XMLUtils::getChildNode(node, "PriorWeight"))
-            priorWeight_ = parseReal(XMLUtils::getNodeValue(n));
+            priorWeight_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
 
         recovery_ = Null<Real>();
         if (auto n = XMLUtils::getChildNode(node, "RecoveryRate"))
-            recovery_ = parseReal(XMLUtils::getNodeValue(n));
+            recovery_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
 
         auctionDate_ = Date();
         if (auto n = XMLUtils::getChildNode(node, "AuctionDate"))

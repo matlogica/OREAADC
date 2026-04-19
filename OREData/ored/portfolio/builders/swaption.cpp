@@ -185,7 +185,7 @@ QuantLib::ext::shared_ptr<QuantExt::IrModel> LGMSwaptionEngineBuilder::model(con
             Real t1 = Actual365Fixed().yearFraction(today, expiries[1]);
             for (Size i = 0; i < effExpiries.size(); ++i) {
                 Real t = Actual365Fixed().yearFraction(today, effExpiries[i]);
-                effStrikes[i] = strikes[0] + (strikes[1] - strikes[0]) / (t1 - t0) * (t - t0);
+                effStrikes[i] = AAD_PASSIVE(strikes[0] + (strikes[1] - strikes[0]) / (t1 - t0) * (t - t0));
             }
         }
     }

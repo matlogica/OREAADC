@@ -161,7 +161,7 @@ template <class CP> Distribution HomogeneousPoolLossModel<CP>::lossDistrib(const
             dist.addDensity(j, d.density(j) * densitydm);
             dist.addAverage(j, d.average(j) * densitydm); // RL
         }
-        mkft[0] += delta_;
+        mkft[0] += AAD_PASSIVE(delta_);
     }
     return dist;
 }

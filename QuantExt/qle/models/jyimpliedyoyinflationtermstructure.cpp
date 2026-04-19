@@ -96,7 +96,7 @@ map<Date, Real> JyImpliedYoYInflationTermStructure::yoyRates(const vector<Date>&
             if (i == 1) {
                 // The first YoY swaplet is a zero coupon swaplet because I_{start} is known.
                 auto growth =
-                    inflationGrowth(model_, index_, relativeTime_, T, state_[2], state_[0], indexIsInterpolated_);
+                    inflationGrowth(model_, index_, AAD_PASSIVE(relativeTime_), AAD_PASSIVE(T), AAD_PASSIVE(state_[2]), AAD_PASSIVE(state_[0]), indexIsInterpolated_);
                 swaplet = discount * (growth - 1.0);
             } else {
                 auto S = relativeTime_ + dayCounter().yearFraction(referenceDate_, start);
@@ -104,8 +104,8 @@ map<Date, Real> JyImpliedYoYInflationTermStructure::yoyRates(const vector<Date>&
             }
 
             // Cache the swaplet value and the discount factor related to this swaplet end date.
-            yoySwaplets[end] = swaplet;
-            discounts[end] = discount;
+            yoySwaplets[end] = AAD_PASSIVE(swaplet);
+            discounts[end] = AAD_PASSIVE(discount);
 
             // Update the YoY leg value and the fixed leg annuity
             yoyLegValue += swaplet;
@@ -113,7 +113,7 @@ map<Date, Real> JyImpliedYoYInflationTermStructure::yoyRates(const vector<Date>&
         }
 
         // The model implied YoY inflation swap rate
-        yyiisRates[maturity] = yoyLegValue / fixedLegAnnuity;
+        yyiisRates[maturity] = AAD_PASSIVE(yoyLegValue / fixedLegAnnuity);
     }
 
     QL_REQUIRE(!yyiisRates.empty(), "JyImpliedYoYInflationTermStructure: yoyRates did not create any YoY swap rates.");
@@ -160,7 +160,7 @@ map<Date, Real> JyImpliedYoYInflationTermStructure::yoyRates(const vector<Date>&
     map<Date, Real> result;
     for (const auto& maturity : dts) {
         QL_DEPRECATED_DISABLE_WARNING
-        result[maturity] = yoyCurve->yoyRate(maturity, yoyCurve->observationLag());
+        result[maturity] = AAD_PASSIVE(yoyCurve->yoyRate(maturity, yoyCurve->observationLag()));
         QL_DEPRECATED_ENABLE_WARNING
     }
 
@@ -188,8 +188,8 @@ Real JyImpliedYoYInflationTermStructure::yoySwaplet(Time S, Time T) const {
     auto rrRatio = exp(-(H_r_T - H_r_S) * state_[0] - 0.5 * (H_r_T * H_r_T - H_r_S * H_r_S) * zeta_r_t);
 
     const auto& zts = model_->infjy(index_)->realRate()->termStructure();
-    rrRatio *= (irTs->discount(T) * inflationGrowth(zts, T, indexIsInterpolated_)) /
-               (irTs->discount(S) * inflationGrowth(zts, S, indexIsInterpolated_));
+    rrRatio *= AAD_PASSIVE((irTs->discount(T) * inflationGrowth(zts, T, indexIsInterpolated_)) /
+               (irTs->discount(S) * inflationGrowth(zts, S, indexIsInterpolated_)));
 
     // Calculate the correction term C(t,S,T)
 
@@ -218,7 +218,7 @@ Real JyImpliedYoYInflationTermStructure::yoySwaplet(Time S, Time T) const {
                       relativeTime_, S);
         c *= (H_r_S - H_r_T);
         if (enableCache_)
-            cache_C_[std::make_tuple(relativeTime_, S, T)] = c;
+            cache_C_[std::make_tuple(relativeTime_, S, T)] = AAD_PASSIVE(c);
     } else {
         c = it->second;
     }

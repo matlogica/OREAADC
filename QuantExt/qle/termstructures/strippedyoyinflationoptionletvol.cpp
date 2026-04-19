@@ -46,7 +46,7 @@ StrippedYoYInflationOptionletVol::StrippedYoYInflationOptionletVol(
     registerWithMarketData();
 
     for (Size i = 0; i < nYoYOptionletDates_; ++i)
-        yoyoptionletTimes_[i] = dc_.yearFraction(Settings::instance().evaluationDate(), yoyoptionletDates_[i]);
+        yoyoptionletTimes_[i] = AAD_PASSIVE(dc_.yearFraction(Settings::instance().evaluationDate(), yoyoptionletDates_[i]));
 }
 
 void StrippedYoYInflationOptionletVol::checkInputs() const {
@@ -92,7 +92,7 @@ Volatility StrippedYoYInflationOptionletVol::volatilityImpl(Time length, Rate st
             StrippedYoYInflationOptionletVol::yoyoptionletVolatilities(i);
         QuantLib::ext::shared_ptr<LinearInterpolation> tmp(new LinearInterpolation(
             yoyoptionletStrikes.begin(), yoyoptionletStrikes.end(), yoyoptionletVolatilities.begin()));
-        vol[i] = tmp->operator()(strike, true);
+        vol[i] = AAD_PASSIVE(tmp->operator()(strike, true));
     }
 
     const std::vector<Time>& yoyoptionletTimes = yoyoptionletFixingTimes();
@@ -104,7 +104,7 @@ Volatility StrippedYoYInflationOptionletVol::volatilityImpl(Time length, Rate st
 void StrippedYoYInflationOptionletVol::performCalculations() const {
     for (Size i = 0; i < nYoYOptionletDates_; ++i)
         for (Size j = 0; j < nStrikes_; ++j)
-            yoyoptionletVolatilities_[i][j] = yoyoptionletVolQuotes_[i][j]->value();
+            yoyoptionletVolatilities_[i][j] = AAD_PASSIVE(yoyoptionletVolQuotes_[i][j]->value());
 }
 
 Rate StrippedYoYInflationOptionletVol::minStrike() const { return yoyoptionletStrikes(0).front(); }

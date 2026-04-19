@@ -61,7 +61,7 @@ SubPeriodsCoupon1::SubPeriodsCoupon1(const Date& paymentDate, Real nominal, cons
     // Populate the accrual periods.
     accrualFractions_.resize(numPeriods_);
     for (Size i = 0; i < numPeriods_; ++i) {
-        accrualFractions_[i] = dayCounter.yearFraction(valueDates_[i], valueDates_[i + 1]);
+        accrualFractions_[i] = AAD_PASSIVE(dayCounter.yearFraction(valueDates_[i], valueDates_[i + 1]));
     }
 
     // set fixing end date
@@ -73,7 +73,7 @@ const std::vector<Rate>& SubPeriodsCoupon1::indexFixings() const {
     fixings_.resize(numPeriods_);
 
     for (Size i = 0; i < numPeriods_; ++i) {
-        fixings_[i] = index_->fixing(fixingDates_[i]);
+        fixings_[i] = AAD_PASSIVE(index_->fixing(fixingDates_[i]));
     }
 
     return fixings_;

@@ -150,7 +150,7 @@ inline void LgmImpliedYtsFwdFwdCorrected::referenceDate(const Date& d) {
     referenceDate_ = d;
     update();
     if (cacheValues_ && oldDate != referenceDate_) {
-        dt_ = targetCurve_->discount(relativeTime_);
+        dt_ = targetCurve_->discount(AAD_PASSIVE(relativeTime_));
         zeta_ = model_->parametrization()->zeta(relativeTime_);
         Ht_ = model_->parametrization()->H(relativeTime_);
     }
@@ -216,20 +216,20 @@ inline Real LgmImpliedYtsFwdFwdCorrected::discountImpl(Time t) const {
     } else {
         Real HT = model_->parametrization()->H(relativeTime_ + t);
         if (!cacheValues_) {
-            dt_ = targetCurve_->discount(relativeTime_);
+            dt_ = targetCurve_->discount(AAD_PASSIVE(relativeTime_));
             zeta_ = model_->parametrization()->zeta(relativeTime_);
             Ht_ = model_->parametrization()->H(relativeTime_);
         }
         return std::exp(-(HT - Ht_) * state_ - 0.5 * (HT * HT - Ht_ * Ht_) * zeta_) *
-               targetCurve_->discount(relativeTime_ + t) / dt_;
+               targetCurve_->discount(AAD_PASSIVE(relativeTime_ + t)) / dt_;
     }
 }
 
 inline Real LgmImpliedYtsSpotCorrected::discountImpl(Time t) const {
     QL_REQUIRE(t >= 0.0, "negative time (" << t << ") given");
     return LgmImpliedYieldTermStructure::discountImpl(t) * targetCurve_->discount(t) *
-           model_->parametrization()->termStructure()->discount(relativeTime_) /
-           model_->parametrization()->termStructure()->discount(relativeTime_ + t);
+           model_->parametrization()->termStructure()->discount(AAD_PASSIVE(relativeTime_)) /
+           model_->parametrization()->termStructure()->discount(AAD_PASSIVE(relativeTime_ + t));
 }
 
 } // namespace QuantExt

@@ -171,7 +171,7 @@ Real AnalyticXCcyBlackRiskParticipationAgreementEngine::protectionLegNpv() const
                                                     std::get<2>(results_.optionRepresentationPeriods[i]));
         Real swpNpv = results_.optionRepresentation[i]->NPV() * results_.optionMultiplier[i];
         cva += pd * (1.0 - effectiveRecoveryRate_) * swpNpv * fxSpots_[domCcy]->value();
-        optionPv[i] = swpNpv;
+        optionPv[i] = AAD_PASSIVE(swpNpv);
     }
 
     // detach pricing engine from result swaption representation

@@ -386,7 +386,7 @@ void BasicCpuContext::finalizeCalculation(std::vector<Real*>& output) {
         } else
             v = &values_[id - numberOfVariates_[currentId_ - 1]];
         for (Size j = 0; j < size_[currentId_ - 1]; ++j) {
-            output[i][j] = v->operator[](j);
+            output[i][j] = AAD_PASSIVE(v->operator[](j));
         }
     }
 

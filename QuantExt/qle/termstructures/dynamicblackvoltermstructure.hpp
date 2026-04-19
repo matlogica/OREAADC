@@ -166,7 +166,7 @@ DynamicBlackVolTermStructure<mode>::DynamicBlackVolTermStructure(const Handle<Bl
         }
         for (Size i = 0; i < forwardCurveSampleGrid_.size(); ++i) {
             Real t = forwardCurveSampleGrid_[i];
-            initialForwards_[i] = spot_->value() / riskfree_->discount(t) * dividend_->discount(t);
+            initialForwards_[i] = AAD_PASSIVE(spot_->value() / riskfree_->discount(t) * dividend_->discount(t));
         }
         initialForwardCurve_ = QuantLib::ext::make_shared<FlatExtrapolation>(QuantLib::ext::make_shared<LinearInterpolation>(
             forwardCurveSampleGrid_.begin(), forwardCurveSampleGrid_.end(), initialForwards_.begin()));
@@ -239,8 +239,8 @@ Real DynamicBlackVolTermStructure<mode>::blackVarianceImplTag(Time t, Real strik
         scenarioStrike1 = initialForwardCurve_->operator()(scenarioT1) / forward * strike;
         scenarioStrike0 = initialForwardCurve_->operator()(scenarioT0) / spot_->value() * strike;
     }
-    return std::max(0.0, source_->blackVariance(scenarioT1, scenarioStrike1, true) -
-           source_->blackVariance(scenarioT0, scenarioStrike0, true));
+    return std::max(0.0, source_->blackVariance(AAD_PASSIVE(scenarioT1), scenarioStrike1, true) -
+           source_->blackVariance(AAD_PASSIVE(scenarioT0), scenarioStrike0, true));
 }
 
 template <typename mode>
@@ -248,9 +248,9 @@ Real DynamicBlackVolTermStructure<mode>::blackVarianceImplTag(Time t, Real strik
     if (decayMode_ == ForwardForwardVariance) {
         Real scenarioT0 = source_->timeFromReference(referenceDate());
         Real scenarioT1 = scenarioT0 + t;
-        return std::max(0.0, source_->blackVariance(scenarioT1, strike, true) - source_->blackVariance(scenarioT0, strike, true));
+        return std::max(0.0, source_->blackVariance(AAD_PASSIVE(scenarioT1), strike, true) - source_->blackVariance(AAD_PASSIVE(scenarioT0), strike, true));
     } else {
-        return source_->blackVariance(t, strike, true);
+        return source_->blackVariance(AAD_PASSIVE(t), strike, true);
     }
 }
 

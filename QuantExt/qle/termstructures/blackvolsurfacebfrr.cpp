@@ -611,7 +611,7 @@ Volatility BlackVolatilitySurfaceBFRR::blackVolImpl(Time t, Real strike) const {
         } catch (const std::exception& e) {
             smileHasError_[index_m] = true;
             smileMessages_[index_m].push_back(e.what());
-            return blackVolImpl(t, strike);
+            return blackVolImpl(AAD_PASSIVE(t), strike);
         }
     }
 
@@ -634,7 +634,7 @@ Volatility BlackVolatilitySurfaceBFRR::blackVolImpl(Time t, Real strike) const {
         } catch (const std::exception& e) {
             smileHasError_[index_p] = true;
             smileMessages_[index_p].push_back(e.what());
-            return blackVolImpl(t, strike);
+            return blackVolImpl(AAD_PASSIVE(t), strike);
         }
     }
 
@@ -663,7 +663,7 @@ Volatility BlackVolatilitySurfaceBFRR::blackVolImpl(Time t, Real strike) const {
         } catch (const std::exception& e) {
             smileHasError_[index_m] = true;
             smileMessages_[index_m].push_back(e.what());
-            return blackVolImpl(t, strike);
+            return blackVolImpl(AAD_PASSIVE(t), strike);
         }
     }
 
@@ -679,7 +679,7 @@ Volatility BlackVolatilitySurfaceBFRR::blackVolImpl(Time t, Real strike) const {
         } catch (const std::exception& e) {
             smileHasError_[index_p] = true;
             smileMessages_[index_p].push_back(e.what());
-            return blackVolImpl(t, strike);
+            return blackVolImpl(AAD_PASSIVE(t), strike);
         }
     }
 
@@ -774,12 +774,12 @@ Volatility BlackVolatilitySurfaceBFRR::blackVolImpl(Time t, Real strike) const {
                 smileHasError_[failureIndex] = true;
                 smileMessages_[failureIndex].push_back(std::string(e.what()) +
                                                        " - after retry with linear interpolation");
-                return blackVolImpl(t, strike);
+                return blackVolImpl(AAD_PASSIVE(t), strike);
             }
         }
         smileHasError_[failureIndex] = true;
         smileMessages_[failureIndex].push_back(e.what());
-        return blackVolImpl(t, strike);
+        return blackVolImpl(AAD_PASSIVE(t), strike);
     }
 
     /* store the new smile in the cache */

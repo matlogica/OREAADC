@@ -235,7 +235,7 @@ void CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::performCal
         for (QuantLib::Size strikeIdx = 0; strikeIdx < strikes_.size(); strikeIdx++) {
             Real strike = strikes_[strikeIdx];
             Real strikeGrowth = std::pow(1.0 + strike, ttm);
-            bool useFloor = chooseFloor(strike, atmAvgRate);
+            bool useFloor = chooseFloor(AAD_PASSIVE(strike), AAD_PASSIVE(atmAvgRate));
             Real vol = QuantLib::Null<QuantLib::Real>();
             QuantLib::Real priceToMatch = useFloor ? floorPrice(strike, tenorIdx, atm, strikeGrowth, df)
                                                    : capPrice(strike, tenorIdx, atm, strikeGrowth, df);

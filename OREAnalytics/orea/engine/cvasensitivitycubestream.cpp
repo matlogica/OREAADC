@@ -60,7 +60,7 @@ CvaSensitivityRecord CvaSensitivityCubeStream::next() {
     if (nettingIdx_ < nettingSetIds_.size()) {
 
         sr.nettingSetId = *nettingSetIdIter_;
-        sr.baseCva = cube_->getT0(nettingIdx_);
+        sr.baseCva = AAD_PASSIVE(cube_->getT0(nettingIdx_));
         sr.currency = currency_;
 
         // handle scenarios first
@@ -68,9 +68,9 @@ CvaSensitivityRecord CvaSensitivityCubeStream::next() {
             sr.key = descriptions_[scenarioIdx_];
 
             sr.shiftType = shifts_[scenarioIdx_].first;
-            sr.shiftSize = shifts_[scenarioIdx_].second;
+            sr.shiftSize = AAD_PASSIVE(shifts_[scenarioIdx_].second);
 
-            sr.delta = cube_->get(nettingIdx_, scenarioIdx_) - sr.baseCva;
+            sr.delta = AAD_PASSIVE(cube_->get(nettingIdx_, scenarioIdx_) - sr.baseCva);
 
             // move to next scenario
             scenarioIdx_++;
@@ -80,7 +80,7 @@ CvaSensitivityRecord CvaSensitivityCubeStream::next() {
             sr.key = CvaRiskFactorKey(CvaRiskFactorKey::KeyType::CreditCounterparty, CvaRiskFactorKey::MarginType::Delta, counterpartyMap_[sr.nettingSetId], cdsGrid_[cdsGridIdx_]);
 
             sr.shiftType = cdsShift_.first;
-            sr.shiftSize = cdsShift_.second;
+            sr.shiftSize = AAD_PASSIVE(cdsShift_.second);
 
             Real delta = 0.0;
             auto itr = cdsSensis_.find(sr.nettingSetId);
@@ -94,7 +94,7 @@ CvaSensitivityRecord CvaSensitivityCubeStream::next() {
 		  delta = cdsSensis_[sr.nettingSetId].at(cdsGridIdx_);
                 }
             }
-            sr.delta = delta;
+            sr.delta = AAD_PASSIVE(delta);
 
             // move cds grid on
             cdsGridIdx_++;

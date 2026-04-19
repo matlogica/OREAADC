@@ -394,7 +394,7 @@ void FxEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactor
         new VanillaInstrument(qlInstrument, mult, additionalInstruments, additionalMultipliers));
 
     npvCurrency_ = soldCurrency_; // sold is the domestic
-    notional_ = soldAmount_;
+    notional_ = AAD_PASSIVE(soldAmount_);
     notionalCurrency_ = soldCurrency_;
 
     additionalData_["boughtCurrency"] = boughtCurrency_;

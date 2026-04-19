@@ -43,7 +43,7 @@ AbsoluteStrike::AbsoluteStrike(Real strike) : strike_(strike) {}
 
 Real AbsoluteStrike::strike() const { return strike_; }
 
-void AbsoluteStrike::fromString(const string& strStrike) { strike_ = parseReal(strStrike); }
+void AbsoluteStrike::fromString(const string& strStrike) { strike_ = AAD_PASSIVE(parseReal(strStrike)); }
 
 string AbsoluteStrike::toString() const { return to_string(strike_); }
 
@@ -76,7 +76,7 @@ void DeltaStrike::fromString(const string& strStrike) {
 
     deltaType_ = parseDeltaType(tokens[1]);
     optionType_ = parseOptionType(tokens[2]);
-    delta_ = parseReal(tokens[3]);
+    delta_ = AAD_PASSIVE(parseReal(tokens[3]));
 }
 
 string DeltaStrike::toString() const {
@@ -183,7 +183,7 @@ void MoneynessStrike::fromString(const string& strStrike) {
     QL_REQUIRE(tokens[0] == "MNY", "MoneynessStrike::fromString expects 1st token to equal 'MNY'.");
 
     type_ = parseMoneynessType(tokens[1]);
-    moneyness_ = parseReal(tokens[2]);
+    moneyness_ = AAD_PASSIVE(parseReal(tokens[2]));
 }
 
 string MoneynessStrike::toString() const {

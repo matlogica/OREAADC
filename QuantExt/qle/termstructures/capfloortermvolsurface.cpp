@@ -163,7 +163,7 @@ void CapFloorTermVolSurfaceExact::update() {
 void CapFloorTermVolSurfaceExact::initializeOptionDatesAndTimes() const {
     for (Size i = 0; i < nOptionTenors_; ++i) {
         optionDates_[i] = optionDateFromTenor(optionTenors_[i]);
-        optionTimes_[i] = timeFromReference(optionDates_[i]);
+        optionTimes_[i] = AAD_PASSIVE(timeFromReference(optionDates_[i]));
     }
 }
 

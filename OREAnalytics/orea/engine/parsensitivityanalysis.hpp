@@ -218,7 +218,7 @@ public:
         for (const auto& parKey : parKeys_) {
             Size rawIdx = 0;
             for (const auto& rawKey : rawKeys_) {
-                results[{rawKey, parKey}] = jacobi_transp_inv_(parIdx, rawIdx);
+                results[{rawKey, parKey}] = AAD_PASSIVE(jacobi_transp_inv_(parIdx, rawIdx));
                 rawIdx++;
             }
             parIdx++;

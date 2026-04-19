@@ -102,14 +102,14 @@ CapFloorVolCurve::CapFloorVolCurve(
 
             // There are three possible cap floor configurations
             if (config->type() == CfgType::TermAtm) {
-                termAtmOptCurve(asof, *config, loader, iborIndex, discountCurve, shift);
+                termAtmOptCurve(asof, *config, loader, iborIndex, discountCurve, AAD_PASSIVE(shift));
             } else if (config->type() == CfgType::TermSurface || config->type() == CfgType::TermSurfaceWithAtm) {
-                termOptSurface(asof, *config, loader, iborIndex, discountCurve, shift);
+                termOptSurface(asof, *config, loader, iborIndex, discountCurve, AAD_PASSIVE(shift));
             } else if (config->type() == CfgType::OptionletSurface ||
                        config->type() == CfgType::OptionletSurfaceWithAtm) {
-                optOptSurface(asof, *config, loader, iborIndex, discountCurve, shift);
+                optOptSurface(asof, *config, loader, iborIndex, discountCurve, AAD_PASSIVE(shift));
             } else if (config->type() == CfgType::OptionletAtm) {
-                optAtmOptCurve(asof, *config, loader, iborIndex, discountCurve, shift);
+                optAtmOptCurve(asof, *config, loader, iborIndex, discountCurve, AAD_PASSIVE(shift));
             } else {
                 QL_FAIL("Unexpected type (" << static_cast<int>(config->type()) << ") for cap floor config "
                                             << config->curveID());
@@ -119,7 +119,7 @@ CapFloorVolCurve::CapFloorVolCurve(
         }
 
         // force bootstrap so that errors are thrown during the build, not later
-        capletVol_->volatility(Real(QL_EPSILON), capletVol_->minStrike());
+        capletVol_->volatility(Real(QL_EPSILON), AAD_PASSIVE(capletVol_->minStrike()));
 
         if (buildCalibrationInfo) {
             this->buildCalibrationInfo(asof, curveConfigs, config, iborIndex);
@@ -767,7 +767,7 @@ void CapFloorVolCurve::optAtmOptCurve(const Date& asof, CapFloorVolatilityCurveC
                                 << currency << ", for tenor " << cfq->term());
                 }
                 // Store the vols into a map to sort the wildcard tenors
-                capfloorVols[cfq->term()]= cfq->quote()->value();
+                capfloorVols[cfq->term()]= AAD_PASSIVE(cfq->quote()->value());
             }
         }
     }
@@ -794,27 +794,27 @@ void CapFloorVolCurve::optAtmOptCurve(const Date& asof, CapFloorVolatilityCurveC
         capletVol_ = QuantLib::ext::make_shared<QuantExt::StrippedOptionletAdapter<Linear, Linear>>(
             asof, transform(asof, fixingDates, vols_tenor, config.settleDays(),
                             config.calendar(), config.businessDayConvention(), index, config.dayCounter(),
-                            volatilityType(config.volatilityType()), shift));
+                            volatilityType(config.volatilityType()), AAD_PASSIVE(shift)));
     } else if (config.timeInterpolation() == "LinearFlat") {
         capletVol_ = QuantLib::ext::make_shared<QuantExt::StrippedOptionletAdapter<LinearFlat, Linear>>(
             asof, transform(asof, fixingDates, vols_tenor, config.settleDays(), config.calendar(),
                             config.businessDayConvention(), index, config.dayCounter(),
-                            volatilityType(config.volatilityType()), shift));
+                            volatilityType(config.volatilityType()), AAD_PASSIVE(shift)));
     } else if (config.timeInterpolation() == "BackwardFlat") {
         capletVol_ = QuantLib::ext::make_shared<QuantExt::StrippedOptionletAdapter<BackwardFlat, Linear>>(
             asof, transform(asof, fixingDates, vols_tenor, config.settleDays(), config.calendar(),
                             config.businessDayConvention(), index, config.dayCounter(),
-                            volatilityType(config.volatilityType()), shift));
+                            volatilityType(config.volatilityType()), AAD_PASSIVE(shift)));
     } else if (config.timeInterpolation() == "Cubic") {
         capletVol_ = QuantLib::ext::make_shared<QuantExt::StrippedOptionletAdapter<Cubic, Linear>>(
             asof, transform(asof, fixingDates, vols_tenor, config.settleDays(), config.calendar(),
                             config.businessDayConvention(), index, config.dayCounter(),
-                            volatilityType(config.volatilityType()), shift));
+                            volatilityType(config.volatilityType()), AAD_PASSIVE(shift)));
     } else if (config.timeInterpolation() == "CubicFlat") {
         capletVol_ = QuantLib::ext::make_shared<QuantExt::StrippedOptionletAdapter<CubicFlat, Linear>>(
             asof, transform(asof, fixingDates, vols_tenor, config.settleDays(), config.calendar(),
                             config.businessDayConvention(), index, config.dayCounter(),
-                            volatilityType(config.volatilityType()), shift));
+                            volatilityType(config.volatilityType()), AAD_PASSIVE(shift)));
     } else {
         QL_FAIL("Cap floor config " << config.curveID() << " has unexpected time interpolation "
                                     << config.timeInterpolation());
@@ -962,7 +962,7 @@ void CapFloorVolCurve::optOptSurface(const QuantLib::Date& asof, CapFloorVolatil
                         }
                     }
                     // Store the vols into a map to sort the wildcard tenors
-                    capfloorVols[cfq->term()][cfq->strike()] = cfq->quote()->value();
+                    capfloorVols[cfq->term()][cfq->strike()] = AAD_PASSIVE(cfq->quote()->value());
                 }
             } else if (includeAtm) {
                 // atm quotes
@@ -995,7 +995,7 @@ void CapFloorVolCurve::optOptSurface(const QuantLib::Date& asof, CapFloorVolatil
                                     << currency << ", for tenor " << cfq->term());
                     }
                     // Store the vols into a map to sort the wildcard tenors
-                    atmCapFloorVols[cfq->term()] = cfq->quote()->value();
+                    atmCapFloorVols[cfq->term()] = AAD_PASSIVE(cfq->quote()->value());
                 }
             }
         }
@@ -1051,13 +1051,13 @@ void CapFloorVolCurve::optOptSurface(const QuantLib::Date& asof, CapFloorVolatil
             auto it = find(tenors.begin(), tenors.end(), vols_outer.first);
             Size ind = it - tenors.begin();
             if (isOis) {
-                atmStrike = getOisAtmLevel(QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(iborIndex), fixingDates[ind],
-                                           config.rateComputationPeriod());
+                atmStrike = AAD_PASSIVE(getOisAtmLevel(QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(iborIndex), fixingDates[ind],
+                                           config.rateComputationPeriod()));
             } else {
-                atmStrike = iborIndex->forecastFixing(fixingDates[ind]);
+                atmStrike = AAD_PASSIVE(iborIndex->forecastFixing(fixingDates[ind]));
             }
             if (capfloorVols[vols_outer.first].find(atmStrike) == capfloorVols[vols_outer.first].end()) {
-                capfloorVols[vols_outer.first][atmStrike] = vols_outer.second;
+                capfloorVols[vols_outer.first][atmStrike] = AAD_PASSIVE(vols_outer.second);
             }
         }
     }

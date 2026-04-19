@@ -58,14 +58,14 @@ void ParScenarioAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<InMemo
                 auto parInstrument = parSensiAnalysis->parInstruments().parHelpers_.find(key);
                 QL_REQUIRE(parInstrument != parSensiAnalysis->parInstruments().parHelpers_.end(),
                            "ParScenarioAnalysis: Can not compute parRate, instrument missing for " << key);
-                parRates_[key] = impliedQuote(parInstrument->second);
+                parRates_[key] = AAD_PASSIVE(impliedQuote(parInstrument->second));
                 break;
             }
             case RiskFactorKey::KeyType::OptionletVolatility:
-                parRates_[key] = impliedVolatility(key, parSensiAnalysis->parInstruments());
+                parRates_[key] = AAD_PASSIVE(impliedVolatility(key, parSensiAnalysis->parInstruments()));
                 break;
             default:
-                parRates_[key] = simMarket->baseScenarioAbsolute()->get(key);
+                parRates_[key] = AAD_PASSIVE(simMarket->baseScenarioAbsolute()->get(key));
             }
     }
 }

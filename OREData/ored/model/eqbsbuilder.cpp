@@ -222,7 +222,7 @@ bool EqBsBuilder::volSurfaceChanged(const bool updateCache) const {
         Real vol = eqVol_->blackVol(optionExpiry(j), optionStrike(j));
         if (!close_enough(eqVolCache_[optionCounter], vol)) {
             if (updateCache)
-                eqVolCache_[optionCounter] = vol;
+                eqVolCache_[optionCounter] = AAD_PASSIVE(vol);
             hasUpdated = true;
         }
         optionCounter++;

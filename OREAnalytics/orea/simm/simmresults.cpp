@@ -48,7 +48,7 @@ void SimmResults::add(const CrifRecord::ProductClass& pc, const SimmConfiguratio
                                                             << ", MarginType=" << mt << ", and Bucket=" << b);
 
         const auto key = make_tuple(pc, rc, mt, b);
-        add(key, im, resultCurrency, calculationCurrency, overwrite);
+        add(key, AAD_PASSIVE(im), resultCurrency, calculationCurrency, overwrite);
 }
 
 
@@ -72,9 +72,9 @@ void SimmResults::add(const SimmResults::Key& key, QuantLib::Real im, const std:
 
         const bool hasResults = data_.find(key) != data_.end();
         if (hasResults && !overwrite)
-            data_[key] += im;
+            data_[key] += AAD_PASSIVE(im);
         else
-            data_[key] = im;
+            data_[key] = AAD_PASSIVE(im);
  }
 
 
@@ -82,7 +82,7 @@ void SimmResults::convert(const QuantLib::ext::shared_ptr<ore::data::Market>& ma
     // Get corresponding FX spot rate
     Real fxSpot = market->fxRate(resultCcy_ + currency)->value();
 
-    convert(fxSpot, currency);
+    convert(AAD_PASSIVE(fxSpot), currency);
 }
 
 void SimmResults::convert(Real fxSpot, const string& currency) {
@@ -96,7 +96,7 @@ void SimmResults::convert(Real fxSpot, const string& currency) {
 
     // Convert SIMM results to target currency
     for (auto& sr : data_)
-        sr.second *= fxSpot;
+        sr.second *= AAD_PASSIVE(fxSpot);
 
     // Update currency
     resultCcy_ = currency;

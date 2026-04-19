@@ -60,7 +60,7 @@ void CrossCcyBasisSwap::initialize() {
         if (payIsAveraged_ && *payIsAveraged_) {
             legs_[0] = QuantExt::AverageONLeg(paySchedule_, on)
                            .withNotional(payNominal_)
-                           .withSpread(paySpread_)
+                           .withSpread(AAD_PASSIVE(paySpread_))
                            .withGearing(payGearing_)
                            .withPaymentLag(payPaymentLag_)
                            .withLookback(payLookback_ ? *payLookback_ : 0 * Days)
@@ -70,7 +70,7 @@ void CrossCcyBasisSwap::initialize() {
         } else {
             legs_[0] = QuantExt::OvernightLeg(paySchedule_, on)
                            .withNotionals(payNominal_)
-                           .withSpreads(paySpread_)
+                           .withSpreads(AAD_PASSIVE(paySpread_))
                            .withGearings(payGearing_)
                            .withPaymentLag(payPaymentLag_)
                            .includeSpread(payIncludeSpread_ ? *payIncludeSpread_ : false)
@@ -83,7 +83,7 @@ void CrossCcyBasisSwap::initialize() {
         // Ibor leg
         legs_[0] = IborLeg(paySchedule_, payIndex_)
                        .withNotionals(payNominal_)
-                       .withSpreads(paySpread_)
+                       .withSpreads(AAD_PASSIVE(paySpread_))
                        .withGearings(payGearing_)
                        .withPaymentLag(payPaymentLag_);
     }
@@ -104,7 +104,7 @@ void CrossCcyBasisSwap::initialize() {
         if (recIsAveraged_ && *recIsAveraged_) {
             legs_[1] = QuantExt::AverageONLeg(recSchedule_, on)
                            .withNotional(recNominal_)
-                           .withSpread(recSpread_)
+                           .withSpread(AAD_PASSIVE(recSpread_))
                            .withGearing(recGearing_)
                            .withPaymentLag(recPaymentLag_)
                            .withLookback(recLookback_ ? *recLookback_ : 0 * Days)
@@ -114,7 +114,7 @@ void CrossCcyBasisSwap::initialize() {
         } else {
             legs_[1] = QuantExt::OvernightLeg(recSchedule_, on)
                            .withNotionals(recNominal_)
-                           .withSpreads(recSpread_)
+                           .withSpreads(AAD_PASSIVE(recSpread_))
                            .withGearings(recGearing_)
                            .withPaymentLag(recPaymentLag_)
                            .includeSpread(recIncludeSpread_ ? *recIncludeSpread_ : false)
@@ -127,7 +127,7 @@ void CrossCcyBasisSwap::initialize() {
         // Ibor leg
         legs_[1] = IborLeg(recSchedule_, recIndex_)
                        .withNotionals(recNominal_)
-                       .withSpreads(recSpread_)
+                       .withSpreads(AAD_PASSIVE(recSpread_))
                        .withGearings(recGearing_)
                        .withPaymentLag(recPaymentLag_);
     }
@@ -162,8 +162,8 @@ void CrossCcyBasisSwap::setupArguments(PricingEngine::arguments* args) const {
     if (!arguments)
         return;
 
-    arguments->paySpread = paySpread_;
-    arguments->recSpread = recSpread_;
+    arguments->paySpread = AAD_PASSIVE(paySpread_);
+    arguments->recSpread = AAD_PASSIVE(recSpread_);
 }
 
 void CrossCcyBasisSwap::fetchResults(const PricingEngine::results* r) const {
@@ -174,8 +174,8 @@ void CrossCcyBasisSwap::fetchResults(const PricingEngine::results* r) const {
     if (results) {
         /* If PricingEngine::results are of type
            CrossCcyBasisSwap::results */
-        fairPaySpread_ = results->fairPaySpread;
-        fairRecSpread_ = results->fairRecSpread;
+        fairPaySpread_ = AAD_PASSIVE(results->fairPaySpread);
+        fairRecSpread_ = AAD_PASSIVE(results->fairRecSpread);
     } else {
         /* If not, e.g. if the engine is a CrossCcySwap::engine */
         fairPaySpread_ = Null<Spread>();

@@ -74,7 +74,7 @@ void CommodityForward::build(const QuantLib::ext::shared_ptr<EngineFactory>& eng
     // if TradePnLCurrency is not given, npv currency is set to settlement currency ( <PayCcy> if exists, else <Currency> )
     npvCurrency_ = envelope().additionalField("TradePnLCurrency", false, payCcy_ != "" ? payCcy_ : currency_);
     Currency npvCurrency = parseCurrency(npvCurrency_);
-    notional_ = strike_ * quantity_;    
+    notional_ = AAD_PASSIVE(strike_ * quantity_);    
     notionalCurrency_ = npvCurrency_;
 
     // Create the underlying commodity index for the forward
@@ -223,9 +223,9 @@ void CommodityForward::fromXML(XMLNode* node) {
     position_ = XMLUtils::getChildValue(commodityDataNode, "Position", true);
     commodityName_ = XMLUtils::getChildValue(commodityDataNode, "Name", true);
     currency_ = XMLUtils::getChildValue(commodityDataNode, "Currency", true);
-    quantity_ = XMLUtils::getChildValueAsDouble(commodityDataNode, "Quantity", true);
+    quantity_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(commodityDataNode, "Quantity", true));
     maturityDate_ = XMLUtils::getChildValue(commodityDataNode, "Maturity", true);
-    strike_ = XMLUtils::getChildValueAsDouble(commodityDataNode, "Strike", true);
+    strike_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(commodityDataNode, "Strike", true));
 
     isFuturePrice_ = QuantLib::ext::nullopt;
     if (XMLNode* n = XMLUtils::getChildNode(commodityDataNode, "IsFuturePrice"))

@@ -47,6 +47,12 @@ public:
     const QuantLib::ext::shared_ptr<LinearGaussMarkovModel>& model() const override { return model_; }
     Size timeStepsPerYear() const override { return 0; }
 
+    static bool useAADCExtFunc;
+
+#ifdef AADC_QL
+    RandomVariable aadcRollback(const RandomVariable& v, const Real t1, const Real t0) const;
+#endif
+
 private:
     QuantLib::ext::shared_ptr<LinearGaussMarkovModel> model_;
     int mx_, my_, nx_;

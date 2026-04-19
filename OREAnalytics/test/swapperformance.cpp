@@ -203,7 +203,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
     map<string, Size> fixedFreqs;
     map<string, Size> floatFreqs;
     for (const auto& [tradeId, trade] : portfolio->trades()) {
-        maturity += dc.yearFraction(today, trade->maturity());
+        maturity += AAD_PASSIVE(dc.yearFraction(today, trade->maturity()));
 
         // fixed Freq
         QuantLib::ext::shared_ptr<data::Swap> swap = QuantLib::ext::dynamic_pointer_cast<data::Swap>(trade);
@@ -219,7 +219,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         else
             floatFreqs[floatFreq]++;
     }
-    maturity /= portfolioSize;
+    maturity /= AAD_PASSIVE(portfolioSize);
     BOOST_TEST_MESSAGE("Portfolio Size    : " << portfolioSize);
     BOOST_TEST_MESSAGE("Average Maturity  : " << maturity);
     ostringstream oss;

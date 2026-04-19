@@ -51,7 +51,7 @@ Real impliedVolatility(const QuantLib::ext::shared_ptr<BlackCalibrationHelper>& 
             minVol = 1.0e-7;
             maxVol = 0.05;
         }
-        return h->impliedVolatility(h->modelValue(), 1e-4, 1000, minVol, maxVol);
+        return h->impliedVolatility(h->modelValue(), 1e-4, 1000, AAD_PASSIVE(minVol), AAD_PASSIVE(maxVol));
     } catch (...) {
         // vol could not be implied, return 0.0
         return 0.0;
@@ -112,9 +112,9 @@ map<Date, HelperValues> jyHelperValues(const vector<QuantLib::ext::shared_ptr<Ca
     Size ctr = 0;
     for (auto& kv : result) {
         if (ctr < times.size())
-            kv.second.maturity = times[ctr++];
+            kv.second.maturity = AAD_PASSIVE(times[ctr++]);
         else
-            kv.second.maturity = times.empty() ? Real(0.0) : times.back();
+            kv.second.maturity = AAD_PASSIVE(times.empty() ? Real(0.0) : times.back());
     }
 
     return result;
@@ -146,9 +146,9 @@ std::string getCalibrationDetails(LgmCalibrationInfo& info,
             modelHwSigma = parametrization->hullWhiteSigma(t - 1E-4);
         }
         // TODO handle other calibration helpers, too (capfloor)
-        marketVol = basket[j]->volatility()->value();
-        modelVol = impliedVolatility(basket[j]);
-        volDiff = modelVol - marketVol;
+        marketVol = AAD_PASSIVE(basket[j]->volatility()->value());
+        modelVol = AAD_PASSIVE(impliedVolatility(basket[j]));
+        volDiff = AAD_PASSIVE(modelVol - marketVol);
         log << std::setw(3) << j << std::setprecision(6) << std::setw(14) << t << std::setw(14) << modelVol
             << std::setw(14) << marketVol << std::setw(14) << volDiff << std::setw(14) << modelValue << std::setw(14)
             << marketValue << std::setw(14) << valueDiff << std::setw(14) << modelAlpha << std::setw(14) << modelKappa
@@ -188,9 +188,9 @@ std::string getCalibrationDetails(HwCalibrationInfo& info,
             modelSigma = parametrization->sigma_x(t - 1E-4);
             modelKappa = parametrization->kappa(t - 1E-4);
         }
-        marketVol = basket[j]->volatility()->value();
-        modelVol = impliedVolatility(basket[j]);
-        volDiff = modelVol - marketVol;
+        marketVol = AAD_PASSIVE(basket[j]->volatility()->value());
+        modelVol = AAD_PASSIVE(impliedVolatility(basket[j]));
+        volDiff = AAD_PASSIVE(modelVol - marketVol);
         log << "#" << j << ", t=" << std::setprecision(6) << t << ", modelVol = " << modelVol
             << ", marketVol = " << marketVol << ", volDiff = " << volDiff << "\n";
         log << "      modelValue = " << modelValue << ", marketValue = " << marketValue << ", valueDiff = " << valueDiff << "\n";
@@ -237,9 +237,9 @@ std::string getCalibrationDetails(const std::vector<QuantLib::ext::shared_ptr<Bl
             t = domesticLgm->termStructure()->timeFromReference(fxoption->option()->exercise()->date(0));
             modelSigma = parametrization->sigma(t - 1E-4);
         }
-        marketVol = basket[j]->volatility()->value();
-        modelVol = impliedVolatility(basket[j]);
-        volDiff = modelVol - marketVol;
+        marketVol = AAD_PASSIVE(basket[j]->volatility()->value());
+        modelVol = AAD_PASSIVE(impliedVolatility(basket[j]));
+        volDiff = AAD_PASSIVE(modelVol - marketVol);
         log << std::setw(3) << j << std::setprecision(6) << std::setw(14) << t << std::setw(14) << modelVol
             << std::setw(14) << marketVol << std::setw(14) << volDiff << std::setw(14) << modelValue << std::setw(14)
             << marketValue << std::setw(14) << valueDiff << std::setw(14) << modelSigma << "\n";
@@ -281,9 +281,9 @@ std::string getCalibrationDetails(const std::vector<QuantLib::ext::shared_ptr<Bl
             t = domesticLgm->termStructure()->timeFromReference(eqoption->option()->exercise()->date(0));
             modelSigma = parametrization->sigma(t - 1E-4);
         }
-        marketVol = basket[j]->volatility()->value();
-        modelVol = impliedVolatility(basket[j]);
-        volDiff = modelVol - marketVol;
+        marketVol = AAD_PASSIVE(basket[j]->volatility()->value());
+        modelVol = AAD_PASSIVE(impliedVolatility(basket[j]));
+        volDiff = AAD_PASSIVE(modelVol - marketVol);
         log << std::setw(3) << j << std::setprecision(6) << std::setw(14) << t << std::setw(14) << modelVol
             << std::setw(14) << marketVol << std::setw(14) << volDiff << std::setw(14) << modelValue << std::setw(14)
             << marketValue << std::setw(14) << valueDiff << std::setw(14) << modelSigma << "\n";
@@ -315,9 +315,9 @@ std::string getCalibrationDetails(const std::vector<QuantLib::ext::shared_ptr<Bl
             t = option->priceCurve()->timeFromReference(option->option()->exercise()->date(0));
             //modelSigma = parametrization->sigma(t - 1E-4);
         }
-        marketVol = basket[j]->volatility()->value();
-        modelVol = impliedVolatility(basket[j]);
-        volDiff = modelVol - marketVol;
+        marketVol = AAD_PASSIVE(basket[j]->volatility()->value());
+        modelVol = AAD_PASSIVE(impliedVolatility(basket[j]));
+        volDiff = AAD_PASSIVE(modelVol - marketVol);
         modelSeasonality = parametrization->m(t);
         a = parametrization->a(t);
         log << std::setw(3) << j << std::setprecision(6) << std::setw(14) << t << std::setw(14) << modelVol
@@ -391,12 +391,12 @@ string getCalibrationDetails(const vector<QuantLib::ext::shared_ptr<CalibrationH
         Time t = 0.0;
         for (const auto& kv : helperValues) {
             auto hv = kv.second;
-            t = hv.maturity - epsTime;
+            t = AAD_PASSIVE(hv.maturity - epsTime);
             string bound = "<=";
             if (helperValues.size() == 1) {
                 bound = " -";
             } else if (ctr == helperValues.size() - 1) {
-                t += 2.0 * epsTime;
+                t += AAD_PASSIVE(2.0 * epsTime);
                 bound = " >";
             }
             auto alpha = p->realRate()->alpha(t);
@@ -422,12 +422,12 @@ string getCalibrationDetails(const vector<QuantLib::ext::shared_ptr<CalibrationH
         Time t = 0.0;
         for (const auto& kv : helperValues) {
             auto hv = kv.second;
-            t = hv.maturity - epsTime;
+            t = AAD_PASSIVE(hv.maturity - epsTime);
             string bound = "<=";
             if (helperValues.size() == 1) {
                 bound = " -";
             } else if (ctr == helperValues.size() - 1) {
-                t += 2.0 * epsTime;
+                t += AAD_PASSIVE(2.0 * epsTime);
                 bound = " >";
             }
             auto sigma = p->index()->sigma(t);
@@ -525,7 +525,7 @@ Real yoyCapFloorStrikeValue(const QuantLib::ext::shared_ptr<BaseStrike>& strike,
 }
 
 Real atmForward(const Real s0, const Handle<YieldTermStructure>& r, const Handle<YieldTermStructure>& q, const Real t) {
-    return s0 * q->discount(t) / r->discount(t);
+    return s0 * q->discount(AAD_PASSIVE(t)) / r->discount(AAD_PASSIVE(t));
 }
 
 } // namespace data

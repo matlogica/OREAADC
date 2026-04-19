@@ -65,9 +65,9 @@ void FlatDynamicInitialMarginCalculator::build() {
         }
         
         for (Size j = 0; j < cube_->dates().size(); ++j) {
-            nettingSetExpectedDIM_[n][j] = currentIM;
+            nettingSetExpectedDIM_[n][j] = AAD_PASSIVE(currentIM);
             for (Size k = 0; k < samples; ++k)
-                nettingSetDIM_[n][j][k] = currentIM;                
+                nettingSetDIM_[n][j][k] = AAD_PASSIVE(currentIM);                
         }
     }
     LOG("DIM by flat extraplation of initial IM done");

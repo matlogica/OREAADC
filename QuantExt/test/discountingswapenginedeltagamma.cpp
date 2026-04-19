@@ -107,7 +107,7 @@ void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngin
     VanillaSwap swap = MakeVanillaSwap(13 * Years, d.forwardIndex, 0.04, 0 * Days)
                            .receiveFixed(receiveFixed)
                            .withNominal(10.0)
-                           .withFloatingLegSpread(spread);
+                           .withFloatingLegSpread(AAD_PASSIVE(spread));
 
     swap.setPricingEngine(engine0);
     Timer timer;

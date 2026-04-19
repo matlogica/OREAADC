@@ -233,14 +233,14 @@ inline std::vector<std::pair<QuantLib::Date, QuantLib::Real> > InterpolatedOptio
     for (QuantLib::Size i = 0; i < dates_.size(); ++i)
         results[i] = std::make_pair(dates_[i], this->data_[i]);
     if (flatFirstPeriod_)
-        results[0].second = this->data_[1];
+        results[0].second = AAD_PASSIVE(this->data_[1]);
     return results;
 }
 
 template <class T>
 QuantLib::ext::shared_ptr<QuantLib::SmileSection>
 InterpolatedOptionletCurve<T>::smileSectionImpl(QuantLib::Time optionTime) const {
-    QuantLib::Volatility vol = volatility(optionTime, Real(0.0), true);
+    QuantLib::Volatility vol = volatility(AAD_PASSIVE(optionTime), Real(0.0), true);
     return QuantLib::ext::make_shared<QuantLib::FlatSmileSection>(
         optionTime, vol, dayCounter(), QuantLib::Null<QuantLib::Rate>(), volatilityType_, displacement_);
 }

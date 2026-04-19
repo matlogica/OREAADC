@@ -340,7 +340,7 @@ void StressTestScenarioData::fromXML(XMLNode* root) {
                         Period t = ore::data::parsePeriod(term);
                         Real value = ore::data::parseReal(XMLUtils::getNodeValue(child2));
                         pair<Period, Period> shiftKey(e, t);
-                        data.shifts[shiftKey] = value;
+                        data.shifts[shiftKey] = AAD_PASSIVE(value);
                     }
                 }
                 test.swaptionVolShifts[key] = ext::make_shared<SwaptionVolShiftData>(data);

@@ -380,7 +380,7 @@ void CommodityVolCurve::buildVolatility(const QuantLib::Date& asof, const Commod
                         " date " << io::iso_date(expiryDate) << " for commodity curve " << vc.curveID() <<
                         " so not adding " << q->name());
                 } else {
-                    curveData[expiryDate] = q->quote()->value();
+                    curveData[expiryDate] = AAD_PASSIVE(q->quote()->value());
                     TLOG("Added quote " << q->name() << ": (" << io::iso_date(expiryDate) << "," <<
                         fixed << setprecision(9) << q->quote()->value() << ")");
                 }
@@ -418,7 +418,7 @@ void CommodityVolCurve::buildVolatility(const QuantLib::Date& asof, const Commod
                                                              << io::iso_date(expiryDate)
                                                              << " provided by commodity volatility config "
                                                              << vc.curveID());
-                curveData[expiryDate] = q->quote()->value();
+                curveData[expiryDate] = AAD_PASSIVE(q->quote()->value());
                 quotesAdded++;
                 TLOG("Added quote " << q->name() << ": (" << io::iso_date(expiryDate) << "," << fixed
                                     << setprecision(9) << q->quote()->value() << ")");
@@ -636,7 +636,7 @@ void CommodityVolCurve::buildVolatility(const Date& asof, CommodityVolatilityCon
             // If we have a price term structure, add forward for expiry if not there already.
             if (vssc.quoteType() == MarketDatum::QuoteType::RATE_LNVOL && !pts_.empty() &&
                 fwdCurve.count(expiry) == 0) {
-                fwdCurve[expiry] = pts_->price(expiry);
+                fwdCurve[expiry] = AAD_PASSIVE(pts_->price(expiry));
             }
 
             TLOG("Added quote " << q->name() << " to intermediate data.");
@@ -884,7 +884,7 @@ void CommodityVolCurve::buildVolatilityExplicit(const Date& asof, CommodityVolat
             QL_REQUIRE(surfaceData[eDate][pos] == Null<Real>(),
                        "Quote " << q->name() << " provides a duplicate quote for the date " << io::iso_date(eDate)
                                 << " and the strike " << configuredStrikes[pos]);
-            surfaceData[eDate][pos] = q->quote()->value();
+            surfaceData[eDate][pos] = AAD_PASSIVE(q->quote()->value());
             quotesAdded++;
 
             TLOG("Added quote " << q->name() << ": (" << io::iso_date(eDate) << "," << fixed << setprecision(9)
@@ -1131,7 +1131,7 @@ void CommodityVolCurve::buildVolatility(const Date& asof, CommodityVolatilityCon
             QL_REQUIRE(surfaceData[eDate][pos] == Null<Real>(),
                        "Quote " << q->name() << " provides a duplicate quote for the date " << io::iso_date(eDate)
                                 << " and strike " << *q->strike());
-            surfaceData[eDate][pos] = q->quote()->value();
+            surfaceData[eDate][pos] = AAD_PASSIVE(q->quote()->value());
             quotesAdded++;
 
             TLOG("Added quote " << q->name() << ": (" << io::iso_date(eDate) << "," << *q->strike() << "," << fixed
@@ -1360,7 +1360,7 @@ void CommodityVolCurve::buildVolatility(const Date& asof, CommodityVolatilityCon
             QL_REQUIRE(surfaceData[eDate][pos] == Null<Real>(),
                        "Quote " << q->name() << " provides a duplicate quote for the date " << io::iso_date(eDate)
                                 << " and strike " << *q->strike());
-            surfaceData[eDate][pos] = q->quote()->value();
+            surfaceData[eDate][pos] = AAD_PASSIVE(q->quote()->value());
             quotesAdded++;
 
             TLOG("Added quote " << q->name() << ": (" << io::iso_date(eDate) << "," << *q->strike() << "," << fixed
@@ -1400,7 +1400,7 @@ void CommodityVolCurve::buildVolatility(const Date& asof, CommodityVolatilityCon
     vector<vector<Handle<Quote>>> vols(moneynessLevels.size());
     for (const auto row : surfaceData | boost::adaptors::indexed(0)) {
         expiryDates[row.index()] = row.value().first;
-        expiryTimes[row.index()] = dayCounter_.yearFraction(asof, row.value().first);
+        expiryTimes[row.index()] = AAD_PASSIVE(dayCounter_.yearFraction(asof, row.value().first));
         for (Size i = 0; i < row.value().second.size(); i++) {
             vols[i].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(row.value().second[i])));
         }
@@ -1706,7 +1706,7 @@ Handle<PriceTermStructure> CommodityVolCurve::correctFuturePriceCurve(const Date
     // Add existing dates and prices to data.
     DLOG("Got " << ptsDates.size() << " pillar dates from the price curve.");
     for (const Date& d : ptsDates) {
-        curveData[d] = pts->price(d);
+        curveData[d] = AAD_PASSIVE(pts->price(d));
         TLOG("Added (" << io::iso_date(d) << "," << fixed << setprecision(9) << curveData.at(d) << ").");
     }
 
@@ -1727,13 +1727,13 @@ Handle<PriceTermStructure> CommodityVolCurve::correctFuturePriceCurve(const Date
         // In general, expect that the future expiry date will already be in curveData but maybe not.
         auto it = curveData.find(fed);
         if (it != curveData.end()) {
-            curveData[oed] = it->second;
+            curveData[oed] = AAD_PASSIVE(it->second);
             TLOG("Found future expiry in existing data. (Option Expiry,Future Expiry,Future Price) is ("
                  << io::iso_date(oed) << "," << io::iso_date(fed) << "," << fixed << setprecision(9)
                  << curveData.at(oed) << ").");
         } else {
-            curveData[oed] = pts->price(fed);
-            curveData[fed] = pts->price(fed);
+            curveData[oed] = AAD_PASSIVE(pts->price(fed));
+            curveData[fed] = AAD_PASSIVE(pts->price(fed));
             TLOG("Future expiry not found in existing data. (Option Expiry,Future Expiry,Future Price) is ("
                  << io::iso_date(oed) << "," << io::iso_date(fed) << "," << fixed << setprecision(9)
                  << curveData.at(oed) << ").");
@@ -1994,33 +1994,33 @@ void CommodityVolCurve::buildVolCalibrationInfo(const Date& asof, QuantLib::ext:
                         
                         Real strike;
                         if (d.isAtm()) {
-                            strike = QuantExt::getAtmStrike(dt, at, pts_->price(asof, true), yts_->discount(t),
-                                                            pyts->discount(t), volatility_, t);
+                            strike = QuantExt::getAtmStrike(dt, at, pts_->price(asof, true), yts_->discount(AAD_PASSIVE(t)),
+                                                            pyts->discount(AAD_PASSIVE(t)), volatility_, t);
                         } else if (d.isCall()) {
                             strike = QuantExt::getStrikeFromDelta(Option::Call, d.delta(), dt, pts_->price(asof, true),
-                                                                  yts_->discount(t), pyts->discount(t), volatility_, t);
+                                                                  yts_->discount(AAD_PASSIVE(t)), pyts->discount(AAD_PASSIVE(t)), volatility_, t);
                         } else {
                             strike = QuantExt::getStrikeFromDelta(Option::Put, d.delta(), dt, pts_->price(asof, true),
-                                                                  yts_->discount(t), pyts->discount(t), volatility_, t);
+                                                                  yts_->discount(AAD_PASSIVE(t)), pyts->discount(AAD_PASSIVE(t)), volatility_, t);
                         }
-                        Real stddev = std::sqrt(volatility_->blackVariance(t, strike));
-                        callPricesDelta[i][j] = volatility_->volType() == VolatilityType::Normal
+                        Real stddev = std::sqrt(volatility_->blackVariance(AAD_PASSIVE(t), strike));
+                        callPricesDelta[i][j] = AAD_PASSIVE(volatility_->volType() == VolatilityType::Normal
                                                     ? bachelierBlackFormula(Option::Call, strike, forwards[i], stddev)
-                                                    : blackFormula(Option::Call, strike, forwards[i], stddev, 1.0, volatility_->shift());
+                                                    : blackFormula(Option::Call, strike, forwards[i], stddev, 1.0, volatility_->shift()));
                         if (d.isPut()) {
                             info->deltaPutPrices[i][j] =
-                                volatility_->volType() == VolatilityType::Normal
+                                AAD_PASSIVE(volatility_->volType() == VolatilityType::Normal
                                     ? bachelierBlackFormula(Option::Put, strike, forwards[i], stddev, yts_->discount(t))
-                                    : blackFormula(Option::Put, strike, forwards[i], stddev, yts_->discount(t), volatility_->shift());
+                                    : blackFormula(Option::Put, strike, forwards[i], stddev, yts_->discount(t), volatility_->shift()));
                         } else {
                             info->deltaCallPrices[i][j] =
-                                volatility_->volType() == VolatilityType::Normal
+                                AAD_PASSIVE(volatility_->volType() == VolatilityType::Normal
                                     ? bachelierBlackFormula(Option::Call, strike, forwards[i], stddev,
                                                             yts_->discount(t))
-                                    : blackFormula(Option::Call, strike, forwards[i], stddev, yts_->discount(t), volatility_->shift());
+                                    : blackFormula(Option::Call, strike, forwards[i], stddev, yts_->discount(t), volatility_->shift()));
                         }
-                        info->deltaGridStrikes[i][j] = strike;
-                        info->deltaGridImpliedVolatility[i][j] = stddev / std::sqrt(t);
+                        info->deltaGridStrikes[i][j] = AAD_PASSIVE(strike);
+                        info->deltaGridImpliedVolatility[i][j] = AAD_PASSIVE(stddev / std::sqrt(t));
                     } catch (const std::exception& e) {
                         validSlice = false;
                         TLOG("CommodityVolCurve: error for time " << t << " delta " << deltas[j] << ": " << e.what());

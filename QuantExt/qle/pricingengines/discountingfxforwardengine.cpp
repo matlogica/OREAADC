@@ -122,15 +122,15 @@ void DiscountingFxForwardEngine::calculate() const {
                 cf1.fixingDate = arguments_.fixingDate;
                 cf2.fixingDate = arguments_.fixingDate;
             }
-            cf1.fixingValue = 1.0 / fx1;
-            cf2.fixingValue = 1.0 / fx2;
-            cf1.amount = (tmpPayCurrency1 ? -1.0 : 1.0) * tmpNominal1 / fx1;
-            cf2.amount = (tmpPayCurrency1 ? -1.0 : 1.0) * (-tmpNominal2 / fx2);
+            cf1.fixingValue = AAD_PASSIVE(1.0 / fx1);
+            cf2.fixingValue = AAD_PASSIVE(1.0 / fx2);
+            cf1.amount = AAD_PASSIVE((tmpPayCurrency1 ? -1.0 : 1.0) * tmpNominal1 / fx1);
+            cf2.amount = AAD_PASSIVE((tmpPayCurrency1 ? -1.0 : 1.0) * (-tmpNominal2 / fx2));
             cf1.currency = settleCcy.code();
             cf2.currency = settleCcy.code();
         } else {
-            cf1.amount = (tmpPayCurrency1 ? -1.0 : 1.0) * tmpNominal1;
-            cf2.amount = (tmpPayCurrency1 ? -1.0 : 1.0) * (-tmpNominal2);
+            cf1.amount = AAD_PASSIVE((tmpPayCurrency1 ? -1.0 : 1.0) * tmpNominal1);
+            cf2.amount = AAD_PASSIVE((tmpPayCurrency1 ? -1.0 : 1.0) * (-tmpNominal2));
             cf1.currency = ccy1_.code();
             cf2.currency = ccy2_.code();
         }

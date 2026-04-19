@@ -68,7 +68,7 @@ void EquityOutperformanceOption::build(const QuantLib::ext::shared_ptr<EngineFac
     Real initialPrice1 = initialPrice1_;
     if (initialPriceCurrency1_ != "") {
         Currency ccy1 = parseCurrencyWithMinors(initialPriceCurrency1_);
-        initialPrice1 = convertMinorToMajorCurrency(initialPriceCurrency1_, initialPrice1_);
+        initialPrice1 = convertMinorToMajorCurrency(initialPriceCurrency1_, AAD_PASSIVE(initialPrice1_));
         
         auto eqCurve1 = *engineFactory->market()->equityCurve(name1());
         Currency eqCurrency1 = eqCurve1->currency();
@@ -84,7 +84,7 @@ void EquityOutperformanceOption::build(const QuantLib::ext::shared_ptr<EngineFac
     Real initialPrice2 = initialPrice2_;
     if (initialPriceCurrency2_ != "") {
         Currency ccy2 = parseCurrencyWithMinors(initialPriceCurrency2_);
-        initialPrice2 = convertMinorToMajorCurrency(initialPriceCurrency2_, initialPrice2_);
+        initialPrice2 = convertMinorToMajorCurrency(initialPriceCurrency2_, AAD_PASSIVE(initialPrice2_));
 
         auto eqCurve2 = *engineFactory->market()->equityCurve(name2());
         Currency eqCurrency2 = eqCurve2->currency();
@@ -129,7 +129,7 @@ void EquityOutperformanceOption::build(const QuantLib::ext::shared_ptr<EngineFac
     maturityType_ = maturity_ == lastPremiumDate ? "Last Premium Date"
                     : maturity_ == valuationDate ? "Valuation Date"
                                                  : "Maturity Date";
-    notional_ = amount_;
+    notional_ = AAD_PASSIVE(amount_);
     notionalCurrency_= currency_;
 }
 

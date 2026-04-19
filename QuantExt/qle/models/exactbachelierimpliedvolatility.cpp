@@ -29,8 +29,8 @@ using namespace QuantLib;
 namespace {
 
 static aadcboost::math::normal_distribution<Real> normal_dist;
-Real phi(const Real x) { return aadcaadcboost::math::pdf(normal_dist, x); }
-Real Phi(const Real x) { return aadcaadcboost::math::cdf(normal_dist, x); }
+Real phi(const Real x) { return aadcboost::math::pdf(normal_dist, x); }
+Real Phi(const Real x) { return aadcboost::math::cdf(normal_dist, x); }
 
 Real PhiTilde(const Real x) { return Phi(x) + phi(x) / x; }
 

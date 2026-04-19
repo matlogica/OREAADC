@@ -62,7 +62,7 @@ Date ZeroInflationModelTermStructure::baseDate() const {
 
 void ZeroInflationModelTermStructure::referenceDate(const Date& d) {
     referenceDate_ = d;
-    relativeTime_ = dayCounter().yearFraction(inflationTermStructure(model_, index_)->referenceDate(), referenceDate_);
+    relativeTime_ = AAD_PASSIVE(dayCounter().yearFraction(inflationTermStructure(model_, index_)->referenceDate(), referenceDate_));
     update();
 }
 

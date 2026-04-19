@@ -237,7 +237,7 @@ template <class Interpolator> void InterpolatedCapFloorTermVolCurve<Interpolator
     this->data_[0] = 0.0;
     for (Size i = 0; i < nOptionTenors_; ++i) {
         optionDates_[i] = optionDateFromTenor(optionTenors_[i]);
-        optionTimes_[i] = timeFromReference(optionDates_[i]);
+        optionTimes_[i] = AAD_PASSIVE(timeFromReference(optionDates_[i]));
         this->times_[i + 1] = optionTimes_[i];
         this->data_[i + 1] = volatilities_[i]->value();
     }

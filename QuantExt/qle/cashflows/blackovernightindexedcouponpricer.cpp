@@ -65,7 +65,7 @@ Real BlackOvernightIndexedCouponPricer::optionletRateGlobal(Option::Type optionT
         Real effectiveTime = capletVolatility()->timeFromReference(fixingDates.back());
         if (effectiveVolatilityInput()) {
             // vol input is effective, i.e. we use a plain black model
-            stdDev = capletVolatility()->volatility(fixingDates.back(), effStrike) * std::sqrt(effectiveTime);
+            stdDev = capletVolatility()->volatility(fixingDates.back(), AAD_PASSIVE(effStrike)) * std::sqrt(effectiveTime);
         } else {
             // vol input is not effective:
             // for the standard deviation see Lyashenko, Mercurio, Looking forward to backward looking rates,
@@ -74,7 +74,7 @@ Real BlackOvernightIndexedCouponPricer::optionletRateGlobal(Option::Type optionT
             Real fixingStartTime = capletVolatility()->timeFromReference(fixingDates.front());
             Real fixingEndTime = capletVolatility()->timeFromReference(fixingDates.back());
             Real sigma = capletVolatility()->volatility(
-                std::max(fixingDates.front(), capletVolatility()->referenceDate() + 1), effStrike);
+                std::max(fixingDates.front(), capletVolatility()->referenceDate() + 1), AAD_PASSIVE(effStrike));
             Real T = std::max(fixingStartTime, 0.0);
             if (!close_enough(fixingEndTime, T))
                 T += std::pow(fixingEndTime - T, 3.0) / std::pow(fixingEndTime - fixingStartTime, 2.0) / 3.0;
@@ -145,7 +145,7 @@ Real BlackOvernightIndexedCouponPricer::optionletRateLocal(Option::Type optionTy
         QL_REQUIRE(pastFixing != Null<Real>(),
                    "Missing " << index->name() << " fixing for " << fixingDates[std::min(i, nCutoff)]);
         if (coupon_->underlying()->includeSpread()) {
-            pastFixing += coupon_->spread();
+            pastFixing += AAD_PASSIVE(coupon_->spread());
         }
         compoundFactor *= 1.0 + cappedFlooredRate(pastFixing, optionType, absStrike) * dt[i];
         compoundFactorRaw *= 1.0 + pastFixing * dt[i];
@@ -186,7 +186,7 @@ Real BlackOvernightIndexedCouponPricer::optionletRateLocal(Option::Type optionTy
             // forward discount factor for one calendar day on the cutoff date
             DiscountFactor discountCutoffDate = curve->discount(dates[nCutoff] + 1) / curve->discount(dates[nCutoff]);
             // keep the above forward discount factor constant during the cutoff period
-            endDiscount *= std::pow(discountCutoffDate, dates[n] - dates[nCutoff]);
+            endDiscount *= AAD_PASSIVE(std::pow(discountCutoffDate, dates[n] - dates[nCutoff]));
         }
 
         // estimate the average daily rate over the future period (approximate the continuously compounded rate)
@@ -198,7 +198,7 @@ Real BlackOvernightIndexedCouponPricer::optionletRateLocal(Option::Type optionTy
         Time midPoint =
             (capletVolatility()->timeFromReference(dates[i]) + capletVolatility()->timeFromReference(dates[nCutoff])) /
             2.0;
-        Real stdDev = capletVolatility()->volatility(midPoint, effStrike) * std::sqrt(midPoint);
+        Real stdDev = capletVolatility()->volatility(AAD_PASSIVE(midPoint), AAD_PASSIVE(effStrike)) * std::sqrt(midPoint);
         Real shift = capletVolatility()->displacement();
         bool shiftedLn = capletVolatility()->volatilityType() == ShiftedLognormal;
         Rate cfValue = shiftedLn ? blackFormula(optionType, effStrike, averageRate, stdDev, 1.0, shift)
@@ -233,12 +233,12 @@ Real BlackOvernightIndexedCouponPricer::optionletRateLocal(Option::Type optionTy
     Rate rate = (compoundFactor - 1.0) / tau;
     Rate rawRate = (compoundFactorRaw - 1.0) / tau;
 
-    rate *= coupon_->underlying()->gearing();
-    rawRate *= coupon_->underlying()->gearing();
+    rate *= AAD_PASSIVE(coupon_->underlying()->gearing());
+    rawRate *= AAD_PASSIVE(coupon_->underlying()->gearing());
 
     if (!coupon_->underlying()->includeSpread()) {
-        rate += coupon_->underlying()->spread();
-        rawRate += coupon_->underlying()->spread();
+        rate += AAD_PASSIVE(coupon_->underlying()->spread());
+        rawRate += AAD_PASSIVE(coupon_->underlying()->spread());
     }
 
     // return optionletRate := r - rawRate, i.e. the option component only
@@ -311,7 +311,7 @@ Real BlackAverageONIndexedCouponPricer::optionletRateGlobal(Option::Type optionT
         Real effectiveTime = capletVolatility()->timeFromReference(fixingDates.back());
         if (effectiveVolatilityInput()) {
             // vol input is effective, i.e. we use a plain black model
-            stdDev = capletVolatility()->volatility(fixingDates.back(), effStrike) * std::sqrt(effectiveTime);
+            stdDev = capletVolatility()->volatility(fixingDates.back(), AAD_PASSIVE(effStrike)) * std::sqrt(effectiveTime);
         } else {
             // vol input is not effective:
             // for the standard deviation see Lyashenko, Mercurio, Looking forward to backward looking rates,
@@ -320,7 +320,7 @@ Real BlackAverageONIndexedCouponPricer::optionletRateGlobal(Option::Type optionT
             Real fixingStartTime = capletVolatility()->timeFromReference(fixingDates.front());
             Real fixingEndTime = capletVolatility()->timeFromReference(fixingDates.back());
             Real sigma = capletVolatility()->volatility(
-                std::max(fixingDates.front(), capletVolatility()->referenceDate() + 1), effStrike);
+                std::max(fixingDates.front(), capletVolatility()->referenceDate() + 1), AAD_PASSIVE(effStrike));
             Real T = std::max(fixingStartTime, 0.0);
             if (!close_enough(fixingEndTime, T))
                 T += std::pow(fixingEndTime - T, 3.0) / std::pow(fixingEndTime - fixingStartTime, 2.0) / 3.0;
@@ -381,7 +381,7 @@ Real BlackAverageONIndexedCouponPricer::optionletRateLocal(Option::Type optionTy
         QL_REQUIRE(pastFixing != Null<Real>(),
                    "Missing " << index->name() << " fixing for " << fixingDates[std::min(i, nCutoff)]);
         if (coupon_->includeSpread()) {
-            pastFixing += coupon_->spread();
+            pastFixing += AAD_PASSIVE(coupon_->spread());
         }
         accumulatedRate += cappedFlooredRate(pastFixing, optionType, absStrike) * dt[i];
         accumulatedRateRaw += pastFixing * dt[i];
@@ -422,7 +422,7 @@ Real BlackAverageONIndexedCouponPricer::optionletRateLocal(Option::Type optionTy
             // forward discount factor for one calendar day on the cutoff date
             DiscountFactor discountCutoffDate = curve->discount(dates[nCutoff] + 1) / curve->discount(dates[nCutoff]);
             // keep the above forward discount factor constant during the cutoff period
-            endDiscount *= std::pow(discountCutoffDate, dates[n] - dates[nCutoff]);
+            endDiscount *= AAD_PASSIVE(std::pow(discountCutoffDate, dates[n] - dates[nCutoff]));
         }
 
         // estimate the average daily rate over the future period (approximate the continuously compounded rate)
@@ -434,7 +434,7 @@ Real BlackAverageONIndexedCouponPricer::optionletRateLocal(Option::Type optionTy
         Time midPoint =
             (capletVolatility()->timeFromReference(dates[i]) + capletVolatility()->timeFromReference(dates[nCutoff])) /
             2.0;
-        Real stdDev = capletVolatility()->volatility(midPoint, effStrike) * std::sqrt(midPoint);
+        Real stdDev = capletVolatility()->volatility(AAD_PASSIVE(midPoint), AAD_PASSIVE(effStrike)) * std::sqrt(midPoint);
         Real shift = capletVolatility()->displacement();
         bool shiftedLn = capletVolatility()->volatilityType() == ShiftedLognormal;
         Rate cfValue = shiftedLn ? blackFormula(optionType, effStrike, averageRate, stdDev, 1.0, shift)
@@ -469,12 +469,12 @@ Real BlackAverageONIndexedCouponPricer::optionletRateLocal(Option::Type optionTy
     Rate rate = accumulatedRate / tau;
     Rate rawRate = accumulatedRateRaw / tau;
 
-    rate *= coupon_->underlying()->gearing();
-    rawRate *= coupon_->underlying()->gearing();
+    rate *= AAD_PASSIVE(coupon_->underlying()->gearing());
+    rawRate *= AAD_PASSIVE(coupon_->underlying()->gearing());
 
     if (!coupon_->includeSpread()) {
-        rate += coupon_->underlying()->spread();
-        rawRate += coupon_->underlying()->spread();
+        rate += AAD_PASSIVE(coupon_->underlying()->spread());
+        rawRate += AAD_PASSIVE(coupon_->underlying()->spread());
     }
 
     // return optionletRate := r - rawRate, i.e. the option component only

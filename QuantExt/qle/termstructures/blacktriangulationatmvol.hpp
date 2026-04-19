@@ -79,17 +79,17 @@ public:
 protected:
     virtual Volatility blackVolImpl(Time t, Real) const override {
         Real c = rho_->correlation(t);
-        Volatility v1 = vol1_->blackVol(t, Null<Real>());
+        Volatility v1 = vol1_->blackVol(AAD_PASSIVE(t), Null<Real>());
         Real v2 = Null<Real>();
         if (staticVol2_) {
             if (auto tmp = staticVolCache_.find(t); tmp != staticVolCache_.end()) {
                 v2 = tmp->second;
             } else {
-                v2 = vol2_->blackVol(t, Null<Real>());
-                staticVolCache_[t] = v2;
+                v2 = vol2_->blackVol(AAD_PASSIVE(t), Null<Real>());
+                staticVolCache_[t] = AAD_PASSIVE(v2);
             }
         } else {
-            v2 = vol2_->blackVol(t, Null<Real>());
+            v2 = vol2_->blackVol(AAD_PASSIVE(t), Null<Real>());
         }
         return std::sqrt(std::max(0.0, v1 * v1 + v2 * v2 - 2.0 * c * v1 * v2));
     }

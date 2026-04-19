@@ -100,9 +100,9 @@ void InterpolatingCPICapFloorEngine::calculate() const {
         // same as index means we can just use the price surface
         // since this uses the index
         if (arguments_.type == Option::Call) {
-            npv = priceSurf_->capPrice(effectiveMaturity, strike);
+            npv = priceSurf_->capPrice(effectiveMaturity, AAD_PASSIVE(strike));
         } else {
-            npv = priceSurf_->floorPrice(effectiveMaturity, strike);
+            npv = priceSurf_->floorPrice(effectiveMaturity, AAD_PASSIVE(strike));
         }
 
     } else {
@@ -110,9 +110,9 @@ void InterpolatingCPICapFloorEngine::calculate() const {
         Real priceStart = 0.0;
 
         if (arguments_.type == Option::Call) {
-            priceStart = priceSurf_->capPrice(dd.first, strike);
+            priceStart = priceSurf_->capPrice(dd.first, AAD_PASSIVE(strike));
         } else {
-            priceStart = priceSurf_->floorPrice(dd.first, strike);
+            priceStart = priceSurf_->floorPrice(dd.first, AAD_PASSIVE(strike));
         }
 
         // if we use a flat index vs the interpolated one ...
@@ -124,9 +124,9 @@ void InterpolatingCPICapFloorEngine::calculate() const {
             // linear interpolation will be very close
             Real priceEnd = 0.0;
             if (arguments_.type == Option::Call) {
-                priceEnd = priceSurf_->capPrice((dd.second + Period(1, Days)), strike);
+                priceEnd = priceSurf_->capPrice((dd.second + Period(1, Days)), AAD_PASSIVE(strike));
             } else {
-                priceEnd = priceSurf_->floorPrice((dd.second + Period(1, Days)), strike);
+                priceEnd = priceSurf_->floorPrice((dd.second + Period(1, Days)), AAD_PASSIVE(strike));
             }
 
             npv = priceStart + (priceEnd - priceStart) * (effectiveMaturity - dd.first) /

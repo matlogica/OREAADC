@@ -68,7 +68,7 @@ std::vector<Real> LgmConvolutionSolver::stateGrid(const Real t) const {
     std::vector<Real> x(2 * mx_ + 1);
     Real dx = std::sqrt(model_->parametrization()->zeta(t)) / static_cast<Real>(nx_);
     for (int k = 0; k <= 2 * mx_; ++k) {
-        x[k] = dx * (k - mx_);
+        x[k] = AAD_PASSIVE(dx * (k - mx_));
     }
     return x;
 }

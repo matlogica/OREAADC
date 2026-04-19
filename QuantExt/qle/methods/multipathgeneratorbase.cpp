@@ -148,10 +148,10 @@ const Sample<MultiPath>& MultiPathGeneratorSobolBrownianBridgeBase::next() const
         Real dt = grid_.dt(i - 1);
         gen_->nextStep(output);
         if (process1D_) {
-            path[0][i] = asset[0] = process1D_->evolve(t, asset[0], dt, output[0]);
+            path[0][i] = asset[0] = process1D_->evolve(AAD_PASSIVE(t), asset[0], AAD_PASSIVE(dt), output[0]);
         } else {
             Array tmp(output.begin(), output.end());
-            asset = process_->evolve(t, asset, dt, tmp);
+            asset = process_->evolve(AAD_PASSIVE(t), asset, AAD_PASSIVE(dt), tmp);
             for (Size j = 0; j < asset.size(); ++j) {
                 path[j][i] = asset[j];
             }

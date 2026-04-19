@@ -42,12 +42,12 @@ NormalSabrSmileSection::NormalSabrSmileSection(const Date& d, Rate forward, cons
 }
 
 Real NormalSabrSmileSection::varianceImpl(Rate strike) const {
-    Volatility vol = normalSabrVolatility(strike, forward_, exerciseTime(), alpha_, nu_, rho_);
+    Volatility vol = normalSabrVolatility(AAD_PASSIVE(strike), AAD_PASSIVE(forward_), AAD_PASSIVE(exerciseTime()), alpha_, nu_, rho_);
     return vol * vol * exerciseTime();
 }
 
 Real NormalSabrSmileSection::volatilityImpl(Rate strike) const {
-    Real vol = normalSabrVolatility(strike, forward_, exerciseTime(), alpha_, nu_, rho_);
+    Real vol = normalSabrVolatility(AAD_PASSIVE(strike), AAD_PASSIVE(forward_), AAD_PASSIVE(exerciseTime()), alpha_, nu_, rho_);
     return vol;
 }
 } // namespace QuantExt

@@ -61,7 +61,7 @@ void decomposeCreditIndex(const QuantLib::ext::shared_ptr<ore::data::Trade>& tra
 
         if (sensitivityDecomposition == ore::data::CreditPortfolioSensitivityDecomposition::NotionalWeighted) {
             QuantLib::Real totalNotional = aadcstd::accumulate(
-                constituents.begin(), constituents.end(), QuantLib::Real(0.0),
+                constituents.begin(), constituents.end(), Real(0.0),
                 [](QuantLib::Real v, map<string, QuantLib::Real>::value_type& p) { return v + p.second; });
             for (auto& c : constituents) {
                 if (sensitivityDecompositionWeights.find(c.first) == sensitivityDecompositionWeights.end())
@@ -104,11 +104,11 @@ void decomposeCreditIndex(const QuantLib::ext::shared_ptr<ore::data::Trade>& tra
                 QuantLib::Real CR01 = t * constituentSurvivalProb * notional;
                 if (sensitivityDecompositionWeights.find(creditName) == sensitivityDecompositionWeights.end())
                     sensitivityDecompositionWeights.emplace(creditName, CR01);
-                totalWeight += CR01;
+                totalWeight += AAD_PASSIVE(CR01);
             }
             // Normalize
             for (auto& decompWeight : sensitivityDecompositionWeights) {
-                decompWeight.second /= totalWeight;
+                decompWeight.second /= AAD_PASSIVE(totalWeight);
             }
             decompose = true;
         }

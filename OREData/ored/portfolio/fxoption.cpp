@@ -197,7 +197,7 @@ void FxOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
             instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(qlinstr, mult, additionalInstruments,
                                                                         additionalMultipliers);
             notionalCurrency_ = npvCurrency_ = soldCcy.code();
-            notional_ = soldAmount();
+            notional_ = AAD_PASSIVE(soldAmount());
             setSensitivityTemplate(*builder);
             addProductModelEngine(*builder);
             return;

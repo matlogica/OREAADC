@@ -103,7 +103,7 @@ BOOST_AUTO_TEST_CASE(testAgainstSwaptionEngines) {
 
     std::vector<Real> sigmas(stepDates.size() + 1);
     for (Size i = 0; i < sigmas.size(); ++i) {
-        sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i));
+        sigmas[i] = AAD_PASSIVE(0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i)));
     }
 
     Real reversion = 0.03;

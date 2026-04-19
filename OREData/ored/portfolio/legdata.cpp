@@ -250,7 +250,7 @@ void FloatingLegData::fromXML(XMLNode* node) {
     QL_REQUIRE(histFixingDates.size() == histFixingValues.size(), "Mismatch Fixing values and dates");
     for (size_t i = 0; i < histFixingDates.size(); ++i) {
         auto dt = parseDate(histFixingDates[i]);
-        historicalFixings_[dt] = histFixingValues[i];
+        historicalFixings_[dt] = AAD_PASSIVE(histFixingValues[i]);
     }
     XMLNode* frontStubNode = XMLUtils::getChildNode(node, "FrontStubInterpolation");
     if (frontStubNode) {
@@ -2885,7 +2885,7 @@ Leg makeEquityLeg(const LegData& data, const QuantLib::ext::shared_ptr<EquityInd
                                          << ") or equity ccy (if given, got '" << eqCurrency << "')");
         initialPriceIsInTargetCcy = initialPriceCurrency == dataCurrency;
         // adjust for minor currency
-        initialPrice = convertMinorToMajorCurrency(eqLegData->initialPriceCurrency(), initialPrice);
+        initialPrice = convertMinorToMajorCurrency(eqLegData->initialPriceCurrency(), AAD_PASSIVE(initialPrice));
     }
     bool notionalReset = eqLegData->notionalReset();
     Natural fixingDays = eqLegData->fixingDays();
@@ -3038,10 +3038,10 @@ vector<Real> buildAmortizationScheduleRelativeToPreviousNotional(const vector<Re
     for (Size i = 0; i < schedule.size() - 1; i++) {
         if (i > 0 && (lastAmortDate == Date::minDate() || schedule[i] > lastAmortDate + amortPeriod - 4 * Days) &&
             schedule[i] >= startDate && schedule[i] < endDate) { // FIXME: tolerance
-            nominals[i] = nominals[i - 1] * (1.0 - fraction);
+            nominals[i] = AAD_PASSIVE(nominals[i - 1] * (1.0 - fraction));
             lastAmortDate = schedule[i];
         } else if (i > 0 && lastAmortDate > Date::minDate())
-            nominals[i] = nominals[i - 1];
+            nominals[i] = AAD_PASSIVE(nominals[i - 1]);
     }
     DLOG("Fixed amortization notional schedule done");
     return nominals;
@@ -3060,10 +3060,10 @@ vector<Real> buildAmortizationScheduleFixedAnnuity(const vector<Real>& notionals
     Date lastAmortDate = Date::minDate();
     for (Size i = 0; i < schedule.size() - 1; i++) {
         if (i > 0 && schedule[i] >= startDate && schedule[i] < endDate) {
-            nominals[i] = nominals[i - 1] - amort;
+            nominals[i] = AAD_PASSIVE(nominals[i - 1] - amort);
             lastAmortDate = schedule[i];
         } else if (i > 0 && lastAmortDate > Date::minDate())
-            nominals[i] = nominals[i - 1];
+            nominals[i] = AAD_PASSIVE(nominals[i - 1]);
         Real dcf = dc.yearFraction(schedule[i], schedule[i + 1]);
         Real rate = i < rates.size() ? rates[i] : rates.back();
         amort = annuity - rate * nominals[i] * dcf;
@@ -3094,11 +3094,11 @@ vector<Real> buildAmortizationScheduleLinearToMaturity(const vector<Real>& notio
         }
         if (i > 0 && (lastAmortDate == Date::minDate() || schedule[i] > lastAmortDate + amortPeriod - 4 * Days) &&
             schedule[i] >= startDate && schedule[i] < endDate) {
-            nominals[i] = nominals[i - 1] - accumulatedAmortization;
+            nominals[i] = AAD_PASSIVE(nominals[i - 1] - accumulatedAmortization);
             accumulatedAmortization = 0.0;
             lastAmortDate = schedule[i];
         } else if (i > 0 && lastAmortDate > Date::minDate()) {
-            nominals[i] = nominals[i - 1];
+            nominals[i] = AAD_PASSIVE(nominals[i - 1]);
         }
     }
     DLOG("Linear-to-maturity notional schedule done");

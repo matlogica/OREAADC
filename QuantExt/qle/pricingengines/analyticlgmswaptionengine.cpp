@@ -248,31 +248,47 @@ void AnalyticLgmSwaptionEngine::calculate() const {
     Brent b;
     Real yStar;
 
-    // Try three optimization routines to find yStar (as root of a given function yStarHelper).
-    // First, try to run the Brent solver. If it does not succeed for numerical reasons,
-    // try to find a better starting point via bisection and run the Brent again.
-    // If that fails again, try to find another starting point again, this time
-    // in an even larger interval of starting values.
+#ifdef AADC_QL
+    // AADC recording mode: use bounded Brent solver with progressively wider brackets.
+    // Bisection uses unbounded solve() which is not compatible with AADC tape recording.
+    try {
+        try {
+            try { // Try Brent in [-3, 3]
+                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
+                    Real(0.0), Real(-3.0), Real(3.0));
+            } catch (const std::exception&) { // Try Brent in [-10, 10]
+                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
+                    Real(0.0), Real(-10.0), Real(10.0));
+            }
+        } catch (const std::exception&) { // Try Brent in [-30, 30]
+            yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
+                    Real(0.0), Real(-30.0), Real(30.0));
+        }
+    } catch (const std::exception& e) {
+#else
+    // Native mode: original Bisection+Brent cascade.
+    // First try Brent directly, then use Bisection to find a better starting point.
     try {
         try {
             try { // Try Brent
-                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
-                                Real(0.0), Real(0.01));
+                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-6,
+                                0.0, 0.01);
             } catch (const std::exception&) { // Try Brent with optimized starting point
                 Bisection b2;
                 Real startValue = b2.solve(
-                    std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-2), Real(-3.0), Real(3.0));
-                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
-                                startValue, Real(0.01));
+                    std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-2, -3.0, 3.0);
+                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-6,
+                                startValue, 0.01);
             }
         } catch (const std::exception&) { // Try Brent with another optimized starting point
             Bisection b2;
             Real startValue2 = b2.solve(
-                std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-2), Real(-10.0), Real(10.0));
-            yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
-                            startValue2, Real(0.01));
+                std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-2, -10.0, 10.0);
+            yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-6,
+                            startValue2, 0.01);
         }
     } catch (const std::exception& e) {
+#endif
         std::ostringstream os;
         os << "AnalyticLgmSwaptionEngine: failed to compute yStar (" << e.what() << "), parameter details: [";
         Real tte = c_->timeFromReference(expiry);

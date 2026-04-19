@@ -63,7 +63,7 @@ public:
         : YieldTermStructure(settlementDays, cal, dc), times_(dates.size()), interpolation_(interpolation),
           extrapolation_(extrapolation) {
         for (Size i = 0; i < dates.size(); ++i)
-            times_[i] = timeFromReference(dates[i]);
+            times_[i] = AAD_PASSIVE(timeFromReference(dates[i]));
         initalise(quotes);
     }
     //@}

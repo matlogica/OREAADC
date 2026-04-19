@@ -101,14 +101,14 @@ void SensitivityAggregator::generateDeltaGamma(const string& category, map<RiskF
         if (!sr.isCrossGamma()) {
             QL_REQUIRE(deltas.count(sr.key_1) == 0,
                        "Duplicate sensitivity entry for risk factor key " << sr.key_1 << " in the set");
-            deltas[sr.key_1] = sr.delta;
-            gammas[std::make_pair(sr.key_1, sr.key_1)] = sr.gamma;
+            deltas[sr.key_1] = AAD_PASSIVE(sr.delta);
+            gammas[std::make_pair(sr.key_1, sr.key_1)] = AAD_PASSIVE(sr.gamma);
         } else {
             auto keyPair =
                 sr.key_1 < sr.key_2 ? std::make_pair(sr.key_1, sr.key_2) : std::make_pair(sr.key_2, sr.key_1);
             QL_REQUIRE(gammas.count(keyPair) == 0, "Duplicate sensitivity entry for cross gamma pair ["
                                                        << keyPair.first << ", " << keyPair.second << "] in the set");
-            gammas[keyPair] = sr.gamma;
+            gammas[keyPair] = AAD_PASSIVE(sr.gamma);
         }
     }
 
@@ -133,9 +133,9 @@ void SensitivityAggregator::add(SensitivityRecord& sr, set<SensitivityRecord>& r
     auto p = records.insert(sr);
     if (!p.second) {
         // If sr is already in the set, update it.
-        p.first->baseNpv += sr.baseNpv;
-        p.first->delta += sr.delta;
-        p.first->gamma += sr.gamma;
+        p.first->baseNpv += AAD_PASSIVE(sr.baseNpv);
+        p.first->delta += AAD_PASSIVE(sr.delta);
+        p.first->gamma += AAD_PASSIVE(sr.gamma);
     }
 }
 

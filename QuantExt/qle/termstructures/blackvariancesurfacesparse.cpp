@@ -43,7 +43,7 @@ BlackVarianceSurfaceSparse<StrikeInterpolation, TimeInterpolation>::BlackVarianc
     vector<Real> variances(volatilities.size());
     for (Size i = 0; i < volatilities.size(); i++) {
         Time t = dayCounter.yearFraction(referenceDate, dates[i]);
-        variances[i] = volatilities[i] * volatilities[i] * t;
+        variances[i] = AAD_PASSIVE(volatilities[i] * volatilities[i] * t);
     }
 
     // variance must be 0 at time 0, add a variance of zero, time 0, for 2 strikes to ensure interpolation

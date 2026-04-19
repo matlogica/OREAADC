@@ -74,7 +74,7 @@ void AnalyticEuropeanEngineDeltaGamma::calculate() const {
         Real singleVega =
             std::sqrt(t) * blackFormulaStdDevDerivative(strike, forwardPrice, stdDev, 1.0, 0.0) * riskFreeDiscount;
         std::map<Date, Real> vegaRaw;
-        vegaRaw[exerciseDate] = singleVega;
+        vegaRaw[exerciseDate] = AAD_PASSIVE(singleVega);
         std::vector<Real> resVega = detail::rebucketDeltas(bucketTimesVega_, vegaRaw, referenceDate, dc, true);
         results_.additionalResults["vega"] = resVega;
         results_.additionalResults["singleVega"] = singleVega;
@@ -82,9 +82,9 @@ void AnalyticEuropeanEngineDeltaGamma::calculate() const {
         std::map<Date, Real> deltaRateRaw, deltaDividendRaw;
         Real tmp = dividendDiscount * w * cnd(w * d1);
         npvr = t * (-npv + spot * tmp);
-        deltaRateRaw[exerciseDate] = npvr;
+        deltaRateRaw[exerciseDate] = AAD_PASSIVE(npvr);
         npvq = -t * spot * tmp;
-        deltaDividendRaw[exerciseDate] = npvq;
+        deltaDividendRaw[exerciseDate] = AAD_PASSIVE(npvq);
         std::vector<Real> resDeltaRate =
             detail::rebucketDeltas(bucketTimesDeltaGamma_, deltaRateRaw, referenceDate, dc, linearInZero_);
         results_.additionalResults["deltaRate"] = resDeltaRate;
@@ -99,20 +99,20 @@ void AnalyticEuropeanEngineDeltaGamma::calculate() const {
         std::map<Date, Real> gammaRateRaw;
         std::map<std::pair<Date, Date>, Real> gammaDivRaw, gammaRateDivRaw;
         gammaRateRaw[exerciseDate] =
-            t * (-npvr + t * spot * spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp);
+            AAD_PASSIVE(t * (-npvr + t * spot * spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp));
         gammaDivRaw[std::make_pair(exerciseDate, exerciseDate)] =
-            -t * (npvq - t * spot * spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp);
+            AAD_PASSIVE(-t * (npvq - t * spot * spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp));
         gammaRateDivRaw[std::make_pair(exerciseDate, exerciseDate)] =
-            t * (-npvq - t * spot * dividendDiscount * w * cnd(w * d1) -
-                 t * spot * spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp);
+            AAD_PASSIVE(t * (-npvq - t * spot * dividendDiscount * w * cnd(w * d1) -
+                 t * spot * spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp));
         Matrix resGamma = detail::rebucketGammas(bucketTimesDeltaGamma_, gammaRateRaw, gammaDivRaw, gammaRateDivRaw,
                                                  true, referenceDate, dc, linearInZero_);
         results_.additionalResults["gamma"] = resGamma;
         std::map<Date, Real> gammaSpotRateRaw, gammaSpotDivRaw;
-        gammaSpotRateRaw[exerciseDate] = t * (-npvs + dividendDiscount * w * cnd(w * d1) +
-                                              spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp);
-        gammaSpotDivRaw[exerciseDate] = -t * (dividendDiscount * w * cnd(w * d1) +
-                                              spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp);
+        gammaSpotRateRaw[exerciseDate] = AAD_PASSIVE(t * (-npvs + dividendDiscount * w * cnd(w * d1) +
+                                              spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp));
+        gammaSpotDivRaw[exerciseDate] = AAD_PASSIVE(-t * (dividendDiscount * w * cnd(w * d1) +
+                                              spot * dividendDiscount * dividendDiscount / riskFreeDiscount * tmp));
         std::vector<Real> resGammaSpotRate =
             detail::rebucketDeltas(bucketTimesDeltaGamma_, gammaSpotRateRaw, referenceDate, dc, linearInZero_);
 

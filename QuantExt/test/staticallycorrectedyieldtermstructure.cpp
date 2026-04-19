@@ -106,16 +106,16 @@ BOOST_AUTO_TEST_CASE(testCorrectedYts) {
                             << (corrected1->discount(Real(1.0)) -
                                 floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0)))
                             << ", tolerance is " << tol);
-    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(Real(1.0)) * target->discount(t + 1.0) * source->discount(t) /
-                                      (target->discount(t) * source->discount(t + 1.0)) -
+    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(Real(1.0)) * target->discount(AAD_PASSIVE(t + 1.0)) * source->discount(AAD_PASSIVE(t)) /
+                                      (target->discount(AAD_PASSIVE(t)) * source->discount(AAD_PASSIVE(t + 1.0))) -
                                   corrected2->discount(Real(1.0))) < tol,
                         "can not verify corrected2 df ("
                             << corrected2->discount(Real(1.0)) << ") against expected df ("
-                            << floating->discount(Real(1.0)) * target->discount(t + 1.0) * source->discount(t) /
-                                   (target->discount(t) * source->discount(t + 1.0))
+                            << floating->discount(Real(1.0)) * target->discount(AAD_PASSIVE(t + 1.0)) * source->discount(AAD_PASSIVE(t)) /
+                                   (target->discount(AAD_PASSIVE(t)) * source->discount(AAD_PASSIVE(t + 1.0)))
                             << ") on eval date " << Settings::instance().evaluationDate() << ", difference is "
-                            << floating->discount(Real(1.0)) * target->discount(t + 1.0) * source->discount(t) /
-                                       (target->discount(t) * source->discount(t + 1.0)) -
+                            << floating->discount(Real(1.0)) * target->discount(AAD_PASSIVE(t + 1.0)) * source->discount(AAD_PASSIVE(t)) /
+                                       (target->discount(AAD_PASSIVE(t)) * source->discount(AAD_PASSIVE(t + 1.0))) -
                                    corrected2->discount(Real(1.0))
                             << ", tolerance is " << tol);
 }

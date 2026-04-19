@@ -78,7 +78,7 @@ void BondFuture::build(const ext::shared_ptr<EngineFactory>& engineFactory) {
 
     bondData_ = b.bondData;
 
-    instr->setPricingEngine(builder->engine(id(), refData_->bondFutureData().currency, conversionFactor));
+    instr->setPricingEngine(builder->engine(id(), refData_->bondFutureData().currency, AAD_PASSIVE(conversionFactor)));
 
     Date today = Settings::instance().evaluationDate();
     requiredFixings_.addFixingDate(today, IndexNameTranslator::instance().oreName(index->name()), settlement);
@@ -90,7 +90,7 @@ void BondFuture::build(const ext::shared_ptr<EngineFactory>& engineFactory) {
     maturity_ = settlement;
     maturityType_ = "Contract settled";
     npvCurrency_ = refData_->bondFutureData().currency;
-    notional_ = contractNotional_;
+    notional_ = AAD_PASSIVE(contractNotional_);
     legs_ = vector<Leg>(1, b.bond->cashflows());
     legCurrencies_ = vector<string>(1, refData_->bondFutureData().currency);
     legPayers_ = vector<bool>(1, isLong);

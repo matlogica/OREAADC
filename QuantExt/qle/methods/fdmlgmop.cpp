@@ -29,7 +29,7 @@ FdmLgmOp::FdmLgmOp(const ext::shared_ptr<FdmMesher>& mesher, const ext::shared_p
       mapT_(0, mesher) {}
 
 void FdmLgmOp::setTime(Time t1, Time t2) {
-    Real v = process_->variance(t1, 0.0, t2 - t1) / (t2 - t1);
+    Real v = process_->variance(AAD_PASSIVE(t1), 0.0, AAD_PASSIVE(t2 - t1)) / (t2 - t1);
     mapT_.axpyb(Array(), dxMap_, dxxMap_.mult(0.5 * Array(mesher_->layout()->size(), v)), Array(1, 0));
 }
 

@@ -130,8 +130,8 @@ RelativeFairValueGrossExposureAllocator::RelativeFairValueGrossExposureAllocator
         if (nettingSetValueToday_.find(nettingSetId) == nettingSetValueToday_.end())
             nettingSetValueToday_[nettingSetId] = 0.0;
         Real npv = npvCube->getT0(i);
-        tradeValueToday_[tradeId] = npv;
-        nettingSetValueToday_[nettingSetId] += npv;
+        tradeValueToday_[tradeId] = AAD_PASSIVE(npv);
+        nettingSetValueToday_[nettingSetId] += AAD_PASSIVE(npv);
     }
 }
 

@@ -531,11 +531,11 @@ BOOST_FIXTURE_TEST_CASE(testAtmStrippingExceptions, CommonVars) {
     Volatility oneYearVol;
     Volatility fiveYearVol;
     Volatility eightYearVol;
-    BOOST_CHECK_NO_THROW(oneYearVol = ovCurve->volatility(oneYear, 0.01, true));
+    BOOST_CHECK_NO_THROW(oneYearVol = AAD_PASSIVE(ovCurve->volatility(oneYear, 0.01, true)));
     BOOST_TEST_MESSAGE("1Y vol: " << oneYearVol);
-    BOOST_CHECK_NO_THROW(fiveYearVol = ovCurve->volatility(fiveYears, 0.01, true));
+    BOOST_CHECK_NO_THROW(fiveYearVol = AAD_PASSIVE(ovCurve->volatility(fiveYears, 0.01, true)));
     BOOST_TEST_MESSAGE("5Y vol: " << fiveYearVol);
-    BOOST_CHECK_NO_THROW(eightYearVol = ovCurve->volatility(eightYears, 0.01, true));
+    BOOST_CHECK_NO_THROW(eightYearVol = AAD_PASSIVE(ovCurve->volatility(eightYears, 0.01, true)));
     BOOST_TEST_MESSAGE("8Y vol: " << eightYearVol);
 
     // Increase the 5Y volatility to introduce an exception. Can't bootstrap the 7Y and 10Y caps as a result
@@ -555,10 +555,10 @@ BOOST_FIXTURE_TEST_CASE(testAtmStrippingExceptions, CommonVars) {
     // - the 1Y optionlet volatility should not have been affected
     // - the 5Y optionlet volatility should have increased
     Volatility testVol = 0.0;
-    BOOST_CHECK_NO_THROW(testVol = ovCurve->volatility(oneYear, 0.01, true));
+    BOOST_CHECK_NO_THROW(testVol = AAD_PASSIVE(ovCurve->volatility(oneYear, 0.01, true)));
     BOOST_CHECK_SMALL(fabs(testVol - oneYearVol), tolerance);
     BOOST_TEST_MESSAGE("1Y vol after bump using previous: " << testVol);
-    BOOST_CHECK_NO_THROW(testVol = ovCurve->volatility(fiveYears, 0.01, true));
+    BOOST_CHECK_NO_THROW(testVol = AAD_PASSIVE(ovCurve->volatility(fiveYears, 0.01, true)));
     BOOST_CHECK_GT(testVol, fiveYearVol);
     BOOST_TEST_MESSAGE("5Y vol after bump using previous: " << testVol);
 }

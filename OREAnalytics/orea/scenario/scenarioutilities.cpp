@@ -262,9 +262,9 @@ Real interpolatedValue(const std::vector<std::vector<QuantLib::Real>>& oldCoordi
         } else {
             oldIndex0[i] = idx - 1;
             oldIndex1[i] = idx;
-            w1 = (newCoordinates[i][newIndex[i]] - oldCoordinates[i][idx - 1]) /
-                 (oldCoordinates[i][idx] - oldCoordinates[i][idx - 1]);
-            w0 = 1.0 - w1;
+            w1 = AAD_PASSIVE((newCoordinates[i][newIndex[i]] - oldCoordinates[i][idx - 1]) /
+                 (oldCoordinates[i][idx] - oldCoordinates[i][idx - 1]));
+            w0 = AAD_PASSIVE(1.0 - w1);
         }
     }
 
@@ -321,7 +321,7 @@ recastScenario(const QuantLib::ext::shared_ptr<Scenario>& scenario,
             // nothing to interpolate, just copy the single value associated to a rf key
 
             RiskFactorKey key(k.first, k.second, 0);
-            result->add(key, scenario->get(key));
+            result->add(key, AAD_PASSIVE(scenario->get(key)));
 
         } else {
             QuantLib::Size newKeyIndex = 0;
@@ -340,7 +340,7 @@ recastScenario(const QuantLib::ext::shared_ptr<Scenario>& scenario,
                     RiskFactorKey key(k.first, k.second, newKeyIndex++);
                     auto iValue = interpolatedValue(c0->second, c1->second, indices, k, scenario);
                     TLOG("Add " << key << " interpolated value = " << iValue);
-                    result->add(key, iValue);
+                    result->add(key, AAD_PASSIVE(iValue));
                     indices.back()++;
                 }
             } while (workingIndex >= 0 && indices[0] < c1->second[0].size());

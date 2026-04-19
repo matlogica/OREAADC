@@ -549,7 +549,7 @@ void DefaultCurve::buildCdsCurve(const std::string& curveID, const DefaultCurveC
 
     QL_REQUIRE(!helpers.empty(), "DefaultCurve: no alive quotes found.");
 
-    refData.runningSpread = runningSpread;
+    refData.runningSpread = AAD_PASSIVE(runningSpread);
 
     // Ensure that the helpers are sorted. This is done in IterativeBootstrap, but we need
     // a sorted instruments vector in the code here as well.

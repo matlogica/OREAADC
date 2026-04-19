@@ -143,7 +143,7 @@ BOOST_AUTO_TEST_CASE(testFunctions) {
 
     Real tol = 1E-12;
     Real x = 2.0, y = -2.0;
-    RaadcandomVariable X(1, x), Y(1, y);
+    RandomVariable X(1, x), Y(1, y);
     aadcboost::math::normal_distribution<Real> n;
 
     BOOST_CHECK_CLOSE((X + Y).at(0), x + y, tol);
@@ -157,8 +157,8 @@ BOOST_AUTO_TEST_CASE(testFunctions) {
     BOOST_CHECK_CLOSE((QuantExt::log(X)).at(0), std::log(x), tol);
     BOOST_CHECK_CLOSE((QuantExt::sqrt(X)).at(0), std::sqrt(x), tol);
 
-    BOOSaadcboost::math::T_CHECK_CLOSE((normalCdf(X)).at(0), aadcboost::math::cdf(n, x), tol);
-    BOOSaadcboost::math::T_CHECK_CLOSE((normalPdf(X)).at(0), aadcboost::math::pdf(n, x), tol);
+    BOOST_CHECK_CLOSE((normalCdf(X)).at(0), aadcboost::math::cdf(n, x), tol);
+    BOOST_CHECK_CLOSE((normalPdf(X)).at(0), aadcboost::math::pdf(n, x), tol);
 }
 
 BOOST_AUTO_TEST_CASE(testBlack) {

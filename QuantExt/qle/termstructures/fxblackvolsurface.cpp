@@ -47,7 +47,7 @@ FxBlackVolatilitySurface::FxBlackVolatilitySurface(
     // this has already been done for dates
     for (Size i = 0; i < dates.size(); i++) {
         QL_REQUIRE(referenceDate < dates[i], "Dates must be greater than reference date");
-        times_[i] = timeFromReference(dates[i]);
+        times_[i] = AAD_PASSIVE(timeFromReference(dates[i]));
         if (i > 0) {
             QL_REQUIRE(times_[i] > times_[i - 1], "dates must be sorted unique!");
         }

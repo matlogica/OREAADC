@@ -54,7 +54,7 @@ RandomVariable LgmFdSolver::rollback(const RandomVariable& v, const Real t1, con
         steps = std::max<Size>(1, static_cast<Size>(static_cast<Real>(timeStepsPerYear_) * (t1 - t0) + 0.5));
     Array workingArray(v.size());
     v.copyToArray(workingArray);
-    solver_->rollback(workingArray, t1, t0, steps, 0);
+    solver_->rollback(workingArray, AAD_PASSIVE(t1), AAD_PASSIVE(t0), steps, 0);
     if (QuantLib::close_enough(t0, 0.0)) {
         Array x = mesher_->locations(0);
         MonotonicCubicNaturalSpline interpolation(x.begin(), x.end(), workingArray.begin());

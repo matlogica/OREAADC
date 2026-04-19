@@ -611,12 +611,12 @@ void CrossAssetModelBuilder::buildModel() const {
 
     for (Size i = 0; i < lgmBuilder.size(); i++) {
         DLOG("IR Calibration " << i);
-        swaptionCalibrationErrors_[i] = lgmBuilder[i]->error();
+        swaptionCalibrationErrors_[i] = AAD_PASSIVE(lgmBuilder[i]->error());
     }
 
     for (Size i = 0; i < hwBuilder.size(); i++) {
         DLOG("IR Calibration " << i);
-        swaptionCalibrationErrors_[i] = hwBuilder[i]->error();
+        swaptionCalibrationErrors_[i] = AAD_PASSIVE(hwBuilder[i]->error());
     }
 
     /*************************
@@ -1097,7 +1097,7 @@ void CrossAssetModelBuilder::calibrateInflation(
             // Bootstrap the real rate volatility and the index volatility
             Size rrIdx = rrVol.calibrate() ? 0 : 1;
             Size numIts = 0;
-            inflationCalibrationErrors_[modelIdx] = getCalibrationError(allHelpers);
+            inflationCalibrationErrors_[modelIdx] = AAD_PASSIVE(getCalibrationError(allHelpers));
 
             // reset to initial params to ensure identical calibration outcomes for identical baskets
             resetModelParams(CrossAssetModel::AssetType::INF, 2, modelIdx, Null<Size>());
@@ -1109,7 +1109,7 @@ void CrossAssetModelBuilder::calibrateInflation(
                 model_->calibrateInfJyIterative(modelIdx, 2, idxBasket, *optimizationMethod_, endCriteria_);
                 model_->calibrateInfJyIterative(modelIdx, rrIdx, rrBasket, *optimizationMethod_, endCriteria_);
                 numIts++;
-                inflationCalibrationErrors_[modelIdx] = getCalibrationError(allHelpers);
+                inflationCalibrationErrors_[modelIdx] = AAD_PASSIVE(getCalibrationError(allHelpers));
             }
 
             DLOG("Bootstrap calibration of JY model stopped with number of iterations "

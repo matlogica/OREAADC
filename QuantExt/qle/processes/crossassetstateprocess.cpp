@@ -280,13 +280,13 @@ Array CrossAssetStateProcess::drift(Time t, const Array& x) const {
                 auto z_t = ts->zeroRate(t);
                 auto z_t1 = ts->zeroRate(t1);
                 auto z_t2 = ts->zeroRate(t2);
-                indexDrift += std::log(1.0 + z_t) + (t / (1.0 + z_t)) * ((z_t2 - z_t1) / dt);
+                indexDrift += AAD_PASSIVE(std::log(1.0 + z_t) + (t / (1.0 + z_t)) * ((z_t2 - z_t1) / dt));
 
                 if (i_j > 0) {
                     Real sigma_x_i_j = model_->fxbs(i_j - 1)->sigma(t);
                     Real rho_cx_j_i_j = model_->correlation(CrossAssetModel::AssetType::INF, j,
                                                             CrossAssetModel::AssetType::FX, i_j - 1, 1, 0);
-                    indexDrift -= rho_cx_j_i_j * sigma_c_j * sigma_x_i_j;
+                    indexDrift -= AAD_PASSIVE(rho_cx_j_i_j * sigma_c_j * sigma_x_i_j);
                 }
 
                 res[model_->pIdx(CrossAssetModel::AssetType::INF, j, 1)] = indexDrift;
@@ -484,7 +484,7 @@ void applyFxDriftAdjustment(Array& state, const QuantLib::ext::shared_ptr<const 
         Matrix driftAdj = dt * model->fxbs(i - 1)->sigma(t0) * (transpose(model->irhw(i)->sigma_x(t0)) * corrTmp);
         auto s = std::next(state.begin(), model->pIdx(CrossAssetModel::AssetType::IR, i, 0));
         for (auto c = driftAdj.column_begin(0); c != driftAdj.column_end(0); ++c, ++s) {
-            *s += *c;
+            *s += AAD_PASSIVE(*c);
         }
 
     } else {
@@ -738,7 +738,7 @@ Array CrossAssetStateProcess::ExactDiscretization::driftImpl2(const StochasticPr
                                           x0[model_->pIdx(CrossAssetModel::AssetType::INF, i, 1)]);
             std::tie(res[model_->pIdx(CrossAssetModel::AssetType::INF, i, 0)],
                      res[model_->pIdx(CrossAssetModel::AssetType::INF, i, 1)]) =
-                inf_jy_expectation_2(*model_, i, t0, state_0, zi_i_0, dt);
+                inf_jy_expectation_2(*model_, i, AAD_PASSIVE(t0), state_0, AAD_PASSIVE(zi_i_0), AAD_PASSIVE(dt));
         } else {
             res[model_->pIdx(CrossAssetModel::AssetType::INF, i, 0)] =
                 x0[model_->pIdx(CrossAssetModel::AssetType::INF, i, 0)];

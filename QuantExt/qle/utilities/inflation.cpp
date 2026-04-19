@@ -291,9 +291,9 @@ QuantLib::Rate guessCurveBaseRate(const bool baseDateLastKnownFixing, const Quan
         Rate r = guess;
         try {
             QuantLib::Brent solver;
-            r = solver.solve(objectiveFunction, 1e-8, guess, -0.1, 0.2);
+            r = AAD_PASSIVE(solver.solve(objectiveFunction, 1e-8, guess, -0.1, 0.2));
         } catch (...) {
-            r = guess;
+            r = AAD_PASSIVE(guess);
         }
         return r;
     }

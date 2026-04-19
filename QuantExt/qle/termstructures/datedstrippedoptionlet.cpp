@@ -55,7 +55,7 @@ DatedStrippedOptionlet::DatedStrippedOptionlet(const Date& referenceDate, const 
     checkInputs();
     // Populate the optionlet times
     for (Size i = 0; i < nOptionletDates_; ++i)
-        optionletTimes_[i] = dayCounter_.yearFraction(referenceDate_, optionletDates_[i]);
+        optionletTimes_[i] = AAD_PASSIVE(dayCounter_.yearFraction(referenceDate_, optionletDates_[i]));
 }
 
 void DatedStrippedOptionlet::checkInputs() const {

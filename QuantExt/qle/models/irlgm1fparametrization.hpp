@@ -121,7 +121,7 @@ inline Real Lgm1fParametrization<TS>::zetan(const Size n, const Time t,
             times.insert(times.end(), parameterTimes(i).begin(), parameterTimes(i).end());
         PiecewiseIntegral pwint(integrator, times, true);
         Real v = pwint([this, n](Real s) { return std::pow(this->alpha(s), 2) * std::pow(this->H(s), n); }, 0.0, t);
-        zetan_cached_[std::make_pair(n, t)] = v;
+        zetan_cached_[std::make_pair(n, t)] = AAD_PASSIVE(v);
         return v;
     } else {
         return z->second;

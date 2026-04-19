@@ -61,7 +61,7 @@ void FxKIKOBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& 
     additionalData_["soldCurrency"] = soldCurrency_;
 
     npvCurrency_ = soldCurrency_; // sold is the domestic
-    notional_ = soldAmount_;
+    notional_ = AAD_PASSIVE(soldAmount_);
     notionalCurrency_ = soldCurrency_;
 
     Date today = Settings::instance().evaluationDate();
@@ -369,8 +369,8 @@ void FxKIKOBarrierOption::fromXML(XMLNode* node) {
     fxIndex_ = XMLUtils::getChildValue(fxNode, "FXIndex", false);
     boughtCurrency_ = XMLUtils::getChildValue(fxNode, "BoughtCurrency", true);
     soldCurrency_ = XMLUtils::getChildValue(fxNode, "SoldCurrency", true);
-    boughtAmount_ = XMLUtils::getChildValueAsDouble(fxNode, "BoughtAmount", true);
-    soldAmount_ = XMLUtils::getChildValueAsDouble(fxNode, "SoldAmount", true);
+    boughtAmount_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(fxNode, "BoughtAmount", true));
+    soldAmount_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(fxNode, "SoldAmount", true));
 }
 
 XMLNode* FxKIKOBarrierOption::toXML(XMLDocument& doc) const {

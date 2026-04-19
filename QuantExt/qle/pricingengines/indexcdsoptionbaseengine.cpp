@@ -110,15 +110,15 @@ void IndexCdsOptionBaseEngine::calculate() const {
     const Date& exerciseDate = arguments_.exercise->dates().front();
     Real dfe = discountTradeCollateral_->discount(exerciseDate);
 
-    realizedFep_ = dfe * arguments_.realisedFep;
+    realizedFep_ = AAD_PASSIVE(dfe * arguments_.realisedFep);
 
     Real ufep = 0.0;
     for (Size i = 0; i < probabilities_.size(); ++i) {
         ufep += (1.0 - recoveries_[i]) * probabilities_[i]->defaultProbability(exerciseDate) * notionals_[i];
     }
 
-    unrealizedFep_ = ufep * dfe;
-    totalFep_ = realizedFep_ + unrealizedFep_;
+    unrealizedFep_ = AAD_PASSIVE(ufep * dfe);
+    totalFep_ = AAD_PASSIVE(realizedFep_ + unrealizedFep_);
 
     if (generateAdditionalResults_) {
         results_.additionalResults["unrealisedFEP"] = unrealizedFep_ / dfe;

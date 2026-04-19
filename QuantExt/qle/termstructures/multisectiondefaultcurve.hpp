@@ -91,7 +91,7 @@ protected:
     void update() override {
         SurvivalProbabilityStructure::update();
         for (Size i = 0; i < switchDates_.size(); ++i)
-            switchTimes_[i] = timeFromReference(switchDates_[i]);
+            switchTimes_[i] = AAD_PASSIVE(timeFromReference(switchDates_[i]));
     }
     const std::vector<Handle<DefaultProbabilityTermStructure> > sourceCurves_;
     const std::vector<Handle<Quote> > recoveryRates_;

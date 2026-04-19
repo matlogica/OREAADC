@@ -90,14 +90,14 @@ void CommodityIndexedAverageCashFlow::performCalculations() const {
     if (weights_.empty()) {
         for (const auto& kv : indices_) {
             fxRate = (fxIndex_)? this->fxIndex()->fixing(kv.first):Real(1.0);
-            averagePrice_ += fxRate * kv.second->fixing(kv.first);
+            averagePrice_ += AAD_PASSIVE(fxRate * kv.second->fixing(kv.first));
         }
-        averagePrice_ /= indices_.size();
+        averagePrice_ /= AAD_PASSIVE(indices_.size());
     } else {
         // weights_ will be populated when offPeakPowerData_ is provided.
         for (const auto& kv : indices_) {
             fxRate = (fxIndex_)? this->fxIndex()->fixing(kv.first):Real(1.0);
-            averagePrice_ += fxRate * kv.second->fixing(kv.first) * weights_.at(kv.first);
+            averagePrice_ += AAD_PASSIVE(fxRate * kv.second->fixing(kv.first) * weights_.at(kv.first));
         }
     }
 
@@ -105,15 +105,15 @@ void CommodityIndexedAverageCashFlow::performCalculations() const {
         // First, round to 8 decimal places to avoid floating point problems
         static const QuantLib::Natural preRoundPrecision = 8;
         QuantLib::ClosestRounding preRound(preRoundPrecision);
-        averagePrice_ = preRound(averagePrice_);
+        averagePrice_ = AAD_PASSIVE(preRound(averagePrice_));
 
         QuantLib::ClosestRounding round(avgPricePrecision_);
-        averagePrice_ = round(averagePrice_);
+        averagePrice_ = AAD_PASSIVE(round(averagePrice_));
     }
 
     // Amount is just average price times quantity
     // In case of Foreign currency settlement, the spread must be expressed in Foreign currency units
-    amount_ = periodQuantity_ * (gearing_ * averagePrice_ + spread_);
+    amount_ = AAD_PASSIVE(periodQuantity_ * (gearing_ * averagePrice_ + spread_));
 }
 
 Real CommodityIndexedAverageCashFlow::amount() const {
@@ -238,10 +238,10 @@ void CommodityIndexedAverageCashFlow::init(const ext::shared_ptr<FutureExpiryCal
             if (peakCalendar.isHoliday(kv.first))
                 total += weights_[kv.first] = 24.0;
             else
-                total += weights_[kv.first] = offPeakHours;
+                total += weights_[kv.first] = AAD_PASSIVE(offPeakHours);
         }
         for (auto& kv : weights_)
-            kv.second /= total;
+            kv.second /= AAD_PASSIVE(total);
     }
 
     // Must be called here after indices_ has been populated.
@@ -255,7 +255,7 @@ void CommodityIndexedAverageCashFlow::updateQuantity() {
     switch (quantityFrequency_)
     {
     case CQF::PerCalculationPeriod:
-        periodQuantity_ = quantity_;
+        periodQuantity_ = AAD_PASSIVE(quantity_);
         if (unrealisedQuantity_) {
             Date today = Settings::instance().evaluationDate();
             if (startDate_ <= today && today < endDate_) {
@@ -288,20 +288,20 @@ void CommodityIndexedAverageCashFlow::updateQuantity() {
             periodQuantity_ = 0.0;
             for (const auto& kv : indices_) {
                 if (peakCalendar.isHoliday(kv.first))
-                    periodQuantity_ += 24.0 * quantity_;
+                    periodQuantity_ += AAD_PASSIVE(24.0 * quantity_);
                 else
-                    periodQuantity_ += offPeakHours * quantity_;
+                    periodQuantity_ += AAD_PASSIVE(offPeakHours * quantity_);
             }
         } else {
             QL_REQUIRE(hoursPerDay_ != Null<Natural>(), "If a commodity quantity frequency of PerHour is used, " <<
                 "a valid hoursPerDay value should be supplied.");
-            periodQuantity_ = quantity_ * indices_.size() * hoursPerDay_;
+            periodQuantity_ = AAD_PASSIVE(quantity_ * indices_.size() * hoursPerDay_);
         }
         break;
     case CQF::PerCalendarDay:
         // Rarely used but kept because it has already been documented and released.
-        periodQuantity_ = quantity_ * ((endDate_ - startDate_ - 1.0) + (!excludeStartDate_ ? 1.0 : 0.0) +
-            (includeEndDate_ ? 1.0 : 0.0));
+        periodQuantity_ = AAD_PASSIVE(quantity_ * ((endDate_ - startDate_ - 1.0) + (!excludeStartDate_ ? 1.0 : 0.0) +
+            (includeEndDate_ ? 1.0 : 0.0)));
         break;
     default:
         // Do nothing

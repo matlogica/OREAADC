@@ -50,7 +50,7 @@ protected:
 
     virtual string keyImpl(const string& id, const Currency& ccy, const string& bondspreadId,
                            const std::string& discountCurveName, const string& creditCurveId, const string& securityId,
-                           const string& referenceCurveId, const string& incomeCurveId, const bool dirty, const double cf = Real()) override {
+                           const string& referenceCurveId, const string& incomeCurveId, const bool dirty, const double cf = AAD_PASSIVE(Real())) override {
 
         // id is _not_ part of the key
         std::string returnString = ccy.code() + "_" + discountCurveName + "_" + creditCurveId + "_" + bondspreadId +
@@ -76,7 +76,7 @@ protected:
     FwdBondEngineBuilder::Curves getCurves(const string& id, const Currency& ccy, const string& bondspreadId,
                                            const std::string& discountCurveName, const string& creditCurveId,
                                            const string& securityId, const string& referenceCurveId,
-                                           const string& incomeCurveId, const bool dirty, const double cf = Real());
+                                           const string& incomeCurveId, const bool dirty, const double cf = AAD_PASSIVE(Real()));
 };
 
 class DiscountingForwardBondEngineBuilder : public FwdBondEngineBuilder {
@@ -88,7 +88,7 @@ protected:
     virtual QuantLib::ext::shared_ptr<PricingEngine>
     engineImpl(const string& id, const Currency& ccy, const string& bondspreadId, const std::string& discountCurveName,
                const string& creditCurveId, const string& securityId, const string& referenceCurveId,
-               const string& incomeCurveId, const bool dirty, const double cf = Real()) override {
+               const string& incomeCurveId, const bool dirty, const double cf = AAD_PASSIVE(Real())) override {
 
         auto curves = getCurves(id, ccy, bondspreadId, discountCurveName, creditCurveId, securityId, referenceCurveId,
                                 incomeCurveId, dirty, cf);
@@ -110,7 +110,7 @@ protected:
     virtual QuantLib::ext::shared_ptr<PricingEngine>
     engineImpl(const string& id, const Currency& ccy, const string& bondspreadId, const std::string& discountCurveName,
                const string& creditCurveId, const string& securityId, const string& referenceCurveId,
-               const string& incomeCurveId, const bool dirty, const double cf = Real()) override;
+               const string& incomeCurveId, const bool dirty, const double cf = AAD_PASSIVE(Real())) override;
 
 private:
     QuantLib::ext::shared_ptr<PricingEngine>

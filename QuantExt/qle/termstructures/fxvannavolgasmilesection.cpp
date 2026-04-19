@@ -31,8 +31,8 @@ VannaVolgaSmileSection::VannaVolgaSmileSection(Real spot, Real rd, Real rf, Time
     // Consistent Pricing of FX Options
     // Castagna & Mercurio (2006)
     // eq(4) + (5).
-    vol_c_ = atmVol + bf_ + 0.5 * rr_;
-    vol_p_ = atmVol + bf_ - 0.5 * rr_;
+    vol_c_ = AAD_PASSIVE(atmVol + bf_ + 0.5 * rr_);
+    vol_p_ = AAD_PASSIVE(atmVol + bf_ - 0.5 * rr_);
 
     // infer strikes from delta and vol quote
     try {

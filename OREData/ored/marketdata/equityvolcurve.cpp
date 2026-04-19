@@ -156,7 +156,7 @@ void EquityVolCurve::buildVolatility(const Date& asof, const EquityVolatilityCur
         "EquityOptionQuote name '" << q->name() << "' <> ConstantVolatilityConfig quote '" << cvc.quote() << "'");
     TLOG("Found the constant volatility quote " << q->name());
     // convert quote from minor to major currency if needed
-    Real quoteValue = convertMinorToMajorCurrency(q->ccy(), q->quote()->value());
+    Real quoteValue = convertMinorToMajorCurrency(q->ccy(), AAD_PASSIVE(q->quote()->value()));
 
     DLOG("Creating BlackConstantVol structure");
     vol_ = QuantLib::ext::make_shared<BlackConstantVol>(asof, calendar_, quoteValue, dayCounter_);
@@ -208,7 +208,7 @@ void EquityVolCurve::buildVolatility(const Date& asof, const EquityVolatilityCur
                                                                  << " provided by equity volatility config "
                                                                  << vc.curveID());
                 // convert quote from minor to major currency if needed
-                curveData[expiryDate] = convertMinorToMajorCurrency(q->ccy(), q->quote()->value());
+                curveData[expiryDate] = AAD_PASSIVE(convertMinorToMajorCurrency(q->ccy(), q->quote()->value()));
 
                 TLOG("Added quote " << q->name() << ": (" << io::iso_date(expiryDate) << "," << fixed
                                     << setprecision(9) << q->quote()->value() << ")");
@@ -253,7 +253,7 @@ void EquityVolCurve::buildVolatility(const Date& asof, const EquityVolatilityCur
                                                                  << " provided by equity volatility config "
                                                                  << vc.curveID());
                 // convert quote from minor to major currency if needed
-                curveData[expiryDate] = convertMinorToMajorCurrency(q->ccy(), q->quote()->value());
+                curveData[expiryDate] = AAD_PASSIVE(convertMinorToMajorCurrency(q->ccy(), q->quote()->value()));
 
                 TLOG("Added quote " << q->name() << ": (" << io::iso_date(expiryDate) << "," << fixed
                                     << setprecision(9) << q->quote()->value() << ")");
@@ -394,7 +394,7 @@ void EquityVolCurve::buildVolatility(const Date& asof, EquityVolatilityCurveConf
             // get values and strikes, convert from minor to major currency if needed
             Real quoteValue = q->quote()->value();
             if (vssc.quoteType() == MarketDatum::QuoteType::PRICE)
-                quoteValue = convertMinorToMajorCurrency(q->ccy(), quoteValue);
+                quoteValue = convertMinorToMajorCurrency(q->ccy(), AAD_PASSIVE(quoteValue));
             Real strikeValue = convertMinorToMajorCurrency(q->ccy(), absoluteStrike->strike());
 
             if (q->isCall()) {
@@ -658,7 +658,7 @@ void EquityVolCurve::buildVolatility(const Date& asof, EquityVolatilityCurveConf
         QL_REQUIRE(surfaceData[eDate][pos] == Null<Real>(),
                    "EquityVolCurve: Quote " << q->name() << " provides a duplicate quote for the date " << io::iso_date(eDate)
                             << " and strike " << *q->strike());
-        surfaceData[eDate][pos] = q->quote()->value();
+        surfaceData[eDate][pos] = AAD_PASSIVE(q->quote()->value());
         quotesAdded++;
 
         TLOG("EquityVolCurve: Added quote " << q->name() << ": (" << io::iso_date(eDate) << "," << *q->strike() << "," << fixed
@@ -693,7 +693,7 @@ void EquityVolCurve::buildVolatility(const Date& asof, EquityVolatilityCurveConf
     vector<vector<Handle<Quote>>> vols(moneynessLevels.size());
     for (const auto row : surfaceData | boost::adaptors::indexed(0)) {
         expiryDates[row.index()] = row.value().first;
-        expiryTimes[row.index()] = dayCounter_.yearFraction(asof, row.value().first);
+        expiryTimes[row.index()] = AAD_PASSIVE(dayCounter_.yearFraction(asof, row.value().first));
         for (Size i = 0; i < row.value().second.size(); i++) {
             vols[i].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(row.value().second[i])));
         }
@@ -954,7 +954,7 @@ void EquityVolCurve::buildVolatility(const QuantLib::Date& asof, EquityVolatilit
         QL_REQUIRE(surfaceData[eDate][pos] == Null<Real>(),
                    "EquityVolCurve: Quote " << q->name() << " provides a duplicate quote for the date " << io::iso_date(eDate)
                             << " and strike " << *q->strike());
-        surfaceData[eDate][pos] = q->quote()->value();
+        surfaceData[eDate][pos] = AAD_PASSIVE(q->quote()->value());
         quotesAdded++;
 
         TLOG("EquityVolCurve: Added quote " << q->name() << ": (" << io::iso_date(eDate) << "," << *q->strike() << "," << fixed
@@ -1242,17 +1242,17 @@ void EquityVolCurve::buildCalibrationInfo(const QuantLib::Date& asof, const Curv
                                 QuantExt::getStrikeFromDelta(Option::Put, d.delta(), dt, eqIndex->equitySpot()->value(),
                                                              rfDisc[i], divDisc[i], vol_, t);
                         }
-                        Real stddev = std::sqrt(vol_->blackVariance(t, strike));
-                        callPricesDelta[i][j] = blackFormula(Option::Call, strike, forwards[i], stddev);
+                        Real stddev = std::sqrt(vol_->blackVariance(AAD_PASSIVE(t), strike));
+                        callPricesDelta[i][j] = AAD_PASSIVE(blackFormula(Option::Call, strike, forwards[i], stddev));
 
                         if (d.isPut()) {
-                            calibrationInfo_->deltaPutPrices[i][j] = blackFormula(Option::Put, strike, forwards[i], stddev, rfDisc[i]);
+                            calibrationInfo_->deltaPutPrices[i][j] = AAD_PASSIVE(blackFormula(Option::Put, strike, forwards[i], stddev, rfDisc[i]));
                         } else {
-                            calibrationInfo_->deltaCallPrices[i][j] = blackFormula(Option::Call, strike, forwards[i], stddev, rfDisc[i]);
+                            calibrationInfo_->deltaCallPrices[i][j] = AAD_PASSIVE(blackFormula(Option::Call, strike, forwards[i], stddev, rfDisc[i]));
                         }
 
-                        calibrationInfo_->deltaGridStrikes[i][j] = strike;
-                        calibrationInfo_->deltaGridImpliedVolatility[i][j] = stddev / std::sqrt(t);
+                        calibrationInfo_->deltaGridStrikes[i][j] = AAD_PASSIVE(strike);
+                        calibrationInfo_->deltaGridImpliedVolatility[i][j] = AAD_PASSIVE(stddev / std::sqrt(t));
                     } catch (const std::exception& e) {
                         validSlice = false;
                         TLOG("EquityVolCurve: error for time " << t << " delta " << deltas[j] << ": " << e.what());

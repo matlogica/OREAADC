@@ -100,7 +100,7 @@ void CPICapFloorEngine::calculate() const {
             inflationYearFraction(volatilitySurface_->frequency(), volatilitySurface_->indexIsInterpolated(),
             index->zeroInflationTermStructure()->dayCounter(), volatilitySurface_->baseDate(), optionObservationDate);
         strikeZeroRate = pow(optionBaseFixing / surfaceBaseFixing * strike, 1.0 / ttmFromSurfaceBaseDate) - 1.0;
-        vol = volatilitySurface_->volatility(optionObservationDate, strikeZeroRate, 0 * Days);
+        vol = volatilitySurface_->volatility(optionObservationDate, AAD_PASSIVE(strikeZeroRate), 0 * Days);
         if (ttmFromLastAvailableFixing_) {
             auto ttm =
                 inflationYearFraction(volatilitySurface_->frequency(), volatilitySurface_->indexIsInterpolated(),

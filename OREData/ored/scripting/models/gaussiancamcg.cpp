@@ -375,19 +375,19 @@ void GaussianCamCG::performCalculations() const {
                 std::size_t dsc0a =
                     addModelParameter(ModelCG::ModelParameter(ModelCG::ModelParameter::Type::dsc, currencies_[0],
                                                               "default", {}, {}, {}, {}, {}, {}, t),
-                                      [cam, t] { return cam->irlgm1f(0)->termStructure()->discount(t); });
+                                      [cam, t] { return cam->irlgm1f(0)->termStructure()->discount(AAD_PASSIVE(t)); });
                 std::size_t dsc0b =
                     addModelParameter(ModelCG::ModelParameter(ModelCG::ModelParameter::Type::dsc, currencies_[0],
                                                               "default", {}, {}, {}, {}, {}, {}, t2),
-                                      [cam, t2] { return cam->irlgm1f(0)->termStructure()->discount(t2); });
+                                      [cam, t2] { return cam->irlgm1f(0)->termStructure()->discount(AAD_PASSIVE(t2)); });
                 std::size_t dscja =
                     addModelParameter(ModelCG::ModelParameter(ModelCG::ModelParameter::Type::dsc, currencies_[j],
                                                               "default", {}, {}, {}, {}, {}, {}, t),
-                                      [cam, t, j] { return cam->irlgm1f(j)->termStructure()->discount(t); });
+                                      [cam, t, j] { return cam->irlgm1f(j)->termStructure()->discount(AAD_PASSIVE(t)); });
                 std::size_t dscjb =
                     addModelParameter(ModelCG::ModelParameter(ModelCG::ModelParameter::Type::dsc, currencies_[j],
                                                               "default", {}, {}, {}, {}, {}, {}, t2),
-                                      [cam, t2, j] { return cam->irlgm1f(j)->termStructure()->discount(t2); });
+                                      [cam, t2, j] { return cam->irlgm1f(j)->termStructure()->discount(AAD_PASSIVE(t2)); });
                 std::size_t irDrift =
                     cg_mult(*g_, cg_const(*g_, -1.0 / (t2 - t)),
                             cg_log(*g_, cg_mult(*g_, cg_div(*g_, dsc0b, dsc0a), cg_div(*g_, dscja, dscjb))));

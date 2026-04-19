@@ -227,7 +227,7 @@ void MultiThreadedValuationEngine::buildCube(
     Size portfolioIndex = 0;
     for (auto const& t : timings) {
         portfolios[portfolioIndex]->add(portfolio->get(t.first));
-        portfolioTotalAvgPricingTime[portfolioIndex] += t.second;
+        portfolioTotalAvgPricingTime[portfolioIndex] += AAD_PASSIVE(t.second);
         if (++portfolioIndex >= eff_nThreads)
             portfolioIndex = 0;
     }

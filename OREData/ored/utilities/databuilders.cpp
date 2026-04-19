@@ -29,6 +29,9 @@
 #include <ored/portfolio/barrieroption.hpp>
 #include <ored/portfolio/barrieroptionwrapper.hpp>
 #include <ored/portfolio/bond.hpp>
+#include <ored/portfolio/discountbondprobe.hpp>
+#include <ored/portfolio/swaptionvolprobe.hpp>
+#include <ored/portfolio/lgmalphaprobe.hpp>
 #include <ored/portfolio/bondfuture.hpp>
 #include <ored/portfolio/bondoption.hpp>
 #include <ored/portfolio/bondposition.hpp>
@@ -281,6 +284,9 @@ void dataBuilders() {
     ORE_REGISTER_TRADE_BUILDER("CommoditySpreadOption", CommoditySpreadOption, false)
     ORE_REGISTER_TRADE_BUILDER("EquityFutureOption", EquityFutureOption, false)
     ORE_REGISTER_TRADE_BUILDER("BondTRS", BondTRS, false)
+    ORE_REGISTER_TRADE_BUILDER("DiscountBondProbe", DiscountBondProbe, false)
+    ORE_REGISTER_TRADE_BUILDER("SwaptionVolProbe", SwaptionVolProbe, false)
+    ORE_REGISTER_TRADE_BUILDER("LGMAlphaProbe", LGMAlphaProbe, false)
     ORE_REGISTER_TRADE_BUILDER("CommodityOption", CommodityOption, false)
     ORE_REGISTER_TRADE_BUILDER("CapFloor", CapFloor, false)
     ORE_REGISTER_TRADE_BUILDER("FxDigitalOption", FxDigitalOption, false)

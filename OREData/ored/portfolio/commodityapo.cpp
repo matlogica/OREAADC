@@ -83,7 +83,7 @@ void CommodityAveragePriceOption::build(const QuantLib::ext::shared_ptr<EngineFa
     additionalData_["strikeCurrency"] = currency_;
 
     // Notional = effective_quantity * effective_strike = (G x Q) x ((K - s) / G) = Q x (K - s)
-    notional_ = quantity_ * (strike_ - spread_);
+    notional_ = AAD_PASSIVE(quantity_ * (strike_ - spread_));
     notionalCurrency_ = npvCurrency_ = currency_;
 
     // Allow exercise dates not to be specified for an APO. In this case, the exercise date is deduced below when
@@ -135,8 +135,8 @@ void CommodityAveragePriceOption::fromXML(XMLNode* node) {
     }
     name_ = XMLUtils::getChildValue(apoNode, "Name", true);
     currency_ = XMLUtils::getChildValue(apoNode, "Currency", true);
-    quantity_ = XMLUtils::getChildValueAsDouble(apoNode, "Quantity", true);
-    strike_ = XMLUtils::getChildValueAsDouble(apoNode, "Strike", true);
+    quantity_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(apoNode, "Quantity", true));
+    strike_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(apoNode, "Strike", true));
     priceType_ = parseCommodityPriceType(XMLUtils::getChildValue(apoNode, "PriceType", true));
     startDate_ = XMLUtils::getChildValue(apoNode, "StartDate", true);
     endDate_ = XMLUtils::getChildValue(apoNode, "EndDate", true);
@@ -149,10 +149,10 @@ void CommodityAveragePriceOption::fromXML(XMLNode* node) {
 
     gearing_ = 1.0;
     if (XMLNode* n = XMLUtils::getChildNode(apoNode, "Gearing")) {
-        gearing_ = parseReal(XMLUtils::getNodeValue(n));
+        gearing_ = AAD_PASSIVE(parseReal(XMLUtils::getNodeValue(n)));
     }
 
-    spread_ = XMLUtils::getChildValueAsDouble(apoNode, "Spread", false);
+    spread_ = AAD_PASSIVE(XMLUtils::getChildValueAsDouble(apoNode, "Spread", false));
 
     commodityQuantityFrequency_ = CommodityQuantityFrequency::PerCalculationPeriod;
     if (XMLNode* n = XMLUtils::getChildNode(apoNode, "CommodityQuantityFrequency")) {

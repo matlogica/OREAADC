@@ -31,7 +31,7 @@ CvaScenarioLoader::CvaScenarioLoader(const Date& loaderDate, const QuantLib::ext
     // generate a base scenario
     QuantLib::ext::shared_ptr<CvaScenario> baseScenario = QuantLib::ext::make_shared<CvaScenario>();
     for (auto q : inLoader->loadQuotes(loaderDate)) {
-        baseScenario->add(q->name(), q->quote()->value());
+        baseScenario->add(q->name(), AAD_PASSIVE(q->quote()->value()));
     }
     baseScenario_ = baseScenario;
 };
@@ -46,7 +46,7 @@ void CvaScenarioLoader::reset() {
             Real value = baseScenario_->get(k);
 
             //update the market datum
-            updateMarketDatum(k, value);
+            updateMarketDatum(k, AAD_PASSIVE(value));
 
             // remove from altered keys
 	    // this causes a seg fault, so skip this and clear the altered keys after the loop
@@ -71,7 +71,7 @@ void CvaScenarioLoader::applyScenario(const QuantLib::ext::shared_ptr<ore::analy
 	Real value = scenario->get(k);
 
         //update the market datum
-        updateMarketDatum(k, value);
+        updateMarketDatum(k, AAD_PASSIVE(value));
 
         // add to alteredKeys to track changes
         alteredKeys_.insert(k);

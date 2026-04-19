@@ -1,6 +1,7 @@
 # cpp files, this list is maintained manually
 
-set(OREData-Test_SRC adjustmentfactors.cpp
+set(OREData-Test_SRC aadcoredata.cpp
+adjustmentfactors.cpp
 basecorrelationcurve.cpp
 bond.cpp
 calendaradjustment.cpp

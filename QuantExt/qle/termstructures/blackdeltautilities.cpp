@@ -28,14 +28,14 @@ Real getStrikeFromDeltaBlack(Option::Type optionType, Real delta, DeltaVolQuote:
 
     try {
         Real guess = std::log(BlackDeltaCalculator(optionType, dt, spot, domDiscount, forDiscount,
-                                                   std::sqrt(vol->blackVariance(t, spot / domDiscount * forDiscount)))
+                                                   std::sqrt(vol->blackVariance(AAD_PASSIVE(t), spot / domDiscount * forDiscount)))
                                   .strikeFromDelta(delta));
         Brent brent;
 
         auto targetFct = [optionType, &delta, dt, &spot, &domDiscount, &forDiscount, &vol, &t](const Real x) {
             Real k = std::exp(x);
             Real computedDelta = BlackDeltaCalculator(optionType, dt, spot, domDiscount, forDiscount,
-                                                      std::sqrt(vol->blackVariance(t, k)))
+                                                      std::sqrt(vol->blackVariance(AAD_PASSIVE(t), k)))
                                      .deltaFromStrike(k);
             return computedDelta - delta;
         };
@@ -55,14 +55,14 @@ Real getStrikeFromDeltaBachelier(Option::Type optionType, Real delta, DeltaVolQu
 
     auto targetFct = [optionType, &delta, dt, &spot, &domDiscount, &forDiscount, &vol, &t](const Real k) {
         Real computedDelta = BachelierDeltaCalculator(optionType, dt, spot, domDiscount, forDiscount,
-                                                      std::sqrt(vol->blackVariance(t, k)))
+                                                      std::sqrt(vol->blackVariance(AAD_PASSIVE(t), k)))
                                  .deltaFromStrike(k);
         return computedDelta - delta;
     };
 
     try {
         Real guess = BachelierDeltaCalculator(optionType, dt, spot, domDiscount, forDiscount,
-                                              std::sqrt(vol->blackVariance(t, spot / domDiscount * forDiscount)))
+                                              std::sqrt(vol->blackVariance(AAD_PASSIVE(t), spot / domDiscount * forDiscount)))
                          .strikeFromDelta(delta);
         Brent brent;
         return brent.solve(targetFct, accuracy, guess, Real(0.0001));
@@ -87,7 +87,7 @@ Real getAtmStrike(DeltaVolQuote::DeltaType dt, DeltaVolQuote::AtmType at, Real s
     Real result = forward, lastResult;
     Size iterations = 0;
     do {
-        Real stddev = std::sqrt(vol->blackVariance(t, result));
+        Real stddev = std::sqrt(vol->blackVariance(AAD_PASSIVE(t), result));
         try {
             if(vol->volType() == VolatilityType::ShiftedLognormal) {
                 BlackDeltaCalculator bdc(Option::Call, dt, spot, domDiscount, forDiscount, stddev);

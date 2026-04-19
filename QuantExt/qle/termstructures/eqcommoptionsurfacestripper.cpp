@@ -240,8 +240,8 @@ Real OptionSurfaceStripper::implyVol(Date expiry, Real strike, Option::Type type
     option.setPricingEngine(engine);
 
     // Get the target price from the surface.
-    Real targetPrice = type == Option::Call ? callSurface_->getValue(expiry, strike)
-        : putSurface_->getValue(expiry, strike);
+    Real targetPrice = type == Option::Call ? callSurface_->getValue(expiry, AAD_PASSIVE(strike))
+        : putSurface_->getValue(expiry, AAD_PASSIVE(strike));
 
     // Attempt to calculate the implied volatility.
     Real vol = Null<Real>();

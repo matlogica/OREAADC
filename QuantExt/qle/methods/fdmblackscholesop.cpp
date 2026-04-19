@@ -79,14 +79,14 @@ void FdmBlackScholesOp::setTime(Time t1, Time t2) {
         } else {
             k1 = k2 = strike_;
         }
-        Real v = ((close_enough(t2, 0.0) ? Real(0.0) : volTS_->blackVariance(t2, k2)) -
-                  (close_enough(t1, 0.0) ? Real(0.0) : volTS_->blackVariance(t1, k1))) /
+        Real v = ((close_enough(t2, 0.0) ? Real(0.0) : volTS_->blackVariance(AAD_PASSIVE(t2), k2)) -
+                  (close_enough(t1, 0.0) ? Real(0.0) : volTS_->blackVariance(AAD_PASSIVE(t1), k1))) /
                  (t2 - t1);
         if (ensureNonNegativeForwardVariance_)
             v = std::max(v, 0.0);
 
         if (quantoHelper_) {
-            mapT_.axpyb(Array(1, r - q - 0.5 * v) - quantoHelper_->quantoAdjustment(Array(1, std::sqrt(v)), t1, t2),
+            mapT_.axpyb(Array(1, r - q - 0.5 * v) - quantoHelper_->quantoAdjustment(Array(1, std::sqrt(v)), AAD_PASSIVE(t1), AAD_PASSIVE(t2)),
                         dxMap_, dxxMap_.mult(0.5 * Array(mesher_->layout()->size(), v)), Array(1, -discountRate));
         } else {
             mapT_.axpyb(Array(1, r - q - 0.5 * v), dxMap_, dxxMap_.mult(0.5 * Array(mesher_->layout()->size(), v)),
