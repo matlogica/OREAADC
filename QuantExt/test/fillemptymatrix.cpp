@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_SUITE(fillIncompleteMatrixTest)
 BOOST_AUTO_TEST_CASE(testBlankLineFill) {
     BOOST_TEST_MESSAGE("Testing filling matrices with blank lines");
 
-    Real non_val = -1;
+    Real non_val = -1.0;
 
     // empty row matrix & empty col matrix
     Matrix empty_row, empty_col;
@@ -62,15 +62,15 @@ BOOST_AUTO_TEST_CASE(testBlankLineFill) {
     // check vals
     Real tol = 1.0E-8;
     for (int i = 0; i < 5; i++) {
-        BOOST_CHECK_CLOSE(tmp_mat_r[2][i], Real(22.5), tol);
-        BOOST_CHECK_CLOSE(tmp_mat_c[i][2], Real(22.5), tol);
+        BOOST_CHECK_CLOSE(tmp_mat_r[2][i], Real(Real(22.5)), tol);
+        BOOST_CHECK_CLOSE(tmp_mat_c[i][2], Real(Real(22.5)), tol);
     }
 }
 
 BOOST_AUTO_TEST_CASE(testInterpolateOnly) {
     BOOST_TEST_MESSAGE("Testing interpolation only");
 
-    Real non_val = -1;
+    Real non_val = -1.0;
     Matrix incomplete_m;
     // incomplete matrix of the form:
     /*
@@ -110,7 +110,7 @@ BOOST_AUTO_TEST_CASE(testInterpolateOnly) {
 BOOST_AUTO_TEST_CASE(testExtrapolateOnly) {
     BOOST_TEST_MESSAGE("Testing extrapolation of edges in filling the matrix");
 
-    Real non_val = -1;
+    Real non_val = -1.0;
     Matrix missing_rows, missing_cols;
     vector<vector<Real> > test_cases; // for different test cases, different missing lines
     for (int i = 0; i < 4; i++) {
@@ -176,8 +176,8 @@ BOOST_AUTO_TEST_CASE(testExtrapolateOnly) {
                 } else {
                     expectedVal_row = missing_rows[i][j];
                 }
-                bool check_row = to_fill_rows[i][j] == expectedVal_row;
-                bool check_col = to_fill_cols[i][j] == expectedVal_col;
+                bool check_row = AAD_BRANCH(to_fill_rows[i][j] == expectedVal_row);
+                bool check_col = AAD_BRANCH(to_fill_cols[i][j] == expectedVal_col);
 
                 if (!check_row || !check_col) {
                     BOOST_FAIL("FillIncomplete matrix failed on extrapolation only tests.");
@@ -190,7 +190,7 @@ BOOST_AUTO_TEST_CASE(testExtrapolateOnly) {
 BOOST_AUTO_TEST_CASE(testInterpExtrap) {
     BOOST_TEST_MESSAGE("Testing interpolation and extrapolation");
 
-    Real non_val = -1;
+    Real non_val = -1.0;
     Matrix incomplete_m;
     // incomplete matrix of the form:
     /*
@@ -228,8 +228,8 @@ BOOST_AUTO_TEST_CASE(testSingleEntry) {
 
     // non-blank value.
     BOOST_TEST_MESSAGE("Testing single non-blank entry");
-    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp1, true, -1));
-    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp2, false, -1));
+    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp1, true, -1.0));
+    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp2, false, -1.0));
     BOOST_CHECK_EQUAL(tmp1[0][0], inc[0][0]);
     BOOST_CHECK_EQUAL(tmp2[0][0], inc[0][0]);
 
@@ -243,8 +243,8 @@ BOOST_AUTO_TEST_CASE(testEmptyMatrix) {
     BOOST_TEST_MESSAGE("testing empty matrices");
 
     Matrix m;
-    BOOST_CHECK_THROW(fillIncompleteMatrix(m, true, -1), QuantLib::Error);
-    BOOST_CHECK_THROW(fillIncompleteMatrix(m, false, -1), QuantLib::Error);
+    BOOST_CHECK_THROW(fillIncompleteMatrix(m, true, -1.0), QuantLib::Error);
+    BOOST_CHECK_THROW(fillIncompleteMatrix(m, false, -1.0), QuantLib::Error);
 }
 
 BOOST_AUTO_TEST_CASE(testFullMatrix) {
@@ -259,10 +259,10 @@ BOOST_AUTO_TEST_CASE(testFullMatrix) {
     Matrix tmp_c = full;
 
     // "fill"
-    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_single_r, true, -1));
-    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_single_c, false, -1));
-    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_r, true, -1));
-    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_c, false, -1));
+    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_single_r, true, -1.0));
+    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_single_c, false, -1.0));
+    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_r, true, -1.0));
+    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_c, false, -1.0));
 
     // check results
     BOOST_CHECK_EQUAL(tmp_single_r[0][0], full_single[0][0]);
@@ -278,16 +278,16 @@ BOOST_AUTO_TEST_CASE(testFullMatrix) {
 BOOST_AUTO_TEST_CASE(testSingleRowCol) {
     Matrix single_row = Matrix(1, 5, 22.5);
     Matrix single_col = Matrix(5, 1, 22.5);
-    single_row[0][3] = -1; // single blank entry
-    single_col[3][0] = -1; // single blank entry
+    single_row[0][3] = -1.0; // single blank entry
+    single_col[3][0] = -1.0; // single blank entry
     Matrix tmp_row = single_row;
     Matrix tmp_col = single_col;
 
-    BOOST_CHECK_THROW(fillIncompleteMatrix(tmp_row, false, -1), QuantLib::Error);
-    BOOST_CHECK_THROW(fillIncompleteMatrix(tmp_col, true, -1), QuantLib::Error);
+    BOOST_CHECK_THROW(fillIncompleteMatrix(tmp_row, false, -1.0), QuantLib::Error);
+    BOOST_CHECK_THROW(fillIncompleteMatrix(tmp_col, true, -1.0), QuantLib::Error);
 
-    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_row, true, -1));
-    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_col, false, -1));
+    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_row, true, -1.0));
+    BOOST_CHECK_NO_THROW(fillIncompleteMatrix(tmp_col, false, -1.0));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

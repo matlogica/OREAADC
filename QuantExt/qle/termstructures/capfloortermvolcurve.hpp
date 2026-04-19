@@ -271,7 +271,7 @@ QuantLib::Volatility InterpolatedCapFloorTermVolCurve<Interpolator>::volatilityI
 
     calculate();
 
-    if (flatFirstPeriod_ && length < this->times_[1])
+    if (flatFirstPeriod_ && AAD_BRANCH(length < this->times_[1]))
         return this->data_[1];
     else
         return this->interpolation_(length, true);

@@ -27,6 +27,7 @@
 #include <ql/cashflows/coupon.hpp>
 #include <ql/index.hpp>
 #include <ql/time/schedule.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

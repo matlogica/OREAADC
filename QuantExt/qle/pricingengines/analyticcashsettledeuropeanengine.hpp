@@ -27,6 +27,7 @@
 #include <ql/processes/blackscholesprocess.hpp>
 #include <qle/pricingengines/analyticeuropeanforwardengine.hpp>
 #include <qle/instruments/cashsettledeuropeanoption.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -40,7 +41,7 @@ public:
     AnalyticCashSettledEuropeanEngine(const QuantLib::ext::shared_ptr<QuantLib::GeneralizedBlackScholesProcess>& bsp,
                                       const bool flipResults = false,
                                       QuantLib::DiffusionModelType model = QuantLib::DiffusionModelType::AsInputVolatilityType,
-                                      const double displacement = 0.0);
+                                      const Real displacement = 0.0);
 
     /*! As usual, the risk-free rate from the given process \p bsp is used for forecasting the forward price. The
         \p discountCurve is used for discounting.
@@ -49,7 +50,7 @@ public:
                                       const QuantLib::Handle<QuantLib::YieldTermStructure>& discountCurve,
                                       const bool flipResults = false,
                                       QuantLib::DiffusionModelType model = QuantLib::DiffusionModelType::AsInputVolatilityType,
-                                      const double displacement = 0.0);
+                                      const Real displacement = 0.0);
 
     //! \name PricingEngine interface
     //@{

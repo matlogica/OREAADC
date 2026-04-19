@@ -32,6 +32,7 @@
 #include <qle/termstructures/credit/basecorrelationstructure.hpp>
 #include <qle/termstructures/creditcurve.hpp>
 #include <string_view>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -60,15 +61,15 @@ public:
     //@}
 private:
     struct AdjustForLossResults {
-        double indexFactor;
-        std::vector<double> adjDetachmentPoints;
-        std::vector<double> remainingWeights;
+        Real indexFactor;
+        std::vector<Real> adjDetachmentPoints;
+        std::vector<Real> remainingWeights;
         std::vector<std::string> remainingNames;
     };
 
     struct QuoteData {
         struct LessReal {
-            bool operator()(const Real& lhs, const Real& rhs) const { return !close_enough(lhs, rhs) && lhs < rhs; }
+            bool operator()(const Real& lhs, const Real& rhs) const { return !close_enough(lhs, rhs) && AAD_BRANCH(lhs < rhs); }
         };
 
         struct LessDataKey {
@@ -76,7 +77,7 @@ private:
                 if (k_1.first != k_2.first)
                     return k_1.first < k_2.first;
                 else
-                    return !close_enough(k_1.second, k_2.second) && k_1.second < k_2.second;
+                    return !close_enough(k_1.second, k_2.second) && AAD_BRANCH(k_1.second < k_2.second);
             }
         };
         std::set<Period> terms;

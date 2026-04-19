@@ -36,7 +36,7 @@ void CPICoupon::performCalculations() const {
     QuantLib::CPICoupon::performCalculations();
     if (subtractInflationNominal_) {
         Rate adjusted_r = rate_ / fixedRate_;
-        rate_ = (adjusted_r - 1) * fixedRate_;
+        rate_ = (adjusted_r - 1.0) * fixedRate_;
     }
 }
 
@@ -45,7 +45,7 @@ void CappedFlooredCPICoupon::setCommon(Rate cap, Rate floor) {
     isCapped_ = false;
     isFloored_ = false;
 
-    if (fixedRate_ > 0) {
+    if (AAD_BRANCH(fixedRate_ > 0.0)) {
         if (cap != Null<Rate>()) {
             isCapped_ = true;
             cap_ = cap;
@@ -393,8 +393,8 @@ CPILeg::operator Leg() const {
 
             auto coup = ext::make_shared<CPICoupon>(
                 baseCPI_, // all have same base for ratio
-                baseDate, paymentDate, detail::get(notionals_, i, 0.0), start, end, index_, observationLag_,
-                observationInterpolation_, paymentDayCounter_, detail::get(fixedRates_, i, 0.0),
+                baseDate, paymentDate, detail::get(notionals_, i, Real(0.0)), start, end, index_, observationLag_,
+                observationInterpolation_, paymentDayCounter_, detail::get(fixedRates_, i, Real(0.0)),
                 refStart, refEnd, exCouponDate, subtractInflationNominalAllCoupons_);
 
             // set a pricer for the underlying coupon straight away because it only provides computation - not data
@@ -419,10 +419,10 @@ CPILeg::operator Leg() const {
     Date paymentDate = paymentCalendar_.advance(schedule_.date(n), paymentLag_, Days, paymentAdjustment_);
 
     ext::shared_ptr<CPICashFlow> xnl = ext::make_shared<CPICashFlow>(
-        detail::get(notionals_, n, 0.0), index_, baseDate, baseCPI_, observationDate, observationLag_,
+        detail::get(notionals_, n, Real(0.0)), index_, baseDate, baseCPI_, observationDate, observationLag_,
         observationInterpolation_, paymentDate, subtractInflationNominal_);
 
-    if (finalFlowCap_ == Null<Real>() && finalFlowFloor_ == Null<Real>()) {
+    if (AAD_BRANCH(finalFlowCap_ == Null<Real>()) && AAD_BRANCH(finalFlowFloor_ == Null<Real>())) {
         leg.push_back(xnl);
     } else {
         ext::shared_ptr<CappedFlooredCPICashFlow> cfxnl = ext::make_shared<CappedFlooredCPICashFlow>(

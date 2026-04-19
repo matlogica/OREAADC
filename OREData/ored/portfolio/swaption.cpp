@@ -86,7 +86,7 @@ bool areStandardLegs(const vector<vector<ext::shared_ptr<CashFlow>>> &legs)
         for (auto const& c : legs[i]) { 
            
             if (auto cpn = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(c)) {
-                if(constNotional == Null<Real>()) 
+                if(AAD_BRANCH(constNotional == Null<Real>())) 
                     constNotional = cpn->nominal();
                 else if (!QuantLib::close_enough(cpn->nominal(), constNotional))
                     return false;
@@ -94,7 +94,7 @@ bool areStandardLegs(const vector<vector<ext::shared_ptr<CashFlow>>> &legs)
                 if (!QuantLib::close_enough(cpn->gearing() , 1.00))
                     return false;
    
-                if(constSpread == Null<Real>())
+                if(AAD_BRANCH(constSpread == Null<Real>()))
                     constSpread = cpn->spread();
                 else if (!QuantLib::close_enough(cpn->spread(), constSpread))
                     return false;
@@ -111,12 +111,12 @@ bool areStandardLegs(const vector<vector<ext::shared_ptr<CashFlow>>> &legs)
             }
 
             if (auto cpn = QuantLib::ext::dynamic_pointer_cast<FixedRateCoupon>(c)) {
-                if(constNotional == Null<Real>()) 
+                if(AAD_BRANCH(constNotional == Null<Real>())) 
                     constNotional = cpn->nominal();
                 else if (!QuantLib::close_enough(cpn->nominal(), constNotional))
                     return false;
    
-                if(constRate == Null<Real>())
+                if(AAD_BRANCH(constRate == Null<Real>()))
                     constRate = cpn->rate();
                 else if (!QuantLib::close_enough(cpn->rate(), constRate))
                     return false;
@@ -129,7 +129,7 @@ bool areStandardLegs(const vector<vector<ext::shared_ptr<CashFlow>>> &legs)
     }
 
     // Both legs and fields must have been there at least once
-    if(constNotional == Null<Real>() || constRate == Null<Real>() || constSpread == Null<Real>())
+    if(AAD_BRANCH(constNotional == Null<Real>()) || AAD_BRANCH(constRate == Null<Real>()) || AAD_BRANCH(constSpread == Null<Real>()))
         return false; 
 
     // If no non-constant field and no other subtlety was found return true
@@ -212,7 +212,7 @@ void Swaption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
                             maturity_ = std::max(maturity_, c->date());
                             if (maturity_ == c->date())
                                 maturityType_ = "Coupon Date";
-                            if (notional_ == Null<Real>())
+                            if (AAD_BRANCH(notional_ == Null<Real>()))
                                 notional_ = cpn->nominal();
                         }
                     } else if (exerciseDate <= c->date()) {
@@ -267,7 +267,7 @@ void Swaption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
                                                envelope().additionalField("security_spread", false), {}));
         setSensitivityTemplate(*builder);
         addProductModelEngine(*builder);
-        instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(swap, positionType_ == Position::Long ? 1.0 : -1.0,
+        instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(swap, Real(positionType_ == Position::Long ? 1.0 : -1.0),
                                                             additionalInstruments, additionalMultipliers);
         maturity_ = std::max(maturity_, lastPremiumDate);
         if (maturity_ == lastPremiumDate)
@@ -281,7 +281,7 @@ void Swaption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
     if (exerciseBuilder_->exercise() == nullptr || exerciseBuilder_->exercise()->dates().empty() ||
         exerciseBuilder_->exercise()->dates().back() <= today || legData_.empty()) {
 
-        legs_ = {{QuantLib::ext::make_shared<QuantLib::SimpleCashFlow>(0.0, today)}};
+        legs_ = {{QuantLib::ext::make_shared<QuantLib::SimpleCashFlow>(Real(0.0), today)}};
         legCurrencies_.push_back(npvCurrency_);
         legPayers_.push_back(false);
         maturity_ = today;
@@ -298,7 +298,7 @@ void Swaption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
         swap->setPricingEngine(builder->engine(parseCurrency(npvCurrency_),
                                                envelope().additionalField("discount_curve", false),
                                                envelope().additionalField("security_spread", false), {}));
-        instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(swap, positionType_ == Position::Long ? 1.0 : -1.0,
+        instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(swap, Real(positionType_ == Position::Long ? 1.0 : -1.0),
                                                             additionalInstruments, additionalMultipliers);
         setSensitivityTemplate(*builder);
         addProductModelEngine(*builder);
@@ -446,12 +446,12 @@ void Swaption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
         for (auto const& l : underlying_->legs()) {
             for (auto const& c : l) {
                 if (auto cpn = QuantLib::ext::dynamic_pointer_cast<FixedRateCoupon>(c)) {
-                    if (cpn->accrualStartDate() >= exerciseBuilder_->noticeDates()[i] && firstFixedRate == Null<Real>())
+                    if (cpn->accrualStartDate() >= exerciseBuilder_->noticeDates()[i] && AAD_BRANCH(firstFixedRate == Null<Real>()))
                         firstFixedRate = cpn->rate();
                     lastFixedRate = cpn->rate();
                 } else if (auto cpn = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(c)) {
                     if (cpn->accrualStartDate() >= exerciseBuilder_->noticeDates()[i] &&
-                        firstFloatSpread == Null<Real>()) {
+                        AAD_BRANCH(firstFloatSpread == Null<Real>())) {
                         firstFloatSpread = cpn->spread();
                         firstGearing = cpn->gearing();
                     }
@@ -474,12 +474,12 @@ void Swaption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
             }
         }
         // if no first fixed rate (float spread) was found, fall back on the last values
-        if(firstFixedRate == Null<Real>())
+        if(AAD_BRANCH(firstFixedRate == Null<Real>()))
             firstFixedRate = lastFixedRate;
-        if(firstFloatSpread == Null<Real>())
+        if(AAD_BRANCH(firstFloatSpread == Null<Real>()))
             firstFloatSpread = lastFloatSpread;
         // if no first gearing was found, fall back on the last value
-        if(firstGearing == Null<Real>())
+        if(AAD_BRANCH(firstGearing == Null<Real>()))
             firstGearing = lastGearing;
         // construct calibration strike
         if (firstFixedRate != Null<Real>()) {
@@ -492,10 +492,10 @@ void Swaption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
             strikes[i] /= firstGearing;
         DLOG("calibration strike for ex date "
              << QuantLib::io::iso_date(exerciseBuilder_->noticeDates()[i]) << " is "
-             << (strikes[i] == Null<Real>() ? "ATMF" : std::to_string(strikes[i])) << " (fixed rate "
-             << (firstFixedRate == Null<Real>() ? "NA" : std::to_string(firstFixedRate)) << ", spread "
-             << (firstFloatSpread == Null<Real>() ? "NA" : std::to_string(firstFloatSpread)) << ", gearing "
-             << (firstGearing == Null<Real>() ? "NA" : std::to_string(firstGearing)) << ")");
+             << (AAD_BRANCH(strikes[i] == Null<Real>()) ? "ATMF" : std::to_string(strikes[i])) << " (fixed rate "
+             << (AAD_BRANCH(firstFixedRate == Null<Real>()) ? "NA" : std::to_string(AAD_PASSIVE(firstFixedRate))) << ", spread "
+             << (AAD_BRANCH(firstFloatSpread == Null<Real>()) ? "NA" : std::to_string(AAD_PASSIVE(firstFloatSpread))) << ", gearing "
+             << (AAD_BRANCH(firstGearing == Null<Real>()) ? "NA" : std::to_string(AAD_PASSIVE(firstGearing))) << ")");
     }
 
     // 9.3 build underlying swaps, add premiums, build option wrapper
@@ -516,7 +516,7 @@ void Swaption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
     instrument_ = QuantLib::ext::make_shared<BermudanOptionWrapper>(
         swaption, positionType_ == Position::Long ? true : false, exerciseBuilder_->noticeDates(),
         exerciseBuilder_->settlementDates(), settlementType_ == Settlement::Physical ? true : false,
-	    underlyingSwaps, 1.0, 1.0, additionalInstruments, additionalMultipliers);
+	    underlyingSwaps, Real(1.0), Real(1.0), additionalInstruments, additionalMultipliers);
 
     maturity_ = std::max(maturity_, lastPremiumDate);
     if (maturity_ == lastPremiumDate)

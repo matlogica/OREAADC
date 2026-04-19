@@ -52,7 +52,7 @@ public:
     /*! Default ctor. May need to generalise if units of threshold quotation
         change significantly
     */
-    SimmConcentrationBase() : units_(1000000) {}
+    SimmConcentrationBase() : units_(1000000.0) {}
 
     /*! Early versions of SIMM did not have concentration thresholds assigned.
         This base class just returns the maximum real number i.e. effectively

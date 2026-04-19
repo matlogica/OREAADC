@@ -103,10 +103,10 @@ BOOST_AUTO_TEST_CASE(testMonoCurve) {
     BOOST_TEST_MESSAGE("Testing analytic LGM swaption engine coupon "
                        "adjustments in mono curve setup...");
 
-    Handle<YieldTermStructure> flatCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> flatCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
 
     const QuantLib::ext::shared_ptr<IrLgm1fConstantParametrization> irlgm1f =
-        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), flatCurve, 0.01, 0.01);
+        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), flatCurve, Real(0.01), Real(0.01));
 
     // no curve attached
     QuantLib::ext::shared_ptr<SwapIndex> index_nocurves = QuantLib::ext::make_shared<EuriborSwapIsdaFixA>(10 * Years);
@@ -210,16 +210,16 @@ BOOST_AUTO_TEST_CASE(testDualCurve) {
                        "adjustments in dual curve setup...");
 
     // discounting curve
-    Handle<YieldTermStructure> discCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> discCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
     // forward (+10bp)
     Handle<YieldTermStructure> forwardCurve1(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0210, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0210), Actual365Fixed()));
     // forward (-10bp)
     Handle<YieldTermStructure> forwardCurve2(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0190, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0190), Actual365Fixed()));
 
     const QuantLib::ext::shared_ptr<IrLgm1fConstantParametrization> irlgm1f =
-        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), discCurve, 0.01, 0.01);
+        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), discCurve, Real(0.01), Real(0.01));
 
     // forward curve attached
     QuantLib::ext::shared_ptr<SwapIndex> index1 = QuantLib::ext::make_shared<EuriborSwapIsdaFixA>(10 * Years, forwardCurve1);
@@ -265,12 +265,12 @@ BOOST_AUTO_TEST_CASE(testDualCurve) {
                     "0 for nextCoupon, but is "
                     << fixedAmountCorrectionSettlement2a);
     }
-    if (std::abs(fixedAmountCorrectionSettlement1b - 0.00025) > tolerance) {
+    if (AAD_BRANCH(std::abs(fixedAmountCorrectionSettlement1b - 0.00025) > tolerance)) {
         BOOST_ERROR("fixed amount correction on settlement (1) should be "
                     "close to 2.5bp for proRata, but is "
                     << fixedAmountCorrectionSettlement1b);
     }
-    if (std::abs(fixedAmountCorrectionSettlement2b + 0.00025) > tolerance) {
+    if (AAD_BRANCH(std::abs(fixedAmountCorrectionSettlement2b + 0.00025) > tolerance)) {
         BOOST_ERROR("fixed amount correction on settlement (2) should be "
                     "close to -2.5bp for proRata, but is "
                     << fixedAmountCorrectionSettlement2b);
@@ -282,25 +282,25 @@ BOOST_AUTO_TEST_CASE(testDualCurve) {
     for (Size i = 0; i < 10; ++i) {
         // amount correction should be close to +10bp (-10bp)
         // up to conventions, check this for plausibility
-        if (std::abs(fixedAmountCorrections1a[i] - 0.0010) > tolerance) {
+        if (AAD_BRANCH(std::abs(fixedAmountCorrections1a[i] - 0.0010) > tolerance)) {
             BOOST_ERROR("fixed coupon adjustment (1, nextCoupon) should "
                         "be close to 10bp for "
                         "a 10bp curve spread, but is "
                         << fixedAmountCorrections1a[i] << " for component " << i);
         }
-        if (std::abs(fixedAmountCorrections2a[i] + 0.0010) > tolerance) {
+        if (AAD_BRANCH(std::abs(fixedAmountCorrections2a[i] + 0.0010) > tolerance)) {
             BOOST_ERROR("fixed coupon adjustment (2, nextCoupon) should "
                         "be close to -10bp for "
                         "a -10bp curve spread, but is "
                         << fixedAmountCorrections2a[i] << " for component " << i);
         }
-        if (std::abs(fixedAmountCorrections1b[i] - (i == 9 ? 0.00075 : 0.0010)) > tolerance) {
+        if (AAD_BRANCH(std::abs(fixedAmountCorrections1b[i] - (i == 9 ? 0.00075 : 0.0010)) > tolerance)) {
             BOOST_ERROR("fixed coupon adjustment (1, proRata) should "
                         "be close to 10bp (7.5bp for component 9) for "
                         "a 10bp curve spread, but is "
                         << fixedAmountCorrections1b[i] << " for component " << i);
         }
-        if (std::abs(fixedAmountCorrections2b[i] + (i == 9 ? 0.00075 : 0.0010)) > tolerance) {
+        if (AAD_BRANCH(std::abs(fixedAmountCorrections2b[i] + (i == 9 ? 0.00075 : 0.0010)) > tolerance)) {
             BOOST_ERROR("fixed coupon adjustment (2, proRata) should "
                         "be close to -10bp (-7.5bp for component 9) for "
                         "a -10bp curve spread, but is "
@@ -390,13 +390,13 @@ BOOST_AUTO_TEST_CASE(testAgainstOtherEngines) {
                         irlgm1f, discountingCurve, AnalyticLgmSwaptionEngine::FloatSpreadMapping::proRata);
 
                 QuantLib::ext::shared_ptr<PricingEngine> engine_g1d =
-                    QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(g1d, 128, 7.0, true, false, discountingCurve);
+                    QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(g1d, 128, Real(7.0), true, false, discountingCurve);
 
                 QuantLib::ext::shared_ptr<PricingEngine> engine_gsr =
-                    QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 128, 7.0, true, false, discountingCurve);
+                    QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 128, Real(7.0), true, false, discountingCurve);
 
                 QuantLib::ext::shared_ptr<PricingEngine> engine_fd =
-                    QuantLib::ext::make_shared<FdHullWhiteSwaptionEngine>(hw, 400, 400, 0, 1.0E-8);
+                    QuantLib::ext::make_shared<FdHullWhiteSwaptionEngine>(hw, 400, 400, 0, Real(1.0E-8));
 
                 QuantLib::ext::shared_ptr<SwapIndex> index =
                     QuantLib::ext::make_shared<EuriborSwapIsdaFixA>(10 * Years, forwardingCurve, discountingCurve);
@@ -407,13 +407,13 @@ BOOST_AUTO_TEST_CASE(testAgainstOtherEngines) {
                     // we have to ensure positive effective fixed flows for
                     // the analytic engine (this is checked there, but we
                     // want to avoid exceptions thrown during testing)
-                    if (atmStrike + strikeOffset[s] - (forwardingRateLevel[i] - discountingRateLevel[i]) < 0.0001) {
+                    if (AAD_BRANCH(atmStrike + strikeOffset[s] - (forwardingRateLevel[i] - discountingRateLevel[i]) < 0.0001)) {
                         continue;
                     }
 
                     Swaption swaption =
                         MakeSwaption(index, 5 * Years, atmStrike + strikeOffset[s])
-                            .withUnderlyingType(strikeOffset[s] > 0.0 ? VanillaSwap::Payer : VanillaSwap::Receiver);
+                            .withUnderlyingType(AAD_BRANCH(strikeOffset[s] > 0.0) ? VanillaSwap::Payer : VanillaSwap::Receiver);
 
                     swaption.setPricingEngine(engine_map_a);
                     Real npv_map_a = swaption.NPV();
@@ -426,7 +426,7 @@ BOOST_AUTO_TEST_CASE(testAgainstOtherEngines) {
                     swaption.setPricingEngine(engine_fd);
                     Real npv_fd = swaption.NPV();
 
-                    if (std::abs(npv_fd - npv_gsr) > tol1) {
+                    if (AAD_BRANCH(std::abs(npv_fd - npv_gsr) > tol1)) {
                         BOOST_ERROR("inconsistent swaption npvs (fd="
                                     << npv_fd << ", gsr=" << npv_gsr << ") for case #" << no
                                     << " with discounting rate=" << discountingRateLevel[i]
@@ -434,7 +434,7 @@ BOOST_AUTO_TEST_CASE(testAgainstOtherEngines) {
                                     << ", sigma=" << sigma[l] << ", strike offset=" << strikeOffset[s]);
                     }
 
-                    if (std::abs(npv_gsr - npv_g1d) > tol2) {
+                    if (AAD_BRANCH(std::abs(npv_gsr - npv_g1d) > tol2)) {
                         BOOST_ERROR("inconsistent swaption npvs (gsr="
                                     << npv_gsr << ", npv_g1d=" << npv_g1d << ") for case #" << no
                                     << " with discounting rate=" << discountingRateLevel[i]
@@ -443,14 +443,14 @@ BOOST_AUTO_TEST_CASE(testAgainstOtherEngines) {
                     }
 
                     Real tolTmpA = 0.0, tolTmpB = 0.0;
-                    if (std::abs(discountingRateLevel[i] - forwardingRateLevel[i]) < 1.0E-6) {
+                    if (AAD_BRANCH(std::abs(discountingRateLevel[i] - forwardingRateLevel[i]) < 1.0E-6)) {
                         tolTmpA = tolTmpB = tol3;
                     } else {
                         tolTmpA = tol4a * std::max(sigma[l], 0.01) / 0.01; // see above
                         tolTmpB = tol4b * std::max(sigma[l], 0.01) / 0.01; // see above
                     }
 
-                    if (std::abs(npv_g1d - npv_map_a) > tolTmpA) {
+                    if (AAD_BRANCH(std::abs(npv_g1d - npv_map_a) > tolTmpA)) {
                         BOOST_ERROR("inconsistent swaption npvs (g1d="
                                     << npv_g1d << ", map_a=" << npv_map_a << "), tolerance is " << tolTmpA
                                     << ", for case #" << no << " with discounting rate=" << discountingRateLevel[i]
@@ -458,7 +458,7 @@ BOOST_AUTO_TEST_CASE(testAgainstOtherEngines) {
                                     << ", sigma=" << sigma[l] << ", strike offset=" << strikeOffset[s]);
                     }
 
-                    if (std::abs(npv_g1d - npv_map_b) > tolTmpB) {
+                    if (AAD_BRANCH(std::abs(npv_g1d - npv_map_b) > tolTmpB)) {
                         BOOST_ERROR("inconsistent swaption npvs (g1d="
                                     << npv_g1d << ", map_b=" << npv_map_b << "), tolerance is " << tolTmpB
                                     << ", for case #" << no << " with discounting rate=" << discountingRateLevel[i]
@@ -482,9 +482,9 @@ BOOST_AUTO_TEST_CASE(testLgmInvariances) {
     Real scaling[] = { 5.0, 2.0, 1.0, 0.1, 0.01, -0.01, -0.1, -1.0, -2.0, -5.0 };
 
     Handle<YieldTermStructure> discountingCurve(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.03, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.03), Actual365Fixed()));
     Handle<YieldTermStructure> forwardingCurve(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.05, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.05), Actual365Fixed()));
 
     Array times(0);
     Array sigma_a(1, 0.01);
@@ -499,10 +499,10 @@ BOOST_AUTO_TEST_CASE(testLgmInvariances) {
         for (Size j = 0; j < LENGTH(scaling); ++j) {
 
             const QuantLib::ext::shared_ptr<IrLgm1fParametrization> irlgm1f0 =
-                QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), discountingCurve, 0.01, 0.01);
+                QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), discountingCurve, Real(0.01), Real(0.01));
 
             const QuantLib::ext::shared_ptr<IrLgm1fParametrization> irlgm1fa =
-                QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), discountingCurve, 0.01, 0.01);
+                QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), discountingCurve, Real(0.01), Real(0.01));
             irlgm1fa->shift() = shift[i];
             irlgm1fa->scaling() = scaling[j];
 
@@ -547,17 +547,17 @@ BOOST_AUTO_TEST_CASE(testLgmInvariances) {
             Real npvc = swaption.NPV();
 
             Real tol = 1.0E-10;
-            if (std::fabs(npva - npv0) > tol) {
+            if (AAD_BRANCH(std::fabs(npva - npv0) > tol)) {
                 BOOST_ERROR("price is not invariant under (shift,scaling)=(" << shift[i] << "," << scaling[i]
                                                                              << "), difference is " << (npva - npv0)
                                                                              << " (constant parametrization)");
             }
-            if (std::fabs(npvb - npv0) > tol) {
+            if (AAD_BRANCH(std::fabs(npvb - npv0) > tol)) {
                 BOOST_ERROR("price is not invariant under (shift,scaling)=("
                             << shift[i] << "," << scaling[i] << "), difference is " << (npvb - npv0)
                             << " (piecewise constant parametrization)");
             }
-            if (std::fabs(npvc - npv0c) > tol) {
+            if (AAD_BRANCH(std::fabs(npvc - npv0c) > tol)) {
                 BOOST_ERROR("price is not invariant under (shift,scaling)=("
                             << shift[i] << "," << scaling[i] << "), difference is " << (npvc - npv0c)
                             << " (hull white adaptor parametrization)");

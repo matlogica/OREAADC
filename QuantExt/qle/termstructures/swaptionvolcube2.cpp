@@ -58,7 +58,7 @@ SwaptionVolCube2::SwaptionVolCube2(const Handle<SwaptionVolatilityStructure>& at
                              shortSwapIndexBase, vegaWeightedSmileFit),
       flatExtrapolation_(flatExtrapolation), volsAreSpreads_(volsAreSpreads), volSpreadsInterpolator_(nStrikes_),
       volSpreadsMatrix_(nStrikes_, Matrix(optionTenors.size(), swapTenors.size(), 0.0)) {
-    QL_REQUIRE(std::find(strikeSpreads_.begin(), strikeSpreads_.end(), 0.0) != strikeSpreads_.end(),
+    QL_REQUIRE(std::find(strikeSpreads_.begin(), strikeSpreads_.end(), Real(0.0)) != strikeSpreads_.end(),
                "SwaptionVolCube2: strikeSpreads must contain 0.0 for atm vols");
 }
 
@@ -102,7 +102,7 @@ QuantLib::ext::shared_ptr<SmileSection> SwaptionVolCube2::smileSectionImpl(const
                                                                    const Period& swapTenor) const {
     calculate();
     Rate atmForward = atmStrike(optionDate, swapTenor);
-    Volatility referenceVol = volsAreSpreads_ ? atmVol_->volatility(optionDate, swapTenor, atmForward) : 0.0;
+    Volatility referenceVol = volsAreSpreads_ ? atmVol_->volatility(optionDate, swapTenor, atmForward) : Real(0.0);
     Time optionTime = std::max(1E-6, timeFromReference(optionDate));
     Real exerciseTimeSqrt = std::sqrt(optionTime);
     std::vector<Real> strikes, stdDevs;

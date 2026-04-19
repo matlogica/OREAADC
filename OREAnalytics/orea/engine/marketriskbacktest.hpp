@@ -35,6 +35,7 @@
 #include <orea/engine/marketriskreport.hpp>
 #include <orea/engine/sensitivitystream.hpp>
 #include <boost/make_shared.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

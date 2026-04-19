@@ -83,7 +83,7 @@ std::vector<Date> coarsenDateGrid(const std::vector<Date>& dates, const std::str
             start = std::min(end, start + p.second);
 
             // avoid too short stubs at the end
-            if (static_cast<double>(end - start) / static_cast<double>(end - (end - p.second)) < 0.2)
+            if (AAD_BRANCH(static_cast<Real>(end - start) / static_cast<Real>(end - (end - p.second)) < 0.2))
                 start = end;
 
             // for each subperiod keep at most one date, if there are several in the subperiod, keep the latest one
@@ -258,7 +258,7 @@ QuantLib::ext::shared_ptr<Context> makeContext(Size nPaths, const std::string& g
         TLOG("adding number " << x.name());
         checkDuplicateName(context, x.name());
         if (!x.isArray()) {
-            double d = parseReal(x.value());
+            Real d = parseReal(x.value());
             context->scalars[x.name()] = RandomVariable(nPaths, d);
         } else {
             std::vector<ValueType> tmp;

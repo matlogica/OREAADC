@@ -26,6 +26,7 @@
 #include <ql/cashflows/cpicoupon.hpp>
 #include <ql/instruments/cpicapfloor.hpp>
 #include <ql/time/schedule.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -198,7 +199,7 @@ private:
     CPI::InterpolationType observationInterpolation_;
     bool subtractInflationNominal_;
     std::vector<Rate> caps_, floors_;
-    double finalFlowCap_, finalFlowFloor_;
+    Real finalFlowCap_, finalFlowFloor_;
     Period exCouponPeriod_;
     Calendar exCouponCalendar_;
     BusinessDayConvention exCouponAdjustment_;

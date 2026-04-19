@@ -48,7 +48,7 @@ class VolatilityDataCrif {
 public:
     VolatilityDataCrif(const QuantLib::ext::shared_ptr<CrifMarket>& crifMarket);
 
-    double vegaTimesVol(ore::analytics::RiskFactorKey::KeyType rfType, const std::string& rfName, double sensitivity,
+    Real vegaTimesVol(ore::analytics::RiskFactorKey::KeyType rfType, const std::string& rfName, Real sensitivity,
                         const std::string& expiryTenor, const std::string& underlyingTerm);
 
     //! If we have a absolute shift it computes delta * atmvol(T_E, T_U) / shiftSize, 
@@ -86,7 +86,7 @@ struct CrifRecordData {
     std::string bucket;
     std::string label1;
     std::string label2;
-    double sensitivity;
+    Real sensitivity;
 };
 
 using ore::analytics::CrifRecord;
@@ -187,7 +187,7 @@ protected:
     //! Creates the record from the CrifRecordData
     virtual ore::analytics::CrifRecord record(const SensitivityRecord& sr, CrifRecord::RiskType riskType,
                                               const std::string& qualifier, const std::string& bucket,
-                                              const std::string& label1, const std::string& label2, double sensitivity);
+                                              const std::string& label1, const std::string& label2, Real sensitivity);
     // SensiRecord conversion methods
     // ! All these methods should return empty risktype if not relevant
     CrifRecordData discountCurveImpl(const ore::analytics::SensitivityRecord& sr,
@@ -234,7 +234,7 @@ protected:
     virtual CrifRecordData inflationVolatilityImpl(const ore::analytics::SensitivityRecord& sr,
                                                    const std::vector<std::string>& rfTokens);
     //! Handle special case if all non basecurrency discount curves are treated as xccy basis risk
-    virtual CrifRecordData xccyBasisImpl(const std::string qualifier, double sensitivity);
+    virtual CrifRecordData xccyBasisImpl(const std::string qualifier, Real sensitivity);
 
     virtual ore::analytics::CrifRecord::RiskType
     riskTypeImpl(const ore::analytics::RiskFactorKey::KeyType& rfKeyType) = 0;
@@ -254,7 +254,7 @@ protected:
         return data;
     }
 
-    virtual std::optional<double> CdsAtmVol(const std::string& tradeId, const std::string& optionExpiry) const;
+    virtual std::optional<Real> CdsAtmVol(const std::string& tradeId, const std::string& optionExpiry) const;
 };
 
 class SimmRecordGenerator : public CrifRecordGenerator {
@@ -273,7 +273,7 @@ protected:
     ore::analytics::CrifRecord record(const SensitivityRecord& sr, CrifRecord::RiskType riskType,
                                                        const std::string& qualifier, const std::string& bucket,
                                                        const std::string& label1, const std::string& label2,
-                                                       double sensitivity) override;
+                                                       Real sensitivity) override;
 
     CrifRecordData survivalProbabilityCurveImpl(const ore::analytics::SensitivityRecord& sr,
                                                 const std::vector<std::string>& rfTokens) override;

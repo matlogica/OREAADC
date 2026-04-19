@@ -36,6 +36,7 @@
 
 #include <algorithm>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -188,7 +189,7 @@ inline void SabrStrippedOptionletAdapter<TimeInterpolator>::init() {
             volSpreads_.resize(nFixingDates);
             for (Size i = 0; i < nFixingDates; ++i) {
                 volSpreads_[i] = std::vector<Handle<Quote>>(
-                    strikes_[i].size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0)));
+                    strikes_[i].size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0))));
             }
         } else { /* do nothing, volSpreads_ will be validated below */ }
     }

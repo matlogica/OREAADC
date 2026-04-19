@@ -45,7 +45,7 @@ RiskParticipationAgreement::RiskParticipationAgreement(
     QL_REQUIRE(protectionFee_.size() == protectionFeeCcys_.size(),
                "protection fee size (" << protectionFee_.size() << ") must match protecttion fee ccys size ("
                                        << protectionFeeCcys_.size() << ")");
-    QL_REQUIRE(participationRate_ > 0.0 || close_enough(participationRate_, 0.0),
+    QL_REQUIRE(AAD_BRANCH(participationRate_ > 0.0) || close_enough(participationRate_, 0.0),
                "participation rate must be non-negative (" << participationRate_ << ")");
     QL_REQUIRE(protectionEnd_ > protectionStart_,
                "protection end (" << protectionEnd_ << ") must be greater than protection start " << protectionStart_);

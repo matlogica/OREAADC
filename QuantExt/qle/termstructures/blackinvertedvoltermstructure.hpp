@@ -25,6 +25,7 @@
 #define quantext_black_inverted_vol_termstructure_hpp
 
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -63,17 +64,17 @@ public:
     //@{
     Real minStrike() const override {
         Real min = vol_->minStrike();
-        if (min == QL_MIN_REAL || min == 0)
-            return 0; // we allow ATM calls
+        if (AAD_BRANCH(min == QL_MIN_REAL) || AAD_BRANCH(min == 0.0))
+            return 0.0; // we allow ATM calls
         else
-            return 1 / vol_->maxStrike();
+            return 1.0 / vol_->maxStrike();
     }
     Real maxStrike() const override {
         Real min = vol_->minStrike();
-        if (min == QL_MIN_REAL || min == 0)
+        if (AAD_BRANCH(min == QL_MIN_REAL) || AAD_BRANCH(min == 0.0))
             return QL_MAX_REAL;
         else
-            return 1 / min;
+            return 1.0 / min;
     }
     //@}
     //! \name Visitability
@@ -82,7 +83,7 @@ public:
     //@}
 protected:
     // we pass through non-reciprocal values (0 and Null<Real>) assuming they mean ATMF.
-    Real invertedStrike(Real strike) const { return (strike == 0.0 || strike == Null<Real>()) ? strike : 1.0 / strike; }
+    Real invertedStrike(Real strike) const { return (AAD_BRANCH(strike == 0.0) || AAD_BRANCH(strike == Null<Real>())) ? strike : 1.0 / strike; }
     virtual Real blackVarianceImpl(Time t, Real strike) const override { return vol_->blackVariance(t, invertedStrike(strike)); }
     virtual Volatility blackVolImpl(Time t, Real strike) const override { return vol_->blackVol(t, invertedStrike(strike)); }
 

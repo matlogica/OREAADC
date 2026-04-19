@@ -103,7 +103,7 @@ void populateReportDataFromAdditionalResults(std::vector<TradeCashflowReportData
             else if (!ccy.empty() && cf.payDate != Null<Date>()) {
                 auto discountCurve =
                     specificDiscountCurve.empty() ? market->discountCurve(ccy, configuration) : specificDiscountCurve;
-                discountFactor = cf.payDate < asof ? 0.0 : discountCurve->discount(cf.payDate);
+                discountFactor = cf.payDate < asof ? Real(0.0) : discountCurve->discount(cf.payDate);
             }
             if (cf.presentValue != Null<Real>()) {
                 presentValue = cf.presentValue * multiplier;
@@ -152,10 +152,10 @@ void populateReportDataFromAdditionalResults(std::vector<TradeCashflowReportData
             result.back().accrual = cf.accrualPeriod;
             result.back().accrualStartDate = cf.accrualStartDate;
             result.back().accrualEndDate = cf.accrualEndDate;
-            result.back().accruedAmount = cf.accruedAmount * (cf.accruedAmount == Null<Real>() ? 1.0 : multiplier);
+            result.back().accruedAmount = cf.accruedAmount * (AAD_BRANCH(cf.accruedAmount == Null<Real>()) ? Real(1.0) : multiplier);
             result.back().fixingDate = cf.fixingDate;
             result.back().fixingValue = cf.fixingValue;
-            result.back().notional = cf.notional * (cf.notional == Null<Real>() ? 1.0 : multiplier);
+            result.back().notional = cf.notional * (AAD_BRANCH(cf.notional == Null<Real>()) ? Real(1.0) : multiplier);
             result.back().discountFactor = discountFactor;
             result.back().presentValue = presentValue;
             result.back().fxRateLocalBase = fxRateLocalBase;
@@ -172,9 +172,9 @@ void populateReportDataFromAdditionalResults(std::vector<TradeCashflowReportData
 }
 
 TradeCashflowReportData getCashflowReportData(
-    ext::shared_ptr<CashFlow> ptrFlow, const bool payer, const double multiplier, const std::string& baseCcy,
+    ext::shared_ptr<CashFlow> ptrFlow, const bool payer, const Real multiplier, const std::string& baseCcy,
     const std::string ccy, const Date asof, const ext::shared_ptr<YieldTermStructure>& discountCurveCcy,
-    const double fxCcyBase,
+    const Real fxCcyBase,
     const std::function<ext::shared_ptr<SwaptionVolatilityStructure>(const std::string& qualifier)>& swaptionVol,
     const std::function<ext::shared_ptr<OptionletVolatilityStructure>(const std::string& qualifier)>& capFloorVol,
     const std::string& overwriteFlowType, const Real overwriteNotional) {
@@ -343,7 +343,7 @@ TradeCashflowReportData getCashflowReportData(
     if (amount != Null<Real>())
         effectiveAmount = amount * multiplier;
 
-    discountFactor = payDate < asof ? 0.0 : discountCurveCcy->discount(payDate);
+    discountFactor = payDate < asof ? Real(0.0) : discountCurveCcy->discount(payDate);
     if (effectiveAmount != Null<Real>())
         presentValue = discountFactor * effectiveAmount;
     try {
@@ -423,22 +423,22 @@ TradeCashflowReportData getCashflowReportData(
             if (usesSwaptionVol) {
                 floorVolatility = swaptionVol ? swaptionVol(IndexNameTranslator::instance().oreName(qlIndexName))
                                                     ->volatility(volFixingDate, swaptionTenor, floorStrike)
-                                              : Null<Real>();
-            } else if (usesCapVol && floorVolatility == Null<Real>()) {
+                                              : Real(Null<Real>());
+            } else if (usesCapVol && AAD_BRANCH(floorVolatility == Null<Real>())) {
                 floorVolatility = capFloorVol ? capFloorVol(IndexNameTranslator::instance().oreName(qlIndexName))
                                                     ->volatility(volFixingDate, floorStrike)
-                                              : Null<Real>();
+                                              : Real(Null<Real>());
             }
         }
         if (capStrike != Null<Real>()) {
             if (usesSwaptionVol) {
                 capVolatility = swaptionVol ? swaptionVol(IndexNameTranslator::instance().oreName(qlIndexName))
                                                   ->volatility(volFixingDate, swaptionTenor, capStrike)
-                                            : Null<Real>();
-            } else if (usesCapVol && capVolatility == Null<Real>()) {
+                                            : Real(Null<Real>());
+            } else if (usesCapVol && AAD_BRANCH(capVolatility == Null<Real>())) {
                 capVolatility = capFloorVol ? capFloorVol(IndexNameTranslator::instance().oreName(qlIndexName))
                                                   ->volatility(volFixingDate, capStrike)
-                                            : Null<Real>();
+                                            : Real(Null<Real>());
             }
         }
     }
@@ -455,10 +455,10 @@ TradeCashflowReportData getCashflowReportData(
     result.accrual = accrual;
     result.accrualStartDate = accrualStartDate;
     result.accrualEndDate = accrualEndDate;
-    result.accruedAmount = accruedAmount * (accruedAmount == Null<Real>() ? 1.0 : multiplier);
+    result.accruedAmount = accruedAmount * (AAD_BRANCH(accruedAmount == Null<Real>()) ? Real(1.0) : multiplier);
     result.fixingDate = fixingDate;
     result.fixingValue = fixingValue;
-    result.notional = effNotional * (effNotional == Null<Real>() ? 1.0 : multiplier);
+    result.notional = effNotional * (AAD_BRANCH(effNotional == Null<Real>()) ? Real(1.0) : multiplier);
     result.discountFactor = discountFactor;
     result.presentValue = presentValue;
     result.fxRateLocalBase = fxCcyBase;
@@ -475,10 +475,10 @@ TradeCashflowReportData getCashflowReportData(
 }
 
 std::vector<TradeCashflowReportData> getCashflowReportData(
-    const std::vector<QuantLib::Leg>& legs, const std::vector<bool>& payer, const std::vector<double>& multiplier,
+    const std::vector<QuantLib::Leg>& legs, const std::vector<bool>& payer, const std::vector<Real>& multiplier,
     const std::string& baseCcy, const std::vector<std::string>& ccys, const Date asof,
     const std::vector<QuantLib::ext::shared_ptr<QuantLib::YieldTermStructure>>& discountCurvesCcy,
-    const std::vector<double>& fxCcyBase,
+    const std::vector<Real>& fxCcyBase,
     const std::function<QuantLib::ext::shared_ptr<QuantLib::SwaptionVolatilityStructure>(const std::string& qualifier)>&
         swaptionVol,
     const std::function<
@@ -487,7 +487,7 @@ std::vector<TradeCashflowReportData> getCashflowReportData(
     std::vector<TradeCashflowReportData> result;
     for (Size i = 0; i < legs.size(); ++i) {
         std::string owFlowType = overwriteFlowType.size() > i ? overwriteFlowType[i] : std::string();
-        Real owNotional = overwriteNotional.size() > i ? overwriteNotional[i] : Null<Real>();
+        Real owNotional = overwriteNotional.size() > i ? overwriteNotional[i] : Real(Null<Real>());
         for (Size j = 0; j < legs[i].size(); ++j) {
             result.push_back(getCashflowReportData(legs[i][j], payer[i], multiplier[i], baseCcy, ccys[i], asof,
                                                    discountCurvesCcy[i], fxCcyBase[i], swaptionVol, optionletVol,

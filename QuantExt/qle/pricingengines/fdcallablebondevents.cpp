@@ -68,7 +68,7 @@ Date FdCallableBondEvents::nextExerciseDate(const Date& d,
 void FdCallableBondEvents::processBondCashflows() {
     lastRedemptionDate_ = Date::minDate();
     for (auto const& c : registeredBondCashflows_) {
-        if (c.couponStartTime_ == Null<Real>())
+        if (AAD_BRANCH(c.couponStartTime_ == Null<Real>()))
             lastRedemptionDate_ = std::max(lastRedemptionDate_, c.payDate);
     }
     for (auto const& d : registeredBondCashflows_) {

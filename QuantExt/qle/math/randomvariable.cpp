@@ -82,7 +82,7 @@ inline void stopCalcStats(const std::size_t n) {}
 
 #endif
 
-double getDelta(const RandomVariable& x, const Real eps) {
+Real getDelta(const RandomVariable& x, const Real eps) {
     Real sum = 0.0;
     for (Size i = 0; i < x.size(); ++i) {
         sum += x[i] * x[i];
@@ -320,7 +320,7 @@ RandomVariable::RandomVariable(const RandomVariable& r) {
     constantData_ = r.constantData_;
     if (r.data_) {
         resumeDataStats();
-        data_ = new double[n_];
+        data_ = new Real[n_];
         // std::memcpy(data_, r.data_, n_ * sizeof(double));
         std::copy(r.data_, r.data_ + n_, data_);
         stopDataStats(n_);
@@ -353,7 +353,7 @@ RandomVariable& RandomVariable::operator=(const RandomVariable& r) {
             if (n_ != r.n_ || deterministic_) {
                 if (data_)
                     delete[] data_;
-                data_ = new double[r.n_];
+                data_ = new Real[r.n_];
             }
             // std::memcpy(data_, r.data_, r.n_ * sizeof(double));
             std::copy(r.data_, r.data_ + r.n_, data_);
@@ -402,7 +402,7 @@ RandomVariable::RandomVariable(const Filter& f, const Real valueTrue, const Real
         resumeDataStats();
         constantData_ = 0.0;
         deterministic_ = false;
-        data_ = new double[n_];
+        data_ = new Real[n_];
         for (Size i = 0; i < n_; ++i)
             set(i, f[i] ? valueTrue : valueFalse);
         stopDataStats(n_);
@@ -416,7 +416,7 @@ RandomVariable::RandomVariable(const Size n, const Real* const data, const Real 
     time_ = time;
     if (n_ != 0) {
         resumeDataStats();
-        data_ = new double[n_];
+        data_ = new Real[n_];
         // std::memcpy(data_, array.begin(), n_ * sizeof(double));
         std::copy(data, data + n_, data_);
         stopDataStats(n_);
@@ -498,16 +498,16 @@ void RandomVariable::expand() {
         return;
     deterministic_ = false;
     resumeDataStats();
-    data_ = new double[n_];
+    data_ = new Real[n_];
     std::fill(data_, data_ + n_, constantData_);
     stopDataStats(n_);
 }
 
 bool RandomVariable::isfinite() const {
     if (deterministic_)
-        return std::isfinite(constantData_);
+        return AAD_BRANCH(std::isfinite(constantData_));
     for (Size i = 0; i < n_; ++i) {
-        if (!std::isfinite(data_[i])) {
+        if (AAD_BRANCH(!std::isfinite(data_[i]))) {
             return false;
         }
     }
@@ -515,14 +515,14 @@ bool RandomVariable::isfinite() const {
 }
 
 void RandomVariable::checkTimeConsistencyAndUpdate(const Real t) {
-    QL_REQUIRE((time_ == Null<Real>() || t == Null<Real>()) || QuantLib::close_enough(time_, t),
+    QL_REQUIRE((AAD_BRANCH(time_ == Null<Real>()) || AAD_BRANCH(t == Null<Real>())) || QuantLib::close_enough(time_, t),
                "RandomVariable: inconsistent times " << time_ << " and " << t);
-    if (time_ == Null<Real>())
+    if (AAD_BRANCH(time_ == Null<Real>()))
         time_ = t;
 }
 
 void checkTimeConsistency(const RandomVariable& x, const RandomVariable& y) {
-    QL_REQUIRE((x.time() == Null<Real>() || y.time() == Null<Real>()) || QuantLib::close_enough(x.time(), y.time()),
+    QL_REQUIRE((AAD_BRANCH(x.time() == Null<Real>()) || AAD_BRANCH(y.time() == Null<Real>())) || QuantLib::close_enough(x.time(), y.time()),
                "got inconsistent random variable times (" << x.time() << ", " << y.time() << ")");
 }
 
@@ -530,11 +530,11 @@ bool operator==(const RandomVariable& a, const RandomVariable& b) {
     if (a.size() != b.size())
         return false;
     if (a.deterministic_ && b.deterministic_) {
-        return a.constantData_ == b.constantData_;
+        return AAD_BRANCH(a.constantData_ == b.constantData_);
     } else {
         resumeCalcStats();
         for (Size j = 0; j < a.size(); ++j)
-            if (a[j] != b[j]) {
+            if (AAD_BRANCH(a[j] != b[j])) {
                 stopCalcStats(j);
                 return false;
             }
@@ -739,13 +739,13 @@ RandomVariable round(RandomVariable x, const RandomVariable& y) {
     if (!y.deterministic_)
         x.expand();
     if (x.deterministic()){
-        QuantLib::Rounding rnd(y.constantData_, QuantLib::Rounding::Closest, 5);
+        QuantLib::Rounding rnd(static_cast<Integer>(AAD_PASSIVE(y.constantData_)), QuantLib::Rounding::Closest, 5);
         x.constantData_ = rnd(x.constantData_);
     }
     else {
         resumeCalcStats();
         for (Size i = 0; i < x.size(); ++i) {
-            QuantLib::Rounding rnd(y.constantData_, QuantLib::Rounding::Closest, 5);
+            QuantLib::Rounding rnd(static_cast<Integer>(AAD_PASSIVE(y.constantData_)), QuantLib::Rounding::Closest, 5);
             x.data_[i] = rnd(x.constantData_);
         }
         stopCalcStats(x.size());
@@ -819,7 +819,7 @@ RandomVariable sqrt(RandomVariable x) {
 }
 
 RandomVariable frac(RandomVariable x) {
-    double iptr;
+    Real iptr;
     if (x.deterministic_)
         x.constantData_ = std::modf(x.constantData_, &iptr);
     else {
@@ -859,13 +859,13 @@ RandomVariable cos(RandomVariable x) {
 }
 
 RandomVariable normalCdf(RandomVariable x) {
-    static const boost::math::normal_distribution<double> n;
+    static const aadcboost::maadcath::normal_distribution<Real> n;
     if (x.deterministic_)
-        x.constantData_ = boost::math::cdf(n, x.constantData_);
+        x.constantData_ = aadcboost::maadcboost::math::ath::cdf(n, x.constantData_);
     else {
         resumeCalcStats();
         for (Size i = 0; i < x.n_; ++i) {
-            x.data_[i] = boost::math::cdf(n, x.data_[i]);
+            x.data_[i] = aadcboost::maadcboost::math::ath::cdf(n, x.data_[i]);
         }
         stopCalcStats(x.n_);
     }
@@ -873,13 +873,13 @@ RandomVariable normalCdf(RandomVariable x) {
 }
 
 RandomVariable normalPdf(RandomVariable x) {
-    static const boost::math::normal_distribution<double> n;
+    static const aadcboost::maadcath::normal_distribution<Real> n;
     if (x.deterministic_)
-        x.constantData_ = boost::math::pdf(n, x.constantData_);
+        x.constantData_ = aadcboost::maadcboost::math::ath::pdf(n, x.constantData_);
     else {
         resumeCalcStats();
         for (Size i = 0; i < x.n_; ++i) {
-            x.data_[i] = boost::math::pdf(n, x.data_[i]);
+            x.data_[i] = aadcboost::maadcboost::math::ath::pdf(n, x.data_[i]);
         }
         stopCalcStats(x.n_);
     }
@@ -974,7 +974,7 @@ RandomVariable indicatorGt(RandomVariable x, const RandomVariable& y, const Real
     x.checkTimeConsistencyAndUpdate(y.time());
     if (!y.deterministic_)
         x.expand();
-    if (eps != 0.0) {
+    if (AAD_BRANCH(eps != 0.0)) {
         Real delta = getDelta(x - y, eps);
         if (!QuantLib::close_enough(delta, 0.0)) {
             // logistic function
@@ -991,12 +991,12 @@ RandomVariable indicatorGt(RandomVariable x, const RandomVariable& y, const Real
     // eps == 0.0 or delta == 0.0
     if (x.deterministic()) {
         x.constantData_ =
-            (x.constantData_ > y.constantData_ && !QuantLib::close_enough(x.constantData_, y.constantData_)) ? trueVal
+            (AAD_BRANCH(x.constantData_ > y.constantData_) && !QuantLib::close_enough(x.constantData_, y.constantData_)) ? trueVal
                                                                                                              : falseVal;
     } else {
         resumeCalcStats();
         for (Size i = 0; i < x.n_; ++i) {
-            x.data_[i] = (x.data_[i] > y[i] && !QuantLib::close_enough(x.data_[i], y[i])) ? trueVal : falseVal;
+            x.data_[i] = (AAD_BRANCH(x.data_[i] > y[i]) && !QuantLib::close_enough(x.data_[i], y[i])) ? trueVal : falseVal;
         }
         stopCalcStats(x.n_);
     }
@@ -1012,7 +1012,7 @@ RandomVariable indicatorGeq(RandomVariable x, const RandomVariable& y, const Rea
     x.checkTimeConsistencyAndUpdate(y.time());
     if (!y.deterministic_)
         x.expand();
-    if (eps != 0.0) {
+    if (AAD_BRANCH(eps != 0.0)) {
         Real delta = getDelta(x - y, eps);
         if (!QuantLib::close_enough(delta, 0.0)) {
             // logistic function
@@ -1029,12 +1029,12 @@ RandomVariable indicatorGeq(RandomVariable x, const RandomVariable& y, const Rea
     // eps == 0.0 or delta == 0.0
     if (x.deterministic()) {
         x.constantData_ =
-            (x.constantData_ > y.constantData_ || QuantLib::close_enough(x.constantData_, y.constantData_)) ? trueVal
+            (AAD_BRANCH(x.constantData_ > y.constantData_) || QuantLib::close_enough(x.constantData_, y.constantData_)) ? trueVal
                                                                                                             : falseVal;
     } else {
         resumeCalcStats();
         for (Size i = 0; i < x.n_; ++i) {
-            x.data_[i] = (x.data_[i] > y[i] || QuantLib::close_enough(x.data_[i], y[i])) ? trueVal : falseVal;
+            x.data_[i] = (AAD_BRANCH(x.data_[i] > y[i]) || QuantLib::close_enough(x.data_[i], y[i])) ? trueVal : falseVal;
         }
         stopCalcStats(x.n_);
     }
@@ -1049,12 +1049,12 @@ Filter operator<(const RandomVariable& x, const RandomVariable& y) {
     checkTimeConsistency(x, y);
     if (x.deterministic_ && y.deterministic_) {
         return Filter(x.size(),
-                      x.constantData_ < y.constantData_ && !QuantLib::close_enough(x.constantData_, y.constantData_));
+                      AAD_BRANCH(x.constantData_ < y.constantData_) && !QuantLib::close_enough(x.constantData_, y.constantData_));
     }
     resumeCalcStats();
     Filter result(x.size(), false);
     for (Size i = 0; i < x.size(); ++i) {
-        result.set(i, x[i] < y[i] && !QuantLib::close_enough(x[i], y[i]));
+        result.set(i, AAD_BRANCH(x[i] < y[i]) && !QuantLib::close_enough(x[i], y[i]));
     }
     stopCalcStats(x.size());
     return result;
@@ -1068,12 +1068,12 @@ Filter operator<=(const RandomVariable& x, const RandomVariable& y) {
     checkTimeConsistency(x, y);
     if (x.deterministic_ && y.deterministic_) {
         return Filter(x.size(),
-                      x.constantData_ < y.constantData_ || QuantLib::close_enough(x.constantData_, y.constantData_));
+                      AAD_BRANCH(x.constantData_ < y.constantData_) || QuantLib::close_enough(x.constantData_, y.constantData_));
     }
     resumeCalcStats();
     Filter result(x.size(), false);
     for (Size i = 0; i < x.size(); ++i) {
-        result.set(i, x[i] < y[i] || QuantLib::close_enough(x[i], y[i]));
+        result.set(i, AAD_BRANCH(x[i] < y[i]) || QuantLib::close_enough(x[i], y[i]));
     }
     stopCalcStats(x.size());
     return result;
@@ -1087,11 +1087,11 @@ Filter operator>(const RandomVariable& x, const RandomVariable& y) {
     checkTimeConsistency(x, y);
     if (x.deterministic_ && y.deterministic_) {
         return Filter(x.size(),
-                      x.constantData_ > y.constantData_ && !QuantLib::close_enough(x.constantData_, y.constantData_));
+                      AAD_BRANCH(x.constantData_ > y.constantData_) && !QuantLib::close_enough(x.constantData_, y.constantData_));
     }
     Filter result(x.size(), false);
     for (Size i = 0; i < x.size(); ++i) {
-        result.set(i, x[i] > y[i] && !QuantLib::close_enough(x[i], y[i]));
+        result.set(i, AAD_BRANCH(x[i] > y[i]) && !QuantLib::close_enough(x[i], y[i]));
     }
     return result;
 }
@@ -1104,12 +1104,12 @@ Filter operator>=(const RandomVariable& x, const RandomVariable& y) {
     checkTimeConsistency(x, y);
     if (x.deterministic_ && y.deterministic_) {
         return Filter(x.size(),
-                      x.constantData_ > y.constantData_ || QuantLib::close_enough(x.constantData_, y.constantData_));
+                      AAD_BRANCH(x.constantData_ > y.constantData_) || QuantLib::close_enough(x.constantData_, y.constantData_));
     }
     resumeCalcStats();
     Filter result(x.size(), false);
     for (Size i = 0; i < x.size(); ++i) {
-        result.set(i, x[i] > y[i] || QuantLib::close_enough(x[i], y[i]));
+        result.set(i, AAD_BRANCH(x[i] > y[i]) || QuantLib::close_enough(x[i], y[i]));
     }
     stopCalcStats(x.size());
     return result;
@@ -1178,11 +1178,11 @@ Matrix pcaCoordinateTransform(const std::vector<const RandomVariable*>& regresso
     }
 
     QuantLib::SymmetricSchurDecomposition schur(cov);
-    Real totalVariance = std::accumulate(schur.eigenvalues().begin(), schur.eigenvalues().end(), 0.0);
+    Real totalVariance = std::accumulate(schur.eigenvalues().begin(), schur.eigenvalues().end(), Real(0.0));
 
     Size keep = 0;
     Real explainedVariance = 0.0;
-    while (keep < schur.eigenvalues().size() && explainedVariance < totalVariance * (1.0 - varianceCutoff)) {
+    while (keep < schur.eigenvalues().size() && AAD_BRANCH(explainedVariance < totalVariance * (1.0 - varianceCutoff))) {
         explainedVariance += schur.eigenvalues()[keep++];
     }
 
@@ -1266,8 +1266,8 @@ Array regressionCoefficients(
         Real threshold = r.size() * QL_EPSILON * svd.singularValues()[0];
         res = Array(basisFn.size(), 0.0);
         for (Size i = 0; i < basisFn.size(); ++i) {
-            if (w[i] > threshold) {
-                Real u = std::inner_product(U.column_begin(i), U.column_end(i), b.begin(), Real(0.0)) / w[i];
+            if (AAD_BRANCH(w[i] > threshold)) {
+                Real u = std::inner_product(U.column_begin(i), U.column_end(i), b.begin(), Real(Real(0.0))) / w[i];
                 for (Size j = 0; j < basisFn.size(); ++j) {
                     res[j] += u * V[j][i];
                 }
@@ -1331,7 +1331,7 @@ RandomVariable expectation(const RandomVariable& r) {
     if (r.deterministic())
         return r;
     resumeCalcStats();
-    boost::accumulators::accumulator_set<double, boost::accumulators::stats<boost::accumulators::tag::mean>> acc;
+    boost::accumulators::accumulator_set<Real, boost::accumulators::stats<boost::accumulators::tag::mean>> acc;
     for (Size i = 0; i < r.size(); ++i)
         acc(r[i]);
     return RandomVariable(r.size(), boost::accumulators::mean(acc));
@@ -1341,7 +1341,7 @@ RandomVariable variance(const RandomVariable& r) {
     if (r.deterministic())
         return RandomVariable(r.size(), 0.0);
     resumeCalcStats();
-    boost::accumulators::accumulator_set<double, boost::accumulators::stats<boost::accumulators::tag::variance>> acc;
+    boost::accumulators::accumulator_set<Real, boost::accumulators::stats<boost::accumulators::tag::variance>> acc;
     for (Size i = 0; i < r.size(); ++i) {
         acc(r[i]);
     }
@@ -1356,8 +1356,8 @@ RandomVariable covariance(const RandomVariable& r, const RandomVariable& s) {
         return RandomVariable(r.size(), 0.0);
     resumeCalcStats();
     boost::accumulators::accumulator_set<
-        double,
-        boost::accumulators::stats<boost::accumulators::tag::covariance<double, boost::accumulators::tag::covariate1>>>
+        Real,
+        boost::accumulators::stats<boost::accumulators::tag::covariance<Real, boost::accumulators::tag::covariate1>>>
         acc;
     for (Size i = 0; i < r.size(); ++i) {
         acc(r[i], boost::accumulators::covariate1 = s[i]);
@@ -1377,7 +1377,7 @@ RandomVariable black(const RandomVariable& omega, const RandomVariable& t, const
            applyInverseFilter(omega * (forward * normalCdf(omega * d1) - strike * normalCdf(omega * d2)), zeroStrike);
 }
 
-RandomVariable indicatorDerivative(const RandomVariable& x, const double eps) {
+RandomVariable indicatorDerivative(const RandomVariable& x, const Real eps) {
     RandomVariable tmp(x.size(), 0.0);
 
     // We follow section 4, eq 10 in
@@ -1426,7 +1426,7 @@ multiPathBasisSystem(Size dim, Size order, QuantLib::LsmBasisSystem::PolynomialT
 
     QL_REQUIRE(order > 0, "multiPathBasisSystem: order must be > 0");
     if (basisSystemSizeBound != Null<Size>()) {
-        while (RandomVariableLsmBasisSystem::size(dim, order, varGroups) > static_cast<Real>(basisSystemSizeBound) &&
+        while (AAD_BRANCH(RandomVariableLsmBasisSystem::size(dim, order, varGroups) > static_cast<Real>(basisSystemSizeBound)) &&
                order > 1) {
             --order;
         }
@@ -1471,7 +1471,7 @@ template <class Archive> void RandomVariable::serialize(Archive& ar, const unsig
         ar & constantData_;
     } else if (n_ > 0) {
         if (Archive::is_loading::value)
-            data_ = new double[n_];
+            data_ = new Real[n_];
         auto tmpData = boost::serialization::make_array(data_, n_);
         ar & tmpData;
     }

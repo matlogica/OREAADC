@@ -126,9 +126,9 @@ void test(const Size dim, const bool nonzeroDelta, const bool nonzeroGamma, cons
                                       << std::setw(14) << dVar << std::setw(14) << dgVarCf << std::setw(14) << dgVarSd
                                       << std::setw(14) << errCf << std::setw(14) << errSd);
 
-        BOOST_CHECK_CLOSE(dVar, mc1, 5.0);
-        BOOST_CHECK_CLOSE(dgVarCf, mc2, 15.0);
-        BOOST_CHECK_CLOSE(dgVarSd, mc2, 5.0);
+        BOOST_CHECK_CLOSE(dVar, mc1, Real(5.0));
+        BOOST_CHECK_CLOSE(dgVarCf, mc2, Real(15.0));
+        BOOST_CHECK_CLOSE(dgVarSd, mc2, Real(5.0));
     }
 
     BOOST_TEST_MESSAGE("==============================================================================================="
@@ -172,9 +172,9 @@ BOOST_AUTO_TEST_CASE(testNegativeGamma) {
 
     // choose n=1, gamma=-10k, omega = 1, then the pl is -0.5*u^2 with
     // u standard normal, in other words  -2pl is chi-squared
-    // distributed with one degree of freedom
+    // distributed with one degreaadce of freedom
 
-    boost::math::chi_squared_distribution<Real> chisq(1.0);
+    aadcboost::math::chi_squared_distribution<Real> chisq(1.0);
 
     Real gamma = -10000.0;
 
@@ -188,7 +188,7 @@ BOOST_AUTO_TEST_CASE(testNegativeGamma) {
     Real var_cf = deltaGammaVarCornishFisher(omega, delta, gamma_m, p);
     Real var_sd = deltaGammaVarSaddlepoint(omega, delta, gamma_m, p);
 
-    Real refVal = 0.5 * gamma * boost::math::quantile(chisq, 1.0 - p);
+    Real refVaaadcboost::math::l = 0.5 * gamma * aadcboost::math::quantile(chisq, 1.0 - p);
 
     BOOST_TEST_MESSAGE("mc  = " << var_mc);
     BOOST_TEST_MESSAGE("cf  = " << var_cf);
@@ -196,19 +196,19 @@ BOOST_AUTO_TEST_CASE(testNegativeGamma) {
     BOOST_TEST_MESSAGE("ref = " << refVal);
 
     // the AS269 function in R (pacakge PDQutils) produces this
-    BOOST_CHECK_SMALL(std::abs(-4707.882 - var_cf), 0.001);
+    BOOST_CHECK_SMALL(std::abs(-4707.882 - var_cf), Real(0.001));
 
-    BOOST_CHECK_SMALL(std::abs(refVal - var_sd), 0.5);
-    BOOST_CHECK_SMALL(std::abs(refVal - var_mc), 0.5);
+    BOOST_CHECK_SMALL(std::abs(refVal - var_sd), Real(0.5));
+    BOOST_CHECK_SMALL(std::abs(refVal - var_mc), Real(0.5));
 }
 
 BOOST_AUTO_TEST_CASE(testCase001) {
     // fails as of 05-Sep-2017, fixed with commit 71c736873
     BOOST_TEST_MESSAGE("Running regression test case 001...");
-    std::vector<double> d1{691.043, 8.62406, 9706.97, 0, 0};
-    std::vector<double> d2 = {-13.9605, 0, 0, 0, 0, 0, -0.174223, 0, 0, 0, 0, 0, -196.1,
-                              0,        0, 0, 0, 0, 0, 0,         0, 0, 0, 0, 0};
-    std::vector<double> d3 = {96.3436,   -0.828459, -6.59142,  0.583848, -0.0639266, -0.828459, 97.7309,
+    std::vector<Real> d1{691.043, 8.62406, 9706.97, 0.0, 0.0};
+    std::vector<Real> d2 = {-13.9605, 0.0, 0.0, 0.0, 0.0, 0.0, -0.174223, 0.0, 0.0, 0.0, 0.0, 0.0, -196.1,
+                              0.0,        0.0, 0.0, 0.0, 0.0, 0.0, 0.0,         0.0, 0.0, 0.0, 0.0, 0.0};
+    std::vector<Real> d3 = {96.3436,   -0.828459, -6.59142,  0.583848, -0.0639266, -0.828459, 97.7309,
                               12.4906,   -2.03511,  -0.504752, -6.59142, 12.4906,    95.12,     0.800706,
                               0.443861,  0.583848,  -2.03511,  0.800706, 2.71239,    0.288881,  -0.0639266,
                               -0.504752, 0.443861,  0.288881,  1.42701};
@@ -216,33 +216,33 @@ BOOST_AUTO_TEST_CASE(testCase001) {
     Matrix gamma(5, 5, d2.begin(), d2.end());
     Matrix omega(5, 5, d3.begin(), d3.end());
     Real var = deltaGammaVarSaddlepoint(omega, delta, gamma, 0.99);
-    Real var_mc = deltaGammaVarMc<PseudoRandom>(omega, delta, gamma, 0.99, 1000000, 42);
+    Real var_mc = deltaGammaVarMc<PseudoRandom>(omega, delta, gamma, Real(0.99), 1000000, 42);
     BOOST_TEST_MESSAGE("sd = " << var);
     BOOST_TEST_MESSAGE("mc = " << var_mc);
-    BOOST_CHECK_CLOSE(var, var_mc, 0.5);
+    BOOST_CHECK_CLOSE(var, var_mc, Real(0.5));
 }
 
 BOOST_AUTO_TEST_CASE(testCase002) {
     // failed as of 05-Sep-2018
     BOOST_TEST_MESSAGE("Running regression test case 002...");
 
-    // similar setup to testNegativeGamma(), but with higher variance and positive gamma
-    boost::math::chi_squared_distribution<Real> chisq(1.0);
+    // similar setup to testNegativeGamma(), aadcbut with higher variance and positive gamma
+    aadcboost::math::chi_squared_distribution<Real> chisq(1.0);
 
     Array delta(1, 0.0);
     Matrix gamma(1, 1, 1.0);
     Matrix omega(1, 1, 1.0E6);
     Real p = 0.99;
 
-    Real var_sd = deltaGammaVarSaddlepoint(omega, delta, gamma, p);
-    Real refVal = 0.5 * 1E6 * boost::math::quantile(chisq, p);
+    Real var_sd = deltaGammaVarSaddlepoint(omega, aadcboost::math::delta, gamma, p);
+    Real refVal = 0.5 * 1E6 * aadcboost::math::quantile(chisq, p);
     Real var_mc = deltaGammaVarMc<PseudoRandom>(omega, delta, gamma, p, 1000000, 42);
 
     BOOST_TEST_MESSAGE("sd  = " << var_sd);
     BOOST_TEST_MESSAGE("mc  = " << var_mc);
     BOOST_TEST_MESSAGE("ref = " << refVal);
 
-    BOOST_CHECK_CLOSE(refVal, var_sd, 1.0);
+    BOOST_CHECK_CLOSE(refVal, var_sd, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testCase003) {
@@ -314,7 +314,7 @@ BOOST_AUTO_TEST_CASE(testCase003) {
     BOOST_TEST_MESSAGE("mcvar=" << mcvar);
 
     // Check saddlepoint and monte-carlo results are close
-    BOOST_CHECK_CLOSE(sdvar, mcvar, 1.0);
+    BOOST_CHECK_CLOSE(sdvar, mcvar, Real(1.0));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

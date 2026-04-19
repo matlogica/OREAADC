@@ -154,7 +154,7 @@ void MarketRiskReport::initialise() {
             DLOG("Portfolio built");
 
             LOG("Creating the historical P&L generator (dryRun=" << std::boolalpha << fullRevalArgs_->dryRun_ << ")");
-            ext::shared_ptr<NPVCube> cube = ext::make_shared<InMemoryCubeOpt<double>>(
+            ext::shared_ptr<NPVCube> cube = ext::make_shared<InMemoryCubeOpt<Real>>(
                 fullRevalArgs_->simMarket_->asofDate(), portfolio_->ids(),
                 vector<Date>(1, fullRevalArgs_->simMarket_->asofDate()), hisScenGen_->numScenarios());
 
@@ -397,7 +397,7 @@ void MarketRiskReport::calculate(const ext::shared_ptr<MarketRiskReport::Reports
                                         << unusedCovariance
                                         << " do not match a portfolio sensitivity and will not be used.");
                         for (Size i = 0; i < sensiKeyHasNonZeroVariance.size(); ++i) {
-                            if (!sensiKeyHasNonZeroVariance[i])
+                            if (!bool(bool(sensiKeyHasNonZeroVariance[i])))
                                 WLOG("Zero variance assigned to sensitivity key " << deltaKeys[i]);
                         }
 
@@ -408,7 +408,7 @@ void MarketRiskReport::calculate(const ext::shared_ptr<MarketRiskReport::Reports
                             SymmetricSchurDecomposition ssd(covarianceMatrix_);
                             Real evMin = ssd.eigenvalues().back();
                             QL_REQUIRE(
-                                evMin > 0.0 || close_enough(evMin, 0.0),
+                                AAD_BRANCH(evMin > 0.0) || close_enough(evMin, 0.0),
                                 "ParametricVar: input covariance matrix is not positive semi-definite, smallest "
                                 "eigenvalue is "
                                     << evMin);

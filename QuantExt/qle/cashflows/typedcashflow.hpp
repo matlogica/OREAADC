@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ql/cashflows/simplecashflow.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

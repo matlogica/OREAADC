@@ -26,6 +26,7 @@
 #include <qle/pricingengines/mcmultilegbaseengine.hpp>
 
 #include <ql/instruments/swap.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

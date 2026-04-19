@@ -44,12 +44,12 @@ QuantLib::Real MomentMatchingResults::stdDev() { return std::sqrt(secondMoment()
 QuantLib::Time MomentMatchingResults::timeToExpiry() { return tn; }
 
 
-double
-calcEA2FutureContracts(const std::vector<double>& forwards, const std::vector<double>& futureVols,
+Real
+calcEA2FutureContracts(const std::vector<Real>& forwards, const std::vector<Real>& futureVols,
                        const std::vector<Date>& futureExpiries, const std::vector<Time>& pricingTimes,
-                       const std::function<double(const QuantLib::Date& expiry1, const QuantLib::Date& expiry2)>& rho,
+                       const std::function<Real(const QuantLib::Date& expiry1, const QuantLib::Date& expiry2)>& rho,
                        bool useBachelierModel = false) {
-    double EA2 = 0.0;
+    Real EA2 = 0.0;
     for (Size i = 0; i < forwards.size(); ++i) {
         Date e_i = futureExpiries[i];
         Volatility v_i = futureVols[i];
@@ -58,30 +58,30 @@ calcEA2FutureContracts(const std::vector<double>& forwards, const std::vector<do
         for (Size j = 0; j < i; ++j) {
             Date e_j = futureExpiries[j];
             Volatility v_j = futureVols[j];
-            double corr = rho(e_i, e_j);
-            EA2 += useBachelierModel ? 2 * corr * v_i * v_j * pricingTimes[j]
-                                     : 2 * forwards[i] * forwards[j] * exp(corr * v_i * v_j * pricingTimes[j]);
+            Real corr = rho(e_i, e_j);
+            EA2 += useBachelierModel ? 2.0 * corr * v_i * v_j * pricingTimes[j]
+                                     : 2.0 * forwards[i] * forwards[j] * exp(corr * v_i * v_j * pricingTimes[j]);
         }
     }
     return EA2;
 }
 
-double calcEA2Spot(const std::vector<double>& forwards, const std::vector<double>& spotVariances,
+Real calcEA2Spot(const std::vector<Real>& forwards, const std::vector<Real>& spotVariances,
                    bool useBachelierModel) {
-    double EA2 = 0.0;
+    Real EA2 = 0.0;
     for (Size i = 0; i < forwards.size(); ++i) {
         EA2 += useBachelierModel ? spotVariances[i] : forwards[i] * forwards[i] * exp(spotVariances[i]);
         for (Size j = 0; j < i; ++j) {
-            EA2 += useBachelierModel ? 2.0 * spotVariances[j] : 2 * forwards[i] * forwards[j] * exp(spotVariances[j]);
+            EA2 += useBachelierModel ? 2.0 * spotVariances[j] : 2.0 * forwards[i] * forwards[j] * exp(spotVariances[j]);
         }
     }
     return EA2;
 }
 
-double calcualteSigma(const double EA, const double EA2, const double ttm, bool useBachelierModel) {
+Real calcualteSigma(const Real EA, const Real EA2, const Real ttm, bool useBachelierModel) {
     if (!useBachelierModel) {
-        double s = EA2 / (EA * EA);
-        return s < 1.0 || QuantLib::close_enough(s, 1.0) ? 0.0 : std::sqrt(std::log(s) / ttm);
+        Real s = EA2 / (EA * EA);
+        return AAD_BRANCH(s < 1.0) || QuantLib::close_enough(s, 1.0) ? Real(0.0) : std::sqrt(std::log(s) / ttm);
     }
     return sqrt(EA2 / ttm);
 }
@@ -89,7 +89,7 @@ double calcualteSigma(const double EA, const double EA2, const double ttm, bool 
 MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
     const ext::shared_ptr<CommodityIndexedAverageCashFlow>& flow,
     const ext::shared_ptr<QuantLib::BlackVolTermStructure>& vol,
-    const std::function<double(const QuantLib::Date& expiry1, const QuantLib::Date& expiry2)>& rho,
+    const std::function<Real(const QuantLib::Date& expiry1, const QuantLib::Date& expiry2)>& rho,
     QuantLib::Real strike, const QuantLib::Date& exerciseDate, DiffusionModelType modelType,
     const Real displacement) {
 
@@ -99,18 +99,18 @@ MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
 
     res.tn = 0.0;
     res.accruals = 0.0;
-    double EA = 0;
+    Real EA = 0.0;
     std::vector<Date> futureExpiries;
     std::vector<Date> optionExpiries;
     std::map<Date, Real> futureVols;
-    std::vector<double> spotVariances;
+    std::vector<Real> spotVariances;
     size_t n = flow->indices().size();
-    double atmUnderlyingCcy = 0;
+    Real atmUnderlyingCcy = 0.0;
 
     for (const auto& [pricingDate, index] : flow->indices()) {
         Date fixingDate = std::min(optionExerciseDate, pricingDate);
         fixingDate = index->fixingCalendar().adjust(fixingDate, Preceding);
-        Real fxRate = (flow->fxIndex()) ? flow->fxIndex()->fixing(fixingDate) : 1.0;
+        Real fxRate = (flow->fxIndex()) ? flow->fxIndex()->fixing(fixingDate) : Real(1.0);
         res.indexNames.push_back(index->name());
         res.pricingDates.push_back(fixingDate);
         res.indexExpiries.push_back(index->expiryDate());
@@ -122,7 +122,7 @@ MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
             res.forwards.push_back(res.fixings.back());
             res.times.push_back(vol->timeFromReference(pricingDate));
             // use ATM vol if no strike is given
-            double K = strike == Null<Real>() ? atmUnderlyingCcy : strike;
+            Real K = AAD_BRANCH(strike == Null<Real>()) ? atmUnderlyingCcy : strike;
             if (flow->useFuturePrice()) {
                 Date expiry = index->expiryDate();
                 Date optionExpiry = index->optionExpiryDate();
@@ -151,18 +151,18 @@ MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
             EA += res.forwards.back();
         }
     }
-    res.accruals /= static_cast<double>(n);
-    EA /= static_cast<double>(n);
+    res.accruals /= static_cast<Real>(n);
+    EA /= static_cast<Real>(n);
 
     res.forward = EA;
 
     bool useBachelierModel = res.volType == QuantLib::VolatilityType::Normal;
 
-    double EA2 = flow->useFuturePrice() ? calcEA2FutureContracts(res.forwards, res.futureVols, futureExpiries,
+    Real EA2 = flow->useFuturePrice() ? calcEA2FutureContracts(res.forwards, res.futureVols, futureExpiries,
                                                                  res.times, rho, useBachelierModel)
                                         : calcEA2Spot(res.forwards, spotVariances, useBachelierModel);
 
-    EA2 /= std::pow(static_cast<double>(n), 2.0);
+    EA2 /= std::pow(static_cast<Real>(n), 2.0);
     res.EA2 = EA2;
 
     QL_REQUIRE(!std::isinf(EA2),
@@ -173,8 +173,8 @@ MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
         res.tn = res.times.back();
         res.sigma = calcualteSigma(EA, EA2, res.tn, useBachelierModel);
     } else {
-        res.tn = 0;
-        res.sigma = 0;
+        res.tn = 0.0;
+        res.sigma = 0.0;
     }
     return res;
 }
@@ -203,7 +203,7 @@ CommodityAveragePriceOptionBaseEngine::CommodityAveragePriceOptionBaseEngine(
 }
 
 Real CommodityAveragePriceOptionBaseEngine::rho(const Date& ed_1, const Date& ed_2) const {
-    if (beta_ == 0.0 || ed_1 == ed_2) {
+    if (AAD_BRANCH(beta_ == 0.0) || ed_1 == ed_2) {
         return 1.0;
     } else {
         Time t_1 = volStructure_->timeFromReference(ed_1);
@@ -237,7 +237,7 @@ bool CommodityAveragePriceOptionBaseEngine::isModelDependent() const {
     // If a portion of the average price has already accrued, the effective strike of the APO will
     // have changed by the accrued amount. The strike could be non-positive.
     Real effectiveStrike = arguments_.effectiveStrike - arguments_.accrued;
-    if (effectiveStrike <= 0.0) {
+    if (AAD_BRANCH(effectiveStrike <= 0.0)) {
 
         // If the effective strike is <= 0, put payoff is 0.0 and call payoff is [A - K]
         if (arguments_.type == Option::Call) {
@@ -281,27 +281,27 @@ bool CommodityAveragePriceOptionBaseEngine::isModelDependent() const {
 
 bool CommodityAveragePriceOptionBaseEngine::barrierTriggered(const Real price, const bool logPrice,
                                                              const int strictBarrier) const {
-    if (arguments_.barrierLevel == Null<Real>())
+    if (AAD_BRANCH(arguments_.barrierLevel == Null<Real>()))
         return false;
     Real tmp = logPrice ? logBarrier_ : arguments_.barrierLevel;
     if (arguments_.barrierType == Barrier::DownIn || arguments_.barrierType == Barrier::DownOut) {
         if (arguments_.strictBarrier == 1) {
-            return price < tmp;
+            return AAD_BRANCH(price < tmp);
         } else {
-            return price <= tmp;
+            return AAD_BRANCH(price <= tmp);
         }
     } else if (arguments_.barrierType == Barrier::UpIn || arguments_.barrierType == Barrier::UpOut) {
         if (arguments_.strictBarrier == 1) {
-            return price > tmp;
+            return AAD_BRANCH(price > tmp);
         } else {
-            return price >= tmp;
+            return AAD_BRANCH(price >= tmp);
         }
     }
     return false;
 }
 
 bool CommodityAveragePriceOptionBaseEngine::alive(const bool barrierTriggered) const {
-    if (arguments_.barrierLevel == Null<Real>())
+    if (AAD_BRANCH(arguments_.barrierLevel == Null<Real>()))
         return true;
     return ((arguments_.barrierType == Barrier::DownIn || arguments_.barrierType == Barrier::UpIn) &&
             barrierTriggered) ||

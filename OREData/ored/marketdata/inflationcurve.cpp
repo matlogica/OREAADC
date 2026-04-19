@@ -75,7 +75,7 @@ InflationCurve::InflationCurve(Date asof, InflationCurveSpec spec, const Loader&
             // Force bootstrapping, throw errors now and not later
             auto zr =
                     QuantLib::ext::static_pointer_cast<QuantLib::PiecewiseZeroInflationCurve<Linear>>(curve_)->zeroRate(
-                        QL_EPSILON);
+                        Real(QL_EPSILON));
             DLOG("Zerorate at base date " << curve_->baseDate() << " is " << zr);
         } else if (config->type() == InflationCurveConfig::Type::YY) {
             // Check if we derive yoy from zc
@@ -90,7 +90,7 @@ InflationCurve::InflationCurve(Date asof, InflationCurveSpec spec, const Loader&
                 buildYoYInflationCurve(asof, loader, conventions, config, nominalTs, seasonality, derive_yoy_from_zc, zeroInflCurve_);
             curve_ = results.curve;
             // Force bootstrapping, throw errors now and not later
-            auto yoyRate = QuantLib::ext::static_pointer_cast<PiecewiseYoYInflationCurve<Linear>>(curve_)->yoyRate(QL_EPSILON);
+            auto yoyRate = QuantLib::ext::static_pointer_cast<PiecewiseYoYInflationCurve<Linear>>(curve_)->yoyRate(Real(QL_EPSILON));
             DLOG("YoY rate at base date " << curve_->baseDate() << " is " << yoyRate);
                  
         } else {
@@ -197,7 +197,7 @@ InflationCurve::InflationCurve(Date asof, InflationCurveSpec spec, const Loader&
     }
 }
 
-bool InflationCurve::deriveYYfromZC(const boost::shared_ptr<ore::data::InflationCurveConfig>& config,
+bool InflationCurve::deriveYYfromZC(const QuantLib::ext::shared_ptr<ore::data::InflationCurveConfig>& config,
                                     ore::data::InflationCurveSpec& spec, const ore::data::Loader& loader,
                                     QuantLib::Date& asof) const {
     auto quotes = config->segments().front().quotes();
@@ -219,7 +219,7 @@ InflationCurve::buildSeasonality(Date asof, const Loader& loader,
     if (config->seasonalityBaseDate() != Null<Date>()) {
         if (config->overrideSeasonalityFactors().empty()) {
             std::vector<string> strFactorIDs = config->seasonalityFactors();
-            std::vector<double> factors(strFactorIDs.size());
+            std::vector<Real> factors(strFactorIDs.size());
             for (Size i = 0; i < strFactorIDs.size(); i++) {
                 QuantLib::ext::shared_ptr<MarketDatum> marketQuote = loader.get(strFactorIDs[i], asof);
                 // Check that we have a valid seasonality factor
@@ -457,7 +457,7 @@ InflationCurve::computeFairYoYQuote(const QuantLib::Date& swapStart, const Quant
                                     const QuantLib::ext::shared_ptr<ZeroInflationIndex>& ziIndex,
                                     const QuantLib::ext::shared_ptr<InflationTermStructure>& zcCurve,
                                     const Handle<YieldTermStructure>& nominalTs,
-                                    const QuantLib::Period term, const double zcQuote) const {
+                                    const QuantLib::Period term, const Real zcQuote) const {
     auto conversionIndex = QuantLib::ext::make_shared<QuantExt::YoYInflationIndexWrapper>(
         ziIndex->clone(Handle<ZeroInflationTermStructure>(
             QuantLib::ext::dynamic_pointer_cast<ZeroInflationTermStructure>(zcCurve))),

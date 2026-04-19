@@ -86,7 +86,7 @@ void Heston::setAdditionalResults() const {
 
     for (Size i = 0; i < calibrationStrikes.size(); ++i) {
         additionalResults_["Heston.CalibrationStrike_" + indices_[i].name()] =
-            (calibrationStrikes[i] == Null<Real>() ? "ATMF" : std::to_string(calibrationStrikes[i]));
+            (AAD_BRANCH(calibrationStrikes[i] == Null<Real>()) ? "ATMF" : std::to_string(calibrationStrikes[i]));
     }
 
     for (Size i = 0; i < indices_.size(); ++i) {

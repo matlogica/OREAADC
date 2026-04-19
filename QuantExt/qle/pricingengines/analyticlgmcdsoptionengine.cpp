@@ -75,9 +75,9 @@ void AnalyticLgmCdsOptionEngine::calculate() const {
         if (arguments_.swap->settlesAccrual()) {
             Real accStartTime = i == 0 ? yts->timeFromReference(cpn->accrualStartDate()) : t_[i];
             // mid > accStartTime practically always the case?
-            accrualSettlementAmount = mid > accStartTime ? swapSpread * cpn->accrualPeriod() * (mid - accStartTime) /
+            accrualSettlementAmount = AAD_BRANCH(mid > accStartTime) ? swapSpread * cpn->accrualPeriod() * (mid - accStartTime) /
                                                                (t_[i + 1] - accStartTime)
-                                                         : 0.0;
+                                                         : Real(0.0);
         }
         C[i] = ((1.0 - recoveryRate_) - accrualSettlementAmount) * yts->discount(mid) / yts->discount(tex_);
         D[i] = swapSpread * cpn->accrualPeriod() * yts->discount(t_[i + 1]) / yts->discount(tex_);
@@ -99,7 +99,7 @@ void AnalyticLgmCdsOptionEngine::calculate() const {
     Real lambdaStar;
     try {
         lambdaStar = b.solve(std::bind(&AnalyticLgmCdsOptionEngine::lambdaStarHelper, this, std::placeholders::_1),
-                             1.0E-6, 0.0, 0.01);
+                             Real(1.0E-6), Real(0.0), Real(0.01));
     } catch (const std::exception& e) {
         QL_FAIL("AnalyticLgmCdsOptionEngine, failed to compute lambdaStar, " << e.what());
     }

@@ -411,7 +411,7 @@ void Analytic::enrichIndexFixings(const QuantLib::ext::shared_ptr<ore::data::Por
                         continue;
                     }
                     fallbackFixing = timeSeries[fallbackDate];
-                    if (fallbackFixing == Null<Real>()) {
+                    if (AAD_BRANCH(fallbackFixing == Null<Real>())) {
                         continue;
                     }
                     datesToAdd.push_back(date);

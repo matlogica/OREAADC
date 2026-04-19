@@ -50,23 +50,23 @@ pair<Real, Real> inf_jy_expectation_1(const CrossAssetModel& x, Size i, Time t0,
     auto res = make_pair(0.0, 0.0);
 
     // 1) Real rate process drift
-    res.first = -integral(x, P(Hy(i), ay(i), ay(i)), t0, t0 + dt) +
+    res.first = AAD_PASSIVE(-integral(x, P(Hy(i), ay(i), ay(i)), t0, t0 + dt) +
                 integral(x, P(rzy(0, i), Hz(0), az(0), ay(i)), t0, t0 + dt) -
-                integral(x, P(ryy(i, i, 0, 1), ay(i), sy(i)), t0, t0 + dt);
+                integral(x, P(ryy(i, i, 0, 1), ay(i), sy(i)), t0, t0 + dt));
 
     // i_i - index of i-th inflation component's currency.
     Size i_i = x.ccyIndex(x.infjy(i)->currency());
     if (i_i > 0) {
-        res.first -= integral(x, P(rxy(i_i - 1, i, 0), ay(i), sx(i_i - 1)), t0, t0 + dt);
+        res.first -= AAD_PASSIVE(integral(x, P(rxy(i_i - 1, i, 0), ay(i), sx(i_i - 1)), t0, t0 + dt));
     }
 
     // 2) Inflation index process drift
     const auto& zts = x.infjy(i)->realRate()->termStructure();
     bool indexIsInterpolated = true; // FIXME, see also crossassetmodel.cpp line 706ff
     res.second =
-        std::log(inflationGrowth(zts, t0 + dt, indexIsInterpolated) / inflationGrowth(zts, t0, indexIsInterpolated));
+        AAD_PASSIVE(std::log(inflationGrowth(zts, t0 + dt, indexIsInterpolated) / inflationGrowth(zts, t0, indexIsInterpolated)));
 
-    res.second -= 0.5 * (vy(i).eval(x, t0 + dt) - vy(i).eval(x, t0));
+    res.second -= AAD_PASSIVE(0.5 * (vy(i).eval(x, t0 + dt) - vy(i).eval(x, t0)));
 
     // Final _s means start of period i.e. t_0 and _e means end of period i.e. t_0 + dt
     Real Hi_i_s = Hz(i_i).eval(x, t0);
@@ -77,27 +77,27 @@ pair<Real, Real> inf_jy_expectation_1(const CrossAssetModel& x, Size i, Time t0,
     Real zetai_s = zetay(i).eval(x, t0);
     Real zetai_i_e = zetaz(i_i).eval(x, t0 + dt);
     Real zetai_e = zetay(i).eval(x, t0 + dt);
-    res.second += 0.5 * (Hi_i_e * Hi_i_e * zetai_i_e - Hi_i_s * Hi_i_s * zetai_i_s);
-    res.second -= 0.5 * integral(x, P(Hz(i_i), Hz(i_i), az(i_i), az(i_i)), t0, t0 + dt);
-    res.second -= 0.5 * (Hi_e * Hi_e * zetai_e - Hi_s * Hi_s * zetai_s);
-    res.second += 0.5 * integral(x, P(Hy(i), Hy(i), ay(i), ay(i)), t0, t0 + dt);
+    res.second += AAD_PASSIVE(0.5 * (Hi_i_e * Hi_i_e * zetai_i_e - Hi_i_s * Hi_i_s * zetai_i_s));
+    res.second -= AAD_PASSIVE(0.5 * integral(x, P(Hz(i_i), Hz(i_i), az(i_i), az(i_i)), t0, t0 + dt));
+    res.second -= AAD_PASSIVE(0.5 * (Hi_e * Hi_e * zetai_e - Hi_s * Hi_s * zetai_s));
+    res.second += AAD_PASSIVE(0.5 * integral(x, P(Hy(i), Hy(i), ay(i), ay(i)), t0, t0 + dt));
 
-    res.second += integral(x, P(rzy(0, i, 1), Hz(0), az(0), sy(i)), t0, t0 + dt);
+    res.second += AAD_PASSIVE(integral(x, P(rzy(0, i, 1), Hz(0), az(0), sy(i)), t0, t0 + dt));
 
     res.second -=
-        integral(x,
+        AAD_PASSIVE(integral(x,
                  P(LC(Hi_e, -1.0, Hy(i)), LC(0.0, -1.0, P(Hy(i), ay(i), ay(i)), 1.0, P(Hz(0), az(0), ay(i), rzy(0, i)),
                                              -1.0, P(ryy(i, i, 0, 1), ay(i), sy(i)))),
-                 t0, t0 + dt);
+                 t0, t0 + dt));
 
     if (i_i > 0) {
-        res.second += integral(x,
+        res.second += AAD_PASSIVE(integral(x,
                                P(LC(Hi_i_e, -1.0, Hz(i_i)),
                                  LC(0.0, -1.0, P(Hz(i_i), az(i_i), az(i_i)), 1.0, P(Hz(0), az(0), az(i_i), rzz(0, i_i)),
                                     -1.0, P(rzx(i_i, i_i - 1), az(i_i), sx(i_i - 1)))),
-                               t0, t0 + dt);
-        res.second -= integral(x, P(rxy(i_i - 1, i, 1), sy(i), sx(i_i - 1)), t0, t0 + dt);
-        res.second += integral(x, P(LC(Hi_e, -1.0, Hy(i)), ay(i), sx(i_i - 1), rxy(i_i - 1, i)), t0, t0 + dt);
+                               t0, t0 + dt));
+        res.second -= AAD_PASSIVE(integral(x, P(rxy(i_i - 1, i, 1), sy(i), sx(i_i - 1)), t0, t0 + dt));
+        res.second += AAD_PASSIVE(integral(x, P(LC(Hi_e, -1.0, Hy(i)), ay(i), sx(i_i - 1), rxy(i_i - 1, i)), t0, t0 + dt));
     }
 
     return res;
@@ -139,12 +139,12 @@ Real fx_expectation_1(const CrossAssetModel& x, const Size i, const Time t0, con
         0.5 * (H0_b * H0_b * zeta0_b - H0_a * H0_a * zeta0_a - integral(x, P(Hz(0), Hz(0), az(0), az(0)), t0, t0 + dt));
     res -= 0.5 * (Hi_b * Hi_b * zetai_b - Hi_a * Hi_a * zetai_a -
                   integral(x, P(Hz(i + 1), Hz(i + 1), az(i + 1), az(i + 1)), t0, t0 + dt));
-    res += (bam ? 0.0 : integral(x, P(Hz(0), az(0), sx(i), rzx(0, i)), t0, t0 + dt));
+    res += (bam ? Real(0.0) : integral(x, P(Hz(0), az(0), sx(i), rzx(0, i)), t0, t0 + dt));
     res -= Hi_b * (-integral(x, P(Hz(i + 1), az(i + 1), az(i + 1)), t0, t0 + dt) +
-                   (bam ? 0.0 : integral(x, P(Hz(0), az(0), az(i + 1), rzz(0, i + 1)), t0, t0 + dt)) -
+                   (bam ? Real(0.0) : integral(x, P(Hz(0), az(0), az(i + 1), rzz(0, i + 1)), t0, t0 + dt)) -
                    integral(x, P(az(i + 1), sx(i), rzx(i + 1, i)), t0, t0 + dt));
     res += -integral(x, P(Hz(i + 1), Hz(i + 1), az(i + 1), az(i + 1)), t0, t0 + dt) +
-           (bam ? 0.0 : integral(x, P(Hz(0), Hz(i + 1), az(0), az(i + 1), rzz(0, i + 1)), t0, t0 + dt)) -
+           (bam ? Real(0.0) : integral(x, P(Hz(0), Hz(i + 1), az(0), az(i + 1), rzz(0, i + 1)), t0, t0 + dt)) -
            integral(x, P(Hz(i + 1), az(i + 1), sx(i), rzx(i + 1, i)), t0, t0 + dt);
     if (bam) {
         res -= H0_b * integral(x, P(Hz(0), az(0), az(0)), t0, t0 + dt);
@@ -318,8 +318,8 @@ Real infz_infy_covariance(const CrossAssetModel& x, const Size i, const Size j, 
         // H_{j}^{y}(t_0 + dt)
         Real Hj = Hy(j).eval(x, t0 + dt);
 
-        res = integral(x, P(rzy(i_j, i), az(i_j), ay(i), LC(Hi_j, -1.0, Hz(i_j))), t0, t0 + dt);
-        res -= integral(x, P(ryy(i, j), ay(i), ay(j), LC(Hj, -1.0, Hy(j))), t0, t0 + dt);
+        res = integral(x, P(rzy(i_j, i), az(i_j), ay(i), LC(Hi_j, Real(-1.0), Hz(i_j))), t0, t0 + dt);
+        res -= integral(x, P(ryy(i, j), ay(i), ay(j), LC(Hj, Real(-1.0), Hy(j))), t0, t0 + dt);
         res += integral(x, P(ryy(i, j, 0, 1), ay(i), sy(j)), t0, t0 + dt);
     }
 
@@ -345,8 +345,8 @@ Real infy_infy_covariance(const CrossAssetModel& x, const Size i, const Size j, 
         Real Hi = Hy(i).eval(x, t0 + dt);
 
         // 3 terms in the covariance.
-        res = integral(x, P(rzy(i_i, j), Hy(j), ay(j), az(i_i), LC(Hi_i, -1.0, Hz(i_i))), t0, t0 + dt);
-        res -= integral(x, P(ryy(i, j, 0, 0), Hy(j), ay(j), ay(i), LC(Hi, -1.0, Hy(i))), t0, t0 + dt);
+        res = integral(x, P(rzy(i_i, j), Hy(j), ay(j), az(i_i), LC(Hi_i, Real(-1.0), Hz(i_i))), t0, t0 + dt);
+        res -= integral(x, P(ryy(i, j, 0, 0), Hy(j), ay(j), ay(i), LC(Hi, Real(-1.0), Hy(i))), t0, t0 + dt);
         res += integral(x, P(ryy(i, j, 1, 0), Hy(j), ay(j), sy(i)), t0, t0 + dt);
 
     } else if (mti == CrossAssetModel::ModelType::DK && mtj == CrossAssetModel::ModelType::JY) {
@@ -359,8 +359,8 @@ Real infy_infy_covariance(const CrossAssetModel& x, const Size i, const Size j, 
         Real Hj = Hy(j).eval(x, t0 + dt);
 
         // 3 terms in the covariance.
-        res = integral(x, P(rzy(i_j, i), Hy(i), ay(i), az(i_j), LC(Hi_j, -1.0, Hz(i_j))), t0, t0 + dt);
-        res -= integral(x, P(ryy(i, j, 0, 0), Hy(i), ay(i), ay(j), LC(Hj, -1.0, Hy(j))), t0, t0 + dt);
+        res = integral(x, P(rzy(i_j, i), Hy(i), ay(i), az(i_j), LC(Hi_j, Real(-1.0), Hz(i_j))), t0, t0 + dt);
+        res -= integral(x, P(ryy(i, j, 0, 0), Hy(i), ay(i), ay(j), LC(Hj, Real(-1.0), Hy(j))), t0, t0 + dt);
         res += integral(x, P(ryy(i, j, 0, 1), Hy(i), ay(i), sy(j)), t0, t0 + dt);
 
     } else {
@@ -375,17 +375,17 @@ Real infy_infy_covariance(const CrossAssetModel& x, const Size i, const Size j, 
         Real Hi = Hy(i).eval(x, t0 + dt);
         Real Hj = Hy(j).eval(x, t0 + dt);
 
-        res = integral(x, P(rzz(i_i, i_j), az(i_i), LC(Hi_i, -1.0, Hz(i_i)), az(i_j), LC(Hi_j, -1.0, Hz(i_j))), t0,
+        res = integral(x, P(rzz(i_i, i_j), az(i_i), LC(Hi_i, Real(-1.0), Hz(i_i)), az(i_j), LC(Hi_j, Real(-1.0), Hz(i_j))), t0,
                        t0 + dt);
         res -=
-            integral(x, P(rzy(i_i, j, 0), az(i_i), LC(Hi_i, -1.0, Hz(i_i)), ay(j), LC(Hj, -1.0, Hy(j))), t0, t0 + dt);
-        res += integral(x, P(rzy(i_i, j, 1), az(i_i), LC(Hi_i, -1.0, Hz(i_i)), sy(j)), t0, t0 + dt);
+            integral(x, P(rzy(i_i, j, 0), az(i_i), LC(Hi_i, Real(-1.0), Hz(i_i)), ay(j), LC(Hj, Real(-1.0), Hy(j))), t0, t0 + dt);
+        res += integral(x, P(rzy(i_i, j, 1), az(i_i), LC(Hi_i, Real(-1.0), Hz(i_i)), sy(j)), t0, t0 + dt);
         res -=
-            integral(x, P(rzy(i_j, i, 0), ay(i), LC(Hi, -1.0, Hy(i)), az(i_j), LC(Hi_j, -1.0, Hz(i_j))), t0, t0 + dt);
-        res += integral(x, P(ryy(i, j), ay(i), LC(Hi, -1.0, Hy(i)), ay(j), LC(Hj, -1.0, Hy(j))), t0, t0 + dt);
-        res -= integral(x, P(ryy(i, j, 0, 1), ay(i), LC(Hi, -1.0, Hy(i)), sy(j)), t0, t0 + dt);
-        res += integral(x, P(rzy(i_j, i, 1), sy(i), az(i_j), LC(Hi_j, -1.0, Hz(i_j))), t0, t0 + dt);
-        res -= integral(x, P(ryy(i, j, 1, 0), sy(i), ay(j), LC(Hj, -1.0, Hy(j))), t0, t0 + dt);
+            integral(x, P(rzy(i_j, i, 0), ay(i), LC(Hi, Real(-1.0), Hy(i)), az(i_j), LC(Hi_j, Real(-1.0), Hz(i_j))), t0, t0 + dt);
+        res += integral(x, P(ryy(i, j), ay(i), LC(Hi, Real(-1.0), Hy(i)), ay(j), LC(Hj, Real(-1.0), Hy(j))), t0, t0 + dt);
+        res -= integral(x, P(ryy(i, j, 0, 1), ay(i), LC(Hi, Real(-1.0), Hy(i)), sy(j)), t0, t0 + dt);
+        res += integral(x, P(rzy(i_j, i, 1), sy(i), az(i_j), LC(Hi_j, Real(-1.0), Hz(i_j))), t0, t0 + dt);
+        res -= integral(x, P(ryy(i, j, 1, 0), sy(i), ay(j), LC(Hj, Real(-1.0), Hy(j))), t0, t0 + dt);
         res += integral(x, P(ryy(i, j, 1, 1), sy(i), sy(j)), t0, t0 + dt);
     }
 
@@ -408,8 +408,8 @@ Real ir_infy_covariance(const CrossAssetModel& x, const Size i, const Size j, co
         // H_{j}^{y}(t_0 + dt)
         Real Hj = Hy(j).eval(x, t0 + dt);
 
-        Real res = integral(x, P(rzz(i, i_j), az(i), az(i_j), LC(Hi_j, -1.0, Hz(i_j))), t0, t0 + dt);
-        res -= integral(x, P(rzy(i, j, 0), az(i), ay(j), LC(Hj, -1.0, Hy(j))), t0, t0 + dt);
+        Real res = integral(x, P(rzz(i, i_j), az(i), az(i_j), LC(Hi_j, Real(-1.0), Hz(i_j))), t0, t0 + dt);
+        res -= integral(x, P(rzy(i, j, 0), az(i), ay(j), LC(Hj, Real(-1.0), Hy(j))), t0, t0 + dt);
         res += integral(x, P(rzy(i, j, 1), az(i), sy(j)), t0, t0 + dt);
 
         return res;
@@ -448,16 +448,16 @@ Real fx_infy_covariance(const CrossAssetModel& x, const Size i, const Size j, co
         // H_{j}^{y}(t_0 + dt)
         Real Hj = Hy(j).eval(x, t0 + dt);
 
-        res = integral(x, P(rzz(i_j, 0), az(i_j), LC(Hi_j, -1.0, Hz(i_j)), az(0), LC(H0, -1.0, Hz(0))), t0, t0 + dt);
-        res -= integral(x, P(rzz(i_j, i + 1), az(i_j), LC(Hi_j, -1.0, Hz(i_j)), az(i + 1), LC(Hi, -1.0, Hz(i + 1))), t0,
+        res = integral(x, P(rzz(i_j, 0), az(i_j), LC(Hi_j, Real(-1.0), Hz(i_j)), az(0), LC(H0, Real(-1.0), Hz(0))), t0, t0 + dt);
+        res -= integral(x, P(rzz(i_j, i + 1), az(i_j), LC(Hi_j, Real(-1.0), Hz(i_j)), az(i + 1), LC(Hi, Real(-1.0), Hz(i + 1))), t0,
                         t0 + dt);
-        res += integral(x, P(rzx(i_j, i), az(i_j), LC(Hi_j, -1.0, Hz(i_j)), sx(i)), t0, t0 + dt);
-        res -= integral(x, P(rzy(0, j, 0), ay(j), LC(Hj, -1.0, Hy(j)), az(0), LC(H0, -1.0, Hz(0))), t0, t0 + dt);
-        res += integral(x, P(rzy(i + 1, j, 0), ay(j), LC(Hj, -1.0, Hy(j)), az(i + 1), LC(Hi, -1.0, Hz(i + 1))), t0,
+        res += integral(x, P(rzx(i_j, i), az(i_j), LC(Hi_j, Real(-1.0), Hz(i_j)), sx(i)), t0, t0 + dt);
+        res -= integral(x, P(rzy(0, j, 0), ay(j), LC(Hj, Real(-1.0), Hy(j)), az(0), LC(H0, Real(-1.0), Hz(0))), t0, t0 + dt);
+        res += integral(x, P(rzy(i + 1, j, 0), ay(j), LC(Hj, Real(-1.0), Hy(j)), az(i + 1), LC(Hi, Real(-1.0), Hz(i + 1))), t0,
                         t0 + dt);
-        res -= integral(x, P(rxy(i, j), ay(j), LC(Hj, -1.0, Hy(j)), sx(i)), t0, t0 + dt);
-        res += integral(x, P(rzy(0, j, 1), sy(j), az(0), LC(H0, -1.0, Hz(0))), t0, t0 + dt);
-        res -= integral(x, P(rzy(i + 1, j, 1), sy(j), az(i + 1), LC(Hi, -1.0, Hz(i + 1))), t0, t0 + dt);
+        res -= integral(x, P(rxy(i, j), ay(j), LC(Hj, Real(-1.0), Hy(j)), sx(i)), t0, t0 + dt);
+        res += integral(x, P(rzy(0, j, 1), sy(j), az(0), LC(H0, Real(-1.0), Hz(0))), t0, t0 + dt);
+        res -= integral(x, P(rzy(i + 1, j, 1), sy(j), az(i + 1), LC(Hi, Real(-1.0), Hz(i + 1))), t0, t0 + dt);
         res += integral(x, P(rxy(i, j, 1), sx(i), sy(j)), t0, t0 + dt);
     }
 
@@ -535,8 +535,8 @@ Real infy_crz_covariance(const CrossAssetModel& x, const Size i, const Size j, c
         // H_{i}^{y}(t_0 + dt)
         Real Hi = Hy(i).eval(x, t0 + dt);
 
-        res = integral(x, P(rzl(i_i, j), az(i_i), LC(Hi_i, -1.0, Hz(i_i)), al(j)), t0, t0 + dt);
-        res -= integral(x, P(ryl(i, j, 0), ay(i), LC(Hi, -1.0, Hy(i)), al(j)), t0, t0 + dt);
+        res = integral(x, P(rzl(i_i, j), az(i_i), LC(Hi_i, Real(-1.0), Hz(i_i)), al(j)), t0, t0 + dt);
+        res -= integral(x, P(ryl(i, j, 0), ay(i), LC(Hi, Real(-1.0), Hy(i)), al(j)), t0, t0 + dt);
         res += integral(x, P(ryl(i, j, 1), sy(i), al(j)), t0, t0 + dt);
     }
 
@@ -557,8 +557,8 @@ Real infy_cry_covariance(const CrossAssetModel& x, const Size i, const Size j, c
         // H_{i}^{y}(t_0 + dt)
         Real Hi = Hy(i).eval(x, t0 + dt);
 
-        res = integral(x, P(rzl(i_i, j), az(i_i), LC(Hi_i, -1.0, Hz(i_i)), Hl(j), al(j)), t0, t0 + dt);
-        res -= integral(x, P(ryl(i, j, 0), ay(i), LC(Hi, -1.0, Hy(i)), Hl(j), al(j)), t0, t0 + dt);
+        res = integral(x, P(rzl(i_i, j), az(i_i), LC(Hi_i, Real(-1.0), Hz(i_i)), Hl(j), al(j)), t0, t0 + dt);
+        res -= integral(x, P(ryl(i, j, 0), ay(i), LC(Hi, Real(-1.0), Hy(i)), Hl(j), al(j)), t0, t0 + dt);
         res += integral(x, P(ryl(i, j, 1), sy(i), Hl(j), al(j)), t0, t0 + dt);
     }
 
@@ -630,11 +630,11 @@ Real infy_eq_covariance(const CrossAssetModel& x, const Size i, const Size j, co
         // H_{i}^{y}(t_0 + dt)
         Real Hi = Hy(i).eval(x, t0 + dt);
 
-        res = integral(x, P(rzz(i_i, k), az(i_i), LC(Hi_i, -1.0, Hz(i_i)), az(k), LC(Hk, -1.0, Hz(k))), t0, t0 + dt);
-        res += integral(x, P(rzs(i_i, j), az(i_i), LC(Hi_i, -1.0, Hz(i_i)), ss(j)), t0, t0 + dt);
-        res -= integral(x, P(rzy(k, i, 0), ay(i), LC(Hi, -1.0, Hy(i)), az(k), LC(Hk, -1.0, Hz(k))), t0, t0 + dt);
-        res -= integral(x, P(rys(i, j, 0), ay(i), LC(Hi, -1.0, Hy(i)), ss(j)), t0, t0 + dt);
-        res += integral(x, P(rzy(k, i, 1), sy(i), az(k), LC(Hk, -1.0, Hz(k))), t0, t0 + dt);
+        res = integral(x, P(rzz(i_i, k), az(i_i), LC(Hi_i, Real(-1.0), Hz(i_i)), az(k), LC(Hk, Real(-1.0), Hz(k))), t0, t0 + dt);
+        res += integral(x, P(rzs(i_i, j), az(i_i), LC(Hi_i, Real(-1.0), Hz(i_i)), ss(j)), t0, t0 + dt);
+        res -= integral(x, P(rzy(k, i, 0), ay(i), LC(Hi, Real(-1.0), Hy(i)), az(k), LC(Hk, Real(-1.0), Hz(k))), t0, t0 + dt);
+        res -= integral(x, P(rys(i, j, 0), ay(i), LC(Hi, Real(-1.0), Hy(i)), ss(j)), t0, t0 + dt);
+        res += integral(x, P(rzy(k, i, 1), sy(i), az(k), LC(Hk, Real(-1.0), Hz(k))), t0, t0 + dt);
         res += integral(x, P(rys(i, j, 1), sy(i), ss(j)), t0, t0 + dt);
     }
 

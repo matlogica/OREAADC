@@ -49,7 +49,7 @@ BlackVolatilitySurfaceAbsolute::BlackVolatilitySurfaceAbsolute(
     for (Size i = 0; i < strikes_.size(); ++i) {
         if (strikes_[i].size() > 1) {
             for (Size j = 0; j < strikes_[i].size() - 1; ++j) {
-                QL_REQUIRE(strikes_[i][j + 1] > strikes_[i][j] && !close_enough(strikes_[i][j + 1], strikes_[i][j]),
+                QL_REQUIRE(AAD_BRANCH(strikes_[i][j + 1] > strikes_[i][j]) && !close_enough(strikes_[i][j + 1], strikes_[i][j]),
                            "BlackVolatilitySurfaceAbsolute: strikes are not strictly ascending at index "
                                << i << ", " << j
                                << ": " << strikes_[i][j] << ", " << strikes_[i][j + 1]);
@@ -87,7 +87,7 @@ BlackVolatilitySurfaceAbsolute::BlackVolatilitySurfaceAbsolute(
                 interpolation_[i]->enableExtrapolation();
             } else if (smileInterpolation_ == BlackVolatilitySurfaceAbsolute::SmileInterpolation::Cubic) {
                 interpolation_[i] = QuantLib::ext::make_shared<CubicInterpolation>(strikes_[i].begin(), strikes_[i].end(), strikeQuotes_[i].begin(), CubicInterpolation::Spline, false,
-                    CubicInterpolation::SecondDerivative, 0.0, CubicInterpolation::SecondDerivative, 0.0);
+                    CubicInterpolation::SecondDerivative, Real(0.0), CubicInterpolation::SecondDerivative, Real(0.0));
                 interpolation_[i]->enableExtrapolation();
             } else {
                 QL_FAIL("BlackVolatilitySurfaceAbsolute: Invalid interpolation type.");
@@ -116,7 +116,7 @@ Volatility BlackVolatilitySurfaceAbsolute::blackVolImpl(Time t, Real strike) con
 
     t = std::max(t, 1.0 / 365.0);
 
-    t = t <= expiryTimes_.back() ? t : expiryTimes_.back();
+    t = AAD_BRANCH(t <= expiryTimes_.back()) ? t : expiryTimes_.back();
 
     /* if we have cached the interpolated smile at t, we use that */
 
@@ -134,7 +134,7 @@ Volatility BlackVolatilitySurfaceAbsolute::blackVolImpl(Time t, Real strike) con
         index_p = Null<Size>();
 
     /* build the smiles on the indices, if we do not have them yet */
-    Volatility vol_p = 0, vol_m = 0;
+    Volatility vol_p = 0.0, vol_m = 0.0;
     if (index_p != Null<Size>()) {
         if (strikeQuotes_[index_p].size() == 1) {
             vol_p = strikeQuotes_[index_p][0];

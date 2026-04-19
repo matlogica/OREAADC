@@ -32,6 +32,7 @@
 #include <qle/termstructures/capfloortermvolcurve.hpp>
 #include <qle/termstructures/capfloortermvolsurface.hpp>
 #include <qle/termstructures/optionletstripper.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

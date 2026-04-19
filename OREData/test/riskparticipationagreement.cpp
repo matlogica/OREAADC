@@ -74,12 +74,12 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
     Date today(6, Jun, 2019);
     Settings::instance().evaluationDate() = today;
 
-    auto dsc = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.01, ActualActual(ActualActual::ISDA)));
-    auto fwd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.02, ActualActual(ActualActual::ISDA)));
+    auto dsc = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.01), ActualActual(ActualActual::ISDA)));
+    auto fwd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.02), ActualActual(ActualActual::ISDA)));
     auto def =
-        Handle<DefaultProbabilityTermStructure>(QuantLib::ext::make_shared<FlatHazardRate>(today, 0.0050, ActualActual(ActualActual::ISDA)));
+        Handle<DefaultProbabilityTermStructure>(QuantLib::ext::make_shared<FlatHazardRate>(today, Real(0.0050), ActualActual(ActualActual::ISDA)));
     auto blackVol = Handle<SwaptionVolatilityStructure>(
-        QuantLib::ext::make_shared<ConstantSwaptionVolatility>(today, TARGET(), Following, 0.0050, ActualActual(ActualActual::ISDA), Normal));
+        QuantLib::ext::make_shared<ConstantSwaptionVolatility>(today, TARGET(), Following, Real(0.0050), ActualActual(ActualActual::ISDA), Normal));
 
     auto swapIndexBase = QuantLib::ext::make_shared<EuriborSwapIsdaFixA>(10 * Years, fwd, dsc);
 
@@ -110,7 +110,7 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
     Date feePayDate = today + 20;
     Leg fee;
     fee.push_back(
-        QuantLib::ext::make_shared<FixedRateCoupon>(feePayDate, nominals.front(), 0.02, ActualActual(ActualActual::ISDA), today, feePayDate));
+        QuantLib::ext::make_shared<FixedRateCoupon>(feePayDate, nominals.front(), Real(0.02), ActualActual(ActualActual::ISDA), today, feePayDate));
 
     QuantLib::ext::shared_ptr<RiskParticipationAgreement> rpa = QuantLib::ext::make_shared<RiskParticipationAgreement>(
         std::vector<Leg>{underlying->leg(0), underlying->leg(1)}, std::vector<bool>{isPayer, !isPayer},
@@ -123,10 +123,10 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
     std::vector<Date> expiryDates;
     for (Size i = 1; i < 20; ++i) {
         QuantLib::ext::shared_ptr<BlackCalibrationHelper> helper = QuantLib::ext::make_shared<SwaptionHelper>(
-            i * Years, (20 - i) * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0050)),
+            i * Years, (20 - i) * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0050))),
             swapIndexBase->iborIndex(), 1 * Years, swapIndexBase->dayCounter(),
             swapIndexBase->iborIndex()->dayCounter(), dsc, BlackCalibrationHelper::RelativePriceError,
-            fixedRates.front(), 1.0, Normal);
+            fixedRates.front(), Real(1.0), Normal);
         basket.push_back(helper);
         expiryDates.push_back(
             QuantLib::ext::static_pointer_cast<SwaptionHelper>(helper)->swaption()->exercise()->dates().back());
@@ -139,12 +139,12 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
     auto lgm_p = QuantLib::ext::make_shared<IrLgm1fPiecewiseConstantHullWhiteAdaptor>(
         EURCurrency(), dsc, stepTimes, Array(stepTimes.size() + 1, 0.0050), stepTimes,
         Array(stepTimes.size() + 1, 0.0));
-    lgm_p->shift() = -lgm_p->H(20.0);
+    lgm_p->shift() = -lgm_p->H(Real(20.0));
     auto lgm = QuantLib::ext::make_shared<LGM>(lgm_p);
 
     auto rpaEngine = QuantLib::ext::make_shared<NumericLgmRiskParticipationAgreementEngine>(
         "EUR", std::map<std::string, Handle<YieldTermStructure>>{{"EUR", dsc}}, std::map<std::string, Handle<Quote>>(),
-        lgm, 3.0, 10, 3.0, 10, def, Handle<Quote>());
+        lgm, Real(3.0), 10, Real(3.0), 10, def, Handle<Quote>());
 
     // set engine
 
@@ -232,7 +232,7 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
         timer.start();
         auto lgmSwapEngine = QuantLib::ext::make_shared<DiscountingSwapEngine>(Handle<YieldTermStructure>(lgm_dsc));
         lgmUnderlying.setPricingEngine(lgmSwapEngine);
-        std::vector<accumulator_set<double, stats<tag::mean>>> acc(nTimes);
+        std::vector<accumulator_set<Real, stats<tag::mean>>> acc(nTimes);
         for (Size p = 0; p < nPaths; ++p) {
             auto currentFixing = requiredFixings.begin();
             MultiPath path = pgen.next().value;
@@ -305,24 +305,24 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
     }
 
     BOOST_TEST_MESSAGE("Expected NPV = " << protNpv - feeNpv);
-    BOOST_CHECK_CLOSE(npv, protNpv - feeNpv, 1E-8);
+    BOOST_CHECK_CLOSE(npv, protNpv - feeNpv, Real(1E-8));
 
     // check npv in black engine
 
     auto blackEngine = QuantLib::ext::make_shared<AnalyticBlackRiskParticipationAgreementEngine>(
         "EUR", std::map<std::string, Handle<YieldTermStructure>>{{"EUR", dsc}}, std::map<std::string, Handle<Quote>>(),
-        def, Handle<Quote>(), blackVol, swapIndexBase, false, 0.0, false);
+        def, Handle<Quote>(), blackVol, swapIndexBase, false, Real(0.0), false);
     rpa->setPricingEngine(blackEngine);
     Real blackNpv = rpa->NPV();
 
     BOOST_TEST_MESSAGE("Black NPV = " << blackNpv);
-    BOOST_CHECK_CLOSE(npv, blackNpv, 5.0);
+    BOOST_CHECK_CLOSE(npv, blackNpv, Real(5.0));
 }
 } // namespace
 
 BOOST_AUTO_TEST_CASE(testStandardPayerSwap) {
     runTest({10000.0}, true, 10.0,
-            {0,       1.94889, 15.7715, 24.0619, 54.8255, 55.7279, 95.6096, 91.7498, 133.741, 123.373,
+            {0.0,       1.94889, 15.7715, 24.0619, 54.8255, 55.7279, 95.6096, 91.7498, 133.741, 123.373,
              164.17,  147.664, 189.878, 166.109, 207.458, 179.875, 220.102, 187.612, 226.417, 190.731,
              227.738, 188.212, 222.535, 180.287, 214.038, 169.203, 200.895, 154.238, 183.085, 133.985,
              161.588, 111.699, 135.997, 85.3633, 107.052, 56.2545, 74.7086, 25.7101, 38.9068, 1.31757});
@@ -339,7 +339,7 @@ BOOST_AUTO_TEST_CASE(testStandardReceiverSwap) {
 BOOST_AUTO_TEST_CASE(testAmortisingPayerSwap) {
     runTest({10000.0, 9500.0, 9000.0, 8500.0, 8000.0, 7500.0, 7000.0, 6500.0, 6000.0, 5500.0, 5000.0,
              4500.0,  4000.0, 3500.0, 3000.0, 2500.0, 2000.0, 1500.0, 1000.0, 500.0,  0.0},
-            true, 5.0, {0,       0.58703, 8.11856, 8.93971, 26.7995, 20.7611, 44.169,  33.6139, 58.2056, 43.9656,
+            true, 5.0, {0.0,       0.58703, 8.11856, 8.93971, 26.7995, 20.7611, 44.169,  33.6139, 58.2056, 43.9656,
                         67.223,  49.9792, 72.8682, 52.7195, 74.1339, 53.0533, 72.9152, 51.5704, 69.0406, 47.9078,
                         63.6394, 42.9462, 56.4375, 36.8842, 48.762,  30.607,  40.6079, 24.2613, 32.3475, 17.8779,
                         24.4077, 12.3198, 17.092,  7.4161,  10.7417, 3.56567, 5.61611, 1.08903, 1.94534, 0.0658784});
@@ -357,7 +357,7 @@ BOOST_AUTO_TEST_CASE(testAmortisingReceiverSwap) {
 BOOST_AUTO_TEST_CASE(testAccretingPayerSwap) {
     runTest({10000.0, 11000.0, 12000.0, 13000.0, 14000.0, 15000.0, 16000.0, 17000.0, 18000.0, 19000.0,
              20000.0, 21000.0, 22000.0, 23000.0, 24000.0, 25000.0, 26000.0, 27000.0, 28000.0, 29000.0},
-            true, 20.0, {0,       5.03316, 31.0906, 56.0286, 110.937, 128.441, 198.589, 210.596, 284.946, 284.878,
+            true, 20.0, {0.0,       5.03316, 31.0906, 56.0286, 110.937, 128.441, 198.589, 210.596, 284.946, 284.878,
                          358.21,  345.452, 424.04,  395.573, 474.253, 435.555, 514.612, 461.857, 541.256, 478.229,
                          556.038, 480.233, 554.782, 468.493, 544.637, 447.635, 521.492, 415.265, 484.579, 367.228,
                          435.953, 311.242, 373.81,  241.924, 299.673, 162.093, 212.894, 75.2118, 112.83,  3.82094});
@@ -377,10 +377,10 @@ Real computeUnderlyingNpv(const bool underlyingIsPayer, const Real cap, const Re
     Date today(6, Jun, 2019);
     Settings::instance().evaluationDate() = today;
 
-    auto dsc = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.01, ActualActual(ActualActual::ISDA)));
-    auto fwd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.02, ActualActual(ActualActual::ISDA)));
+    auto dsc = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.01), ActualActual(ActualActual::ISDA)));
+    auto fwd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.02), ActualActual(ActualActual::ISDA)));
     auto def =
-        Handle<DefaultProbabilityTermStructure>(QuantLib::ext::make_shared<FlatHazardRate>(today, 0.0050, ActualActual(ActualActual::ISDA)));
+        Handle<DefaultProbabilityTermStructure>(QuantLib::ext::make_shared<FlatHazardRate>(today, Real(0.0050), ActualActual(ActualActual::ISDA)));
 
     auto iborIndex = QuantLib::ext::make_shared<Euribor>(6 * Months, fwd);
 
@@ -404,16 +404,16 @@ Real computeUnderlyingNpv(const bool underlyingIsPayer, const Real cap, const Re
 
     auto rpa = QuantLib::ext::make_shared<RiskParticipationAgreement>(
         std::vector<Leg>{leg}, std::vector<bool>{underlyingIsPayer}, std::vector<std::string>{"EUR"},
-        std::vector<Leg>{}, false, std::vector<std::string>{}, 0.0, schedule.dates().front(), schedule.dates().back(),
-        true, 0.0);
+        std::vector<Leg>{}, false, std::vector<std::string>{}, Real(0.0), schedule.dates().front(), schedule.dates().back(),
+        true, Real(0.0));
 
     // create lgm engine
 
     auto lgm =
-        QuantLib::ext::make_shared<LGM>(QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), dsc, 0.0040, 0.01));
+        QuantLib::ext::make_shared<LGM>(QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), dsc, Real(0.0040), Real(0.01)));
     auto engine = QuantLib::ext::make_shared<NumericLgmRiskParticipationAgreementEngine>(
         "EUR", std::map<std::string, Handle<YieldTermStructure>>{{"EUR", dsc}}, std::map<std::string, Handle<Quote>>(),
-        lgm, 3.0, 10, 3.0, 10, def, Handle<Quote>());
+        lgm, Real(3.0), 10, Real(3.0), 10, def, Handle<Quote>());
 
     // compute underlying npv and return it
 
@@ -424,7 +424,7 @@ Real computeUnderlyingNpv(const bool underlyingIsPayer, const Real cap, const Re
 
 BOOST_AUTO_TEST_CASE(testCapFloors) {
 
-    constexpr Real tol = 1E-10;
+    constexpr double tol = 1E-10;
 
     // underlying is receiver
 
@@ -441,9 +441,9 @@ BOOST_AUTO_TEST_CASE(testCapFloors) {
     Real floor = computeUnderlyingNpv(false, Null<Real>(), 0.01, true);
     Real collar = computeUnderlyingNpv(false, 0.03, 0.01, true);
 
-    BOOST_CHECK_CLOSE(capped + cap, plain, tol);
-    BOOST_CHECK_CLOSE(floored - floor, plain, tol);
-    BOOST_CHECK_CLOSE(collared - collar, plain, tol);
+    BOOST_CHECK_CLOSE(capped + cap, plain, Real(tol));
+    BOOST_CHECK_CLOSE(floored - floor, plain, Real(tol));
+    BOOST_CHECK_CLOSE(collared - collar, plain, Real(tol));
 
     // underlying is payer
 
@@ -460,18 +460,18 @@ BOOST_AUTO_TEST_CASE(testCapFloors) {
     Real floor2 = computeUnderlyingNpv(true, Null<Real>(), 0.01, true);
     Real collar2 = computeUnderlyingNpv(true, 0.03, 0.01, true);
 
-    BOOST_CHECK_CLOSE(capped2 + cap2, plain2, tol);
-    BOOST_CHECK_CLOSE(floored2 - floor2, plain2, tol);
-    BOOST_CHECK_CLOSE(collared2 - collar2, plain2, tol);
+    BOOST_CHECK_CLOSE(capped2 + cap2, plain2, Real(tol));
+    BOOST_CHECK_CLOSE(floored2 - floor2, plain2, Real(tol));
+    BOOST_CHECK_CLOSE(collared2 - collar2, plain2, Real(tol));
 
     // check sign changes between underlying receiver and payer
-    BOOST_CHECK_CLOSE(plain, -plain2, tol);
-    BOOST_CHECK_CLOSE(capped, -capped2, tol);
-    BOOST_CHECK_CLOSE(floored, -floored2, tol);
-    BOOST_CHECK_CLOSE(collared, -collared2, tol);
-    BOOST_CHECK_CLOSE(cap, -cap2, tol);
-    BOOST_CHECK_CLOSE(floor, -floor2, tol);
-    BOOST_CHECK_CLOSE(collar, -collar2, tol);
+    BOOST_CHECK_CLOSE(plain, -plain2, Real(tol));
+    BOOST_CHECK_CLOSE(capped, -capped2, Real(tol));
+    BOOST_CHECK_CLOSE(floored, -floored2, Real(tol));
+    BOOST_CHECK_CLOSE(collared, -collared2, Real(tol));
+    BOOST_CHECK_CLOSE(cap, -cap2, Real(tol));
+    BOOST_CHECK_CLOSE(floor, -floor2, Real(tol));
+    BOOST_CHECK_CLOSE(collar, -collar2, Real(tol));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

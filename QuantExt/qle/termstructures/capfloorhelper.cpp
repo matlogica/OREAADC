@@ -74,7 +74,7 @@ void CapFloorHelper::initializeDates() {
 
         // Initialise the instrument and a copy
         // The strike can be Null<Real>() to indicate an ATM cap floor helper
-        Rate dummyStrike = strike_ == Null<Real>() ? 0.01 : strike_;
+        Rate dummyStrike = AAD_BRANCH(strike_ == Null<Real>()) ? Real(0.01) : strike_;
         capFloor_ = MakeCapFloor(capFloorType, tenor_, iborIndex_, dummyStrike, 0 * Days)
                         .withEndOfMonth(endOfMonth_)
                         .withEffectiveDate(effectiveDate_, firstCapletExcluded_);
@@ -104,7 +104,7 @@ void CapFloorHelper::initializeDates() {
 
 void CapFloorHelper::setTermStructure(OptionletVolatilityStructure* ovts) {
 
-    if (strike_ == Null<Real>()) {
+    if (AAD_BRANCH(strike_ == Null<Real>())) {
         // If the strike is Null<Real>(), we want an ATM helper
         Rate atm = capFloor_->atmRate(**discountHandle_);
         capFloor_ = MakeCapFloor(capFloor_->type(), tenor_, iborIndex_, atm, 0 * Days)
@@ -117,7 +117,7 @@ void CapFloorHelper::setTermStructure(OptionletVolatilityStructure* ovts) {
     } else if (type_ == CapFloorHelper::Automatic && quoteType_ != Premium) {
         // If the helper is set to automatically choose the underlying instrument type, do it now based on the ATM rate
         Rate atm = capFloor_->atmRate(**discountHandle_);
-        CapFloor::Type capFloorType = atm > strike_ ? CapFloor::Floor : CapFloor::Cap;
+        CapFloor::Type capFloorType = AAD_BRANCH(atm > strike_) ? CapFloor::Floor : CapFloor::Cap;
         if (capFloor_->type() != capFloorType) {
             capFloor_ = MakeCapFloor(capFloorType, tenor_, iborIndex_, strike_, 0 * Days)
                             .withEndOfMonth(endOfMonth_)

@@ -353,7 +353,7 @@ SimmConfiguration_ISDA_V2_2::SimmConfiguration_ISDA_V2_2(const QuantLib::ext::sh
               {{"11", "", ""}, 29.0},
               {{"12", "", ""}, 27.0},
               {{"Residual", "", ""}, 42.0}}},
-            {RiskType::CreditNonQ, {{{"1", "", ""}, 20}, {{"2", "", ""}, 320}, {{"Residual", "", ""}, 320.0}}},
+            {RiskType::CreditNonQ, {{{"1", "", ""}, 20.0}, {{"2", "", ""}, 320.0}, {{"Residual", "", ""}, 320.0}}},
             {RiskType::Equity,
              {{{"1", "", ""}, 7.6},
               {{"2", "", ""}, 8.4},

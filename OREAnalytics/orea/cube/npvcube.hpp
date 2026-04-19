@@ -145,7 +145,7 @@ inline void NPVCube::removeT0(Size id) {
 inline void NPVCube::remove(Size id, Size sample, bool setToT0Value) {
     for (Size date = 0; date < this->numDates(); ++date) {
         for (Size depth = 0; depth < this->depth(); ++depth) {
-            Real value = setToT0Value ? getT0(id, depth) : 0.0;
+            Real value = setToT0Value ? getT0(id, depth) : Real(0.0);
             if (sample != QuantLib::Null<Size>()) {
                 set(value, id, date, sample, depth);
             } else {

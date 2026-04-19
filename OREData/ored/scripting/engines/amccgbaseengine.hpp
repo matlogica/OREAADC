@@ -29,6 +29,7 @@
 #include <ql/instruments/swap.hpp>
 #include <ql/instruments/swaption.hpp>
 #include <ql/exercise.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

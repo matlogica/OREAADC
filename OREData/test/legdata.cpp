@@ -34,14 +34,14 @@ BOOST_AUTO_TEST_CASE(testLegDataNotionals) {
 
     BOOST_TEST_MESSAGE("Testing LegData Notionals...");
 
-    vector<double> notionals = {100, 200, 300};
+    vector<Real> notionals = {100.0, 200.0, 300.0};
     vector<string> dates = {"", "2015-01-01", "2016-01-01"};
 
     ScheduleRules sr("2014-06-01", "2016-12-01", "6M", "TARGET", "F", "F", "Forward");
     Schedule s = makeSchedule(sr);
     BOOST_CHECK_EQUAL(s.size(), 6UL);
 
-    vector<double> notionalsOut = buildScheduledVector(notionals, dates, s);
+    vector<Real> notionalsOut = buildScheduledVector(notionals, dates, s);
 
     // Expect 100, 100, 200, 200, 300
     BOOST_CHECK_EQUAL(notionalsOut.size(), 5UL);
@@ -52,17 +52,17 @@ BOOST_AUTO_TEST_CASE(testLegDataNotionals) {
     BOOST_CHECK_EQUAL(notionalsOut[4], 300);
 
     // Now check single value
-    notionals = vector<double>(1, 123);
+    notionals = vector<Real>(1, 123.0);
     notionalsOut = buildScheduledVector(notionals, {}, s);
     BOOST_CHECK_EQUAL(notionalsOut.size(), 1UL);
     BOOST_CHECK_EQUAL(notionalsOut[0], 123);
 
     // Now check long value with no "dates" is unaffected
-    notionals = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    notionals = {0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0};
     notionalsOut = buildScheduledVector(notionals, {}, s);
     BOOST_CHECK_EQUAL(notionalsOut.size(), 10UL);
     for (Size i = 0; i < notionalsOut.size(); i++) {
-        BOOST_CHECK_EQUAL(notionalsOut[i], (double)i);
+        BOOST_CHECK_EQUAL(notionalsOut[i], (Real)i);
     }
 }
 
@@ -70,7 +70,7 @@ BOOST_AUTO_TEST_CASE(testLegDataCashflows) {
 
     BOOST_TEST_MESSAGE("Testing LegData Cashflows...");
 
-    vector<double> amounts = {1000000, 2000000, 3000000};
+    vector<Real> amounts = {1000000.0, 2000000.0, 3000000.0};
     vector<string> dates = {"2015-01-01", "2016-01-01", "2017-01-01"};
 
     LegData legData(QuantLib::ext::make_shared<CashflowData>(amounts, dates), true, "EUR");

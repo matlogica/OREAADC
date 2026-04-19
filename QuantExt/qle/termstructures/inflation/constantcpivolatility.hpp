@@ -23,6 +23,7 @@
 #pragma once
 
 #include <qle/termstructures/inflation/cpivolatilitystructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -33,7 +34,7 @@ public:
                           QuantLib::BusinessDayConvention bdc, const QuantLib::DayCounter& dc,
                           const QuantLib::Period& observationLag, QuantLib::Frequency frequency,
                           bool indexIsInterpolated, const QuantLib::Date& capFloorStartDate = QuantLib::Date(),
-                          QuantLib::VolatilityType volType = QuantLib::ShiftedLognormal, double displacement = 0.0);
+                          QuantLib::VolatilityType volType = QuantLib::ShiftedLognormal, Real displacement = 0.0);
 
     QuantLib::Date maxDate() const override { return QuantLib::Date::maxDate(); }
 
@@ -46,7 +47,7 @@ public:
 
 private:
     virtual QuantLib::Volatility volatilityImpl(QuantLib::Time length, QuantLib::Rate strike) const override;
-    double constantVol_;
+    Real constantVol_;
 };
 
 } // namespace QuantExt

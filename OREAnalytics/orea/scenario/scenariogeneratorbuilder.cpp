@@ -57,7 +57,7 @@ ScenarioGeneratorBuilder::build(QuantLib::ext::shared_ptr<QuantExt::CrossAssetMo
 
     Size timeStepsPerYear = data_->timeStepsPerYear() == Null<Size>() ? 0 : data_->timeStepsPerYear();
     Size steps = std::max(std::lround(timeStepsPerYear * data_->getGrid()->timeGrid().back() + 0.5), 1l);
-    std::vector<double> times(data_->getGrid()->timeGrid().begin(), data_->getGrid()->timeGrid().end());
+    std::vector<Real> times(data_->getGrid()->timeGrid().begin(), data_->getGrid()->timeGrid().end());
     TimeGrid processTimeGrid(times.begin(), times.end(), steps);
 
     auto pathGen = pf->build(data_->sequenceType(), process, processTimeGrid, data_->seed(), data_->ordering(),

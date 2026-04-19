@@ -47,15 +47,15 @@ BOOST_AUTO_TEST_CASE(testFlatSurface) {
     Calendar cal = NullCalendar();
     Handle<Quote> spot = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(100));
     vector<Time> times = { 1.0, 2.0, 3.0, 4.0 };
-    vector<Real> stdDevs = { -1.0, -0.5, 0, 0.5, 1.0 };
+    vector<Real> stdDevs = { -1.0, -0.5, 0.0, 0.5, 1.0 };
     Volatility flatVol = 0.12;
     Handle<Quote> flatVolQ = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(flatVol));
     vector<vector<Handle<Quote> > > blackVolMatrix(stdDevs.size(), vector<Handle<Quote> >(times.size(), flatVolQ));
     DayCounter dc = ActualActual(ActualActual::ISDA);
     Handle<YieldTermStructure> forTS(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), ActualActual(ActualActual::ISDA)));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), ActualActual(ActualActual::ISDA)));
     Handle<YieldTermStructure> domTS(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.01)), ActualActual(ActualActual::ISDA)));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01))), ActualActual(ActualActual::ISDA)));
 
     QuantLib::ext::shared_ptr<QuantExt::FxIndex> fxIndex = 
         QuantLib::ext::make_shared<QuantExt::FxIndex>("dummy", 2, EURCurrency(),
@@ -63,12 +63,12 @@ BOOST_AUTO_TEST_CASE(testFlatSurface) {
     QuantExt::BlackVarianceSurfaceStdDevs surface(cal, spot, times, stdDevs, blackVolMatrix, dc, fxIndex);
 
     // Now get a vol for different times and strikes
-    for (Time t = 0.05; t < 5.0; t += 0.1) {
+    for (Time t = 0.05; AAD_BRANCH(t < 5.0); t += 0.1) {
         // spot is 100 so strikes should range from (say) 70 to 150
-        for (Real k = 70; k < 150; k += 0.5) {
+        for (Real k = 70.0; AAD_BRANCH(k < 150.0); k += 0.5) {
             Volatility vol = surface.blackVol(t, k);
             // BOOST_TEST_MESSAGE("BlackVarianceSurfaceStdDevs vol for t=" << t << " and k=" << k << " is " << vol);
-            BOOST_CHECK_CLOSE(vol, flatVol, 1e-12);
+            BOOST_CHECK_CLOSE(vol, flatVol, Real(1e-12));
         }
     }
 }

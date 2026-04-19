@@ -53,9 +53,9 @@ QuantLib::Real CompositeInstrumentWrapper::NPV() const {
     if (valuationDate_ != Date()) {
         QL_REQUIRE(today == valuationDate_, "today must be the expected valuation date for this trade");
     }
-    Real npv = 0;
+    Real npv = 0.0;
     for (Size i = 0; i < wrappers_.size(); i++) {
-        npv += wrappers_[i]->NPV() * (fxRates_.empty() ? 1.0 : fxRates_[i]->value());
+        npv += wrappers_[i]->NPV() * (fxRates_.empty() ? Real(1.0) : fxRates_[i]->value());
     }
     for (auto& w : wrappers_) {
         numberOfPricings_ += w->getNumberOfPricings();

@@ -29,6 +29,7 @@
 #include <qle/models/irlgm1fparametrization.hpp>
 
 #include <ql/indexes/iborindex.hpp>
+#include <ql/types.hpp>
 
 namespace ore::data {
 

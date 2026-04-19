@@ -29,6 +29,7 @@
 #include <ored/utilities/xmlutils.hpp>
 
 #include <qle/termstructures/dynamicstype.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -82,7 +83,7 @@ public:
     struct CapFloorVolShiftData {
         ShiftType shiftType;
         vector<Period> shiftExpiries;
-        vector<double> shiftStrikes;
+        vector<Real> shiftStrikes;
         std::map<Period, vector<Real>> shifts;
     };
     struct SwaptionVolShiftData {

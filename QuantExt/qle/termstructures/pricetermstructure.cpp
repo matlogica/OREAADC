@@ -47,7 +47,7 @@ Time PriceTermStructure::minTime() const {
 }
 
 void PriceTermStructure::checkRange(Time t, bool extrapolate) const {
-    QL_REQUIRE(extrapolate || allowsExtrapolation() || t >= minTime() || close_enough(t, minTime()),
+    QL_REQUIRE(extrapolate || allowsExtrapolation() || AAD_BRANCH(t >= minTime()) || close_enough(t, minTime()),
                "time (" << t << ") is before min curve time (" << minTime() << ")");
 
     // Now, do the usual TermStructure checks
@@ -60,7 +60,7 @@ DerivedPriceQuote::DerivedPriceQuote(const QuantLib::Handle<PriceTermStructure>&
 
 Real DerivedPriceQuote::value() const {
     QL_REQUIRE(isValid(), "Invalid DerivedPriceQuote");
-    Real result = (date_ != QuantLib::Date() ?  priceTs_->price(date_, true) :  priceTs_->price(0, true));
+    Real result = (date_ != QuantLib::Date() ?  priceTs_->price(date_, true) :  priceTs_->price(Real(0.0), true));
     return result;
 }
 

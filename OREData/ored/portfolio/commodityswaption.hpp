@@ -25,6 +25,7 @@
 
 #include <ored/portfolio/optiondata.hpp>
 #include <ored/portfolio/commodityswap.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

@@ -31,6 +31,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <ql/time/calendar.hpp>
 #include <ql/time/daycounter.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -62,7 +63,7 @@ public:
         const Real butterflyErrorTolerance = 0.01);
 
     Date maxDate() const override { return Date::maxDate(); }
-    Real minStrike() const override { return 0; }
+    Real minStrike() const override { return 0.0; }
     Real maxStrike() const override { return QL_MAX_REAL; }
 
     const std::vector<QuantLib::Date>& dates() const { return dates_; }
@@ -92,7 +93,7 @@ private:
     void update() override;
     void performCalculations() const override;
     void clearCaches() const;
-    double interpolateInTime(double t, double t1, double t2, double v1, double v2) const;
+    Real interpolateInTime(Real t, Real t1, Real t2, Real v1, Real v2) const;
 
     QuantLib::ext::shared_ptr<detail::SimpleDeltaInterpolatedSmile>
     createSmile(const Size index, const Real spot, const Real domDisc, const Real forDisc, const Real expiryTime,

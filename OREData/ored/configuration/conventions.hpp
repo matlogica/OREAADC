@@ -39,6 +39,7 @@
 
 #include <boost/thread/shared_mutex.hpp>
 #include <boost/thread/lock_types.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -1857,25 +1858,25 @@ public:
     struct TradingCenter {
         std::string name;
         std::string calendar;
-        double weight;
+        Real weight;
     };
     struct Event {
         std::string description;
         QuantLib::Date date;
-        double weight;
+        Real weight;
     };
 
     //! \name Constructors
     //@{
     FxOptionTimeWeightingConvention() {}
-    FxOptionTimeWeightingConvention(const string& id, const std::vector<double>& weekdayWeights,
+    FxOptionTimeWeightingConvention(const string& id, const std::vector<Real>& weekdayWeights,
                                     const std::vector<TradingCenter>& tradingCenters = {},
                                     const std::vector<Event>& events = {});
     //@}
 
     //! \name Inspectors
     //@{
-    const std::vector<double>& weekdayWeights() const { return weekdayWeights_; }
+    const std::vector<Real>& weekdayWeights() const { return weekdayWeights_; }
     const std::vector<TradingCenter>& tradingCenters() const { return tradingCenters_; }
     const std::vector<Event>& events() const { return events_; }
     //@}
@@ -1888,7 +1889,7 @@ public:
     //@}
 
 private:
-    std::vector<double> weekdayWeights_;
+    std::vector<Real> weekdayWeights_;
     std::vector<TradingCenter> tradingCenters_;
     std::vector<Event> events_;
 };

@@ -27,6 +27,7 @@
 #include <ql/handle.hpp>
 #include <qle/termstructures/pricetermstructure.hpp>
 #include <qle/models/commodityschwartzparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! COM Schwartz parametrization
@@ -110,7 +111,7 @@ inline Real CommoditySchwartzConstantParametrization::inverse(const Size i, cons
 inline Real CommoditySchwartzConstantParametrization::variance(const Time t) const {
     Real sig = direct(0, sigma_->params()[0]);
     Real kap = direct(0, kappa_->params()[0]);
-    if (kap < QL_EPSILON)
+    if (AAD_BRANCH(kap < QL_EPSILON))
         return sig * sig * t;
     else if (driftFreeState_)
         return sig * sig * (std::exp(2.0 * kap * t) - 1.0) / (2.0 * kap);

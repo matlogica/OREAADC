@@ -81,7 +81,7 @@ BOOST_AUTO_TEST_CASE(testPricing) {
     QuantLib::ext::shared_ptr<CommodityIndex> index = QuantLib::ext::make_shared<CommoditySpotIndex>(
         name, NullCalendar(), priceCurve);
     Position::Type position = Position::Long;
-    Real quantity = 100;
+    Real quantity = 100.0;
     Real strike = 1380.0;
     QuantLib::ext::shared_ptr<CommodityForward> forward =
         QuantLib::ext::make_shared<CommodityForward>(index, currency, position, quantity, maturity, strike);
@@ -118,7 +118,7 @@ BOOST_AUTO_TEST_CASE(testPricing) {
     forward = QuantLib::ext::make_shared<CommodityForward>(index, currency, position, quantity, asof, strike);
     // includeReferenceDateEvents_ of Settings is false by default => value should equal 0
     forward->setPricingEngine(engine);
-    BOOST_CHECK_CLOSE(forward->NPV(), 0.0, tolerance);
+    BOOST_CHECK_CLOSE(forward->NPV(), Real(0.0), tolerance);
     // Set includeReferenceDateEvents_ of Settings to true => value should be today's price - strike
     Settings::instance().includeReferenceDateEvents() = true;
     forward->recalculate();
@@ -127,12 +127,12 @@ BOOST_AUTO_TEST_CASE(testPricing) {
     // Settings::instance().includeReferenceDateEvents() is true
     engine = QuantLib::ext::make_shared<DiscountingCommodityForwardEngine>(discountCurve, false);
     forward->setPricingEngine(engine);
-    BOOST_CHECK_CLOSE(forward->NPV(), 0.0, tolerance);
+    BOOST_CHECK_CLOSE(forward->NPV(), Real(0.0), tolerance);
     // Trying the other way around should not work as the trade is marked as expired
     Settings::instance().includeReferenceDateEvents() = false;
     engine = QuantLib::ext::make_shared<DiscountingCommodityForwardEngine>(discountCurve, true);
     forward->setPricingEngine(engine);
-    BOOST_CHECK_CLOSE(forward->NPV(), 0.0, tolerance);
+    BOOST_CHECK_CLOSE(forward->NPV(), Real(0.0), tolerance);
 
     // Reinstate original maturity and change the npv date in the engine to 2 days after asof
     maturity = Date(19, Feb, 2019);

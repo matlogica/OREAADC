@@ -36,6 +36,7 @@
 #include <boost/type_traits.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

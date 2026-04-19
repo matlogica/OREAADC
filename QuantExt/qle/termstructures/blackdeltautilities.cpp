@@ -40,7 +40,7 @@ Real getStrikeFromDeltaBlack(Option::Type optionType, Real delta, DeltaVolQuote:
             return computedDelta - delta;
         };
 
-        return std::exp(brent.solve(targetFct, accuracy, guess, 0.0001));
+        return std::exp(brent.solve(targetFct, accuracy, guess, Real(0.0001)));
     } catch (const std::exception& e) {
         QL_FAIL("getStrikeFromDelta(" << (optionType == Option::Call ? 1.0 : -1.0) * delta
                                       << ") could not be computed for spot=" << spot << ", forward="
@@ -65,7 +65,7 @@ Real getStrikeFromDeltaBachelier(Option::Type optionType, Real delta, DeltaVolQu
                                               std::sqrt(vol->blackVariance(t, spot / domDiscount * forDiscount)))
                          .strikeFromDelta(delta);
         Brent brent;
-        return brent.solve(targetFct, accuracy, guess, 0.0001);
+        return brent.solve(targetFct, accuracy, guess, Real(0.0001));
     } catch (const std::exception& e) {
         QL_FAIL("getStrikeFromDeltaBachelier("
                 << (optionType == Option::Call ? 1.0 : -1.0) * delta << ") could not be computed for spot=" << spot
@@ -104,7 +104,7 @@ Real getAtmStrike(DeltaVolQuote::DeltaType dt, DeltaVolQuote::AtmType at, Real s
                     << " (domRate=" << -std::log(domDiscount) / t << ", forRate=" << -std::log(forDiscount) / t
                     << "), vol=" << stddev / std::sqrt(t) << ", expiry=" << t << ": " << e.what());
         }
-    } while (std::abs((result - lastResult) / lastResult) > accuracy && ++iterations < maxIterations);
+    } while (AAD_BRANCH(std::abs((result - lastResult) / lastResult) > accuracy) && ++iterations < maxIterations);
     QL_REQUIRE(iterations < maxIterations, "getAtmStrike: max iterations ("
                                                << maxIterations << "), no solution found for accuracy " << accuracy
                                                << ", last iterations: " << lastResult << "/" << result

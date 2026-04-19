@@ -104,7 +104,7 @@ QuantLib::ext::shared_ptr<analytics::ScenarioSimMarketParameters> setupSimMarket
     simMarketData->setSimulateFXVols(true); // false;
     simMarketData->setFxVolCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY"});
     simMarketData->setFxVolIsSurface(true);
-    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.5, 1, 1.5, 2, 2.5, 2});
+    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 2.0});
 
     simMarketData->setFxCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY"});
 
@@ -199,7 +199,7 @@ QuantLib::ext::shared_ptr<analytics::ScenarioSimMarketParameters> setupSimMarket
     simMarketData->setSimulateFXVols(true); // false;
     simMarketData->setFxVolCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY"});
     simMarketData->setFxVolIsSurface(false);
-    simMarketData->setFxVolMoneyness(vector<Real>{0});
+    simMarketData->setFxVolMoneyness(vector<Real>{0.0});
 
     simMarketData->setFxCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY"});
 
@@ -684,7 +684,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, bool swa
     string fixDC = "30/360";
     string floatDC = "ACT/365";
 
-    Real notional = 1000000;
+    Real notional = 1000000.0;
     Real spread = 0.0;
 
     for (Size i = 0; i < portfolioSize; i++) {
@@ -695,7 +695,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, bool swa
         string floatFreq = portfolioSize == 1 ? "6M" : index.substr(index.find('-', 4) + 1);
 
         // fixed details
-        Real fixedRate = portfolioSize == 1 ? 0.02 : randInt(rng, minFixedBps, maxFixedBps) / 100.0;
+        Real fixedRate = portfolioSize == 1 ? Real(0.02) : Real(randInt(rng, minFixedBps, maxFixedBps) / 100.0);
         string fixFreq = portfolioSize == 1 ? "1Y" : randString(rng, fixedTenors);
 
         bool isPayer = randBoolean(rng);

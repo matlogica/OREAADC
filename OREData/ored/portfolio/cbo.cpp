@@ -89,7 +89,7 @@ void CBO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
         if(tranche.name == investedTrancheName_){
             idx = i; //Set for leg output
             multiplier_ = investedNotional_ / tranche.faceAmount;
-            if(multiplier_ > 1.0)
+            if(AAD_BRANCH(multiplier_ > 1.0))
                 ALOG("Ratio bigger than 1 : investment=" << investedNotional_ << " vs. faceAmount=" << tranche.faceAmount);
             investCount++;
         }
@@ -253,7 +253,7 @@ void CBOTrsUnderlyingBuilder::build(
     const std::string& parentId, const QuantLib::ext::shared_ptr<Trade>& underlying, const std::vector<Date>& valuationDates,
     const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory, QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex,
-    Real& underlyingMultiplier, std::map<std::string, double>& indexQuantities,
+    Real& underlyingMultiplier, std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping, 

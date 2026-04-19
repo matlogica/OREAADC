@@ -167,7 +167,7 @@ Real FxIndex::fixing(const Date& fixingDate, bool forecastTodaysFixing) const {
     if (adjustedFixingDate > today || (adjustedFixingDate == today && forecastTodaysFixing))
         result = forecastFixing(adjustedFixingDate);
 
-    if (result == Null<Real>()) {
+    if (AAD_BRANCH(result == Null<Real>())) {
         if (adjustedFixingDate < today || Settings::instance().enforcesTodaysHistoricFixings()) {
             // must have been fixed
             // do not catch exceptions
@@ -180,7 +180,7 @@ Real FxIndex::fixing(const Date& fixingDate, bool forecastTodaysFixing) const {
             } catch (Error&) {
                 ; // fall through and forecast
             }
-            if (result == Null<Real>())
+            if (AAD_BRANCH(result == Null<Real>()))
                 result = forecastFixing(adjustedFixingDate);
         }
     }
@@ -212,7 +212,7 @@ Real FxIndex::forecastFixing(const Time& fixingTime) const {
     Real spotTime = dc.yearFraction(refDate, spotValueDate);
     Real forwardTime = spotTime + fixingTime;
 
-    QL_REQUIRE(forwardTime > 0.0 || close_enough(forwardTime, 0.0),
+    QL_REQUIRE(AAD_BRANCH(forwardTime > 0.0) || close_enough(forwardTime, 0.0),
                "FxIndex::forecastFixing(" << fixingTime << "): forwardTime (" << forwardTime << ") is negative for "
                                           << name());
 
@@ -356,7 +356,7 @@ Real FxIndex::pastFixing(const Date& fixingDate) const {
                         string forName = familyName_ + " " + foreign + "/" + keyDomestic;
                         if (IndexManager::instance().hasHistoricalFixing(forName, fixingDate)) {
                             Real forFixing = IndexManager::instance().getHistory(forName)[fixingDate];
-                            return 1 / (fixing * forFixing);
+                            return 1.0 / (fixing * forFixing);
                         }
 
                         // EURUSD, EURJPY  => we want EURJPY / EURUSD [Triangulation]

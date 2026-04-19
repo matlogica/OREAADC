@@ -32,6 +32,7 @@
 #include <ql/indexes/interestrateindex.hpp>
 #include <ql/processes/blackscholesprocess.hpp>
 #include <ql/timegrid.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

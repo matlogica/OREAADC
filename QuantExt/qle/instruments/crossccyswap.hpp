@@ -27,6 +27,7 @@
 
 #include <ql/currency.hpp>
 #include <ql/instruments/swap.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

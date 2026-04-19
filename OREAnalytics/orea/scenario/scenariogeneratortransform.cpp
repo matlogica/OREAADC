@@ -36,7 +36,7 @@ QuantLib::ext::shared_ptr<Scenario> ScenarioGeneratorTransform::next(const Date&
             (keys[k].keytype == RiskFactorKey::KeyType::IndexCurve) ||
             (keys[k].keytype == RiskFactorKey::KeyType::YieldCurve)) {
             Real df = scenario->get(keys[k]);
-            Real compound = 1 / df;
+            Real compound = 1.0 / df;
             if ((keys[k].keytype == RiskFactorKey::KeyType::DiscountCurve)) {
                 dc = simMarket_->discountCurve(keys[k].name)->dayCounter();
                 tenors = simMarketConfig_->yieldCurveTenors(keys[k].name);

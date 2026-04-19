@@ -115,10 +115,10 @@ void ScenarioWriter::writeScenario(const QuantLib::ext::shared_ptr<Scenario>& s,
             fprintf(fp_, "\n");
         }
 
-        fprintf(fp_, "%s%c%s%c%.*f", to_string(d).c_str(), sep_,
-                s->label().empty() ? to_string(i_).c_str() : s->label().c_str(), sep_, precision_, s->getNumeraire());
+        fprintf(fp_, "%s%c%s%c%.*f", AAD_PASSIVE(to_string(d).c_str()), AAD_PASSIVE(sep_),
+                AAD_PASSIVE(s->label().empty() ? to_string(i_).c_str() : s->label().c_str()), AAD_PASSIVE(sep_), AAD_PASSIVE(precision_), AAD_PASSIVE(s->getNumeraire()));
         for (auto k : keys_)
-            fprintf(fp_, "%c%.8f", sep_, s->get(k));
+            fprintf(fp_, "%c%.8f", AAD_PASSIVE(sep_), AAD_PASSIVE(s->get(k)));
         fprintf(fp_, "\n");
         fflush(fp_);
     }
@@ -130,9 +130,9 @@ void ScenarioWriter::writeScenario(const QuantLib::ext::shared_ptr<Scenario>& s,
                 headerKeys_ = keys_;
             report_->addColumn("Date", string());
             report_->addColumn("Scenario", string());
-            report_->addColumn("Numeraire", double(), precision_);
+            report_->addColumn("Numeraire", Real(Real()), precision_);
             for (Size i = 0; i < headerKeys_.size(); i++)
-                report_->addColumn(to_string(headerKeys_[i]), double(), precision_);
+                report_->addColumn(to_string(headerKeys_[i]), Real(Real()), precision_);
         }
 
         report_->next();

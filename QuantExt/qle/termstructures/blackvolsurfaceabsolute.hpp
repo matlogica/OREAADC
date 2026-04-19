@@ -29,6 +29,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <ql/time/calendar.hpp>
 #include <ql/time/daycounter.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -49,7 +50,7 @@ public:
         const SmileInterpolation smileInterpolation = SmileInterpolation::Cubic, const bool flatExtrapolation = true);
 
     Date maxDate() const override { return Date::maxDate(); }
-    Real minStrike() const override { return 0; }
+    Real minStrike() const override { return 0.0; }
     Real maxStrike() const override { return QL_MAX_REAL; }
 
     const std::vector<QuantLib::Date>& dates() const { return dates_; }

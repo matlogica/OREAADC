@@ -42,7 +42,7 @@ namespace ore {
 namespace data {
 
 FxTouchOption::FxTouchOption(Envelope& env, OptionData option, BarrierData barrier, const string& foreignCurrency,
-                             const string& domesticCurrency, const string& payoffCurrency, double payoffAmount,
+                             const string& domesticCurrency, const string& payoffCurrency, Real payoffAmount,
                              const string& startDate, const string& calendar, const string& fxIndex,
                              const string& fxIndexDailyLows, const string& fxIndexDailyHighs)
     : ore::data::Trade("FxTouchOption", env), FxSingleAssetDerivative("", env, foreignCurrency, domesticCurrency),
@@ -127,7 +127,7 @@ void FxTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engine
     Position::Type positionType = parsePositionType(option_.longShort());
     Date start = ore::data::parseDate(startDate_);
 
-    QL_REQUIRE(rebate == 0, "Rebates not supported for FxTouchOptions");
+    QL_REQUIRE(rebate == 0.0, "Rebates not supported for FxTouchOptions");
     QL_REQUIRE(payoffAtExpiry == true || barrierType == Barrier::Type::DownIn || barrierType == Barrier::Type::UpIn,
                "Payoff at hit not supported for FxNoTouchOptions");
     if ((barrierType == Barrier::Type::DownIn || barrierType == Barrier::Type::UpIn) && payoffAtExpiry == false)

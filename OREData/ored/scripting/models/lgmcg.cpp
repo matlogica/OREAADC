@@ -174,7 +174,7 @@ std::size_t LgmCG::compoundedOnRate(const QuantLib::ext::shared_ptr<OvernightInd
     hash = std::accumulate(valueDates.begin(), valueDates.end(), hash,
                            [](std::size_t a, const Date& b) { return boost::hash_combine(a, b.serialNumber()), a; });
     hash = std::accumulate(dt.begin(), dt.end(), hash,
-                           [](std::size_t a, const double b) { return boost::hash_combine(a, b), a; });
+                           [](std::size_t a, const Real b) { return boost::hash_combine(a, b), a; });
     boost::hash_combine(hash, rateCutoff);
     boost::hash_combine(hash, includeSpread);
     boost::hash_combine(hash, spread);
@@ -254,8 +254,8 @@ std::size_t LgmCG::compoundedOnRate(const QuantLib::ext::shared_ptr<OvernightInd
         Date d1 = valueDates[i];
         Date d2 = valueDates[std::max(nCutoff, i)];
 
-        double td1 = p_()->termStructure()->timeFromReference(d1);
-        double td2 = p_()->termStructure()->timeFromReference(d2);
+        Real td1 = p_()->termStructure()->timeFromReference(d1);
+        Real td2 = p_()->termStructure()->timeFromReference(d2);
 
         std::size_t startDiscount =
             addModelParameter(g_, modelParameters_,
@@ -270,8 +270,8 @@ std::size_t LgmCG::compoundedOnRate(const QuantLib::ext::shared_ptr<OvernightInd
 
         if (nCutoff < n) {
             Date cutoffDate = valueDates[nCutoff];
-            double t = p_()->termStructure()->timeFromReference(cutoffDate);
-            double tp1 = p_()->termStructure()->timeFromReference(cutoffDate + 1);
+            Real t = p_()->termStructure()->timeFromReference(cutoffDate);
+            Real tp1 = p_()->termStructure()->timeFromReference(cutoffDate + 1);
             std::size_t discountCutoffDate =
                 cg_div(g_,
                        addModelParameter(g_, modelParameters_,
@@ -293,8 +293,8 @@ std::size_t LgmCG::compoundedOnRate(const QuantLib::ext::shared_ptr<OvernightInd
             d2_lgm += t - d2;
         }
 
-        double td1_lgm = p_()->termStructure()->timeFromReference(d1_lgm);
-        double td2_lgm = p_()->termStructure()->timeFromReference(d2_lgm);
+        Real td1_lgm = p_()->termStructure()->timeFromReference(d1_lgm);
+        Real td2_lgm = p_()->termStructure()->timeFromReference(d2_lgm);
 
         // the discount factors estimated in the lgm model
 
@@ -332,7 +332,7 @@ std::size_t LgmCG::compoundedOnRate(const QuantLib::ext::shared_ptr<OvernightInd
         }
     }
 
-    double tau = index->dayCounter().yearFraction(valueDates.front(), valueDates.back());
+    Real tau = index->dayCounter().yearFraction(valueDates.front(), valueDates.back());
     std::size_t rate = cg_div(g_, cg_subtract(g_, compoundFactorLgm, cg_const(g_, 1.0)), cg_const(g_, tau));
     std::size_t swapletRate = cg_mult(g_, cg_const(g_, gearing), rate);
     std::size_t effectiveSpread, effectiveIndexFixing;
@@ -349,7 +349,7 @@ std::size_t LgmCG::compoundedOnRate(const QuantLib::ext::shared_ptr<OvernightInd
 
     std::size_t resultNode;
 
-    if (cap == Null<Real>() && floor == Null<Real>()) {
+    if (AAD_BRANCH(cap == Null<Real>()) && AAD_BRANCH(floor == Null<Real>())) {
 
         // no cap / floor
 
@@ -359,7 +359,7 @@ std::size_t LgmCG::compoundedOnRate(const QuantLib::ext::shared_ptr<OvernightInd
 
         // handle cap / floor - we compute the intrinsic value only
 
-        if (gearing < 0.0) {
+        if (AAD_BRANCH(gearing < 0.0)) {
             std::swap(cap, floor);
         }
 
@@ -383,7 +383,7 @@ std::size_t LgmCG::compoundedOnRate(const QuantLib::ext::shared_ptr<OvernightInd
                 cg_div(g_, cg_subtract(g_, cg_const(g_, cap), effectiveSpread), cg_const(g_, gearing));
             capletRate = cg_mult(g_, cg_const(g_, gearing),
                                  cg_max(g_, cg_const(g_, 0.0), cg_subtract(g_, effectiveIndexFixing, effectiveStrike)));
-            if (nakedOption && floor == Null<Real>())
+            if (nakedOption && AAD_BRANCH(floor == Null<Real>()))
                 capletRate = cg_negative(g_, capletRate);
         }
 
@@ -410,7 +410,7 @@ std::size_t LgmCG::averagedOnRate(const QuantLib::ext::shared_ptr<OvernightIndex
     hash = std::accumulate(valueDates.begin(), valueDates.end(), hash,
                            [](std::size_t a, const Date& b) { return boost::hash_combine(a, b.serialNumber()), a; });
     hash = std::accumulate(dt.begin(), dt.end(), hash,
-                           [](std::size_t a, const double b) { return boost::hash_combine(a, b), a; });
+                           [](std::size_t a, const Real b) { return boost::hash_combine(a, b), a; });
     boost::hash_combine(hash, rateCutoff);
     boost::hash_combine(hash, includeSpread);
     boost::hash_combine(hash, spread);
@@ -477,8 +477,8 @@ std::size_t LgmCG::averagedOnRate(const QuantLib::ext::shared_ptr<OvernightIndex
         Date d1 = valueDates[i];
         Date d2 = valueDates[std::max(nCutoff, i)];
 
-        double td1 = p_()->termStructure()->timeFromReference(d1);
-        double td2 = p_()->termStructure()->timeFromReference(d2);
+        Real td1 = p_()->termStructure()->timeFromReference(d1);
+        Real td2 = p_()->termStructure()->timeFromReference(d2);
 
         std::size_t startDiscount =
             addModelParameter(g_, modelParameters_,
@@ -493,8 +493,8 @@ std::size_t LgmCG::averagedOnRate(const QuantLib::ext::shared_ptr<OvernightIndex
 
         if (nCutoff < n) {
             Date cutoffDate = valueDates[nCutoff];
-            double t = p_()->termStructure()->timeFromReference(cutoffDate);
-            double tp1 = p_()->termStructure()->timeFromReference(cutoffDate + 1);
+            Real t = p_()->termStructure()->timeFromReference(cutoffDate);
+            Real tp1 = p_()->termStructure()->timeFromReference(cutoffDate + 1);
             std::size_t discountCutoffDate =
                 cg_div(g_,
                        addModelParameter(g_, modelParameters_,
@@ -516,8 +516,8 @@ std::size_t LgmCG::averagedOnRate(const QuantLib::ext::shared_ptr<OvernightIndex
             d2_lgm += t - d2;
         }
 
-        double td1_lgm = p_()->termStructure()->timeFromReference(d1_lgm);
-        double td2_lgm = p_()->termStructure()->timeFromReference(d2_lgm);
+        Real td1_lgm = p_()->termStructure()->timeFromReference(d1_lgm);
+        Real td2_lgm = p_()->termStructure()->timeFromReference(d2_lgm);
 
         // the discount factors estimated in the lgm model
 
@@ -546,12 +546,12 @@ std::size_t LgmCG::averagedOnRate(const QuantLib::ext::shared_ptr<OvernightIndex
         accumulatedRateLgm = cg_add(g_, accumulatedRateLgm, cg_log(g_, cg_div(g_, disc1, disc2)));
     }
 
-    double tau = index->dayCounter().yearFraction(valueDates.front(), valueDates.back());
+    Real tau = index->dayCounter().yearFraction(valueDates.front(), valueDates.back());
     std::size_t rate = cg_add(g_, cg_mult(g_, cg_const(g_, gearing / tau), accumulatedRateLgm), cg_const(g_, spread));
 
     std::size_t resultNode;
 
-    if (cap == Null<Real>() && floor == Null<Real>()) {
+    if (AAD_BRANCH(cap == Null<Real>()) && AAD_BRANCH(floor == Null<Real>())) {
 
         // no cap / floor
 
@@ -561,7 +561,7 @@ std::size_t LgmCG::averagedOnRate(const QuantLib::ext::shared_ptr<OvernightIndex
 
         // handle cap / floor - we compute the intrinsic value only
 
-        if (gearing < 0.0) {
+        if (AAD_BRANCH(gearing < 0.0)) {
             std::swap(cap, floor);
         }
 
@@ -585,7 +585,7 @@ std::size_t LgmCG::averagedOnRate(const QuantLib::ext::shared_ptr<OvernightIndex
                 cg_div(g_, cg_subtract(g_, cg_const(g_, cap), cg_const(g_, spread)), cg_const(g_, gearing));
             capletRate = cg_mult(g_, cg_const(g_, gearing),
                                  cg_max(g_, cg_const(g_, 0.0), cg_subtract(g_, forwardRate, effectiveStrike)));
-            if (nakedOption && floor == Null<Real>())
+            if (nakedOption && AAD_BRANCH(floor == Null<Real>()))
                 capletRate = cg_negative(g_, capletRate);
         }
 

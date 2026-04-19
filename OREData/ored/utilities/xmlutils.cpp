@@ -266,6 +266,12 @@ void XMLUtils::addChild(XMLDocument& doc, XMLNode* n, const string& name, Real v
     addChild(doc, n, name, convertToString(value));
 }
 
+#ifdef AADC_QL
+void XMLUtils::addChild(XMLDocument& doc, XMLNode* n, const string& name, double value) {
+    addChild(doc, n, name, Real(value));
+}
+#endif
+
 void XMLUtils::addChild(XMLDocument& doc, XMLNode* n, const string& name, int value) {
     addChild(doc, n, name, std::to_string(value));
 }
@@ -320,7 +326,7 @@ string XMLUtils::getChildValue(XMLNode* node, const string& name, bool mandatory
     return child ? getNodeValue(child) : defaultValue;
 }
 
-Real XMLUtils::getChildValueAsDouble(XMLNode* node, const string& name, bool mandatory, double defaultValue) {
+Real XMLUtils::getChildValueAsDouble(XMLNode* node, const string& name, bool mandatory, Real defaultValue) {
     string s = getChildValue(node, name, mandatory);
     return s == "" ? defaultValue : parseReal(s);
 }
@@ -669,7 +675,7 @@ string XMLUtils::convertToString(const Real value) {
     // scientific notation, so we check for really small numbers here and explicitly set
     // to 16 decimal places
     string result;
-    if (std::abs(value) < 1.0e-6) {
+    if (AAD_BRANCH(std::abs(value) < 1.0e-6)) {
         std::ostringstream obj1;
         obj1.precision(16);
         obj1 << std::fixed << value;
@@ -754,6 +760,32 @@ template vector<bool> XMLUtils::getChildrenValuesWithAttributes(XMLNode* parent,
                                                                 const string& name, const string& attrName,
                                                                 vector<string>& attrs,
                                                                 std::function<bool(string)> parser, bool mandatory);
+
+#ifdef AADC_QL
+// In active mode Real=idouble != double, need separate instantiations not covered by double instantiations
+template void XMLUtils::addChildrenWithAttributes(XMLDocument& doc, XMLNode* parent, const string& names,
+                                                  const string& name, const vector<Real>& values,
+                                                  const string& attrName, const vector<string>& attrs);
+template void XMLUtils::addChildrenWithAttributes(XMLDocument& doc, XMLNode* parent, const string& names,
+                                                  const string& name, const vector<Real>& values,
+                                                  const vector<string>& attrNames, const vector<vector<string>>& attrs);
+template void XMLUtils::addChildrenWithOptionalAttributes(XMLDocument& doc, XMLNode* n, const string& names,
+                                                          const string& name, const vector<Real>& values,
+                                                          const string& attrName, const vector<string>& attrs);
+template void XMLUtils::addChildrenWithOptionalAttributes(XMLDocument& doc, XMLNode* n, const string& names,
+                                                          const string& name, const vector<Real>& values,
+                                                          const vector<string>& attrNames,
+                                                          const vector<vector<string>>& attrs);
+template vector<Real> XMLUtils::getChildrenValuesWithAttributes(XMLNode* parent, const string& names,
+                                                                const string& name, const string& attrName,
+                                                                vector<string>& attrs,
+                                                                std::function<Real(string)> parser, bool mandatory);
+template vector<Real> XMLUtils::getChildrenValuesWithAttributes(XMLNode* parent, const string& names,
+                                                                const string& name,
+                                                                const vector<string>& attrNames,
+                                                                const vector<std::reference_wrapper<vector<string>>>& attrs,
+                                                                std::function<Real(string)> parser, bool mandatory);
+#endif
 
 string XMLUtils::toString(XMLNode* node) {
     string xml_as_string;

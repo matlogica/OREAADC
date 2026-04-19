@@ -27,6 +27,7 @@
 
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/underlying.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -40,11 +41,11 @@ public:
     const vector<QuantLib::ext::shared_ptr<Underlying>>& underlyings() const { return underlyings_; }
     const string& name(int idx) const { return underlyings_[idx]->name(); }
     const string& currency() { return currency_; }
-    double basketStrike() { return basketStrike_; }
-    double basketNotional() { return basketNotional_; }
+    Real basketStrike() { return basketStrike_; }
+    Real basketNotional() { return basketNotional_; }
     using Trade::notional;
-    double notional(int idx) { return underlyingNotionals_[idx]; };
-    double strike(int idx) { return underlyingStrikes_[idx]; };
+    Real notional(int idx) { return underlyingNotionals_[idx]; };
+    Real strike(int idx) { return underlyingStrikes_[idx]; };
     AssetClass& assetClassUnderlyings() { return assetClassUnderlyings_; }
 
     virtual void fromXML(XMLNode* node) override;
@@ -54,10 +55,10 @@ protected:
     PairwiseVarSwap(AssetClass assetClassUnderlyings)
         : Trade("PairwiseVarianceSwap"), assetClassUnderlyings_(assetClassUnderlyings) {}
     PairwiseVarSwap(Envelope& env, string longShort, const vector<QuantLib::ext::shared_ptr<Underlying>>& underlyings,
-                    vector<double> underlyingStrikes, vector<double> underlyingNotionals, double basketNotional,
-                    double basketStrike, ScheduleData valuationSchedule, string currency, string settlementDate,
-                    AssetClass assetClassUnderlyings, ScheduleData laggedValuationSchedule, double payoffLimit = 0.0,
-                    double cap = 0.0, double floor = 0.0, int accrualLag = 1)
+                    vector<Real> underlyingStrikes, vector<Real> underlyingNotionals, Real basketNotional,
+                    Real basketStrike, ScheduleData valuationSchedule, string currency, string settlementDate,
+                    AssetClass assetClassUnderlyings, ScheduleData laggedValuationSchedule, Real payoffLimit = 0.0,
+                    Real cap = 0.0, Real floor = 0.0, int accrualLag = 1)
         : Trade("PairwiseVarianceSwap", env), assetClassUnderlyings_(assetClassUnderlyings), underlyings_(underlyings),
           longShort_(longShort), underlyingStrikes_(underlyingStrikes), underlyingNotionals_(underlyingNotionals),
           basketNotional_(basketNotional), basketStrike_(basketStrike), payoffLimit_(payoffLimit), cap_(cap),
@@ -91,11 +92,11 @@ class EqPairwiseVarSwap : public PairwiseVarSwap {
 public:
     EqPairwiseVarSwap() : PairwiseVarSwap(AssetClass::EQ) { tradeType_ = "EquityPairwiseVarianceSwap"; }
     EqPairwiseVarSwap(ore::data::Envelope& env, string longShort,
-                      const vector<QuantLib::ext::shared_ptr<Underlying>>& underlyings, vector<double> underlyingStrikes,
-                      vector<double> underlyingNotionals, double basketNotional, double basketStrike,
+                      const vector<QuantLib::ext::shared_ptr<Underlying>>& underlyings, vector<Real> underlyingStrikes,
+                      vector<Real> underlyingNotionals, Real basketNotional, Real basketStrike,
                       ScheduleData valuationSchedule, string currency, string settlementDate,
-                      ScheduleData laggedValuationSchedule, double payoffLimit = 0.0, double cap = 0.0,
-                      double floor = 0.0, int accrualLag = 1)
+                      ScheduleData laggedValuationSchedule, Real payoffLimit = 0.0, Real cap = 0.0,
+                      Real floor = 0.0, int accrualLag = 1)
         : PairwiseVarSwap(env, longShort, underlyings, underlyingStrikes, underlyingNotionals, basketNotional,
                           basketStrike, valuationSchedule, currency, settlementDate, AssetClass::EQ,
                           laggedValuationSchedule, payoffLimit, cap, floor, accrualLag) {
@@ -111,10 +112,10 @@ class FxPairwiseVarSwap : public PairwiseVarSwap {
 public:
     FxPairwiseVarSwap() : PairwiseVarSwap(AssetClass::FX) { tradeType_ = "FxPairwiseVarianceSwap"; }
     FxPairwiseVarSwap(Envelope& env, string longShort, const vector<QuantLib::ext::shared_ptr<Underlying>>& underlyings,
-                      vector<double> underlyingStrikes, vector<double> underlyingNotionals, double basketNotional,
-                      double basketStrike, ScheduleData valuationSchedule, string currency, string settlementDate,
-                      ScheduleData laggedValuationSchedule, double payoffLimit = 0.0, double cap = 0.0,
-                      double floor = 0.0, int accrualLag = 1)
+                      vector<Real> underlyingStrikes, vector<Real> underlyingNotionals, Real basketNotional,
+                      Real basketStrike, ScheduleData valuationSchedule, string currency, string settlementDate,
+                      ScheduleData laggedValuationSchedule, Real payoffLimit = 0.0, Real cap = 0.0,
+                      Real floor = 0.0, int accrualLag = 1)
         : PairwiseVarSwap(env, longShort, underlyings, underlyingStrikes, underlyingNotionals, basketNotional,
                           basketStrike, valuationSchedule, currency, settlementDate, AssetClass::FX,
                           laggedValuationSchedule, payoffLimit, cap, floor, accrualLag) {

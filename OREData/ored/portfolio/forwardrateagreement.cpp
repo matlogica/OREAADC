@@ -48,7 +48,7 @@ void ForwardRateAgreement::build(const QuantLib::ext::shared_ptr<EngineFactory>&
     QuantLib::ext::shared_ptr<FloatingRateCoupon> cpn;
     if (auto overnightIndex = QuantLib::ext::dynamic_pointer_cast<QuantLib::OvernightIndex>(*index)) {
         cpn = QuantLib::ext::make_shared<QuantExt::OvernightIndexedCoupon>(endDate, amount_, startDate, endDate,
-                                                                           overnightIndex, 1.0, -strike_);
+                                                                           overnightIndex, Real(1.0), -strike_);
         cpn->setPricer(QuantLib::ext::make_shared<QuantExt::OvernightIndexedCouponPricer>());
     } else {
         bool useIndexedCoupon = true;
@@ -95,7 +95,7 @@ const std::map<std::string, QuantLib::ext::any>& ForwardRateAgreement::additiona
                "unexpected coupon type, expect OvernightIndexedCoupon or IborFraCoupon, contact dev, skip adding "
                "implied_future_rate to additional results");
     try {
-        double fairRate = 0.0;
+        Real fairRate = 0.0;
         if (oncpn != nullptr) {
             fairRate = oncpn->effectiveIndexFixing();
         } else {

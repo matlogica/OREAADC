@@ -28,6 +28,7 @@
 
 #include <ql/cashflows/couponpricer.hpp>
 #include <ql/termstructures/volatility/optionlet/optionletvolatilitystructure.hpp>
+#include <ql/types.hpp>
 
 using QuantLib::Handle;
 using QuantLib::Option;

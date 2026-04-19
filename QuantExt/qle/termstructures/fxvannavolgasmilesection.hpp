@@ -27,6 +27,7 @@
 #include <ql/experimental/barrieroption/vannavolgainterpolation.hpp>
 #include <ql/pricingengines/blackdeltacalculator.hpp>
 #include <qle/termstructures/fxsmilesection.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

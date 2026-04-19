@@ -24,6 +24,7 @@
 #pragma once
 
 #include <orea/aggregation/dimcalculator.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

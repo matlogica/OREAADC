@@ -69,7 +69,7 @@ void checkMatrix(const Matrix& m) {
             QL_REQUIRE(QuantLib::close_enough(m[i][j], m[j][i]), "correlation matrix is not symmetric, for (i,j)=("
                                                            << i << "," << j << "), values are " << m[i][j] << " and "
                                                            << m[j][i]);
-            QL_REQUIRE(m[i][j] >= -1.0 && m[i][j] <= 1.0,
+            QL_REQUIRE(AAD_BRANCH(m[i][j] >= -1.0) && AAD_BRANCH(m[i][j] <= 1.0),
                        "correlation matrix entry out of bounds at (" << i << "," << j << "), value is " << m[i][j]);
         }
     }
@@ -91,7 +91,7 @@ std::vector<Size> stopLightBoundsTabulated(const std::vector<Real>& stopLightP, 
     } else {
         QL_FAIL(
             "stopLightBoundsTabulated: no tabulated values found for sl-p = "
-            << boost::join(stopLightP | boost::adaptors::transformed([](double x) { return std::to_string(x); }), ",")
+            << boost::join(stopLightP | boost::adaptors::transformed([](Real x) { return std::to_string(AAD_PASSIVE(x)); }), ",")
             << ", obs = " << observations << ", numberOfDays = " << numberOfDays << ", p = " << p);
     }
 }
@@ -139,12 +139,12 @@ std::vector<Size> stopLightBounds(const std::vector<Real>& stopLightP, const Siz
             for (Size dd = 0; dd < numberOfDays; ++dd) {
                 pl += oneDayPls[dd];
             }
-            if (pl > h)
+            if (AAD_BRANCH(pl > h))
                 ++exCount;
             for (Size l = 0; l < observations - 1; ++l) {
                 // and only correct for the tail and head
                 pl += oneDayPls[l + numberOfDays] - oneDayPls[l];
-                if (pl > h)
+                if (AAD_BRANCH(pl > h))
                     ++exCount;
             }
         } // for rr
@@ -170,7 +170,7 @@ std::vector<Size> stopLightBounds(const std::vector<Real>& stopLightP, const Siz
         QL_REQUIRE(cumProb != nullptr, "stopLightBounds: cumProb is a null pointer");
         *cumProb = 0.0;
     }
-    boost::math::binomial_distribution<Real> b((Real)observations, (Real)(1.0) - p);
+    boost::math::binomial_distribution<double> b((double)observations, AAD_PASSIVE(1.0 - p));
     std::vector<Size> res;
     for (auto const s : stopLightP) {
 
@@ -186,9 +186,9 @@ std::vector<Size> stopLightBounds(const std::vector<Real>& stopLightP, const Siz
 
            This means that the quantile K we compute for p fulfills P( X <= K ) >= p.
 
-           Note: If the computed K is zero, the end result has to be zero too. */
+           Note: If the computed K is zero, the end result hasaadcboost::math:: to be zero too. */
 
-        res.push_back(std::max(static_cast<Size>(boost::math::quantile(b, s)), (Size)(1)) - 1);
+        res.push_back(std::max(static_cast<Size>(boost::math::quantile(b, AAD_PASSIVE(s))), (aadcboost::math::Size)(1)) - 1);
     }
     if (exceptions != Null<Size>()) {
         *cumProb = boost::math::cdf(b, exceptions);
@@ -245,7 +245,7 @@ std::vector<std::pair<Size, std::vector<Size>>> generateStopLightBoundTable(cons
                 // and only correct for the tail and head
                 pl += seq[l - 1 + numberOfDays] - seq[l - 1];
             }
-            if (pl > h)
+            if (AAD_BRANCH(pl > h))
                 ++exCount;
             if (l == observations[obsIdx] - 1) {
                 if (exCount < cols)
@@ -263,7 +263,7 @@ std::vector<std::pair<Size, std::vector<Size>>> generateStopLightBoundTable(cons
         std::vector<Size> b;
         for (Size j = 0; j < cols && idx < stopLightP.size(); ++j) {
             P += cumProb(i, j);
-            while (idx < stopLightP.size() && (P >= stopLightP[idx] || QuantLib::close_enough(P, stopLightP[idx]))) {
+            while (idx < stopLightP.size() && (AAD_BRANCH(P >= stopLightP[idx]) || QuantLib::close_enough(P, stopLightP[idx]))) {
                 b.push_back(std::max<Size>(j, 1) - 1);
                 idx++;
             }
@@ -278,36 +278,36 @@ std::vector<std::pair<Size, std::vector<Size>>> generateStopLightBoundTable(cons
     return result;
 }
 
-std::vector<double> decorrelateOverlappingPnls(const std::vector<double>& pnl, const Size numberOfDays) {
+std::vector<Real> decorrelateOverlappingPnls(const std::vector<Real>& pnl, const Size numberOfDays) {
 
     if (numberOfDays == 1)
         return pnl;
 
 #ifdef ORE_USE_EIGEN
 
-    Eigen::SparseMatrix<double> correlation(pnl.size(), pnl.size());
+    Eigen::SparseMatrix<pReal> correlation(pnl.size(), pnl.size());
 
     for (Size i = 0; i < pnl.size(); ++i) {
         for (Size j = i - std::min<Size>(i, numberOfDays - 1);
              j <= i + std::min<Size>(numberOfDays - 1, pnl.size() - i - 1); ++j) {
             correlation.insert(i, j) =
-                1.0 - static_cast<double>(std::abs((int)i - (int)j)) / static_cast<double>(numberOfDays);
+                1.0 - static_cast<pReal>(std::abs((int)i - (int)j)) / static_cast<pReal>(numberOfDays);
         }
     }
 
     Eigen::VectorXd b(pnl.size());
 
     for (Size i = 0; i < pnl.size(); ++i)
-        b[i] = pnl[i];
+        b[i] = AAD_PASSIVE(pnl[i]);
 
-    Eigen::SimplicialLLT<Eigen::SparseMatrix<double>> cholesky(correlation);
-    Eigen::SparseMatrix<double> L = cholesky.matrixL();
-    Eigen::SparseLU<Eigen::SparseMatrix<double>> solver;
+    Eigen::SimplicialLLT<Eigen::SparseMatrix<pReal>> cholesky(correlation);
+    Eigen::SparseMatrix<pReal> L = cholesky.matrixL();
+    Eigen::SparseLU<Eigen::SparseMatrix<pReal>> solver;
     solver.analyzePattern(L);
     solver.factorize(L);
     Eigen::VectorXd x = cholesky.permutationP().inverse() * solver.solve(cholesky.permutationP() * b);
 
-    std::vector<double> res(pnl.size());
+    std::vector<Real> res(pnl.size());
     for (Size i = 0; i < pnl.size(); ++i)
         res[i] = x[i];
 

@@ -28,6 +28,7 @@
 
 #include <ql/cashflows/couponpricer.hpp>
 #include <ql/cashflows/overnightindexedcoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

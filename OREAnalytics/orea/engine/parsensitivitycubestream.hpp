@@ -26,6 +26,7 @@
 #include <orea/engine/zerotoparcube.hpp>
 
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

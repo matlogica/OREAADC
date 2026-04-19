@@ -24,6 +24,7 @@
 
 #include <ql/termstructures/volatility/inflation/cpivolatilitystructure.hpp>
 #include <ql/termstructures/volatility/volatilitytype.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -41,7 +42,7 @@ public:
                          QuantLib::BusinessDayConvention bdc, const QuantLib::DayCounter& dc,
                          const QuantLib::Period& observationLag, QuantLib::Frequency frequency,
                          bool indexIsInterpolated, const QuantLib::Date& capFloorStartDate = QuantLib::Date(),
-                         QuantLib::VolatilityType volType = QuantLib::ShiftedLognormal, double displacement = 0.0);
+                         QuantLib::VolatilityType volType = QuantLib::ShiftedLognormal, Real displacement = 0.0);
 
     //! Computes the expiry date from the capFloorStartDate()
     QuantLib::Date optionDateFromTenor(const QuantLib::Period& tenor) const override;
@@ -52,7 +53,7 @@ public:
     //! Returns the volatility type
     QuantLib::VolatilityType volatilityType() const { return volType_; }
     //! Returns the displacement for lognormal volatilities
-    double displacement() const { return displacement_; }
+    Real displacement() const { return displacement_; }
 
     bool isLogNormal() const { return volatilityType() == QuantLib::ShiftedLognormal; }
 
@@ -71,11 +72,11 @@ protected:
     //  time from reference till relevant fixing Date for a capFloor expiriy at maturityDate
 
 
-    virtual double fixingTime(const QuantLib::Date& maturityDate) const;
+    virtual Real fixingTime(const QuantLib::Date& maturityDate) const;
     
     
     QuantLib::VolatilityType volType_;
-    double displacement_;
+    Real displacement_;
 
 private:
     QuantLib::Date capFloorStartDate_;

@@ -30,6 +30,7 @@
 #include <ql/quote.hpp>
 
 #include <tuple>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class FdmQuantoHelper;

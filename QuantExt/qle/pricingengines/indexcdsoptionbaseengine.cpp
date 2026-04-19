@@ -65,8 +65,8 @@ IndexCdsOptionBaseEngine::IndexCdsOptionBaseEngine(const vector<Handle<DefaultPr
     registerWithMarket();
 
     // If the index recovery is not populated, use the average recovery.
-    if (indexRecovery_ == Null<Real>())
-        indexRecovery_ = accumulate(recoveries_.begin(), recoveries_.end(), 0.0) / recoveries_.size();
+    if (AAD_BRANCH(indexRecovery_ == Null<Real>()))
+        indexRecovery_ = aadcstd::accumulate(recoveries_.begin(), recoveries_.end(), Real(0.0)) / recoveries_.size();
 }
 
 const vector<Handle<DefaultProbabilityTermStructure>>& IndexCdsOptionBaseEngine::probabilities() const {
@@ -114,7 +114,7 @@ void IndexCdsOptionBaseEngine::calculate() const {
 
     Real ufep = 0.0;
     for (Size i = 0; i < probabilities_.size(); ++i) {
-        ufep += (1 - recoveries_[i]) * probabilities_[i]->defaultProbability(exerciseDate) * notionals_[i];
+        ufep += (1.0 - recoveries_[i]) * probabilities_[i]->defaultProbability(exerciseDate) * notionals_[i];
     }
 
     unrealizedFep_ = ufep * dfe;

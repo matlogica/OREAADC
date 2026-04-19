@@ -55,7 +55,7 @@ Real BarrierOptionWrapper::NPV() const {
     if (exercised_) {
         Real npv;
         if (barrierType_ == Barrier::DownOut || barrierType_ == Barrier::UpOut)
-            npv = (today == exerciseDate_) ? multiplier2() * rebate_ * undMultiplier_ : 0.0;
+            npv = (today == exerciseDate_) ? multiplier2() * rebate_ * undMultiplier_ : Real(0.0);
         else
             npv = multiplier2() * getTimedNPV(activeUnderlyingInstrument_) * undMultiplier_;
         
@@ -72,7 +72,7 @@ Real BarrierOptionWrapper::NPV() const {
             if (payoff && strikeAtBarrier(payoff->strike()) && 
                           ((barrierType_ == Barrier::DownOut && payoff->optionType() == Option::Put) ||
                            (barrierType_ == Barrier::UpOut && payoff->optionType() == Option::Call))) {
-                npv = 0;
+                npv = 0.0;
             }
         }
         return npv + addNPV;
@@ -136,11 +136,11 @@ bool SingleBarrierOptionWrapper::exercise() const {
                         fixing = eqfxIndex->pastFixing(d);
                     } else {
                         fixing = eqfxIndexLowHigh->pastFixing(d);
-                        if (fixing == Null<Real>()) {
+                        if (AAD_BRANCH(fixing == Null<Real>())) {
                             fixing = eqfxIndex->pastFixing(d);
                         }
                     }
-                    if (fixing == Null<Real>()) {
+                    if (AAD_BRANCH(fixing == Null<Real>())) {
                         StructuredMessage(
                             StructuredMessage::Category::Error, StructuredMessage::Group::Fixing,
                             "Missing fixing for index " + index_->name() + " on " + ore::data::to_string(d) +
@@ -179,9 +179,9 @@ bool DoubleBarrierOptionWrapper::strikeAtBarrier(Real strike) const {
 
 bool DoubleBarrierOptionWrapper::checkBarrier(Real spotLow, Real spotHigh, int strictBarrier) const {
     if (strictBarrier == 1) {
-        return spotLow < barrierLow_ || spotHigh > barrierHigh_;
+        return AAD_BRANCH(spotLow < barrierLow_) || AAD_BRANCH(spotHigh > barrierHigh_);
     } else {
-        return spotLow <= barrierLow_ || spotHigh >= barrierHigh_;
+        return AAD_BRANCH(spotLow <= barrierLow_) || AAD_BRANCH(spotHigh >= barrierHigh_);
     }
 }
 
@@ -204,23 +204,23 @@ bool DoubleBarrierOptionWrapper::exercise() const {
             if (eqfxIndex) {
                 Date d = calendar_.adjust(startDate_);
                 while (d < today && !trigger) {
-                    double dailyLow, dailyHigh = Null<Real>();
+                    Real dailyLow, dailyHigh = Null<Real>();
 
                     if (indexL == nullptr){
                         dailyLow = eqfxIndex->pastFixing(d);
                     } else {
                         dailyLow =  indexL->pastFixing(d);
-                        dailyLow = dailyLow == Null<Real>() ? eqfxIndex->pastFixing(d) : dailyLow;
+                        dailyLow = AAD_BRANCH(dailyLow == Null<Real>()) ? eqfxIndex->pastFixing(d) : dailyLow;
                     }
                     
                     if (indexH == nullptr){
                         dailyHigh = eqfxIndex->pastFixing(d);
                     } else {                      
                         dailyHigh = indexH->pastFixing(startDate_);
-                        dailyHigh = dailyHigh == Null<Real>() ? eqfxIndex->pastFixing(d) : dailyHigh;
+                        dailyHigh = AAD_BRANCH(dailyHigh == Null<Real>()) ? eqfxIndex->pastFixing(d) : dailyHigh;
                     } 
                     
-                    if (dailyLow == Null<Real>() || dailyHigh == Null<Real>()) {
+                    if (AAD_BRANCH(dailyLow == Null<Real>()) || AAD_BRANCH(dailyHigh == Null<Real>())) {
                         StructuredMessage(
                             StructuredMessage::Category::Error, StructuredMessage::Group::Fixing,
                             "Missing fixing for index " + index_->name() + " on " + ore::data::to_string(d) +

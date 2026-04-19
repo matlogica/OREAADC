@@ -61,6 +61,7 @@
 #include <ored/utilities/csvfilereader.hpp>
 #include <boost/filesystem/path.hpp>
 #include <filesystem>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -253,13 +254,13 @@ public:
     }
     void setStressSensitivityScenarioData(const std::string& xml);
     void setStressSensitivityScenarioDataFromFile(const std::string& fileName);
-    void setStressLowerBoundCapFloorVolatility(const double value) { stressLowerBoundCapFloorVolatility_ = value; }
-    void setStressUpperBoundCapFloorVolatility(const double value) { stressUpperBoundCapFloorVolatility_ = value; }
-    void setStressLowerBoundSurvivalProb(const double value) { stressLowerBoundSurvivalProb_ = value; }
-    void setStressUpperBoundSurvivalProb(const double value) { stressUpperBoundSurvivalProb_ = value; }
-    void setStressLowerBoundRatesDiscountFactor(const double value) { stressLowerBoundRatesDiscountFactor_ = value; }
-    void setStressUpperBoundRatesDiscountFactor(const double value) { stressUpperBoundRatesDiscountFactor_ = value; }
-    void setStressAccurary(const double value) { stressAccurary_ = value; };
+    void setStressLowerBoundCapFloorVolatility(const Real value) { stressLowerBoundCapFloorVolatility_ = value; }
+    void setStressUpperBoundCapFloorVolatility(const Real value) { stressUpperBoundCapFloorVolatility_ = value; }
+    void setStressLowerBoundSurvivalProb(const Real value) { stressLowerBoundSurvivalProb_ = value; }
+    void setStressUpperBoundSurvivalProb(const Real value) { stressUpperBoundSurvivalProb_ = value; }
+    void setStressLowerBoundRatesDiscountFactor(const Real value) { stressLowerBoundRatesDiscountFactor_ = value; }
+    void setStressUpperBoundRatesDiscountFactor(const Real value) { stressUpperBoundRatesDiscountFactor_ = value; }
+    void setStressAccurary(const Real value) { stressAccurary_ = value; };
     void setStressPrecision(const Size value) { stressPrecision_ = value; };
     void setStressGenerateCashflows(const bool b) { stressGenerateCashflows_ = b; }
     // Setters for VaR
@@ -299,9 +300,9 @@ public:
     void setXvaCgDynamicIM(bool b) { xvaCgDynamicIM_ = b; }
     void setXvaCgDynamicIMStepSize(Size s) { xvaCgDynamicIMStepSize_ = s; }
     void setXvaCgRegressionOrder(Size r) { xvaCgRegressionOrder_ = r; }
-    void setXvaCgRegressionVarianceCutoff(double c) { xvaCgRegressionVarianceCutoff_ = c; }
+    void setXvaCgRegressionVarianceCutoff(Real c) { xvaCgRegressionVarianceCutoff_ = c; }
     void setXvaCgRegressionOrderDynamicIm(Size r) { xvaCgRegressionOrderDynamicIm_ = r; }
-    void setXvaCgRegressionVarianceCutoffDynamicIm(double c) { xvaCgRegressionVarianceCutoffDynamicIm_ = c; }
+    void setXvaCgRegressionVarianceCutoffDynamicIm(Real c) { xvaCgRegressionVarianceCutoffDynamicIm_ = c; }
     void setXvaCgTradeLevelBreakdown(bool b) { xvaCgTradeLevelBreakdown_ = b; }
     void setXvaCgRegressionReportTimeStepsDynamicIM(const std::vector<Size>& s) {
         xvaCgRegressionReportTimeStepsDynamicIM_ = s;
@@ -515,7 +516,7 @@ public:
     void setXvaExplainSimMarketParamsFromFile(const std::string& f);
     void setXvaExplainSensitivityScenarioData(const std::string& xml);
     void setXvaExplainSensitivityScenarioDataFromFile(const std::string& fileName);
-    void setXvaExplainShiftThreshold(const double threshold) { xvaExplainShiftThreshold_ = threshold; }
+    void setXvaExplainShiftThreshold(const Real threshold) { xvaExplainShiftThreshold_ = threshold; }
 
     // Setters for SIMM
     void setSimmVersion(const std::string& s) { simmVersion_ = s; }
@@ -576,13 +577,13 @@ public:
     }
     void setParStressSensitivityScenarioData(const std::string& xml);
     void setParStressSensitivityScenarioDataFromFile(const std::string& fileName);
-    void setParStressLowerBoundCapFloorVolatility(const double value)  { parStressLowerBoundCapFloorVolatility_ = value; }
-    void setParStressUpperBoundCapFloorVolatility(const double value)  { parStressUpperBoundCapFloorVolatility_ = value; }
-    void setParStressLowerBoundSurvivalProb(const double value)  { parStressLowerBoundSurvivalProb_ = value; }
-    void setParStressUpperBoundSurvivalProb(const double value)  { parStressUpperBoundSurvivalProb_ = value; }
-    void setParStressLowerBoundRatesDiscountFactor(const double value)  { parStressLowerBoundRatesDiscountFactor_ = value; }
-    void setParStressUpperBoundRatesDiscountFactor(const double value)  { parStressUpperBoundRatesDiscountFactor_ = value; }
-    void setParStressAccurary(const double value)  { parStressAccurary_ = value; };
+    void setParStressLowerBoundCapFloorVolatility(const Real value)  { parStressLowerBoundCapFloorVolatility_ = value; }
+    void setParStressUpperBoundCapFloorVolatility(const Real value)  { parStressUpperBoundCapFloorVolatility_ = value; }
+    void setParStressLowerBoundSurvivalProb(const Real value)  { parStressLowerBoundSurvivalProb_ = value; }
+    void setParStressUpperBoundSurvivalProb(const Real value)  { parStressUpperBoundSurvivalProb_ = value; }
+    void setParStressLowerBoundRatesDiscountFactor(const Real value)  { parStressLowerBoundRatesDiscountFactor_ = value; }
+    void setParStressUpperBoundRatesDiscountFactor(const Real value)  { parStressUpperBoundRatesDiscountFactor_ = value; }
+    void setParStressAccurary(const Real value)  { parStressAccurary_ = value; };
 
     // Setters for zeroToParShift conversion
     void setZeroToParShiftSimMarketParams(const std::string& xml);
@@ -732,21 +733,21 @@ public:
         return stressSensitivityScenarioData_;
     }
     bool stressOptimiseRiskFactors() const { return stressOptimiseRiskFactors_; }
-    double stressLowerBoundCapFloorVolatility() const {
+    Real stressLowerBoundCapFloorVolatility() const {
         return stressLowerBoundCapFloorVolatility_;
     }
-    double stressUpperBoundCapFloorVolatility() const {
+    Real stressUpperBoundCapFloorVolatility() const {
         return stressUpperBoundCapFloorVolatility_;
     }
-    double stressLowerBoundSurvivalProb() const { return stressLowerBoundSurvivalProb_; }
-    double stressUpperBoundSurvivalProb() const { return stressUpperBoundSurvivalProb_; }
-    double stressLowerBoundRatesDiscountFactor() const {
+    Real stressLowerBoundSurvivalProb() const { return stressLowerBoundSurvivalProb_; }
+    Real stressUpperBoundSurvivalProb() const { return stressUpperBoundSurvivalProb_; }
+    Real stressLowerBoundRatesDiscountFactor() const {
         return stressLowerBoundRatesDiscountFactor_;
     }
-    double stressUpperBoundRatesDiscountFactor() const {
+    Real stressUpperBoundRatesDiscountFactor() const {
         return stressUpperBoundRatesDiscountFactor_;
     }
-    double stressAccurary() const { return stressAccurary_; };
+    Real stressAccurary() const { return stressAccurary_; };
     Size stressPrecision() const { return stressPrecision_; };
     bool stressGenerateCashflows() const { return stressGenerateCashflows_; }
     
@@ -787,9 +788,9 @@ public:
     bool xvaCgDynamicIM() const { return xvaCgDynamicIM_; }
     Size xvaCgDynamicIMStepSize() const { return xvaCgDynamicIMStepSize_; }
     Size xvaCgRegressionOrder() const { return xvaCgRegressionOrder_; }
-    double xvaCgRegressionVarianceCutoff() const { return xvaCgRegressionVarianceCutoff_; }
+    Real xvaCgRegressionVarianceCutoff() const { return xvaCgRegressionVarianceCutoff_; }
     Size xvaCgRegressionOrderDynamicIm() const { return xvaCgRegressionOrderDynamicIm_; }
-    double xvaCgRegressionVarianceCutoffDynamicIm() const { return xvaCgRegressionVarianceCutoffDynamicIm_; }
+    Real xvaCgRegressionVarianceCutoffDynamicIm() const { return xvaCgRegressionVarianceCutoffDynamicIm_; }
     bool xvaCgTradeLevelBreakdown() const { return xvaCgTradeLevelBreakdown_; }
     const std::vector<Size>& xvaCgRegressionReportTimeStepsDynamicIM() const {
         return xvaCgRegressionReportTimeStepsDynamicIM_;
@@ -961,7 +962,7 @@ public:
         return xvaExplainSensitivityScenarioData_;
     }
 
-    double xvaExplainShiftThreshold() const { return xvaExplainShiftThreshold_; }
+    Real xvaExplainShiftThreshold() const { return xvaExplainShiftThreshold_; }
 
     bool firstMporCollateralAdjustment() const { return firstMporCollateralAdjustment_; }
 
@@ -1026,13 +1027,13 @@ public:
         return parStressSensitivityScenarioData_;
     }
 
-    double parStressLowerBoundCapFloorVolatility() const { return parStressLowerBoundCapFloorVolatility_; }
-    double parStressUpperBoundCapFloorVolatility() const { return parStressUpperBoundCapFloorVolatility_; }
-    double parStressLowerBoundSurvivalProb() const { return parStressLowerBoundSurvivalProb_; }
-    double parStressUpperBoundSurvivalProb() const { return parStressUpperBoundSurvivalProb_; }
-    double parStressLowerBoundRatesDiscountFactor() const { return parStressLowerBoundRatesDiscountFactor_; }
-    double parStressUpperBoundRatesDiscountFactor() const { return parStressUpperBoundRatesDiscountFactor_; }
-    double parStressAccurary() const { return parStressAccurary_; };
+    Real parStressLowerBoundCapFloorVolatility() const { return parStressLowerBoundCapFloorVolatility_; }
+    Real parStressUpperBoundCapFloorVolatility() const { return parStressUpperBoundCapFloorVolatility_; }
+    Real parStressLowerBoundSurvivalProb() const { return parStressLowerBoundSurvivalProb_; }
+    Real parStressUpperBoundSurvivalProb() const { return parStressUpperBoundSurvivalProb_; }
+    Real parStressLowerBoundRatesDiscountFactor() const { return parStressLowerBoundRatesDiscountFactor_; }
+    Real parStressUpperBoundRatesDiscountFactor() const { return parStressUpperBoundRatesDiscountFactor_; }
+    Real parStressAccurary() const { return parStressAccurary_; };
 
     /*************************************
      * XVA Sensitivity
@@ -1217,13 +1218,13 @@ protected:
     QuantLib::ext::shared_ptr<ore::analytics::SensitivityScenarioData> stressSensitivityScenarioData_;
     QuantLib::ext::shared_ptr<ore::data::EngineData> stressPricingEngine_;
     bool stressOptimiseRiskFactors_ = false;
-    double stressLowerBoundCapFloorVolatility_;
-    double stressUpperBoundCapFloorVolatility_;
-    double stressLowerBoundSurvivalProb_;
-    double stressUpperBoundSurvivalProb_;
-    double stressLowerBoundRatesDiscountFactor_;
-    double stressUpperBoundRatesDiscountFactor_;
-    double stressAccurary_;
+    Real stressLowerBoundCapFloorVolatility_;
+    Real stressUpperBoundCapFloorVolatility_;
+    Real stressLowerBoundSurvivalProb_;
+    Real stressUpperBoundSurvivalProb_;
+    Real stressLowerBoundRatesDiscountFactor_;
+    Real stressUpperBoundRatesDiscountFactor_;
+    Real stressAccurary_;
     Size stressPrecision_ = 2;
     bool stressGenerateCashflows_ = false;
 
@@ -1286,9 +1287,9 @@ protected:
     bool xvaCgDynamicIM_ = false;
     Size xvaCgDynamicIMStepSize_ = 1;
     Size xvaCgRegressionOrder_ = 4;
-    double xvaCgRegressionVarianceCutoff_ = Null<Real>();
+    Real xvaCgRegressionVarianceCutoff_ = Null<Real>();
     Size xvaCgRegressionOrderDynamicIm_ = 4;
-    double xvaCgRegressionVarianceCutoffDynamicIm_ = Null<Real>();
+    Real xvaCgRegressionVarianceCutoffDynamicIm_ = Null<Real>();
     bool xvaCgTradeLevelBreakdown_ = true;
     std::vector<Size> xvaCgRegressionReportTimeStepsDynamicIM_;
     bool xvaCgUseRedBlocks_ = true;
@@ -1461,13 +1462,13 @@ protected:
     QuantLib::ext::shared_ptr<ore::analytics::StressTestScenarioData> parStressScenarioData_;
     QuantLib::ext::shared_ptr<ore::analytics::SensitivityScenarioData> parStressSensitivityScenarioData_;
     QuantLib::ext::shared_ptr<ore::data::EngineData> parStressPricingEngine_;
-    double parStressLowerBoundCapFloorVolatility_;
-    double parStressUpperBoundCapFloorVolatility_;
-    double parStressLowerBoundSurvivalProb_;
-    double parStressUpperBoundSurvivalProb_;
-    double parStressLowerBoundRatesDiscountFactor_;
-    double parStressUpperBoundRatesDiscountFactor_;
-    double parStressAccurary_;
+    Real parStressLowerBoundCapFloorVolatility_;
+    Real parStressUpperBoundCapFloorVolatility_;
+    Real parStressLowerBoundSurvivalProb_;
+    Real parStressUpperBoundSurvivalProb_;
+    Real parStressLowerBoundRatesDiscountFactor_;
+    Real parStressUpperBoundRatesDiscountFactor_;
+    Real parStressAccurary_;
 
     /*****************
      * ZERO TO PAR SHIFT CONVERSION analytic
@@ -1502,7 +1503,7 @@ protected:
      *****************/
     QuantLib::ext::shared_ptr<ore::analytics::ScenarioSimMarketParameters> xvaExplainSimMarketParams_;
     QuantLib::ext::shared_ptr<ore::analytics::SensitivityScenarioData> xvaExplainSensitivityScenarioData_;
-    double xvaExplainShiftThreshold_ = 0;
+    Real xvaExplainShiftThreshold_ = 0.0;
 
     /*****************
      * PNL analytic

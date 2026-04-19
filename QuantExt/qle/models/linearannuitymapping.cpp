@@ -43,7 +43,7 @@ LinearAnnuityMappingBuilder::LinearAnnuityMappingBuilder(const Handle<Quote>& re
 
 namespace {
 Real GsrG(const Real yf, const Real reversion) {
-    if (std::fabs(reversion) < 1.0E-4)
+    if (AAD_BRANCH(std::fabs(reversion) < 1.0E-4))
         return yf;
     else
         return (1.0 - std::exp(-reversion * yf)) / reversion;
@@ -58,7 +58,7 @@ QuantLib::ext::shared_ptr<AnnuityMapping> LinearAnnuityMappingBuilder::build(con
     // no need for an actual mapping, since the coupon amount is deterministic, i.e. model-independent
 
     if (optionDate <= valuationDate)
-        return QuantLib::ext::make_shared<LinearAnnuityMapping>(0.0, 0.0);
+        return QuantLib::ext::make_shared<LinearAnnuityMapping>(Real(0.0), Real(0.0));
 
     // build the mapping dependent on whether a, b or a reversion is given
 

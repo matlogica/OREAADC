@@ -24,6 +24,7 @@
 #pragma once
 
 #include <qle/math/randomvariable.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

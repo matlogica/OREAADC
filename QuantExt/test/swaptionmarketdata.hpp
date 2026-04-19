@@ -34,6 +34,7 @@
 #include <ql/time/period.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 using namespace QuantLib;
 using std::vector;
@@ -186,14 +187,14 @@ struct SwaptionVolatilityEUR {
                 for (Size k = 0; k < strikeSpreads.size(); ++k) {
                     Size index = j * optionTenors.size() + i;
                     Real nVolSpread =
-                        k == atmStrikeIndex ? 0.0 : nVolSpreadMin + rng.nextReal() * (nVolSpreadMax - nVolSpreadMin);
+                        k == atmStrikeIndex ? Real(0.0) : nVolSpreadMin + rng.nextReal() * (nVolSpreadMax - nVolSpreadMin);
                     nVolSpreads[index][k] = Handle<Quote>(QuantLib::ext::shared_ptr<SimpleQuote>(new SimpleQuote(nVolSpread)));
                     Real lnVolSpread =
-                        k == atmStrikeIndex ? 0.0 : lnVolSpreadMin + rng.nextReal() * (lnVolSpreadMax - lnVolSpreadMin);
+                        k == atmStrikeIndex ? Real(0.0) : lnVolSpreadMin + rng.nextReal() * (lnVolSpreadMax - lnVolSpreadMin);
                     lnVolSpreads[index][k] =
                         Handle<Quote>(QuantLib::ext::shared_ptr<SimpleQuote>(new SimpleQuote(lnVolSpread)));
                     Real slnVolSpread = k == atmStrikeIndex
-                                            ? 0.0
+                                            ? Real(0.0)
                                             : slnVolSpreadMin + rng.nextReal() * (slnVolSpreadMax - slnVolSpreadMin);
                     slnVolSpreads[index][k] =
                         Handle<Quote>(QuantLib::ext::shared_ptr<SimpleQuote>(new SimpleQuote(slnVolSpread)));

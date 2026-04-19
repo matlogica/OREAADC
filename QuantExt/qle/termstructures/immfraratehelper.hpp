@@ -25,6 +25,7 @@
 #define quantext_immfraratehelper_hpp
 
 #include <ql/termstructures/yield/ratehelpers.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

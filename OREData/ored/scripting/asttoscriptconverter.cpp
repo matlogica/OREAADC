@@ -620,7 +620,7 @@ public:
         script = "PERMUTE ( " + (v1 ? v1->name : "") + (v2 ? "," + v2->name : "") + (v3 ? "," + v3->name : "") + " )";
     }
 
-    void visit(ConstantNumberNode& n) override { script = std::to_string(n.value); }
+    void visit(ConstantNumberNode& n) override { script = std::to_string(AAD_PASSIVE(n.value)); }
 
     void visit(VariableNode& n) override {
         std::string arg1;

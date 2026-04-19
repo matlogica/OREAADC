@@ -61,7 +61,7 @@ void HistoricalSimulationVarReport::createAdditionalReports(
         .addColumn("RiskType", string())
         .addColumn("PLDate1", Date())
         .addColumn("PLDate2", Date())
-        .addColumn("PLAmount", double(), 6);
+        .addColumn("PLAmount", Real(Real()), 6);
 
     if(riskFactorBreakdown_){
         // prepare report
@@ -70,7 +70,7 @@ void HistoricalSimulationVarReport::createAdditionalReports(
             .addColumn("TradeId", string())
             .addColumn("PLDate1", Date())
             .addColumn("PLDate2", Date())
-            .addColumn("PLAmount", double(), 6);
+            .addColumn("PLAmount", Real(Real()), 6);
     }
         
 }
@@ -139,7 +139,7 @@ void HistoricalSimulationVarReport::writeAdditionalReports(
                         report2->add(t.first);
                         report2->add(hisScenGen_->startDates()[s]);
                         report2->add(hisScenGen_->endDates()[s]);
-                        report2->add(idx < vals.size() ? vals[idx] : 0.0);
+                        report2->add(idx < vals.size() ? vals[idx] : Real(0.0));
                         ++idx;
                     }
                 }
@@ -152,10 +152,10 @@ void HistoricalSimulationVarReport::writeAdditionalReports(
 void HistoricalSimulationVarReport::writeHeader(const ext::shared_ptr<Report>& report) const {
     report->addColumn("Portfolio", string()).addColumn("RiskClass", string()).addColumn("RiskType", string());
     for (const auto p : p())
-        report->addColumn("Quantile_" + std::to_string(p), double(), 6);
+        report->addColumn("Quantile_" + std::to_string(p), Real(Real()), 6);
     if (includeExpectedShortfall_) {
         for (const auto p : p())
-            report->addColumn("ExpectedShortfall_" + std::to_string(p), double(), 6);
+            report->addColumn("ExpectedShortfall_" + std::to_string(p), Real(Real()), 6);
     }
 }
 
@@ -178,7 +178,7 @@ Real HistoricalSimulationVarCalculator::var(Real confidence, const bool isCall,
 
     // Use boost to calculate the quantile based on confidence_
     Size c = static_cast<Size>(std::floor(pnls_.size() * (1.0 - confidence) + 0.5)) + 2;
-    typedef accumulator_set<double, stats<boost::accumulators::tag::tail_quantile<boost::accumulators::right>>>
+    typedef accumulator_set<Real, stats<boost::accumulators::tag::tail_quantile<boost::accumulators::right>>>
         accumulator;
     accumulator acc(boost::accumulators::tag::tail<boost::accumulators::right>::cache_size = c);
 
@@ -194,14 +194,14 @@ QuantLib::Real HistoricalSimulationVarCalculator::expectedShortfall(
 
     // calculate the VAR for the expected shortfall
     const auto var = this->var(confidence, isCall, tradeIds);
-    if (std::isnan(var)) {
+    if (AAD_BRANCH(std::isnan(var))) {
         return var;
     }
 
     accumulator_set<Real, stats<tag::mean>> accumulator;
     for (const auto pnl : pnls_) {
         const auto adjustedPnl = isCall ? pnl : -pnl;
-        if (adjustedPnl <= var) {
+        if (AAD_BRANCH(adjustedPnl <= var)) {
             accumulator(adjustedPnl);
         }
     }

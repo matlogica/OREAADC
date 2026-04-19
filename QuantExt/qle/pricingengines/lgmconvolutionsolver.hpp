@@ -25,6 +25,7 @@
 #pragma once
 
 #include <qle/models/lgm.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

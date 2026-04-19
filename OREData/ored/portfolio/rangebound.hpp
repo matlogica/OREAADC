@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ored/portfolio/schedule.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

@@ -30,13 +30,14 @@
 #include <qle/termstructures/inflation/cpivolatilitystructure.hpp>
 #include <qle/termstructures/strippedcpivolatilitystructure.hpp>
 #include <qle/utilities/inflation.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
 struct CPIPriceVolatilitySurfaceDefaultValues {
-    static constexpr QuantLib::Real upperVolBound = 1.0;
-    static constexpr QuantLib::Real lowerVolBound = 0.000001;
-    static constexpr QuantLib::Real solverTolerance = 1.0e-12;
+    static constexpr double upperVolBound = 1.0;
+    static constexpr double lowerVolBound = 0.000001;
+    static constexpr double solverTolerance = 1.0e-12;
 };
 
 //! Stripped zero inflation volatility structure
@@ -68,7 +69,7 @@ public:
         const QuantLib::Date& capFloorStartDate = QuantLib::Date(), 
         bool ignoreMissingPrices = false, // if true, it allows prices to be Null and work as long there is one
         bool lowerStrikeConstExtrap = true, bool upperStrikeConstExtrap = true,
-        const QuantLib::VolatilityType& volType = QuantLib::ShiftedLognormal, const double displacement = 0.0,
+        const QuantLib::VolatilityType& volType = QuantLib::ShiftedLognormal, const Real displacement = 0.0,
         const QuantLib::Real& upperVolBound = CPIPriceVolatilitySurfaceDefaultValues::upperVolBound,
         const QuantLib::Real& lowerVolBound = CPIPriceVolatilitySurfaceDefaultValues::lowerVolBound,
         const QuantLib::Real& solverTolerance = CPIPriceVolatilitySurfaceDefaultValues::solverTolerance);
@@ -120,11 +121,11 @@ public:
 
 protected:
     //! CPI fixing on the baseDate of the surface
-    double baseCPI() const;
+    Real baseCPI() const;
 
-    double atmGrowth(QuantLib::Period& tenor) const;
+    Real atmGrowth(QuantLib::Period& tenor) const;
 
-    double atmGrowth(const QuantLib::Date& date) const;
+    Real atmGrowth(const QuantLib::Date& date) const;
 
     QuantLib::Real atmStrike(const QuantLib::Date& maturity,
                              const QuantLib::Period& obsLag = QuantLib::Period(-1, QuantLib::Days)) const override;
@@ -136,13 +137,13 @@ private:
     virtual void initializeStrikes() const;
 
     //! Computes a cap price from a floor price using the put-call parity and vice-versa
-    double priceFromPutCallParity(double price, bool isCapPrice, double atm, double strikeGrowth, double df) const;
+    Real priceFromPutCallParity(Real price, bool isCapPrice, Real atm, Real strikeGrowth, Real df) const;
 
     //! Returns floor price for strike level (average annual inflation) and maturity index
-    double floorPrice(double strike, size_t tenorIdx, double atm, double strikeGrowth, double df) const;
+    Real floorPrice(Real strike, size_t tenorIdx, Real atm, Real strikeGrowth, Real df) const;
 
     //! Returns cap price for strike level (average annual inflation) and maturity index
-    double capPrice(double strike, size_t tenorIdx, double atm, double strikeGrowth, double df) const;
+    Real capPrice(Real strike, size_t tenorIdx, Real atm, Real strikeGrowth, Real df) const;
 
     QuantLib::Volatility volatilityImpl(QuantLib::Time length, QuantLib::Rate strike) const override;
 
@@ -150,13 +151,13 @@ private:
     bool chooseFloor(QuantLib::Real strike, QuantLib::Real atmRate) const;
 
     // imply the black / bachelier vol from the cap/floor price using brent solver
-    double implyVol(double strike, const QuantLib::Date& maturity, double price, bool isFloor) const;
+    Real implyVol(Real strike, const QuantLib::Date& maturity, Real price, bool isFloor) const;
 
     PriceQuotePreference preference_;
     QuantLib::ext::shared_ptr<QuantLib::ZeroInflationIndex> index_;
     QuantLib::Handle<QuantLib::YieldTermStructure> yts_;
-    std::vector<double> capStrikes_;
-    std::vector<double> floorStrikes_;
+    std::vector<Real> capStrikes_;
+    std::vector<Real> floorStrikes_;
 
     QuantLib::ext::shared_ptr<QuantExt::CPICapFloorEngine> engine_;
     bool ignoreMissingPrices_;
@@ -193,7 +194,7 @@ CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::CPIPriceVolatil
     const QuantLib::Date& capFloorStartDate,
     bool ignoreMissingPrices, // if true, it allows prices to be Null and work as long there is one
     bool lowerStrikeConstExtrap, bool upperStrikeConstExtrap, const QuantLib::VolatilityType& volType,
-    const double displacement, const QuantLib::Real& upperVolBound, const QuantLib::Real& lowerVolBound,
+    const Real displacement, const QuantLib::Real& upperVolBound, const QuantLib::Real& lowerVolBound,
     const QuantLib::Real& solverTolerance)
     : QuantExt::CPIVolatilitySurface(0, cal, bdc, dc, observationLag, index->frequency(), quotedInstrumentsAreInterpolated,
                                      capFloorStartDate, volType, displacement),
@@ -218,24 +219,24 @@ void CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::performCal
 
 
     std::vector<QuantLib::Date> dates;
-    std::vector<double> strikes;
-    std::vector<double> vols;
+    std::vector<Real> strikes;
+    std::vector<Real> vols;
 
     for (QuantLib::Size tenorIdx = 0; tenorIdx < expiries_.size(); tenorIdx++) {
         QuantLib::Date maturityDate = optionDateFromTenor(expiries_[tenorIdx]);
         QuantLib::Date fixingDate =
             ZeroInflation::fixingDate(maturityDate, observationLag(), frequency(), indexIsInterpolated());
-        double atm = atmGrowth(maturityDate);
-        double df = yts_->discount(fixingDate);
-        double ttm =
+        Real atm = atmGrowth(maturityDate);
+        Real df = yts_->discount(fixingDate);
+        Real ttm =
             QuantLib::inflationYearFraction(frequency(), indexIsInterpolated(), dayCounter(), baseDate(), fixingDate);
         fixingDates_.push_back(fixingDate);
-        double atmAvgRate = std::pow(atm, 1.0 / ttm) - 1.0;
+        Real atmAvgRate = std::pow(atm, 1.0 / ttm) - 1.0;
         for (QuantLib::Size strikeIdx = 0; strikeIdx < strikes_.size(); strikeIdx++) {
-            double strike = strikes_[strikeIdx];
-            double strikeGrowth = std::pow(1.0 + strike, ttm);
+            Real strike = strikes_[strikeIdx];
+            Real strikeGrowth = std::pow(1.0 + strike, ttm);
             bool useFloor = chooseFloor(strike, atmAvgRate);
-            double vol = QuantLib::Null<QuantLib::Real>();
+            Real vol = QuantLib::Null<QuantLib::Real>();
             QuantLib::Real priceToMatch = useFloor ? floorPrice(strike, tenorIdx, atm, strikeGrowth, df)
                                                    : capPrice(strike, tenorIdx, atm, strikeGrowth, df);
             if (priceToMatch != QuantLib::Null<QuantLib::Real>()) {
@@ -282,14 +283,14 @@ bool CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::chooseFloo
     }
 
     if (preference_ == Floor) {
-        if (strike <= floorStrikes_.back())
+        if (AAD_BRANCH(strike <= floorStrikes_.back()))
             return true;
         else
             return false;
     }
 
     if (preference_ == Cap) {
-        if (strike < capStrikes_.front())
+        if (AAD_BRANCH(strike < capStrikes_.front()))
             return true;
         else
             return false;
@@ -299,23 +300,23 @@ bool CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::chooseFloo
     // and decide based on ATM where we have both cap and floor quotes
 
     // 1) strike < maxFloorStrike < minCapStrike: Floor!
-    if (strike <= floorStrikes_.back() && strike < capStrikes_.front())
+    if (AAD_BRANCH(strike <= floorStrikes_.back()) && AAD_BRANCH(strike < capStrikes_.front()))
         return true;
     // 2) strike > maxFloorStrike and strike >= minCapStrike: Cap!
-    else if (strike > floorStrikes_.back() && strike >= capStrikes_.front())
+    else if (AAD_BRANCH(strike > floorStrikes_.back()) && AAD_BRANCH(strike >= capStrikes_.front()))
         return false;
     // 3) Overlap, maxFloorStrike > minCapStrike and strike in between: Depends on atmRate which surface we pick
-    else if (strike <= floorStrikes_.back() && strike >= capStrikes_.front()) {
+    else if (AAD_BRANCH(strike <= floorStrikes_.back()) && AAD_BRANCH(strike >= capStrikes_.front())) {
         // we have overlapping strikes, decide depending on atm level
-        if (strike < atmRate)
+        if (AAD_BRANCH(strike < atmRate))
             return true;
         else
             return false;
         // 4) Gap, maxFloorStrike < minCapStrike and strike in the gap: Depends on atmRate which surface we
         // extrapolate
-    } else if (strike > floorStrikes_.back() && strike < capStrikes_.front()) {
+    } else if (AAD_BRANCH(strike > floorStrikes_.back()) && AAD_BRANCH(strike < capStrikes_.front())) {
         // there is a gap between floor end and caps begin, decide again depending on strike level
-        if (strike < atmRate)
+        if (AAD_BRANCH(strike < atmRate))
             return true;
         else
             return false;
@@ -351,17 +352,17 @@ CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::volatilityImpl(
 }
 
 template <class InterpolatorStrike, class InterpolatorTime>
-double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::baseCPI() const {
+Real CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::baseCPI() const {
     return ZeroInflation::cpiFixing(index_, capFloorStartDate(), observationLag(), indexIsInterpolated());
 }
 
 template <class InterpolatorStrike, class InterpolatorTime>
-double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::atmGrowth(QuantLib::Period& tenor) const {
+Real CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::atmGrowth(QuantLib::Period& tenor) const {
     return atmGrowth(optionDateFromTenor(tenor));
 }
 
 template <class InterpolatorStrike, class InterpolatorTime>
-double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::atmGrowth(const QuantLib::Date& date) const {
+Real CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::atmGrowth(const QuantLib::Date& date) const {
     return ZeroInflation::cpiFixing(index_, date, observationLag(), indexIsInterpolated()) / baseCPI();
 }
 
@@ -377,12 +378,12 @@ void CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::validateIn
 
     // Some basic arbitrage checks
     for (size_t tenorIdx = 0; tenorIdx < capPrices_.columns(); ++tenorIdx) {
-        double prevPrice = std::numeric_limits<double>::max();
+        Real prevPrice = std::numeric_limits<Real>::max();
         for (size_t strikeIdx = 0; strikeIdx < capPrices_.rows(); ++strikeIdx) {
-            double currentPrice = capPrices_[strikeIdx][tenorIdx];
+            Real currentPrice = capPrices_[strikeIdx][tenorIdx];
             QL_REQUIRE(ignoreMissingPrices_ || currentPrice != QuantLib::Null<QuantLib::Real>(),
                        "Input prices can not be null");
-            QL_REQUIRE(!QuantLib::close_enough(0.0, currentPrice) && currentPrice > 0.0, "No zero cap prices allowd");
+            QL_REQUIRE(!QuantLib::close_enough(0.0, currentPrice) && AAD_BRANCH(currentPrice > 0.0), "No zero cap prices allowd");
             if (currentPrice != QuantLib::Null<Real>()) {
                 QL_REQUIRE(currentPrice <= prevPrice, "Non decreasing cap prices");
                 prevPrice = currentPrice;
@@ -391,12 +392,12 @@ void CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::validateIn
     }
 
     for (size_t tenorIdx = 0; tenorIdx < floorPrices_.columns(); ++tenorIdx) {
-        double prevPrice = QL_EPSILON;
+        Real prevPrice = QL_EPSILON;
         for (size_t strikeIdx = 0; strikeIdx < floorPrices_.rows(); ++strikeIdx) {
-            double currentPrice = floorPrices_[strikeIdx][tenorIdx];
+            Real currentPrice = floorPrices_[strikeIdx][tenorIdx];
             QL_REQUIRE(ignoreMissingPrices_ || currentPrice != QuantLib::Null<QuantLib::Real>(),
                        "Input prices can not be null");
-            QL_REQUIRE(!QuantLib::close_enough(0.0, currentPrice) && currentPrice > 0.0, "No zero cap prices allowd");
+            QL_REQUIRE(!QuantLib::close_enough(0.0, currentPrice) && AAD_BRANCH(currentPrice > 0.0), "No zero cap prices allowd");
             if (currentPrice != QuantLib::Null<Real>()) {
                 QL_REQUIRE(currentPrice >= prevPrice, "Non increasing floor prices");
                 prevPrice = currentPrice;
@@ -408,16 +409,16 @@ void CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::validateIn
 template <class InterpolatorStrike, class InterpolatorTime>
 void CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::initializeStrikes() const {
     strikes_.clear();
-    std::set<double> uniqueStrikes(floorStrikes_.begin(), floorStrikes_.end());
+    std::set<Real> uniqueStrikes(floorStrikes_.begin(), floorStrikes_.end());
     uniqueStrikes.insert(capStrikes_.begin(), capStrikes_.end());
     std::unique_copy(uniqueStrikes.begin(), uniqueStrikes.end(), std::back_inserter(strikes_),
-                     [](double a, double b) { return QuantLib::close_enough(a, b); });
+                     [](Real a, Real b) { return QuantLib::close_enough(a, b); });
 }
 
 //! Computes a cap price from a floor price using the put-call parity and vice-versa
 template <class InterpolatorStrike, class InterpolatorTime>
-double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::priceFromPutCallParity(
-    double price, bool isCapPrice, double atm, double strikeGrowth, double df) const {
+Real CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::priceFromPutCallParity(
+    Real price, bool isCapPrice, Real atm, Real strikeGrowth, Real df) const {
     if (isCapPrice) {
         return price + atm - strikeGrowth * df;
     } else {
@@ -427,10 +428,10 @@ double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::priceFro
 
 //! Returns floor price for strike level (average annual inflation) and maturity index
 template <class InterpolatorStrike, class InterpolatorTime>
-double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::floorPrice(double strike, size_t tenorIdx,
-                                                                                   double atm, double strikeGrowth,
-                                                                                   double df) const {
-    auto close_enough = [&strike](const double& x) { return QuantLib::close_enough(strike, x); };
+Real CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::floorPrice(Real strike, size_t tenorIdx,
+                                                                                   Real atm, Real strikeGrowth,
+                                                                                   Real df) const {
+    auto close_enough = [&strike](const Real& x) { return QuantLib::close_enough(strike, x); };
     auto itCap = std::find_if(capStrikes_.begin(), capStrikes_.end(), close_enough);
     auto itFloor = std::find_if(floorStrikes_.begin(), floorStrikes_.end(), close_enough);
     if (itFloor != floorStrikes_.end()) {
@@ -438,19 +439,19 @@ double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::floorPri
         return floorPrices_[floorPriceIdx][tenorIdx];
     } else if (itCap != capStrikes_.end()) {
         size_t capPriceIdx = std::distance(capStrikes_.begin(), itCap);
-        double capPrice = capPrices_[capPriceIdx][tenorIdx];
+        Real capPrice = capPrices_[capPriceIdx][tenorIdx];
         return priceFromPutCallParity(capPrice, true, atm, strikeGrowth, df);
     } else {
-        return QuantLib::Null<double>();
+        return QuantLib::Null<Real>();
     }
 }
 
 //! Returns cap price for strike level (average annual inflation) and maturity index
 template <class InterpolatorStrike, class InterpolatorTime>
-double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::capPrice(double strike, size_t tenorIdx,
-                                                                                 double atm, double strikeGrowth,
-                                                                                 double df) const {
-    auto close_enough = [&strike](const double& x) { return QuantLib::close_enough(strike, x); };
+Real CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::capPrice(Real strike, size_t tenorIdx,
+                                                                                 Real atm, Real strikeGrowth,
+                                                                                 Real df) const {
+    auto close_enough = [&strike](const Real& x) { return QuantLib::close_enough(strike, x); };
     auto itCap = std::find_if(capStrikes_.begin(), capStrikes_.end(), close_enough);
     auto itFloor = std::find_if(floorStrikes_.begin(), floorStrikes_.end(), close_enough);
     if (itCap != capStrikes_.end()) {
@@ -458,17 +459,17 @@ double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::capPrice
         return capPrices_[capPriceIdx][tenorIdx];
     } else if (itFloor != floorStrikes_.end()) {
         size_t floorPriceIdx = std::distance(floorStrikes_.begin(), itFloor);
-        double floorPrice = floorPrices_[floorPriceIdx][tenorIdx];
+        Real floorPrice = floorPrices_[floorPriceIdx][tenorIdx];
         return priceFromPutCallParity(floorPrice, false, atm, strikeGrowth, df);
     } else {
-        return QuantLib::Null<double>();
+        return QuantLib::Null<Real>();
     }
 }
 
 template <class InterpolatorStrike, class InterpolatorTime>
-double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::implyVol(double strike,
+Real CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::implyVol(Real strike,
                                                                                  const QuantLib::Date& maturity,
-                                                                                 double price, bool isFloor) const {
+                                                                                 Real price, bool isFloor) const {
     QuantLib::Date startDate = capFloorStartDate();
     QuantLib::Calendar cal = calendar();
     auto bdc = businessDayConvention();
@@ -478,7 +479,7 @@ double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::implyVol
     auto obsLag = observationLag();
 
     QuantLib::CPICapFloor capFloor(isFloor ? QuantLib::Option::Put : QuantLib::Option::Call,
-                                   1.0, // unit nominal, because the price surface returns unit nominal prices
+                                   Real(1.0), // unit nominal, because the price surface returns unit nominal prices
                                    capFloorStartDate(), baseCPI(), maturity, calendar(), businessDayConvention(),
                                    calendar(), businessDayConvention(), strike,
                                    index_, observationLag(),
@@ -490,7 +491,7 @@ double CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::implyVol
     capFloor.setPricingEngine(engine);
 
     auto targetFunction = [&engine, &cal, &dc, &bdc, &startDate, &obsLag, &freq, &price,
-                           &capFloor, &interpolated](const double& guess) {
+                           &capFloor, &interpolated](const Real& guess) {
         QuantLib::ext::shared_ptr<QuantExt::ConstantCPIVolatility> vol = QuantLib::ext::make_shared<QuantExt::ConstantCPIVolatility>(
             guess, 0, cal, bdc, dc, obsLag, freq, interpolated, startDate);
 
@@ -510,9 +511,9 @@ CPIPriceVolatilitySurface<InterpolatorStrike, InterpolatorTime>::atmStrike(const
                                                                            const QuantLib::Period& obsLag) const {
     QuantLib::Period lag = obsLag == -1 * QuantLib::Days ? observationLag() : obsLag;
     QuantLib::Date fixingDate = ZeroInflation::fixingDate(maturity, lag, frequency(), indexIsInterpolated());
-    double forwardCPI = ZeroInflation::cpiFixing(index_, maturity, lag, indexIsInterpolated());
-    double atm = forwardCPI / baseCPI();
-    double ttm =
+    Real forwardCPI = ZeroInflation::cpiFixing(index_, maturity, lag, indexIsInterpolated());
+    Real atm = forwardCPI / baseCPI();
+    Real ttm =
         QuantLib::inflationYearFraction(frequency(), indexIsInterpolated(), dayCounter(), baseDate(), fixingDate);
     return std::pow(atm, 1.0 / ttm) - 1.0;
 }

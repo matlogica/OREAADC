@@ -26,6 +26,7 @@
 
 #include <qle/math/randomvariable.hpp>
 #include <qle/models/lgm.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

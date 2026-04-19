@@ -1,0 +1,99 @@
+<ReturnConfiguration>
+	<Return key="DiscountCurve">
+		<Type>Log</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="YieldCurve">
+		<Type>Log</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="IndexCurve">
+		<Type>Log</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="SwaptionVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="YieldVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="OptionletVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="FXSpot">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="FXVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="EquitySpot">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="DividendYield">
+		<Type>Log</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="EquityVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="SurvivalProbability">
+		<Type>Log</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="RecoveryRate">
+		<Type>Absolute</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="CDSVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="BaseCorrelation">
+		<Type>Absolute</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="CPIIndex">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="ZeroInflationCurve">
+		<Type>Absolute</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="ZeroInflationCapFloorVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="YoYInflationCurve">
+		<Type>Absolute</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="YoYInflationCapFloorVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="CommodityCurve">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="CommodityVolatility">
+		<Type>Relative</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="SecuritySpread">
+		<Type>Absolute</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+	<Return key="Correlation">
+		<Type>Absolute</Type>
+		<Displacement>0.0000000000000000</Displacement>
+	</Return>
+</ReturnConfiguration>
+

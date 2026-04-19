@@ -47,7 +47,7 @@ void SpreadedSurvivalProbabilityTermStructure::performCalculations() const {
         QL_REQUIRE(!spreads_[i].empty(),
                    "SpreadedSurvivalProbabilityTermStructure: quote at index " << i << " is empty");
         data_[i] = spreads_[i]->value();
-        QL_REQUIRE(data_[i] > 0,
+        QL_REQUIRE(data_[i] > 0.0,
                    "SpreadedSurvivalProbabilityTermStructure: invalid value " << data_[i] << " at index " << i);
     }
     interpolation_->update();
@@ -57,7 +57,7 @@ Probability SpreadedSurvivalProbabilityTermStructure::survivalProbabilityImpl(Ti
     calculate();
     if (QuantLib::close_enough(referenceCurve()->survivalProbability(t), 0.0))
         return 0.0;
-    if (t <= this->times_.back())
+    if (AAD_BRANCH(t <= this->times_.back()))
         return referenceCurve_->survivalProbability(t) * (*interpolation_)(t, true);
     // flat fwd extrapolation
     Real tMax = this->times_.back();

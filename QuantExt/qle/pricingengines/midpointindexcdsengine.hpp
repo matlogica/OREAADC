@@ -26,6 +26,7 @@
 #include <qle/instruments/indexcreditdefaultswap.hpp>
 
 #include <ql/pricingengines/credit/midpointcdsengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

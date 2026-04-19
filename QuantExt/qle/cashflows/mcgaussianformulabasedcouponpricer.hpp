@@ -28,6 +28,7 @@
 #include <ql/math/matrixutilities/pseudosqrt.hpp>
 
 #include <qle/termstructures/correlationtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

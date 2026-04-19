@@ -24,6 +24,7 @@
  #include <ql/math/interpolations/loginterpolation.hpp>
  #include <ql/utilities/dataformatters.hpp>
  #include <qle/math/quadraticinterpolation.hpp>
+#include <ql/types.hpp>
 
  namespace QuantExt {
  using namespace QuantLib;
@@ -43,8 +44,8 @@
          template <class I1, class I2>
          LogQuadraticInterpolation(const I1& xBegin, const I1& xEnd,
                                    const I2& yBegin,
-                                   Real x_mul = 1, Real x_offset = 0,
-                                   Real y_mul = 1, Real y_offset = 0,
+                                   Real x_mul = 1.0, Real x_offset = 0.0,
+                                   Real y_mul = 1.0, Real y_offset = 0.0,
                                    Size skip = 0) {
              impl_ = ext::shared_ptr<Interpolation::Impl>(new
                  QuantExt::detail::LogInterpolationImpl<I1, I2, Quadratic>(
@@ -75,8 +76,8 @@
      /*! \ingroup interpolations */
      class LogQuadratic {
        public:
-         LogQuadratic(Real x_mul = 1, Real x_offset = 0,
-                      Real y_mul = 1, Real y_offset = 0,
+         LogQuadratic(Real x_mul = 1.0, Real x_offset = 0.0,
+                      Real y_mul = 1.0, Real y_offset = 0.0,
                       Size skip = 0)
          : x_mul_(x_mul), x_offset_(x_offset),
            y_mul_(y_mul), y_offset_(y_offset),

@@ -236,12 +236,12 @@ void TodaysMarket::initialise(const Date& asof) {
     boost::timer::nanosecond_type sum = 0;
     for (auto const& t : timings) {
         std::size_t c = counts[t.first].count == 0 ? 1 : counts[t.first].count;
-        double timing = static_cast<double>(t.second) / 1.0E6;
+        Real timing = static_cast<Real>(t.second) / 1.0E6;
         DLOG(std::left << std::setw(34) << t.first << ": " << std::right << std::setprecision(3) << std::setw(15)
                       << timing << " ms" << std::setw(10) << c << std::setw(15) << timing / c << " ms");
         sum += t.second;
     }
-    DLOG("Total build time              : " << std::setw(15) << static_cast<double>(sum) / 1.0E6 << " ms");
+    DLOG("Total build time              : " << std::setw(15) << static_cast<Real>(sum) / 1.0E6 << " ms");
 
     // output errors from initialisation phase
 
@@ -816,7 +816,7 @@ void TodaysMarket::buildNode(const std::string& configuration, ReducedNode& redu
             Handle<PriceTermStructure> priceCurve = commodityPriceCurve(commodityName, configuration);
             Handle<YieldTermStructure> yield = Handle<YieldTermStructure>(
                 QuantLib::ext::make_shared<PriceTermStructureAdapter>(*priceCurve, *discount));
-            Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(priceCurve->price(0, true)));
+            Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(priceCurve->price(Real(0.0), true)));
 
             bvts = QuantLib::ext::make_shared<QuantExt::BlackVolatilityWithATM>(bvts, spot, discount, yield);
             commodityVols_[make_pair(configuration, node.name)] = Handle<BlackVolTermStructure>(bvts);

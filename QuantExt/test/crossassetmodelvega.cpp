@@ -137,10 +137,10 @@ namespace {
 
 struct Lgm5fTestDataV {
     Lgm5fTestDataV()
-        : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed())),
-          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, Actual365Fixed())),
-          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.04, Actual365Fixed())),
-          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(0.90)), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(1.35)), c(5, 5) {
+        : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed())),
+          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), Actual365Fixed())),
+          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.04), Actual365Fixed())),
+          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90))), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(Real(1.35))), c(5, 5) {
 
         Settings::instance().evaluationDate() = referenceDate;
         volstepdates.push_back(Date(15, July, 2016));
@@ -165,19 +165,19 @@ struct Lgm5fTestDataV {
         }
 
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<double>(i)));
+            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<double>(i)));
+            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<double>(i)));
+            gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<double>(i)));
+            fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<double>(i)));
+            fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         eurVols_a = Array(eurVols.begin(), eurVols.end());
         usdVols_a = Array(usdVols.begin(), usdVols.end());
@@ -261,12 +261,12 @@ BOOST_AUTO_TEST_CASE(testLgmCalibrationVegaBump) {
         Date tmp = i < d1.volstepdates.size() ? d1.volstepdates[i] : d1.volstepdates.back() + 365;
 
         basketEur1.push_back(QuantLib::ext::shared_ptr<SwaptionHelper>(new SwaptionHelper(
-            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.015)), 
+            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.015))), 
             euribor6m, 1 * Years, Thirty360(Thirty360::BondBasis),
             Actual360(), d1.eurYts, BlackCalibrationHelper::RelativePriceError, 0.04, 1.0, Normal)));
 
         basketEur2.push_back(QuantLib::ext::shared_ptr<SwaptionHelper>(new SwaptionHelper(
-            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.015+(i==3?h:0.0))),  // Bump third data point by h
+            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.015+(i==3?h:Real(0.0)))),  // Bump third data point by h
             euribor6m, 1 * Years, Thirty360(Thirty360::BondBasis),
             Actual360(), d2.eurYts, BlackCalibrationHelper::RelativePriceError, 0.04, 1.0, Normal)));
     }
@@ -297,7 +297,7 @@ BOOST_AUTO_TEST_CASE(testLgmCalibrationVegaBump) {
         Real vega=std::abs(model1 - model2) / h;
 
         if (i==3)
-            BOOST_CHECK(vega>0);  // Third swaptions price will change after bumping and recalibration
+            BOOST_CHECK(vega>0.0);  // Third swaptions price will change after bumping and recalibration
         else
             BOOST_CHECK(std::fabs(vega)<1e-4); // Swaptions with different maturites must no be affected
 
@@ -322,7 +322,7 @@ BOOST_AUTO_TEST_CASE(testIterativeCalibrationParameter) {
         Date tmp = i < d1.volstepdates.size() ? d1.volstepdates[i] : d1.volstepdates.back() + 365;
 
         basketEur1.push_back(QuantLib::ext::shared_ptr<SwaptionHelper>(new SwaptionHelper(
-            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.01*(double)(i+1))), 
+            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.01*(Real)(i+1))), 
             euribor6m, 1 * Years, Thirty360(Thirty360::BondBasis),
             Actual360(), d1.eurYts, BlackCalibrationHelper::RelativePriceError, 0.02, 1.0, Normal)));
     }

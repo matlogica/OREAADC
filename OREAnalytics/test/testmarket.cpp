@@ -257,12 +257,12 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
 
     // add fx rates
     std::map<std::string, Handle<Quote>> quotes;
-    quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.2));
-    quotes["EURGBP"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.8));
-    quotes["EURCHF"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
-    quotes["EURCAD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
-    quotes["EURSEK"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
-    quotes["EURJPY"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(128.0));
+    quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
+    quotes["EURGBP"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.8)));
+    quotes["EURCHF"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
+    quotes["EURCAD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
+    quotes["EURSEK"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
+    quotes["EURJPY"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(128.0)));
     fx_ = QuantLib::ext::make_shared<FXTriangulation>(quotes);
 
     // build fx vols
@@ -274,9 +274,9 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
 
     // Add Equity Spots
     equitySpots_[make_pair(Market::defaultConfiguration, "SP5")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(2147.56));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(2147.56)));
     equitySpots_[make_pair(Market::defaultConfiguration, "Lufthansa")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(12.75));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(12.75)));
 
     equityVols_[make_pair(Market::defaultConfiguration, "SP5")] = flatRateFxv(0.2514);
     equityVols_[make_pair(Market::defaultConfiguration, "Lufthansa")] = flatRateFxv(0.30);
@@ -312,7 +312,7 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
         BusinessDayConvention bdc = Following;
         vector<vector<Handle<Quote>>> parQuotes(
             optionTenors.size(),
-            vector<Handle<Quote>>(swapTenors.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02))));
+            vector<Handle<Quote>>(swapTenors.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)))));
 
         vector<vector<Real>> shift(optionTenors.size(), vector<Real>(swapTenors.size(), 0.0));
         vector<string> ccys = {"USD", "JPY"};
@@ -322,7 +322,7 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
         Handle<SwaptionVolatilityStructure> hATM(atm);
         vector<vector<Handle<Quote>>> cubeQuotes(
             optionTenors.size() * swapTenors.size(),
-            vector<Handle<Quote>>(shiftStrikes.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02))));
+            vector<Handle<Quote>>(shiftStrikes.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)))));
 
         for (auto name : ccys) {
             Handle<SwapIndex> si = swapIndex(swapIndexBase(name));
@@ -352,13 +352,13 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
     capFloorCurves_[make_pair(Market::defaultConfiguration, "CHF")] = flatRateCvs(0.0045, Normal);
     capFloorCurves_[make_pair(Market::defaultConfiguration, "JPY")] = flatRateCvs(0.0040, Normal);
 
-    recoveryRates_[make_pair(Market::defaultConfiguration, "dc")] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+    recoveryRates_[make_pair(Market::defaultConfiguration, "dc")] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
     recoveryRates_[make_pair(Market::defaultConfiguration, "dc2")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
     recoveryRates_[make_pair(Market::defaultConfiguration, "BondIssuer0")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     recoveryRates_[make_pair(Market::defaultConfiguration, "BondIssuer1")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
 
     // build default curves
     defaultCurves_[make_pair(Market::defaultConfiguration, "dc")] =
@@ -378,9 +378,9 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
     yieldCurves_[make_tuple(Market::defaultConfiguration, YieldCurveType::Yield, "BondCurve1")] = flatRateYts(0.05);
 
     securitySpreads_[make_pair(Market::defaultConfiguration, "Bond0")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     securitySpreads_[make_pair(Market::defaultConfiguration, "Bond1")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
 
     cdsVols_[make_pair(Market::defaultConfiguration, "dc")] =
         Handle<QuantExt::CreditVolCurve>(QuantLib::ext::make_shared<QuantExt::CreditVolCurveWrapper>(flatRateFxv(0.12)));
@@ -463,7 +463,7 @@ TestMarket::TestMarket(Date asof, bool swapVolCube) : MarketImpl(false) {
     vector<Period> commTenors = {0 * Days, 365 * Days, 730 * Days, 1825 * Days};
 
     // Gold curve
-    vector<Real> prices = {1155.593, 1160.9, 1168.1, 1210};
+    vector<Real> prices = {1155.593, 1160.9, 1168.1, 1210.0};
     Handle<PriceTermStructure> ptsGold(QuantLib::ext::make_shared<InterpolatedPriceCurve<Linear>>(
         commTenors, prices, ccDayCounter, USDCurrency()));
     ptsGold->enableExtrapolation();
@@ -673,7 +673,7 @@ Handle<YoYInflationTermStructure> TestMarket::flatYoYInflationCurve(Real inflati
 
 Handle<YoYOptionletVolatilitySurface> TestMarket::flatYoYOptionletVolatilitySurface(Real normalVol) {
     auto qlTs = QuantLib::ext::make_shared<ConstantYoYOptionletVolatility>(
-        normalVol, 0, NullCalendar(), Unadjusted, ActualActual(ActualActual::ISDA), 2 * Months, Monthly, false, -1.0, 100.0, Normal);
+        normalVol, 0, NullCalendar(), Unadjusted, ActualActual(ActualActual::ISDA), 2 * Months, Monthly, false, Real(-1.0), Real(100.0), Normal);
     return Handle<YoYOptionletVolatilitySurface>(qlTs);
 }
 
@@ -719,17 +719,17 @@ TestMarketParCurves::TestMarketParCurves(const Date& asof) : MarketImpl(false) {
     // add fx rates
     // add fx rates
     std::map<std::string, QuantLib::Handle<QuantLib::Quote>> quotes;
-    quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.2));
-    quotes["EURGBP"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.8));
-    quotes["EURCHF"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
-    quotes["EURJPY"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(128.0));
+    quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
+    quotes["EURGBP"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.8)));
+    quotes["EURCHF"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
+    quotes["EURJPY"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(128.0)));
     fx_ = QuantLib::ext::make_shared<FXTriangulation>(quotes);
 
-    recoveryRates_[make_pair(Market::defaultConfiguration, "dc")] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+    recoveryRates_[make_pair(Market::defaultConfiguration, "dc")] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
     recoveryRates_[make_pair(Market::defaultConfiguration, "dc2")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
     recoveryRates_[make_pair(Market::defaultConfiguration, "dc3")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
 
     for (auto it : d_names) {
         string name = it.first;
@@ -816,7 +816,7 @@ TestMarketParCurves::TestMarketParCurves(const Date& asof) : MarketImpl(false) {
     swaptionIndexBases_[make_pair(Market::defaultConfiguration, "CHF")] = std::make_pair("CHF-CMS-2Y", "CHF-CMS-30Y");
     swaptionIndexBases_[make_pair(Market::defaultConfiguration, "JPY")] = std::make_pair("JPY-CMS-2Y", "JPY-CMS-30Y");
 
-    vector<Real> swapStrikes = {-0.02, -0.005, 0, 0.005, 0.02};
+    vector<Real> swapStrikes = {-0.02, -0.005, 0.0, 0.005, 0.02};
     for (auto it : swapvolrates) {
         string name = it.first;
         Real parRate = it.second;
@@ -826,9 +826,9 @@ TestMarketParCurves::TestMarketParCurves(const Date& asof) : MarketImpl(false) {
 
     // Add Equity Spots
     equitySpots_[make_pair(Market::defaultConfiguration, "SP5")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(2147.56));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(2147.56)));
     equitySpots_[make_pair(Market::defaultConfiguration, "Lufthansa")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(12.75));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(12.75)));
 
     vector<pair<string, Real>> eqvolrates = {{"SP5", 0.2514}, {"Lufthansa", 0.30}};
     map<string, string> currencyMap;
@@ -1123,7 +1123,7 @@ void TestMarketParCurves::createZeroInflationIndex(const string& idxName, const 
 
     vector<Handle<Quote>> parQuotes(parRates.size());
     for (Size i = 0; i < parRates.size(); ++i)
-        parQuotes[i] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(parRates[i] / 100));
+        parQuotes[i] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(parRates[i] / 100.0));
     zeroInflationRateHelperValuesMap_[idxName] = parQuotes;
 
     QuantLib::ext::shared_ptr<ZeroInflationIndex> zii = parseZeroInflationIndex(idxName);
@@ -1161,7 +1161,7 @@ void TestMarketParCurves::createYoYInflationIndex(const string& idxName, const v
 
     vector<Handle<Quote>> parQuotes(parRates.size());
     for (Size i = 0; i < parRates.size(); ++i)
-        parQuotes[i] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(parRates[i] / 100));
+        parQuotes[i] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(parRates[i] / 100.0));
     yoyInflationRateHelperValuesMap_[idxName] = parQuotes;
 
     QuantLib::ext::shared_ptr<ZeroInflationIndex> zii = parseZeroInflationIndex("UKRPI");
@@ -1319,7 +1319,7 @@ TestConfigurationObjects::setupSimMarketData(bool hasSwapVolCube, bool hasYYCapV
     simMarketData->setSimulateFXVols(true); // false;
     simMarketData->setFxVolCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY"});
     simMarketData->setFxVolIsSurface(true);
-    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.5, 1, 1.5, 2, 2.5, 3});
+    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0});
     simMarketData->setFxCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY"});
 
     simMarketData->setSimulateCapFloorVols(true);
@@ -1830,7 +1830,7 @@ QuantLib::ext::shared_ptr<ore::analytics::ScenarioSimMarketParameters> TestConfi
     simMarketData->setSimulateFXVols(true);
     simMarketData->setFxVolCcyPairs({"EURGBP"});
     simMarketData->setFxVolIsSurface(true);
-    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.2, 0.3, 0.5, 1, 2, 3});
+    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0});
 
     simMarketData->setFxCcyPairs({"EURGBP"});
 
@@ -1868,7 +1868,7 @@ QuantLib::ext::shared_ptr<ore::analytics::ScenarioSimMarketParameters> TestConfi
     simMarketData->setSimulateFXVols(true); // false;
     simMarketData->setFxVolCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY", "GBPCHF"});
     simMarketData->setFxVolIsSurface(true);
-    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.2, 0.3, 0.5, 1, 2, 3});
+    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0});
 
     simMarketData->setFxCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY"});
 
@@ -1897,7 +1897,7 @@ QuantLib::ext::shared_ptr<ore::analytics::ScenarioSimMarketParameters> TestConfi
                                           5 * Years,  7 * Years, 10 * Years, 20 * Years});
     simMarketData->setEquityVolIsSurface("", false);
     simMarketData->setSimulateEquityVolATMOnly(true);
-    simMarketData->setEquityVolMoneyness("", {1});
+    simMarketData->setEquityVolMoneyness("", {1.0});
 
     simMarketData->setZeroInflationIndices({"UKRPI"});
     simMarketData->setZeroInflationTenors(

@@ -44,7 +44,7 @@ void NonStandardCappedFlooredYoYInflationCoupon::setCommon(Rate cap, Rate floor)
     isCapped_ = false;
     isFloored_ = false;
 
-    if (gearing_ > 0) {
+    if (AAD_BRANCH(gearing_ > 0.0)) {
         if (cap != Null<Rate>()) {
             isCapped_ = true;
             cap_ = cap;
@@ -129,17 +129,17 @@ Rate NonStandardCappedFlooredYoYInflationCoupon::rate() const {
 }
 
 Rate NonStandardCappedFlooredYoYInflationCoupon::cap() const {
-    if ((gearing_ > 0) && isCapped_)
+    if (AAD_BRANCH((gearing_ > 0.0)) && isCapped_)
         return cap_;
-    if ((gearing_ < 0) && isFloored_)
+    if (AAD_BRANCH((gearing_ < 0.0)) && isFloored_)
         return floor_;
     return Null<Rate>();
 }
 
 Rate NonStandardCappedFlooredYoYInflationCoupon::floor() const {
-    if ((gearing_ > 0) && isFloored_)
+    if (AAD_BRANCH((gearing_ > 0.0)) && isFloored_)
         return floor_;
-    if ((gearing_ < 0) && isCapped_)
+    if (AAD_BRANCH((gearing_ < 0.0)) && isCapped_)
         return cap_;
     return Null<Rate>();
 }
@@ -292,15 +292,15 @@ NonStandardYoYInflationLeg::operator Leg() const {
             BusinessDayConvention bdc = schedule_.businessDayConvention();
             refEnd = schedule_.calendar().adjust(start + schedule_.tenor(), bdc);
         }
-        if (detail::get(gearings_, i, 1.0) == 0.0) { // fixed coupon
+        if (AAD_BRANCH(detail::get(gearings_, i, Real(1.0)) == 0.0)) { // fixed coupon
             leg.push_back(ext::shared_ptr<CashFlow>(new FixedRateCoupon(
-                paymentDate, detail::get(notionals_, i, 1.0), detail::effectiveFixedRate(spreads_, caps_, floors_, i),
+                paymentDate, detail::get(notionals_, i, Real(1.0)), detail::effectiveFixedRate(spreads_, caps_, floors_, i),
                 paymentDayCounter_, start, end, refStart, refEnd)));
         } else {                                       // yoy inflation coupon
             if (detail::noOption(caps_, floors_, i)) { // just swaplet
                 ext::shared_ptr<NonStandardYoYInflationCoupon> coup(new NonStandardYoYInflationCoupon(
-                    paymentDate, detail::get(notionals_, i, 1.0), start, end, detail::get(fixingDays_, i, 0), index_,
-                    observationLag_, paymentDayCounter_, detail::get(gearings_, i, 1.0), detail::get(spreads_, i, 0.0),
+                    paymentDate, detail::get(notionals_, i, Real(1.0)), start, end, detail::get(fixingDays_, i, 0), index_,
+                    observationLag_, paymentDayCounter_, detail::get(gearings_, i, Real(1.0)), detail::get(spreads_, i, Real(0.0)),
                     refStart, refEnd, addInflationNotional_, interpolation_));
 
                 // in this case you can set a pricer
@@ -312,8 +312,8 @@ NonStandardYoYInflationLeg::operator Leg() const {
 
             } else { // cap/floorlet
                 leg.push_back(ext::shared_ptr<CashFlow>(new NonStandardCappedFlooredYoYInflationCoupon(
-                    paymentDate, detail::get(notionals_, i, 1.0), start, end, detail::get(fixingDays_, i, 0), index_,
-                    observationLag_, paymentDayCounter_, detail::get(gearings_, i, 1.0), detail::get(spreads_, i, 0.0),
+                    paymentDate, detail::get(notionals_, i, Real(1.0)), start, end, detail::get(fixingDays_, i, 0), index_,
+                    observationLag_, paymentDayCounter_, detail::get(gearings_, i, Real(1.0)), detail::get(spreads_, i, Real(0.0)),
                     detail::get(caps_, i, Null<Rate>()), detail::get(floors_, i, Null<Rate>()), refStart, refEnd,
                     addInflationNotional_, interpolation_)));
             }

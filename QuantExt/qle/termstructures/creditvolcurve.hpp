@@ -31,6 +31,7 @@
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
 #include <map>
 #include <tuple>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -81,7 +82,7 @@ protected:
     std::vector<QuantLib::Handle<CreditCurve>> termCurves_;
     Type type_;
 
-    mutable std::map<std::pair<QuantLib::Date, double>, double> atmStrikeCache_;
+    mutable std::map<std::pair<QuantLib::Date, Real>, Real> atmStrikeCache_;
 };
 
 class InterpolatingCreditVolCurve : public CreditVolCurve {

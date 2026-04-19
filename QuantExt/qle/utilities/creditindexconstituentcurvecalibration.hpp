@@ -22,6 +22,7 @@
 #include <ql/termstructures/defaulttermstructure.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/termstructures/creditcurve.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -32,14 +33,14 @@ public:
         bool success = false;
         std::vector<Handle<DefaultProbabilityTermStructure>> curves;
         std::vector<Date> cdsMaturity;
-        std::vector<double> marketNpv;
-        std::vector<double> impliedNpv;
-        std::vector<double> calibrationFactor;
+        std::vector<Real> marketNpv;
+        std::vector<Real> impliedNpv;
+        std::vector<Real> calibrationFactor;
         std::string errorMessage;
     };
 
     CreditIndexConstituentCurveCalibration(
-        const Date& indexStartDate, const Period& indexTerm, const double indexSpread,
+        const Date& indexStartDate, const Period& indexTerm, const Real indexSpread,
         const Handle<Quote>& indexRecoveryRate, const Handle<DefaultProbabilityTermStructure>& indexCurve,
         const Handle<YieldTermStructure>& discountCurve,
         QuantLib::Period tenor = 3 * Months,
@@ -58,7 +59,7 @@ public:
           indexCurve_(indexCurve), discountCurve_(discountCurve) {
         QL_REQUIRE(startDate_ != Null<Date>(), "CreditIndexConstituentCurveCalibration: Index start date is null");
         QL_REQUIRE(indexTerm_ != 0 * Days, "CreditIndexConstituentCurveCalibration: Index term is null");
-        QL_REQUIRE(runningSpread_ != Null<double>(), "CreditIndexConstituentCurveCalibration: Index running spread is null");
+        QL_REQUIRE(runningSpread_ != Null<Real>(), "CreditIndexConstituentCurveCalibration: Index running spread is null");
         QL_REQUIRE(!indexCurve_.empty(), "CreditIndexConstituentCurveCalibration: Index curve handle is empty");
         QL_REQUIRE(!indexRecoveryRate_.empty(), "CreditIndexConstituentCurveCalibration: Index recovery rate handle is empty");
         QL_REQUIRE(!discountCurve_.empty(), "CreditIndexConstituentCurveCalibration: Discount curve handle is empty");
@@ -76,7 +77,7 @@ public:
         lastPeriodDayCounter_ = lastPeriodDayCounter_ == DayCounter() ? Actual360(true) : lastPeriodDayCounter_;
     }
 
-    CreditIndexConstituentCurveCalibration(const boost::shared_ptr<CreditCurve>& indexRefData)
+    CreditIndexConstituentCurveCalibration(const QuantLib::ext::shared_ptr<CreditCurve>& indexRefData)
         : CreditIndexConstituentCurveCalibration(
               indexRefData->refData().startDate, indexRefData->refData().indexTerm,
               indexRefData->refData().runningSpread, indexRefData->recovery(), indexRefData->curve(),
@@ -89,14 +90,14 @@ public:
     }
 
     CalibrationResults calibratedCurves(const std::vector<std::string>& names,
-                                        const std::vector<double>& remainingNotionals,
+                                        const std::vector<Real>& remainingNotionals,
                                         const std::vector<Handle<DefaultProbabilityTermStructure>>& creditCurves,
-                                        const std::vector<double>& recoveryRates) const;
+                                        const std::vector<Real>& recoveryRates) const;
     const Handle<QuantLib::DefaultProbabilityTermStructure>& indexCurve() const { return indexCurve_; }
     const Handle<QuantLib::YieldTermStructure>& discountCurve() const { return discountCurve_; }
 
 protected:
-    double targetNpv(const ext::shared_ptr<Instrument>& indexCds) const;
+    Real targetNpv(const ext::shared_ptr<Instrument>& indexCds) const;
 
 private:
     QuantLib::Handle<QuantLib::DefaultProbabilityTermStructure>

@@ -47,6 +47,7 @@
 #include <ql/termstructures/credit/hazardratestructure.hpp>
 #include <ql/termstructures/interpolatedcurve.hpp>
 #include <utility>
+#include <ql/types.hpp>
 
 
 namespace QuantExt {
@@ -176,7 +177,7 @@ using namespace QuantLib;
 
     template <class T>
     Real InterpolatedHazardRateCurve<T>::hazardRateImpl(Time t) const {
-        if (t <= this->times_.back())
+        if (AAD_BRANCH(t <= this->times_.back()))
             return this->interpolation_(t, true);
 
         // flat hazard rate extrapolation
@@ -186,11 +187,11 @@ using namespace QuantLib;
     template <class T>
     Probability
     InterpolatedHazardRateCurve<T>::survivalProbabilityImpl(Time t) const {
-        if (t == 0.0)
+        if (AAD_BRANCH(t == 0.0))
             return 1.0;
 
         Real integral;
-        if (t <= this->times_.back()) {
+        if (AAD_BRANCH(t <= this->times_.back())) {
             integral = this->interpolation_.primitive(t, true);
         } else {
             // flat hazard rate extrapolation
@@ -299,7 +300,7 @@ using namespace QuantLib;
             QL_REQUIRE(!close(this->times_[i], this->times_[i-1]),
                        "two dates correspond to the same time "
                        "under this curve's day count convention");
-            QL_REQUIRE(allowNegativeRates_ || this->data_[i] >= 0.0, "negative hazard rate");
+            QL_REQUIRE(allowNegativeRates_ || AAD_BRANCH(this->data_[i] >= 0.0), "negative hazard rate");
         }
 
         this->interpolation_ =

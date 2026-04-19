@@ -46,12 +46,12 @@ public:
     std::vector<Real> atmQuotes = {0.09, 0.08};
     Actual365Fixed dc;
     NullCalendar cal;
-    Handle<Quote> spot = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.2));
+    Handle<Quote> spot = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
     Size spotDays = 2;
     Handle<YieldTermStructure> domesticTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, 0.01, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.01), dc));
     Handle<YieldTermStructure> foreignTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, 0.015, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.015), dc));
     DeltaVolQuote::DeltaType dt = DeltaVolQuote::DeltaType::PaSpot;
     DeltaVolQuote::AtmType at = DeltaVolQuote::AtmType::AtmDeltaNeutral;
     Period switchTenor = 2 * Years;

@@ -26,6 +26,7 @@
 #include <ql/cashflows/floatingratecoupon.hpp>
 #include <ql/instruments/swaption.hpp>
 #include <qle/models/crossassetmodel.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -38,14 +39,14 @@ public:
     void calculate() const;
 
 private:
-    double time(const QuantLib::Date& d) const;
+    Real time(const QuantLib::Date& d) const;
     Array q(const QuantLib::Time t) const;
 
     QuantLib::ext::shared_ptr<HwModel> model_;
     QuantLib::ext::shared_ptr<IrHwParametrization> p_;
     Handle<YieldTermStructure> c_;
 
-    mutable std::vector<double> fixedAccrualTimes_, fixedAccrualFractions_, fixedPaymentTimes_;
+    mutable std::vector<Real> fixedAccrualTimes_, fixedAccrualFractions_, fixedPaymentTimes_;
 };
 
 } // namespace QuantExt

@@ -253,7 +253,7 @@ VF_A RandomVariableLsmBasisSystem::multiPathBasisSystem(Size dim, Size order,
 namespace {
 Real basisSystemSize(Size dim, Size order) {
     // see e.g. proposition 3 in https://murphmath.wordpress.com/2012/08/22/counting-monomials/
-    return boost::math::binomial_coefficient<Real>(
+    return boost::math::binomial_coefficient<double>(
         dim + order, order,
         boost::math::policies::make_policy(
             boost::math::policies::overflow_error<boost::math::policies::ignore_error>()));

@@ -106,15 +106,15 @@ void DiscountingRiskyBondEngine::calculate() const {
 
     // set a few more additional results
     results_.additionalResults["cashFlowResults"] = npvResults.cashflowResults;
-    results_.additionalResults["securitySpread"] = securitySpread_.empty() ? 0.0 : securitySpread_->value();
+    results_.additionalResults["securitySpread"] = securitySpread_.empty() ? Real(0.0) : securitySpread_->value();
     Date maturity = CashFlows::maturityDate(arguments_.cashflows);
     if (maturity > results_.valuationDate) {
         Real t = discountCurve_->timeFromReference(maturity);
         results_.additionalResults["maturityTime"] = t;
         results_.additionalResults["maturityDiscountFactor"] = discountCurve_->discount(t);
         results_.additionalResults["maturitySurvivalProb"] =
-            defaultCurve_.empty() ? 1.0 : defaultCurve_->survivalProbability(t);
-        results_.additionalResults["recoveryRate"] = recoveryRate_.empty() ? 0.0 : recoveryRate_->value();
+            defaultCurve_.empty() ? Real(1.0) : defaultCurve_->survivalProbability(t);
+        results_.additionalResults["recoveryRate"] = recoveryRate_.empty() ? Real(0.0) : recoveryRate_->value();
     }
 }
 
@@ -174,11 +174,11 @@ DiscountingRiskyBondEngine::calculateNpv(const Date& npvDate, const Date& settle
 
     auto effCreditCurve = defaultCurve_.empty()
                               ? QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(discountCurve_->referenceDate(),
-                                                                                     0.0, discountCurve_->dayCounter())
+                                                                                     Real(0.0), discountCurve_->dayCounter())
                               : defaultCurve_.currentLink();
 
-    Rate effSecSpread = securitySpread_.empty() ? 0.0 : securitySpread_->value();
-    Rate effRecovery = recoveryRate_.empty() ? 0.0 : recoveryRate_->value();
+    Rate effSecSpread = securitySpread_.empty() ? Real(0.0) : securitySpread_->value();
+    Rate effRecovery = recoveryRate_.empty() ? Real(0.0) : recoveryRate_->value();
 
     if (treatSecuritySpreadAsCreditSpread_) {
         effCreditCurve = QuantLib::ext::make_shared<HazardSpreadedDefaultTermStructure>(
@@ -187,10 +187,10 @@ DiscountingRiskyBondEngine::calculateNpv(const Date& npvDate, const Date& settle
     }
 
     Real dfNpv = incomeCurve_->discount(npvDate);
-    Real spNpv = conditionalOnSurvival ? effCreditCurve->survivalProbability(npvDate) : 1.0;
+    Real spNpv = conditionalOnSurvival ? effCreditCurve->survivalProbability(npvDate) : Real(1.0);
     Real dfSettl = incomeCurve_->discount(settlementDate);
     Real spSettl = effCreditCurve->survivalProbability(settlementDate) /
-                   (conditionalOnSurvival ? 1.0 : effCreditCurve->survivalProbability(npvDate));
+                   (conditionalOnSurvival ? Real(1.0) : effCreditCurve->survivalProbability(npvDate));
 
     result.compoundFactorSettlement = (dfNpv * spNpv) / (dfSettl * spSettl);
     result.accruedAmountSettlement =

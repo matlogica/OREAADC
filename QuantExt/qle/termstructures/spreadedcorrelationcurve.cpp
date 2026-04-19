@@ -36,7 +36,7 @@ SpreadedCorrelationCurve::SpreadedCorrelationCurve(const Handle<CorrelationTermS
         times_.push_back(times_.back() + 1.0);
         corrSpreads_.push_back(corrSpreads_.back());
     }
-    data_.resize(times_.size(), 1.0);
+    data_.resize(times_.size(), Real(1.0));
     for (auto const& q : corrSpreads_)
         registerWith(q);
     interpolation_ = QuantLib::ext::make_shared<FlatExtrapolation>(
@@ -59,7 +59,7 @@ void SpreadedCorrelationCurve::update() {
 Real SpreadedCorrelationCurve::correlationImpl(Time t, Real strike) const {
     calculate();
     return std::max(
-        -1.0, std::min(1.0, referenceCorrelation_->correlation(t, useAtmReferenceCorrsOnly_ ? Null<Real>() : strike) +
+        -1.0, std::min(1.0, referenceCorrelation_->correlation(t, useAtmReferenceCorrsOnly_ ? Real(Null<Real>()) : strike) +
                                 (*interpolation_)(t)));
 }
 

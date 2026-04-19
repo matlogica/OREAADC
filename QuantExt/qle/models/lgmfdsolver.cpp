@@ -51,7 +51,7 @@ RandomVariable LgmFdSolver::rollback(const RandomVariable& v, const Real t1, con
         return v;
     QL_REQUIRE(t0 < t1, "LgmCFdSolver::rollback(): t0 (" << t0 << ") < t1 (" << t1 << ") required.");
     if (steps == Null<Size>())
-        steps = std::max<Size>(1, static_cast<Size>(static_cast<double>(timeStepsPerYear_) * (t1 - t0) + 0.5));
+        steps = std::max<Size>(1, static_cast<Size>(static_cast<Real>(timeStepsPerYear_) * (t1 - t0) + 0.5));
     Array workingArray(v.size());
     v.copyToArray(workingArray);
     solver_->rollback(workingArray, t1, t0, steps, 0);

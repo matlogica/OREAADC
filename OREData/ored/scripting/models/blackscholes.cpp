@@ -87,7 +87,7 @@ void BlackScholes::generatePaths() const {
             for (Size j = 0; j < indices_.size(); ++j) {
                 Real tmp = model_->generalizedBlackScholesProcesses()[j]->blackVolatility()->blackVariance(
                     timeGrid_[tidx],
-                    calibrationStrikes[j] == Null<Real>() ? atmForward(j, timeGrid_[tidx]) : calibrationStrikes[j]);
+                    AAD_BRANCH(calibrationStrikes[j] == Null<Real>()) ? atmForward(j, timeGrid_[tidx]) : calibrationStrikes[j]);
                 d_variance[j] = std::max(tmp - variance[j], 1E-20);
                 variance[j] = tmp;
             }
@@ -108,14 +108,14 @@ void BlackScholes::generatePaths() const {
 
         bool needsSalvaging = false;
         for (Size k = 0; k < covariance_[i - 1].rows(); ++k) {
-            if (jd.eigenvalues()[k] < -1E-16)
+            if (AAD_BRANCH(jd.eigenvalues()[k] < -1E-16))
                 needsSalvaging = true;
         }
 
         if (needsSalvaging) {
             Matrix diagonal(covariance_[i - 1].rows(), covariance_[i - 1].rows(), 0.0);
             for (Size k = 0; k < jd.eigenvalues().size(); ++k) {
-                diagonal[k][k] = std::sqrt(std::max<Real>(jd.eigenvalues()[k], 0.0));
+                diagonal[k][k] = std::sqrt(std::max<Real>(jd.eigenvalues()[k], Real(0.0)));
             }
             covariance_[i - 1] = jd.eigenvectors() * diagonal * diagonal * transpose(jd.eigenvectors());
         }

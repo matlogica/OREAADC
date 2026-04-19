@@ -110,7 +110,7 @@ struct CommonVars {
         ScheduleData fixedSchedule(ScheduleRules(start, end, fixtenor, calStr, conv, conv, rule));
 
         // build CDS
-        QuantLib::ext::shared_ptr<FixedLegData> fixedLegRateData = QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, rate));
+        QuantLib::ext::shared_ptr<FixedLegData> fixedLegRateData = QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, rate));
         LegData fixedLegData(fixedLegRateData, isPayer, ccy, fixedSchedule, fixDC, notionals);
 
         CreditDefaultSwapData cd(issuerId, creditCurveId, fixedLegData, false,
@@ -131,8 +131,8 @@ struct CommonVars {
         fixDC = "ACT/365";
         settledays = "2";
         isinarrears = false;
-        notional = 1;
-        notionals.push_back(1);
+        notional = 1.0;
+        notionals.push_back(1.0);
         spread.push_back(0.0);
     }
 };
@@ -184,13 +184,13 @@ Real cdsNpv(const MarketInputs& m, const TradeInputs& t) {
 // 4) Example from Hull, Ch 21 (pp. 510 - 513). Take coupon rate = 0 to show only defaultNPV.
 
 // Market inputs used in the test below
-MarketInputs marketInputs[] = {{0, 1, 0}, {1, 1, 0}, {0.02, 1, 0.05}, {0.02, 0.4, 0.05}};
+MarketInputs marketInputs[] = {{0.0, 1.0, 0.0}, {1.0, 1.0, 0.0}, {0.02, 1.0, 0.05}, {0.02, 0.4, 0.05}};
 
 // Trade inputs used in the test below
-TradeInputs tradeInputs[] = {{"20170203", 0}, {"20170203", 0}, {"20210203", 0.0124248849209095}, {"20210203", 0.0}};
+TradeInputs tradeInputs[] = {{"20170203", 0.0}, {"20170203", 0.0}, {"20210203", 0.0124248849209095}, {"20210203", 0.0}};
 
 // Expected NPVs given the market and trade inputs above
-Real expNpvs[] = {0, 0, 0.050659, -0.05062};
+Real expNpvs[] = {0.0, 0.0, 0.050659, -0.05062};
 
 // List of trades that will feed the data-driven test below to check CDS trade building.
 vector<string> trades = {"cds_minimal_with_rules", "cds_minimal_with_dates"};
@@ -347,7 +347,7 @@ BOOST_AUTO_TEST_CASE(testSimultaneousUsageCdsQuoteTypes) {
         BOOST_TEST_CONTEXT("Checking default curve " << curveName) {
             Handle<DefaultProbabilityTermStructure> dpts;
             BOOST_CHECK_NO_THROW(dpts = tm->defaultCurve(curveName)->curve());
-            BOOST_CHECK_NO_THROW(dpts->survivalProbability(1.0));
+            BOOST_CHECK_NO_THROW(dpts->survivalProbability(Real(1.0)));
         }
     }
 }

@@ -29,6 +29,7 @@
 #include <ql/time/dategenerationrule.hpp>
 
 #include <qle/termstructures/correlationtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -39,12 +40,12 @@ public:
     BaseCorrelationTermStructure();
 
     BaseCorrelationTermStructure(const Date& referenceDate, const Calendar& cal, BusinessDayConvention bdc,
-                                 const std::vector<Period>& tenors, const std::vector<double>& detachmentPoints,
+                                 const std::vector<Period>& tenors, const std::vector<Real>& detachmentPoints,
                                  const DayCounter& dc = DayCounter(), const Date& startDate = Date(),
                                  QuantLib::ext::optional<DateGeneration::Rule> rule = QuantLib::ext::nullopt);
 
     BaseCorrelationTermStructure(Natural settlementDays, const Calendar& cal, BusinessDayConvention bdc,
-                                 const std::vector<Period>& tenors, const std::vector<double>& detachmentPoints,
+                                 const std::vector<Period>& tenors, const std::vector<Real>& detachmentPoints,
                                  const DayCounter& dc = DayCounter(), const Date& startDate = Date(),
                                  QuantLib::ext::optional<DateGeneration::Rule> rule = QuantLib::ext::nullopt);
 
@@ -56,12 +57,12 @@ public:
     virtual Time maxTime() const override { return times_.back(); }
     virtual Time minTime() const override { return times_.front(); }
 
-    virtual double minDetachmentPoint() const { return detachmentPoints_.front(); }
-    virtual double maxDetachmentPoint() const { return detachmentPoints_.back(); }
+    virtual Real minDetachmentPoint() const { return detachmentPoints_.front(); }
+    virtual Real maxDetachmentPoint() const { return detachmentPoints_.back(); }
 
-    std::vector<double> times() const { return times_; }
+    std::vector<Real> times() const { return times_; }
 
-    std::vector<double> detachmentPoints() const { return detachmentPoints_; }
+    std::vector<Real> detachmentPoints() const { return detachmentPoints_; }
 
     std::vector<Date> dates() const { return dates_; }
 
@@ -84,9 +85,9 @@ protected:
     virtual void checkRange(Time t, Real strike, bool extrapolate) const override;
     
     std::vector<Period> tenors_;
-    std::vector<double> detachmentPoints_;
+    std::vector<Real> detachmentPoints_;
     mutable std::vector<Date> dates_;
-    mutable std::vector<double> times_;
+    mutable std::vector<Real> times_;
 };
 
 template <class Interpolator>
@@ -118,7 +119,7 @@ public:
         for (Size i = 0; i < this->quotes_.size(); i++) {
             for (Size j = 0; j < this->quotes_[i].size(); ++j) {
 
-                QL_REQUIRE(this->quotes_[i][j]->value() >= 0.0 && this->quotes_[i][j]->value() <= 1.0,
+                QL_REQUIRE(AAD_BRANCH(this->quotes_[i][j]->value() >= 0.0) && AAD_BRANCH(this->quotes_[i][j]->value() <= 1.0),
                            "correlation not in range (0.0,1.0): " << this->quotes_[i][j]->value());
 
                 registerWith(this->quotes_[i][j]);

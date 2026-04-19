@@ -28,6 +28,7 @@
 #include <ql/quotes/simplequote.hpp>
 #include <tuple>
 #include <utility>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -51,10 +52,10 @@ class MultiCcyCompositeInstrument : public Instrument {
 public:
     //! adds an instrument to the composite
     void add(const ext::shared_ptr<Instrument>& instrument, Real multiplier = 1.0,
-             const Handle<Quote>& fx = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0)));
+             const Handle<Quote>& fx = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0))));
     //! shorts an instrument from the composite
     void subtract(const ext::shared_ptr<Instrument>& instrument, Real multiplier = 1.0,
-                  const Handle<Quote>& fx = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0)));
+                  const Handle<Quote>& fx = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0))));
     //! \name Observer interface
     //@{
     void deepUpdate() override;

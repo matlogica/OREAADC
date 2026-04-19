@@ -25,6 +25,7 @@
 
 #include <qle/instruments/forwardbond.hpp>
 #include <qle/pricingengines/mcmultilegbaseengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -81,10 +82,10 @@ public:
 
     void calculate() const override;
     void setMember() const;
-    double conversionFactor() const { return conversionFactor_->value(); } ;
+    Real conversionFactor() const { return conversionFactor_->value(); } ;
 
     RandomVariable
-    overwritePathValueUndDirty(double t, const RandomVariable& pathValueUndDirty,
+    overwritePathValueUndDirty(Real t, const RandomVariable& pathValueUndDirty,
                                const std::set<Real>& exerciseXvaTimes,
                                const std::vector<std::vector<QuantExt::RandomVariable>>& paths) const override;
 
@@ -104,11 +105,11 @@ public:
         Currency npvCurrency() override { return baseCurrency_; }
 
         void addEngine(const QuantExt::McLgmFwdBondEngine& engine) {
-            engine_ = boost::make_shared<QuantExt::McLgmFwdBondEngine>(engine);
+            engine_ = QuantLib::ext::make_shared<QuantExt::McLgmFwdBondEngine>(engine);
         };
 
     private:
-        boost::shared_ptr<QuantExt::McLgmFwdBondEngine> engine_;
+        QuantLib::ext::shared_ptr<QuantExt::McLgmFwdBondEngine> engine_;
     };
 
 private:

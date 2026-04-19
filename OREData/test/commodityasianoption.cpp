@@ -146,7 +146,7 @@ public:
          vector<Date> fixingDates(a.fixings);
          vector<std::string> strFixingDates(a.fixings);
          for (Size i = 0; i < a.fixings; ++i) {
-             fixingDates[i] = (asof + static_cast<Integer>((a.firstFixing + i * deltaT) * 360 + 0.5));
+             fixingDates[i] = (asof + static_cast<Integer>((a.firstFixing + i * deltaT) * 360.0 + 0.5));
              strFixingDates[i] = to_string(fixingDates[i]);
          }
          expiry = fixingDates[a.fixings - 1];
@@ -175,8 +175,8 @@ public:
                                QuantLib::ext::nullopt);
 
          QuantLib::ext::shared_ptr<CommodityAsianOption> asianOption = QuantLib::ext::make_shared<CommodityAsianOption>(
-             env, "CommodityAsianOption", 1.0, TradeStrike(a.strike, "USD"), optionData, scheduleData,
-             QuantLib::ext::make_shared<CommodityUnderlying>("ALU_USD", 1.0, "Spot", 0, 0, ""), Date(), "USD");
+             env, "CommodityAsianOption", Real(1.0), TradeStrike(a.strike, "USD"), optionData, scheduleData,
+             QuantLib::ext::make_shared<CommodityUnderlying>("ALU_USD", Real(1.0), "Spot", 0, 0, ""), Date(), "USD");
          BOOST_CHECK_NO_THROW(asianOption->build(engineFactory));
 
          // Check the underlying instrument was built as expected
@@ -197,7 +197,7 @@ public:
          Real expectedPrice = a.expectedNPV;
 
          // Check the price
-         BOOST_CHECK_SMALL(asianOption->instrument()->NPV() - expectedPrice, 2e-2);
+         BOOST_CHECK_SMALL(asianOption->instrument()->NPV() - expectedPrice, Real(2e-2));
      }
  }
 

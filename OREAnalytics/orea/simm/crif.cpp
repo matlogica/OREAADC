@@ -183,7 +183,7 @@ void Crif::addSimmParameterRecord(const SlimCrifRecord& record, bool aggregateDi
     } else if (it->riskType() == CrifRecord::RiskType::AddOnNotionalFactor ||
                it->riskType() == CrifRecord::RiskType::ProductClassMultiplier) {
         // Only log warning if the values are not the same. If they are, then there is no material discrepancy.
-        if (record.amount() != it->amount()) {
+        if (AAD_BRANCH(record.amount() != it->amount())) {
             string errMsg = "Found more than one instance of risk type " + ore::data::to_string(it->riskType()) +
                             ". Please check the SIMM parameters input. If enforceIMRegulations=False, then it "
                             "is possible that multiple entries for different regulations now belong under the same "
@@ -274,21 +274,21 @@ Crif::findBy(const NettingSetDetails nsd, CrifRecord::ProductClass pc, const Cri
     return make_pair(idx.find(make_tuple(nsdIt->second, pc, rt, qIt->second)), idx.end());
 };
 
-QuantLib::ext::shared_ptr<Crif> Crif::filterNonZeroAmount(double threshold, std::string alwaysIncludeFxRiskCcy) const {
+QuantLib::ext::shared_ptr<Crif> Crif::filterNonZeroAmount(Real threshold, std::string alwaysIncludeFxRiskCcy) const {
     LOG("Calling Crif::filterNonZeroAmount()");
     auto results = QuantLib::ext::make_shared<Crif>();
     for (auto record : records_) {
-        QL_REQUIRE(record.amount() != QuantLib::Null<QuantLib::Real>() || record.amountUsd() != QuantLib::Null<double>(),
+        QL_REQUIRE(record.amount() != QuantLib::Null<QuantLib::Real>() || record.amountUsd() != QuantLib::Null<Real>(),
                    "Internal Error, amount and amountUsd are empty");
-        double absAmount = 0.0;
-        if ((record.amount() != QuantLib::Null<double>()) && (record.amountUsd() != QuantLib::Null<double>())) {
+        Real absAmount = 0.0;
+        if ((record.amount() != QuantLib::Null<Real>()) && (record.amountUsd() != QuantLib::Null<Real>())) {
             absAmount = std::max(std::fabs(record.amount()), std::fabs(record.amountUsd()));
-        } else if (record.amount() != QuantLib::Null<double>()) {
+        } else if (record.amount() != QuantLib::Null<Real>()) {
             absAmount = std::fabs(record.amount());
-        } else if (record.amountUsd() != QuantLib::Null<double>()) {
+        } else if (record.amountUsd() != QuantLib::Null<Real>()) {
             absAmount = std::fabs(record.amountUsd());
         }
-        bool add = (absAmount > threshold && !QuantLib::close_enough(absAmount, threshold));
+        bool add = (AAD_BRANCH(absAmount > threshold) && !QuantLib::close_enough(absAmount, threshold));
         if (!alwaysIncludeFxRiskCcy.empty())
             add = add ||
                   (record.riskType() == CrifRecord::RiskType::FX && record.getQualifier() == alwaysIncludeFxRiskCcy);
@@ -479,7 +479,7 @@ void Crif::fillAmountUsd(const QuantLib::ext::shared_ptr<ore::data::Market> mark
                         ore::data::to_string(*it))
                     .log();
             } else {
-                double usdSpot = market->fxRate(it->getCurrency() + "USD")->value();
+                Real usdSpot = market->fxRate(it->getCurrency() + "USD")->value();
                 it->setAmountUsd(it->amount() * usdSpot);
             }
         }

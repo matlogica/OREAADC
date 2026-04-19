@@ -27,6 +27,7 @@
 #include <ored/portfolio/fxderivative.hpp>
 #include <ored/portfolio/barrierdata.hpp>
 #include <ql/instruments/barriertype.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -44,7 +45,7 @@ public:
           boughtAmount_(0.0), soldAmount_(0.0) {}
     //! Constructor
     FxKIKOBarrierOption(Envelope& env, OptionData option, vector<BarrierData> barriers, string boughtCurrency,
-                        double boughtAmount, string soldCurrency, double soldAmount, string startDate = "",
+                        Real boughtAmount, string soldCurrency, Real soldAmount, string startDate = "",
                         string calendar = "", string fxIndex = "")
         : ore::data::Trade("FxKIKOBarrierOption", env),
           FxSingleAssetDerivative("", env, boughtCurrency, soldCurrency), option_(option),

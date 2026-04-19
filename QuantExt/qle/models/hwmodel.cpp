@@ -38,7 +38,7 @@ QuantLib::Real HwModel::discountBond(const QuantLib::Time t, const QuantLib::Tim
                                      const QuantLib::Handle<QuantLib::YieldTermStructure>& discountCurve) const {
     if (QuantLib::close_enough(t, T))
         return 1.0;
-    QL_REQUIRE(T >= t && t >= 0.0, "T(" << T << ") >= t(" << t << ") >= 0 required in HwModel::discountBond");
+    QL_REQUIRE(AAD_BRANCH(T >= t) && AAD_BRANCH(t >= 0.0), "T(" << T << ") >= t(" << t << ") >= 0 required in HwModel::discountBond");
     QuantLib::Array gt = parametrization_->g(t, T);
     QuantLib::Matrix yt = parametrization_->y(t);
 
@@ -52,13 +52,13 @@ QuantLib::Real HwModel::numeraire(const QuantLib::Time t, const QuantLib::Array&
                                   const QuantLib::Handle<QuantLib::YieldTermStructure>& discountCurve,
                                   const QuantLib::Array& aux) const {
     QL_REQUIRE(measure_ == IrModel::Measure::BA, "HwModel::numeraire() supports BA measure only currently.");
-    return std::exp(std::accumulate(aux.begin(), aux.end(), 0.0)) /
+    return std::exp(std::accumulate(aux.begin(), aux.end(), Real(0.0))) /
            (discountCurve.empty() ? parametrization_->termStructure()->discount(t) : discountCurve->discount(t));
 }
 
 QuantLib::Real HwModel::shortRate(const QuantLib::Time t, const QuantLib::Array& x,
                                   const QuantLib::Handle<QuantLib::YieldTermStructure>& discountCurve) const {
-    return std::accumulate(x.begin(), x.end(), 0.0) +
+    return std::accumulate(x.begin(), x.end(), Real(0.0)) +
            (discountCurve.empty() ? parametrization_->termStructure()->forwardRate(t, t, Compounding::Continuous)
                                   : discountCurve->forwardRate(t, t, Compounding::Continuous));
 }

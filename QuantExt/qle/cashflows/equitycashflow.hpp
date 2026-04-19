@@ -26,6 +26,7 @@
 #include <qle/indexes/equityindex.hpp>
 
 #include <ql/cashflow.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

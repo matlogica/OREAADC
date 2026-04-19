@@ -240,7 +240,7 @@ BOOST_AUTO_TEST_CASE(testAbsoluteFxShift) {
     BOOST_CHECK_CLOSE(cal, exp, tol);
 
     // Scale the shift size and the calculated shift multiple should scale
-    Real factor = 1 / 5.0;
+    Real factor = 1.0 / 5.0;
     ssd->fxShiftData()["EURUSD"]->shiftSize *= factor;
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
@@ -282,7 +282,7 @@ BOOST_AUTO_TEST_CASE(testRelativeFxShift) {
     BOOST_CHECK_CLOSE(cal, exp, tol);
 
     // Scale the shift size and the calculated shift multiple should scale
-    Real factor = 1 / 2.0;
+    Real factor = 1.0 / 2.0;
     ssd->fxShiftData()["EURUSD"]->shiftSize *= factor;
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
@@ -325,7 +325,7 @@ BOOST_AUTO_TEST_CASE(testAbsoluteSwaptionVolShift) {
     BOOST_CHECK_CLOSE(cal, exp, tol);
 
     // Scale the shift size and the calculated shift multiple should scale
-    Real factor = 1 / 2.0;
+    Real factor = 1.0 / 2.0;
     ssd->swaptionVolShiftData()["EUR"]->shiftSize *= factor;
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;
@@ -358,7 +358,7 @@ BOOST_AUTO_TEST_CASE(testRelativeSwaptionVolShift) {
     scen_1.add(rf, v_1);
 
     SimpleScenario scen_2(asof);
-    Rate v_2 = v_1 * (1 + exp * shift);
+    Rate v_2 = v_1 * (1.0 + exp * shift);
     scen_2.add(rf, v_2);
 
     // Set up the calculator
@@ -369,7 +369,7 @@ BOOST_AUTO_TEST_CASE(testRelativeSwaptionVolShift) {
     BOOST_CHECK_CLOSE(cal, exp, tol);
 
     // Scale the shift size and the calculated shift multiple should scale
-    Real factor = 1 / 2.0;
+    Real factor = 1.0 / 2.0;
     ssd->swaptionVolShiftData()["EUR"]->shiftSize *= factor;
     cal = ssc.shift(rf, scen_1, scen_2);
     exp /= factor;

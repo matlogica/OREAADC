@@ -43,10 +43,10 @@ BaseCorrelationCurveConfig::BaseCorrelationCurveConfig(
     const vector<string>& terms, Size settlementDays, const Calendar& calendar,
     BusinessDayConvention businessDayConvention, DayCounter dayCounter, bool extrapolate, const string& quoteName,
     const Date& startDate, const Period& indexTerm, QuantLib::ext::optional<DateGeneration::Rule> rule, bool adjustForLosses,
-    const std::vector<MarketDatum::QuoteType>& quoteTypes, double indexSpread, const std::string& currency,
+    const std::vector<MarketDatum::QuoteType>& quoteTypes, Real indexSpread, const std::string& currency,
     const bool calibrateConstituentsToIndexSpread, bool useAssumedRecovery,
-    const std::map<std::string, std::vector<double>>& rrGrids,
-    const std::map<std::string, std::vector<double>>& rrProbs,
+    const std::map<std::string, std::vector<Real>>& rrGrids,
+    const std::map<std::string, std::vector<Real>>& rrProbs,
     const QuantLib::ext::shared_ptr<ReferenceDataManager>& refDataManager)
     : CurveConfig(curveID, curveDescription), detachmentPoints_(detachmentPoints), terms_(terms),
       settlementDays_(settlementDays), calendar_(calendar), businessDayConvention_(businessDayConvention),
@@ -115,11 +115,11 @@ void BaseCorrelationCurveConfig::populateRequiredIds() const {
                 }
             }
             for (const auto& c : crd->constituents()) {
-                const double weight = c.weight();
-                if (weight > 0.0 && !QuantLib::close_enough(weight, 0.0)) {
+                const Real weight = c.weight();
+                if (AAD_BRANCH(weight > 0.0) && !QuantLib::close_enough(weight, 0.0)) {
                     constituentCurves.insert(c.name());
                     auto ar = assumedRecovery(c.name());
-                    if (ar != Null<double>()) {
+                    if (ar != Null<Real>()) {
                         constituentCurves.insert(indexTrancheSpecificCreditCurveName(c.name(), ar));
                     }
                 } else {
@@ -223,7 +223,7 @@ void BaseCorrelationCurveConfig::fromXML(XMLNode* node) {
     for (const auto& [seniority, probs] : recoveryProbabilites) {
         std::vector<string> probTokens;
         boost::split(probTokens, probs, boost::is_any_of(","));
-        std::vector<double> probsDouble;
+        std::vector<Real> probsDouble;
         for (const auto& p : probTokens) {
             probsDouble.push_back(parseReal(p));
         }
@@ -232,7 +232,7 @@ void BaseCorrelationCurveConfig::fromXML(XMLNode* node) {
     for (const auto& [seniority, grid] : recoveryGrids) {
         std::vector<string> gridTokens;
         boost::split(gridTokens, grid, boost::is_any_of(","));
-        std::vector<double> rrGrid;
+        std::vector<Real> rrGrid;
         for (const auto& p : gridTokens) {
             rrGrid.push_back(parseReal(p));
         }
@@ -296,7 +296,7 @@ XMLNode* BaseCorrelationCurveConfig::toXML(XMLDocument& doc) const {
     return node;
 }
 
-std::vector<double> BaseCorrelationCurveConfig::rrGrid(const std::string& seniority) const {
+std::vector<Real> BaseCorrelationCurveConfig::rrGrid(const std::string& seniority) const {
     auto it = rrGrids_.find(seniority);
     if (it != rrGrids_.end()) {
         return it->second;
@@ -305,10 +305,10 @@ std::vector<double> BaseCorrelationCurveConfig::rrGrid(const std::string& senior
     if (it != rrGrids_.end()) {
         return it->second;
     }
-    return std::vector<double>();
+    return std::vector<Real>();
 }
 
-std::vector<double> BaseCorrelationCurveConfig::rrProb(const std::string& seniority) const {
+std::vector<Real> BaseCorrelationCurveConfig::rrProb(const std::string& seniority) const {
     auto it = rrProbs_.find(seniority);
     if (it != rrProbs_.end()) {
         return it->second;
@@ -317,21 +317,21 @@ std::vector<double> BaseCorrelationCurveConfig::rrProb(const std::string& senior
     if (it != rrProbs_.end()) {
         return it->second;
     }
-    return std::vector<double>();
+    return std::vector<Real>();
 }
 
-double BaseCorrelationCurveConfig::assumedRecovery(const std::string& creditName) const {
+Real BaseCorrelationCurveConfig::assumedRecovery(const std::string& creditName) const {
     CdsReferenceInformation info;
     if (tryParseCdsInformation(creditName, info) && useAssumedRecovery_) {
         std::string tier = to_string(info.tier());
         auto grid = rrGrid(tier);
         auto probs = rrProb(tier);
         if (!grid.empty() && !probs.empty()) {
-            double assumedRecovery = std::inner_product(grid.begin(), grid.end(), probs.begin(), 0.0);
+            Real assumedRecovery = std::inner_product(grid.begin(), grid.end(), probs.begin(), Real(0.0));
             return assumedRecovery;
         }
     }
-    return Null<double>();
+    return Null<Real>();
 }
 
 } // namespace data

@@ -120,12 +120,12 @@ struct CommonVars {
     string index2;
     int fixingdays;
     bool isinarrears;
-    double notional;
+    Real notional;
     string longShort;
-    vector<double> notionals;
+    vector<Real> notionals;
 
-    QuantLib::ext::shared_ptr<ore::data::Swap> makeDigitalCmsSpreadOption(bool call, vector<double> strikes,
-                                                                  vector<double> payoffs) {
+    QuantLib::ext::shared_ptr<ore::data::Swap> makeDigitalCmsSpreadOption(bool call, vector<Real> strikes,
+                                                                  vector<Real> payoffs) {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         vector<LegData> legData;
@@ -133,15 +133,15 @@ struct CommonVars {
         if (call) {
             cmsLegData = QuantLib::ext::make_shared<DigitalCMSSpreadLegData>(
                 QuantLib::ext::make_shared<CMSSpreadLegData>(
-                    index1, index2, fixingdays, isinarrears, vector<double>(), vector<string>(), vector<double>(),
-                    vector<string>(), vector<double>(), vector<string>(), vector<double>(), vector<string>(), false),
+                    index1, index2, fixingdays, isinarrears, vector<Real>(), vector<string>(), vector<Real>(),
+                    vector<string>(), vector<Real>(), vector<string>(), vector<Real>(), vector<string>(), false),
                 Position::Long, false, strikes, vector<string>(), payoffs, vector<string>());
         } else {
             cmsLegData = QuantLib::ext::make_shared<DigitalCMSSpreadLegData>(
                 QuantLib::ext::make_shared<CMSSpreadLegData>(
-                    index1, index2, fixingdays, isinarrears, vector<double>(), vector<string>(), vector<double>(),
-                    vector<string>(), vector<double>(), vector<string>(), vector<double>(), vector<string>(), false),
-                Position::Long, false, vector<double>(), vector<string>(), vector<double>(), vector<string>(),
+                    index1, index2, fixingdays, isinarrears, vector<Real>(), vector<string>(), vector<Real>(),
+                    vector<string>(), vector<Real>(), vector<string>(), vector<Real>(), vector<string>(), false),
+                Position::Long, false, vector<Real>(), vector<string>(), vector<Real>(), vector<string>(),
                 Position::Long, false, strikes, vector<string>(), payoffs);
         }
 
@@ -153,13 +153,13 @@ struct CommonVars {
         return swap;
     }
 
-    QuantLib::ext::shared_ptr<ore::data::Swap> makeCmsSpreadOption(vector<double> spreads) {
+    QuantLib::ext::shared_ptr<ore::data::Swap> makeCmsSpreadOption(vector<Real> spreads) {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         vector<LegData> legData;
         CMSSpreadLegData cmsLegData(index1, index2, fixingdays, isinarrears, spreads, vector<string>(),
-                                    vector<double>(), vector<string>(), vector<double>(), vector<string>(),
-                                    vector<double>(), vector<string>(), false);
+                                    vector<Real>(), vector<string>(), vector<Real>(), vector<string>(),
+                                    vector<Real>(), vector<string>(), false);
 
         LegData leg(QuantLib::ext::make_shared<CMSSpreadLegData>(cmsLegData), isPayer, ccy, cmsSchedule, fixDC, notionals);
         legData.push_back(leg);
@@ -169,12 +169,12 @@ struct CommonVars {
         return swap;
     }
 
-    QuantLib::ext::shared_ptr<ore::data::Swap> makeCmsSpreadFloor(vector<double> floors) {
+    QuantLib::ext::shared_ptr<ore::data::Swap> makeCmsSpreadFloor(vector<Real> floors) {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         vector<LegData> legData;
-        CMSSpreadLegData cmsLegData(index1, index2, fixingdays, isinarrears, vector<double>(), vector<string>(),
-                                    vector<double>(), vector<string>(), floors, vector<string>(), vector<double>(),
+        CMSSpreadLegData cmsLegData(index1, index2, fixingdays, isinarrears, vector<Real>(), vector<string>(),
+                                    vector<Real>(), vector<string>(), floors, vector<string>(), vector<Real>(),
                                     vector<string>(), false);
 
         LegData leg(QuantLib::ext::make_shared<CMSSpreadLegData>(cmsLegData), isPayer, ccy, cmsSchedule, fixDC, notionals);
@@ -185,12 +185,12 @@ struct CommonVars {
         return swap;
     }
 
-    QuantLib::ext::shared_ptr<ore::data::Swap> makeCmsSpreadCap(vector<double> caps) {
+    QuantLib::ext::shared_ptr<ore::data::Swap> makeCmsSpreadCap(vector<Real> caps) {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         vector<LegData> legData;
-        CMSSpreadLegData cmsLegData(index1, index2, fixingdays, isinarrears, vector<double>(), vector<string>(), caps,
-                                    vector<string>(), vector<double>(), vector<string>(), vector<double>(),
+        CMSSpreadLegData cmsLegData(index1, index2, fixingdays, isinarrears, vector<Real>(), vector<string>(), caps,
+                                    vector<string>(), vector<Real>(), vector<string>(), vector<Real>(),
                                     vector<string>(), false);
 
         LegData leg(QuantLib::ext::make_shared<CMSSpreadLegData>(cmsLegData), isPayer, ccy, cmsSchedule, fixDC, notionals);
@@ -214,8 +214,8 @@ struct CommonVars {
         index2 = "EUR-CMS-2Y";
         fixingdays = 2;
         isinarrears = false;
-        notional = 10000000;
-        notionals.push_back(10000000);
+        notional = 10000000.0;
+        notionals.push_back(10000000.0);
     }
 };
 
@@ -278,14 +278,14 @@ BOOST_AUTO_TEST_CASE(testDigitalCMSSpreadCoupon) {
     // and NPV(digital put option == NPV(option with spread = payoff)
 
     {
-        double strike = 1.0;
-        double pay = 0.0001;
+        Real strike = 1.0;
+        Real pay = 0.0001;
         QuantLib::ext::shared_ptr<ore::data::Swap> cmsDigitalSwapCall =
-            vars.makeDigitalCmsSpreadOption(true, vector<double>(1, strike), vector<double>(1, pay));
+            vars.makeDigitalCmsSpreadOption(true, vector<Real>(1, strike), vector<Real>(1, pay));
         QuantLib::ext::shared_ptr<ore::data::Swap> cmsDigitalSwapPut =
-            vars.makeDigitalCmsSpreadOption(false, vector<double>(1, strike), vector<double>(1, pay));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadOption(vector<double>(1, pay));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadOption(vector<double>(1, 0.0));
+            vars.makeDigitalCmsSpreadOption(false, vector<Real>(1, strike), vector<Real>(1, pay));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadOption(vector<Real>(1, pay));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadOption(vector<Real>(1, 0.0));
         cmsDigitalSwapCall->build(engineFactory);
         cmsDigitalSwapPut->build(engineFactory);
         cmsSwap1->build(engineFactory);
@@ -305,19 +305,19 @@ BOOST_AUTO_TEST_CASE(testDigitalCMSSpreadCoupon) {
         BOOST_TEST_MESSAGE("NPV1 = " << cmsSwap1->instrument()->NPV());
         BOOST_TEST_MESSAGE("NPV2 = " << cmsSwap2->instrument()->NPV());
 
-        BOOST_CHECK_CLOSE(cmsDigitalSwapCall->instrument()->NPV(), cmsSwap2->instrument()->NPV(), 0.1);
-        BOOST_CHECK_CLOSE(cmsDigitalSwapPut->instrument()->NPV(), cmsSwap1->instrument()->NPV(), 0.1);
+        BOOST_CHECK_CLOSE(cmsDigitalSwapCall->instrument()->NPV(), cmsSwap2->instrument()->NPV(), Real(0.1));
+        BOOST_CHECK_CLOSE(cmsDigitalSwapPut->instrument()->NPV(), cmsSwap1->instrument()->NPV(), Real(0.1));
     }
 
     // check put cash-or-nothing payoffs
     {
-        double strike = 0.0001;
-        double pay = 0.0001;
-        double eps = 1e-4;
+        Real strike = 0.0001;
+        Real pay = 0.0001;
+        Real eps = 1e-4;
         QuantLib::ext::shared_ptr<ore::data::Swap> cmsDigitalSwapPut =
-            vars.makeDigitalCmsSpreadOption(false, vector<double>(1, strike), vector<double>(1, pay));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadFloor(vector<double>(1, strike + eps / 2));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadFloor(vector<double>(1, strike - eps / 2));
+            vars.makeDigitalCmsSpreadOption(false, vector<Real>(1, strike), vector<Real>(1, pay));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadFloor(vector<Real>(1, strike + eps / 2.0));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadFloor(vector<Real>(1, strike - eps / 2.0));
         cmsDigitalSwapPut->build(engineFactory);
         cmsSwap1->build(engineFactory);
         cmsSwap2->build(engineFactory);
@@ -331,21 +331,21 @@ BOOST_AUTO_TEST_CASE(testDigitalCMSSpreadCoupon) {
             QuantLib::ext::shared_ptr<FloatingRateCoupon> frc1 = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(leg1[i]);
             QuantLib::ext::shared_ptr<FloatingRateCoupon> frc2 = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(leg2[i]);
 
-            double r = pay * (frc1->rate() - frc2->rate()) / eps;
+            Real r = pay * (frc1->rate() - frc2->rate()) / eps;
 
-            BOOST_CHECK_CLOSE(r, dc->putOptionRate(), 0.1);
+            BOOST_CHECK_CLOSE(r, dc->putOptionRate(), Real(0.1));
         }
     }
 
     // check call cash-or-nothing payoffs
     {
-        double strike = 0.0001;
-        double pay = 0.0001;
-        double eps = 1e-4;
+        Real strike = 0.0001;
+        Real pay = 0.0001;
+        Real eps = 1e-4;
         QuantLib::ext::shared_ptr<ore::data::Swap> cmsDigitalSwapCall =
-            vars.makeDigitalCmsSpreadOption(true, vector<double>(1, strike), vector<double>(1, pay));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadCap(vector<double>(1, strike + eps / 2));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadCap(vector<double>(1, strike - eps / 2));
+            vars.makeDigitalCmsSpreadOption(true, vector<Real>(1, strike), vector<Real>(1, pay));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadCap(vector<Real>(1, strike + eps / 2.0));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadCap(vector<Real>(1, strike - eps / 2.0));
         cmsDigitalSwapCall->build(engineFactory);
         cmsSwap1->build(engineFactory);
         cmsSwap2->build(engineFactory);
@@ -359,21 +359,21 @@ BOOST_AUTO_TEST_CASE(testDigitalCMSSpreadCoupon) {
             QuantLib::ext::shared_ptr<FloatingRateCoupon> frc1 = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(leg1[i]);
             QuantLib::ext::shared_ptr<FloatingRateCoupon> frc2 = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(leg2[i]);
 
-            double r = pay * (frc1->rate() - frc2->rate()) / eps;
+            Real r = pay * (frc1->rate() - frc2->rate()) / eps;
 
-            BOOST_CHECK_CLOSE(r, dc->callOptionRate(), 0.1);
+            BOOST_CHECK_CLOSE(r, dc->callOptionRate(), Real(0.1));
         }
     }
     // check put asset-or-nothing payoffs
     {
-        double strike = 0.0001;
-        double eps = 1e-4;
+        Real strike = 0.0001;
+        Real eps = 1e-4;
         QuantLib::ext::shared_ptr<ore::data::Swap> cmsDigitalSwapPut =
-            vars.makeDigitalCmsSpreadOption(false, vector<double>(1, strike), vector<double>());
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadFloor(vector<double>(1, strike + eps / 2));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadFloor(vector<double>(1, strike - eps / 2));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap3 = vars.makeCmsSpreadFloor(vector<double>(1, strike));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap4 = vars.makeCmsSpreadFloor(vector<double>());
+            vars.makeDigitalCmsSpreadOption(false, vector<Real>(1, strike), vector<Real>());
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadFloor(vector<Real>(1, strike + eps / 2.0));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadFloor(vector<Real>(1, strike - eps / 2.0));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap3 = vars.makeCmsSpreadFloor(vector<Real>(1, strike));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap4 = vars.makeCmsSpreadFloor(vector<Real>());
         cmsDigitalSwapPut->build(engineFactory);
         cmsSwap1->build(engineFactory);
         cmsSwap2->build(engineFactory);
@@ -393,24 +393,24 @@ BOOST_AUTO_TEST_CASE(testDigitalCMSSpreadCoupon) {
             QuantLib::ext::shared_ptr<FloatingRateCoupon> frc3 = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(leg3[i]);
             QuantLib::ext::shared_ptr<FloatingRateCoupon> frc4 = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(leg4[i]);
 
-            double r = strike * (frc1->rate() - frc2->rate()) / eps;
-            double put = -frc4->rate() + frc3->rate();
+            Real r = strike * (frc1->rate() - frc2->rate()) / eps;
+            Real put = -frc4->rate() + frc3->rate();
             BOOST_TEST_MESSAGE(frc4->rate() << " " << frc3->rate() << " " << r << " " << put);
 
-            BOOST_CHECK_CLOSE(r - put, dc->putOptionRate(), 0.1);
+            BOOST_CHECK_CLOSE(r - put, dc->putOptionRate(), Real(0.1));
         }
     }
 
     // check call asset-or-nothing payoffs
     {
-        double strike = 0.0001;
-        double eps = 1e-4;
+        Real strike = 0.0001;
+        Real eps = 1e-4;
         QuantLib::ext::shared_ptr<ore::data::Swap> cmsDigitalSwapCall =
-            vars.makeDigitalCmsSpreadOption(true, vector<double>(1, strike), vector<double>());
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadCap(vector<double>(1, strike + eps / 2));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadCap(vector<double>(1, strike - eps / 2));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap3 = vars.makeCmsSpreadCap(vector<double>(1, strike));
-        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap4 = vars.makeCmsSpreadCap(vector<double>());
+            vars.makeDigitalCmsSpreadOption(true, vector<Real>(1, strike), vector<Real>());
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap1 = vars.makeCmsSpreadCap(vector<Real>(1, strike + eps / 2.0));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap2 = vars.makeCmsSpreadCap(vector<Real>(1, strike - eps / 2.0));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap3 = vars.makeCmsSpreadCap(vector<Real>(1, strike));
+        QuantLib::ext::shared_ptr<ore::data::Swap> cmsSwap4 = vars.makeCmsSpreadCap(vector<Real>());
         cmsDigitalSwapCall->build(engineFactory);
         cmsSwap1->build(engineFactory);
         cmsSwap2->build(engineFactory);
@@ -430,10 +430,10 @@ BOOST_AUTO_TEST_CASE(testDigitalCMSSpreadCoupon) {
             QuantLib::ext::shared_ptr<FloatingRateCoupon> frc3 = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(leg3[i]);
             QuantLib::ext::shared_ptr<FloatingRateCoupon> frc4 = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(leg4[i]);
 
-            double r = strike * (frc1->rate() - frc2->rate()) / eps;
-            double call = frc4->rate() - frc3->rate();
+            Real r = strike * (frc1->rate() - frc2->rate()) / eps;
+            Real call = frc4->rate() - frc3->rate();
 
-            BOOST_CHECK_CLOSE(r + call, dc->callOptionRate(), 0.1);
+            BOOST_CHECK_CLOSE(r + call, dc->callOptionRate(), Real(0.1));
         }
     }
 }

@@ -26,6 +26,7 @@
 #include <ql/cashflow.hpp>
 #include <qle/indexes/commodityindex.hpp>
 #include <qle/termstructures/commoditybasispricecurve.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

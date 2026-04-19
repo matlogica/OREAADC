@@ -71,9 +71,9 @@ struct CommonVars {
         dates.push_back(Date(1, Apr, 2014));
         dates.push_back(Date(1, Jan, 2015));
 
-        strikes.push_back(90);
-        strikes.push_back(100);
-        strikes.push_back(110);
+        strikes.push_back(90.0);
+        strikes.push_back(100.0);
+        strikes.push_back(110.0);
 
         vols = Matrix(3, 4);
         vols[0][0] = 0.12;
@@ -97,12 +97,12 @@ struct CommonVars {
         rrs = vector<Volatility>(atmVols.size(), 0.01);
         bfs = vector<Volatility>(atmVols.size(), 0.001);
 
-        baseSpot = Handle<Quote>(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(100)));
+        baseSpot = Handle<Quote>(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(100.0)));
 
         baseDomesticYield = Handle<YieldTermStructure>(
-            QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), dc));
+            QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), dc));
         baseForeignYield = Handle<YieldTermStructure>(
-            QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.01)), dc));
+            QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01))), dc));
     }
 };
 
@@ -132,7 +132,7 @@ BOOST_AUTO_TEST_CASE(testVannaVolgaFxSmileSection) {
     // http://papers.ssrn.com/sol3/papers.cfm?abstract_id=873788
     // page 5
     Settings::instance().evaluationDate() = Date(1, July, 2005);
-    Time t = 94 / (double)365;
+    Time t = 94.0 / (Real)365.0;
     Real S0 = 1.205;
     Volatility sig_atm = 0.0905;
     Volatility sig_rr = -0.005;
@@ -149,25 +149,25 @@ BOOST_AUTO_TEST_CASE(testVannaVolgaFxSmileSection) {
 
     // Check the Strike and Vol values from the paper
     Real tolerance = 0.0001; // 4 decimal places
-    if (fabs(vvss.k_atm() - 1.2114) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.k_atm() - 1.2114) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to calculte ATM strike, got " << vvss.k_atm());
-    if (fabs(vvss.k_p() - 1.1733) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.k_p() - 1.1733) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to calculate 25P strike, got " << vvss.k_p());
-    if (fabs(vvss.k_c() - 1.2487) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.k_c() - 1.2487) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to calculate 25C strike, got " << vvss.k_c());
-    if (fabs(vvss.vol_atm() - 0.0905) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.vol_atm() - 0.0905) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to calculate ATM vol, got " << vvss.vol_atm());
-    if (fabs(vvss.vol_p() - 0.0943) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.vol_p() - 0.0943) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to calculate 25P vol, got " << vvss.vol_p());
-    if (fabs(vvss.vol_c() - 0.0893) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.vol_c() - 0.0893) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to calculate 25C vol, got " << vvss.vol_c());
 
     // Now check that our smile returns these
-    if (fabs(vvss.volatility(vvss.k_atm()) - vvss.vol_atm()) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.volatility(vvss.k_atm()) - vvss.vol_atm()) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to recover ATM vol, got " << vvss.volatility(vvss.k_atm()));
-    if (fabs(vvss.volatility(vvss.k_p()) - vvss.vol_p()) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.volatility(vvss.k_p()) - vvss.vol_p()) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to recover 25P vol, got " << vvss.volatility(vvss.k_p()));
-    if (fabs(vvss.volatility(vvss.k_c()) - vvss.vol_c()) > tolerance)
+    if (AAD_BRANCH(fabs(vvss.volatility(vvss.k_c()) - vvss.vol_c()) > tolerance))
         BOOST_FAIL("VannaVolgaSmileSection failed to recover 25C vol, got " << vvss.volatility(vvss.k_c()));
 
     // To graph the smile, uncomment this code
@@ -235,9 +235,9 @@ BOOST_AUTO_TEST_CASE(testVannaVolgaFxVolSurface) {
                        " got year fraction of " << dc.yearFraction(asof, dates[i]));
          */
 
-        atm[i] = volData[i].atm / 100;
-        rr[i] = volData[i].rr / 100;
-        bf[i] = volData[i].bf / 100;
+        atm[i] = volData[i].atm / 100.0;
+        rr[i] = volData[i].rr / 100.0;
+        bf[i] = volData[i].bf / 100.0;
 
         discountDates[i + 1] = dates[i];
         dfDom[i + 1] = volData[i].df_d;
@@ -254,9 +254,9 @@ BOOST_AUTO_TEST_CASE(testVannaVolgaFxVolSurface) {
     FxBlackVannaVolgaVolatilitySurface volSurface(asof, dates, atm, rr, bf, dc, cal, fxSpot, domYTS, forYTS);
 
     // 1.55,1.75,0.121507
-    Real vol = volSurface.blackVol(1.75, 1.55);
+    Real vol = volSurface.blackVol(Real(1.75), 1.55);
     Real expected = 0.121507;
-    if (fabs(vol - expected) > 0.00001)
+    if (AAD_BRANCH(fabs(vol - expected) > 0.00001))
         BOOST_FAIL("Failed to get expected vol from surface " << vol);
     /*
     cout << "strike,time,vol" << endl;
@@ -268,10 +268,10 @@ BOOST_AUTO_TEST_CASE(testVannaVolgaFxVolSurface) {
     // Test if Null<Real>() or 0 strike returns atm vol
     for (Size i = 0; i < len; i++) {
         Real vol = volSurface.blackVol(dates[i], Null<Real>());
-        Real vol2 = volSurface.blackVol(dates[i], 0);
-        if (fabs(vol - atm[i]) > 0.00001)
+        Real vol2 = volSurface.blackVol(dates[i], 0.0);
+        if (AAD_BRANCH(fabs(vol - atm[i]) > 0.00001))
             BOOST_FAIL("Failed to get expected atm vol from surface: " << vol);
-        if (fabs(vol2 - atm[i]) > 0.00001)
+        if (AAD_BRANCH(fabs(vol2 - atm[i]) > 0.00001))
             BOOST_FAIL("Failed to get expected atm vol from surface: " << vol);
     }
 }
@@ -297,8 +297,8 @@ BOOST_AUTO_TEST_CASE(testInvertedVolTermStructure) {
 
     // base spot is 100
     // test cases <Time, Strike>
-    double testCases[][2] = { { 0.1, 104 }, { 0.5, 90 },  { 0.6, 110 }, { 0.9, 90 },
-                              { 0.9, 95 },  { 0.9, 100 }, { 0.9, 105 }, { 0.9, 110 } };
+    Real testCases[][2] = { { 0.1, 104.0 }, { 0.5, 90.0 },  { 0.6, 110.0 }, { 0.9, 90.0 },
+                              { 0.9, 95.0 },  { 0.9, 100.0 }, { 0.9, 105.0 }, { 0.9, 110.0 } };
 
     for (Size i = 0; i < sizeof(testCases) / sizeof(testCases[0]); i++) {
         Time t = testCases[i][0];
@@ -308,7 +308,7 @@ BOOST_AUTO_TEST_CASE(testInvertedVolTermStructure) {
 
         Real invertedStrike = 1.0 / k;
         Real vol2 = bivt.blackVol(t, invertedStrike);
-        if (fabs(vol1 - vol2) > 0.00001)
+        if (AAD_BRANCH(fabs(vol1 - vol2) > 0.00001))
             BOOST_FAIL("Failed to get expected vol (" << vol1 << ") from inverted vol surface, got (" << vol2 << ")");
     }
 }

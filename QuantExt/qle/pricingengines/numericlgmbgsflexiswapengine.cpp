@@ -67,18 +67,18 @@ void NumericLgmBgsFlexiSwapEngine::calculate() const {
         if (i > 0) {
             // ratio of zero-cpr notionals
             Real amortisationRate =
-                QuantLib::close_enough(aggregatePrincipal, 0.0) ? 0.0 : (aggregatePrincipal / lastAggregatePrincipal);
+                QuantLib::close_enough(aggregatePrincipal, 0.0) ? Real(0.0) : (aggregatePrincipal / lastAggregatePrincipal);
             // we only prepay if the start date of the nominal is in the future
             currentUpperNotionalAfterPrepayment =
                 currentUpperNotionalAfterPrepayment *
-                std::max(amortisationRate - (arguments_.trancheNominalDates[i] > today ? effectiveMinCpr : 0.0), 0.0);
+                std::max(amortisationRate - (arguments_.trancheNominalDates[i] > today ? effectiveMinCpr : Real(0.0)), 0.0);
             currentLowerNotionalAfterPrepayment =
                 currentLowerNotionalAfterPrepayment *
-                std::max(amortisationRate - (arguments_.trancheNominalDates[i] > today ? effectiveMaxCpr : 0.0), 0.0);
+                std::max(amortisationRate - (arguments_.trancheNominalDates[i] > today ? effectiveMaxCpr : Real(0.0)), 0.0);
         }
         // now that we have the current notional of the period we can determine the swap notional
         // for this, we subtract the notionals of all tranches which are less senior...
-        Real subordinatedPrincipal = 0;
+        Real subordinatedPrincipal = 0.0;
         for (Size k = arguments_.trancheNominals.size() - 1; k > arguments_.referencedTranche; --k) {
             subordinatedPrincipal += arguments_.trancheNominals[k][i];
         }

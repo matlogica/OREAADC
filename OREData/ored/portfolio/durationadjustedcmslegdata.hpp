@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ored/portfolio/legdata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -38,13 +39,13 @@ public:
 
     //! Detailed constructor
     DurationAdjustedCmsLegData(const std::string& swapIndex, Size duration, Size fixingDays, bool isInArrears,
-                               const std::vector<double>& spreads,
+                               const std::vector<Real>& spreads,
                                const std::vector<std::string>& spreadDates = std::vector<std::string>(),
-                               const std::vector<double>& caps = std::vector<double>(),
+                               const std::vector<Real>& caps = std::vector<Real>(),
                                const std::vector<std::string>& capDates = std::vector<std::string>(),
-                               const std::vector<double>& floors = std::vector<double>(),
+                               const std::vector<Real>& floors = std::vector<Real>(),
                                const std::vector<std::string>& floorDates = std::vector<std::string>(),
-                               const std::vector<double>& gearings = std::vector<double>(),
+                               const std::vector<Real>& gearings = std::vector<Real>(),
                                const std::vector<std::string>& gearingDates = std::vector<std::string>(),
                                bool nakedOption = false)
         : LegAdditionalData(LegType::CMS, false), swapIndex_(swapIndex), duration_(duration), fixingDays_(fixingDays),
@@ -60,22 +61,22 @@ public:
     Size duration() const { return duration_; }
     Size fixingDays() const { return fixingDays_; }
     bool isInArrears() const { return isInArrears_; }
-    const std::vector<double>& spreads() const { return spreads_; }
+    const std::vector<Real>& spreads() const { return spreads_; }
     const std::vector<std::string>& spreadDates() const { return spreadDates_; }
-    const std::vector<double>& caps() const { return caps_; }
+    const std::vector<Real>& caps() const { return caps_; }
     const std::vector<std::string>& capDates() const { return capDates_; }
-    const std::vector<double>& floors() const { return floors_; }
+    const std::vector<Real>& floors() const { return floors_; }
     const std::vector<std::string>& floorDates() const { return floorDates_; }
-    const std::vector<double>& gearings() const { return gearings_; }
+    const std::vector<Real>& gearings() const { return gearings_; }
     const std::vector<std::string>& gearingDates() const { return gearingDates_; }
     bool nakedOption() const { return nakedOption_; }
     //@}
 
     //! \name Modifiers
     //@{
-    vector<double>& caps() { return caps_; }
+    vector<Real>& caps() { return caps_; }
     vector<string>& capDates() { return capDates_; }
-    vector<double>& floors() { return floors_; }
+    vector<Real>& floors() { return floors_; }
     vector<string>& floorDates() { return floorDates_; }
     bool& nakedOption() { return nakedOption_; }
     //@}
@@ -90,13 +91,13 @@ private:
     Size duration_;
     Size fixingDays_;
     bool isInArrears_;
-    std::vector<double> spreads_;
+    std::vector<Real> spreads_;
     std::vector<std::string> spreadDates_;
-    std::vector<double> caps_;
+    std::vector<Real> caps_;
     std::vector<std::string> capDates_;
-    std::vector<double> floors_;
+    std::vector<Real> floors_;
     std::vector<std::string> floorDates_;
-    std::vector<double> gearings_;
+    std::vector<Real> gearings_;
     std::vector<std::string> gearingDates_;
     bool nakedOption_;
 };

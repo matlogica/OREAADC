@@ -24,13 +24,14 @@
 #pragma once
 
 #include <orea/cube/npvcube.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
 
 class OverlayNPVCube : public NPVCube {
 public:
-    OverlayNPVCube(const QuantLib::ext::shared_ptr<NPVCube>& cube, const std::map<std::string, double>& pricingNpvs);
+    OverlayNPVCube(const QuantLib::ext::shared_ptr<NPVCube>& cube, const std::map<std::string, Real>& pricingNpvs);
     Size numIds() const override;
     Size numDates() const override;
     Size samples() const override;
@@ -45,10 +46,10 @@ public:
     bool usesDoublePrecision() const override;
 
 private:
-    double correction(Size id, Size depth) const;
+    Real correction(Size id, Size depth) const;
 
     QuantLib::ext::shared_ptr<NPVCube> cube_;
-    std::vector<double> pricingNpvs_;
+    std::vector<Real> pricingNpvs_;
 };
 
 } // namespace analytics

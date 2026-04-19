@@ -242,7 +242,7 @@ QuantLib::Real SimmConfigurationBase::correlation(const RiskType& firstRt, const
 
         // Residual is special, 0 correlation inter and intra except if same qualifier
         if (bucket_1 == "Residual" || bucket_2 == "Residual") {
-            return firstQualifier == secondQualifier ? 1.0 : 0.0;
+            return Real(firstQualifier == secondQualifier ? 1.0 : 0.0);
         }
 
         // Non-residual
@@ -250,7 +250,7 @@ QuantLib::Real SimmConfigurationBase::correlation(const RiskType& firstRt, const
         if (bucket_1 == bucket_2) {
             auto bucketKey = makeKey(bucket_1, "", "");
             // If same bucket, return the intra-bucket correlation
-            return firstQualifier == secondQualifier ? 1.0 : intraBucketCorrelation_.at(RiskType::Equity).at(bucketKey);
+            return firstQualifier == secondQualifier ? Real(1.0) : intraBucketCorrelation_.at(RiskType::Equity).at(bucketKey);
         } else {
             // If different buckets, return the inter-bucket correlation
             auto label12Key = makeKey("", bucket_1, bucket_2);
@@ -349,7 +349,7 @@ QuantLib::Real SimmConfigurationBase::correlation(const RiskType& firstRt, const
         if (bucket_1 == bucket_2) {
             auto bucketKey = makeKey(bucket_1, "", "");
             // If same bucket, return the intra-bucket correlation
-            return firstQualifier == secondQualifier ? 1.0 : intraBucketCorrelation_.at(RiskType::Commodity).at(bucketKey);
+            return firstQualifier == secondQualifier ? Real(1.0) : intraBucketCorrelation_.at(RiskType::Commodity).at(bucketKey);
         } else {
             // If different buckets, return the inter-bucket correlation
             auto label12Key = makeKey("", bucket_1, bucket_2);
@@ -417,7 +417,7 @@ QuantLib::Real SimmConfigurationBase::correlation(const RiskType& firstRt, const
     // JPYUSD an to give back 0.5
     if ((firstRt == RiskType::FX && secondRt == RiskType::FX) ||
         (firstRt == RiskType::FXVol && secondRt == RiskType::FXVol)) {
-        return firstQualifier == secondQualifier ? 1.0 : fxCorr_;
+        return firstQualifier == secondQualifier ? Real(1.0) : fxCorr_;
     }
 
     // Both risk types Base correlation
@@ -437,7 +437,7 @@ Real SimmConfigurationBase::sigmaMultiplier() const {
     /* We write sqrt(365.0 / (1.4 * mporDays_)) so that this function is
        sqrt(365.0 / 14) for MPOR = 10 as expected and sqrt(365.0 / 1.4) for MPOR = 1.
        This is described in SIMM:Technical Paper (Version 10), Section I.2 */
-    return std::sqrt(365.0 / (1.4 * mporDays_)) / boost::math::quantile(boost::math::normal(), 0.99);
+    return std::sqrt(365.0aadcboost::math:: / (1.4 * mporDays_)) / aadcboost::math::quantile(boost::math::normal(), Real(0.99));
 }
 
 QuantLib::Real SimmConfigurationBase::correlationRiskClasses(const RiskClass& rc_1, const RiskClass& rc_2) const {

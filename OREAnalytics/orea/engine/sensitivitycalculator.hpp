@@ -28,6 +28,7 @@
 #include <orea/simulation/simmarket.hpp>
 #include <ored/portfolio/trade.hpp>
 #include <orea/engine/sensitivitystoragemanager.hpp>
+#include <ql/types.hpp>
 
 using ore::data::Trade;
 using QuantLib::Date;

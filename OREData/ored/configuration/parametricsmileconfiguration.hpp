@@ -28,6 +28,7 @@
 #include <qle/termstructures/parametricvolatility.hpp>
 
 #include <ql/utilities/null.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -43,7 +44,7 @@ public:
         ore::data::XMLNode* toXML(ore::data::XMLDocument& doc) const override;
 
         std::string name;
-        std::vector<double> initialValue = {0.0};
+        std::vector<Real> initialValue = {0.0};
         QuantExt::ParametricVolatility::ParameterCalibration calibration =
             QuantExt::ParametricVolatility::ParameterCalibration::Calibrated;
     };
@@ -54,8 +55,8 @@ public:
         ore::data::XMLNode* toXML(ore::data::XMLDocument& doc) const override;
 
         std::size_t maxCalibrationAttempts = 10;
-        double exitEarlyErrorThreshold = 0.0050;
-        double maxAcceptableError = 0.05;
+        Real exitEarlyErrorThreshold = 0.0050;
+        Real maxAcceptableError = 0.05;
     };
 
     ParametricSmileConfiguration() {}

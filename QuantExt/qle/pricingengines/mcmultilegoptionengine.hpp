@@ -29,6 +29,7 @@
 #include <qle/models/crossassetmodel.hpp>
 
 #include <ql/methods/montecarlo/lsmbasissystem.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

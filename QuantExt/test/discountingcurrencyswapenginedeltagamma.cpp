@@ -45,14 +45,14 @@ struct TestData {
     TestData() : refDate(Date(22, Aug, 2016)) {
         Settings::instance().evaluationDate() = refDate;
         baseDiscount = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), Actual365Fixed()));
         baseForward = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
         baseDiscountFor = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.04)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.04))), Actual365Fixed()));
         baseForwardFor = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.05)), Actual365Fixed()));
-        fxQuote = QuantLib::ext::make_shared<SimpleQuote>(0.90);
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.05))), Actual365Fixed()));
+        fxQuote = QuantLib::ext::make_shared<SimpleQuote>(Real(0.90));
         pillarDates.push_back(refDate + 1 * Years);
         pillarDates.push_back(refDate + 2 * Years);
         pillarDates.push_back(refDate + 3 * Years);
@@ -62,10 +62,10 @@ struct TestData {
         pillarDates.push_back(refDate + 10 * Years);
         std::vector<Handle<Quote>> tmpDiscSpr, tmpFwdSpr, tmpDiscSprFor, tmpFwdSprFor;
         for (Size i = 0; i < pillarDates.size(); ++i) {
-            QuantLib::ext::shared_ptr<SimpleQuote> qd = QuantLib::ext::make_shared<SimpleQuote>(0.0);
-            QuantLib::ext::shared_ptr<SimpleQuote> qf = QuantLib::ext::make_shared<SimpleQuote>(0.0);
-            QuantLib::ext::shared_ptr<SimpleQuote> qdf = QuantLib::ext::make_shared<SimpleQuote>(0.0);
-            QuantLib::ext::shared_ptr<SimpleQuote> qff = QuantLib::ext::make_shared<SimpleQuote>(0.0);
+            QuantLib::ext::shared_ptr<SimpleQuote> qd = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
+            QuantLib::ext::shared_ptr<SimpleQuote> qf = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
+            QuantLib::ext::shared_ptr<SimpleQuote> qdf = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
+            QuantLib::ext::shared_ptr<SimpleQuote> qff = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
             discountSpreads.push_back(qd);
             forwardSpreads.push_back(qf);
             discountSpreadsFor.push_back(qdf);
@@ -107,10 +107,10 @@ struct TestData {
 }; // TestData
 
 bool check(const Real reference, const Real value) {
-    if (std::fabs(reference) >= 1E-4) {
-        return std::fabs((reference - value) / reference) < 1E-3;
+    if (AAD_BRANCH(std::fabs(reference) >= 1E-4)) {
+        return AAD_BRANCH(std::fabs((reference - value) / reference) < 1E-3);
     } else {
-        return std::fabs(reference - value) < 5E-5;
+        return AAD_BRANCH(std::fabs(reference - value) < 5E-5);
     }
 }
 
@@ -144,7 +144,7 @@ void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngin
     discountCurves.push_back(d.discountCurveFor);
 
     std::vector<Handle<Quote>> fx;
-    fx.push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.00)));
+    fx.push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00))));
     fx.push_back(Handle<Quote>(d.fxQuote));
 
     swap.setPricingEngine(engine0);
@@ -154,7 +154,7 @@ void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngin
     Real npv = swap.NPV();
 
     const Real tol = 1E-7;
-    if (std::fabs(npv - npvRef) > tol)
+    if (AAD_BRANCH(std::fabs(npv - npvRef) > tol))
         BOOST_ERROR("npv (" << npv << ") is inconsistent to expected value (" << npvRef << "), difference is "
                             << npv - npvRef << ", tolerance is " << tol);
 
@@ -177,7 +177,7 @@ void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngin
     Real resultFxSpot =
         swap.result<DiscountingCurrencySwapEngineDeltaGamma::result_type_scalar>("fxSpot")[USDCurrency()];
 
-    if (std::fabs(resultFxSpot - d.fxQuote->value()) > tol)
+    if (AAD_BRANCH(std::fabs(resultFxSpot - d.fxQuote->value()) > tol))
         BOOST_ERROR("fxSpot (" << resultFxSpot << ") is inconsistent to expected value (" << d.fxQuote->value()
                                << "), difference is " << resultFxSpot - d.fxQuote->value() << ", tolerance is " << tol);
 
@@ -433,7 +433,7 @@ BOOST_AUTO_TEST_CASE(testNpvDeltasGammas) {
     discountCurves.push_back(d.discountCurve);
     discountCurves.push_back(d.discountCurveFor);
     std::vector<Handle<Quote>> fx;
-    fx.push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.00)));
+    fx.push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00))));
     fx.push_back(Handle<Quote>(d.fxQuote));
     std::vector<Currency> currencies;
     currencies.push_back(EURCurrency());

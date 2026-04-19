@@ -28,7 +28,7 @@ using namespace QuantLib;
 namespace {
 bool isNull(const Matrix& A) {
     for (auto const& a : A) {
-        if (std::abs(a) > QL_EPSILON)
+        if (AAD_BRANCH(std::abs(a) > QL_EPSILON))
             return false;
     }
     return true;
@@ -37,7 +37,7 @@ bool isNull(const Matrix& A) {
 bool isNull(const QuantLib::SparseMatrix& A) {
     for (auto i1 = A.begin1(); i1 != A.end1(); ++i1) {
         for (auto i2 = i1.begin(); i2 != i1.end(); ++i2) {
-            if (std::abs(*i2) > QL_EPSILON)
+            if (AAD_BRANCH(std::abs(*i2) > QL_EPSILON))
                 return false;
         }
     }

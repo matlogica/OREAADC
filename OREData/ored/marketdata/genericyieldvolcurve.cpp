@@ -193,12 +193,12 @@ GenericYieldVolCurve::GenericYieldVolCurve(
             bool haveAllAtmValues = true;
             for (Size i = 0; i < config->optionTenors().size(); ++i) {
                 for (Size j = 0; j < config->underlyingTenors().size(); ++j) {
-                    if (vols[i][j] == Null<Real>()) {
+                    if (AAD_BRANCH(vols[i][j] == Null<Real>())) {
                         ALOG("missing ATM vol for " << config->optionTenors()[i] << " / "
                                                     << config->underlyingTenors()[j]);
                         haveAllAtmValues = false;
                     }
-                    if (isSln && shifts[i][j] == Null<Real>()) {
+                    if (isSln && AAD_BRANCH(shifts[i][j] == Null<Real>())) {
                         ALOG("missing shift for " << config->optionTenors()[i] << " / "
                                                   << config->underlyingTenors()[j]);
                         haveAllAtmValues = false;
@@ -230,11 +230,11 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                             config->volatilityType() == GenericYieldVolatilityCurveConfig::VolatilityType::Normal
                                 ? QuantLib::VolatilityType::Normal
                                 : QuantLib::VolatilityType::ShiftedLognormal,
-                            isSln ? shifts[i][j] : 0.0,
+                            isSln ? shifts[i][j] : Real(0.0),
                             config->outputVolatilityType() == GenericYieldVolatilityCurveConfig::VolatilityType::Normal
                                 ? QuantLib::VolatilityType::Normal
                                 : QuantLib::VolatilityType::ShiftedLognormal,
-                            config->outputShift().empty() ? (isSln ? shifts[i][j] : 0.0) : config->outputShift()[j]);
+                            config->outputShift().empty() ? (isSln ? shifts[i][j] : Real(0.0)) : config->outputShift()[j]);
                     } catch (const std::exception& e) {
                         QL_FAIL("error while converting swaption input market volatility quotes for option tenor "
                                 << optionTenors[i] << ", swap tenor " << underlyingTenors[j]
@@ -242,7 +242,7 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                     }
                     if (isSln)
                         shifts[i][j] =
-                            config->outputShift().empty() ? (isSln ? shifts[i][j] : 0.0) : config->outputShift()[j];
+                            config->outputShift().empty() ? (isSln ? shifts[i][j] : Real(0.0)) : config->outputShift()[j];
                 }
             }
 
@@ -279,7 +279,7 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                          : config->volatilityType()) == GenericYieldVolatilityCurveConfig::VolatilityType::Normal
                         ? QuantLib::Normal
                         : QuantLib::ShiftedLognormal,
-                    isSln ? shifts[0][0] : 0.0));
+                    isSln ? shifts[0][0] : Real(0.0)));
             }
 
             if (config->dimension() == GenericYieldVolatilityCurveConfig::Dimension::ATM) {
@@ -313,7 +313,7 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                 vector<vector<Handle<Quote>>> volSpreadHandles(n, vector<Handle<Quote>>(spreads.size()));
                 for (auto& i : volSpreadHandles)
                     for (auto& j : i)
-                        j = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+                        j = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
 
                 DLOG("vol cube smile option tenors " << smileOptionTenors.size());
                 DLOG("vol cube smile swap tenors " << smileUnderlyingTenors.size());
@@ -368,12 +368,12 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                                                 GenericYieldVolatilityCurveConfig::VolatilityType::Normal
                                             ? QuantLib::VolatilityType::Normal
                                             : QuantLib::VolatilityType::ShiftedLognormal,
-                                        isSln ? shifts[iAtm][jAtm] : 0.0,
+                                        isSln ? shifts[iAtm][jAtm] : Real(0.0),
                                         config->outputVolatilityType() ==
                                                 GenericYieldVolatilityCurveConfig::VolatilityType::Normal
                                             ? QuantLib::VolatilityType::Normal
                                             : QuantLib::VolatilityType::ShiftedLognormal,
-                                        config->outputShift().empty() ? (isSln ? shifts[iAtm][jAtm] : 0.0)
+                                        config->outputShift().empty() ? (isSln ? shifts[iAtm][jAtm] : Real(0.0))
                                                                       : config->outputShift()[jAtm]);
                                 } catch (const std::exception& e) {
                                     QL_FAIL("error while converting swaption input market volatility quotes for option "
@@ -591,15 +591,15 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                     for (Size i = 0; i < times.size(); ++i) {
                         Real t = times[i];
                         Real shift = vol_->volatilityType() == Normal
-                                         ? 0.0
+                                         ? Real(0.0)
                                          : vol_->shift(expiries[i], underlyingTenorsReport[u]);
                         bool validSlice = true;
                         for (Size j = 0; j < strikes.size(); ++j) {
                             try {
                                 Real stddev = 0.0;
                                 if (vol_->volatilityType() == ShiftedLognormal) {
-                                    if ((strikes[j] > -shift || close_enough(strikes[j], -shift)) &&
-                                        (forwards[i][u] > -shift || close_enough(forwards[i][u], -shift))) {
+                                    if ((AAD_BRANCH(strikes[j] > -shift) || close_enough(strikes[j], -shift)) &&
+                                        (AAD_BRANCH(forwards[i][u] > -shift) || close_enough(forwards[i][u], -shift))) {
                                         stddev = std::sqrt(
                                             vol_->blackVariance(expiries[i], underlyingTenorsReport[u], strikes[j]));
                                         callPricesStrike[i][u][j] =
@@ -665,7 +665,7 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                     for (Size i = 0; i < times.size(); ++i) {
                         Real t = times[i];
                         Real shift = vol_->volatilityType() == Normal
-                                         ? 0.0
+                                         ? Real(0.0)
                                          : vol_->shift(expiries[i], underlyingTenorsReport[u]);
                         bool validSlice = true;
                         for (Size j = 0; j < strikeSpreads.size(); ++j) {
@@ -673,8 +673,8 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                             try {
                                 Real stddev = 0.0;
                                 if (vol_->volatilityType() == ShiftedLognormal) {
-                                    if ((strike > -shift || close_enough(strike, -shift)) &&
-                                        (forwards[i][u] > -shift || close_enough(forwards[i][u], -shift))) {
+                                    if ((AAD_BRANCH(strike > -shift) || close_enough(strike, -shift)) &&
+                                        (AAD_BRANCH(forwards[i][u] > -shift) || close_enough(forwards[i][u], -shift))) {
                                         stddev = std::sqrt(
                                             vol_->blackVariance(expiries[i], underlyingTenorsReport[u], strike));
                                         callPricesStrikeSpread[i][u][j] =
@@ -752,7 +752,7 @@ GenericYieldVolCurve::GenericYieldVolCurve(
                     for (auto const& c : p->calibrationResults()) {
                         for (std::size_t i = 0; i < c.strikes.size(); ++i) {
                             DLOG(c.timeToExpiry
-                                 << "," << (c.underlyingLength == Null<Real>() ? 0.0 : c.underlyingLength) << ","
+                                 << "," << (AAD_BRANCH(c.underlyingLength == Null<Real>()) ? Real(0.0) : c.underlyingLength) << ","
                                  << c.forward << "," << c.strikes[i] << "," << c.marketInput[i] << ","
                                  << c.calibrationTarget[i] << "," << c.calibrationResult[i] << "," << c.error << ","
                                  << std::boolalpha << c.accepted);

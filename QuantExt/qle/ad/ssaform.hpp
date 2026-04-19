@@ -25,10 +25,11 @@
 #include <qle/ad/computationgraph.hpp>
 
 #include <ql/shared_ptr.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
-template <class T = double>
+template <class T = Real>
 std::string ssaForm(const ComputationGraph& g, const std::vector<std::string>& opCodeLabels,
                     const std::vector<T>& values = {}, const std::vector<T>& values2 = {});
 }

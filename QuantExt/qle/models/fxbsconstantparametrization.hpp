@@ -25,6 +25,7 @@
 #define quantext_constant_fxbs_parametrization_hpp
 
 #include <qle/models/fxbsparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! FX Black Scholes parametrization

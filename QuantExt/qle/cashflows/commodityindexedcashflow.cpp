@@ -85,16 +85,16 @@ void CommodityIndexedCashFlow::performCalculations() const {
     price_ = 0.0;
     if (isAveragingFrontMonthCashflow(today)) {
         for (const auto& pd : spotAveragingPricingDates_) {
-            double fxRate = (fxIndex_) ? this->fxIndex()->fixing(pricingDate_) : 1.0;
+            Real fxRate = (fxIndex_) ? this->fxIndex()->fixing(pricingDate_) : Real(1.0);
             if (pd <= today) {
                 price_ += fxRate * spotIndex_->fixing(pd);
             } else {
                 price_ += fxRate * index_->fixing(pricingDate_);
             }
         }  
-        price_ /= static_cast<double>(spotAveragingPricingDates_.size());
+        price_ /= static_cast<Real>(spotAveragingPricingDates_.size());
     } else {
-        double fxRate = (fxIndex_) ? this->fxIndex()->fixing(pricingDate_) : 1.0;
+        Real fxRate = (fxIndex_) ? this->fxIndex()->fixing(pricingDate_) : Real(1.0);
         price_ = fxRate * index_->fixing(pricingDate_);
     }
     amount_ = periodQuantity_ * gearing_ * (price_ + spread_);
@@ -371,9 +371,9 @@ CommodityIndexedLeg::operator Leg() const {
 
         Date start = schedule_.date(i);
         Date end = oneDateSchedule ? start : schedule_.date(i + 1);
-        Real quantity = detail::get(quantities_, i, 1.0);
-        Real spread = detail::get(spreads_, i, 0.0);
-        Real gearing = detail::get(gearings_, i, 1.0);
+        Real quantity = detail::get(quantities_, i, Real(1.0));
+        Real spread = detail::get(spreads_, i, Real(0.0));
+        Real gearing = detail::get(gearings_, i, Real(1.0));
         Date pricingDate = detail::get(pricingDates_, i, Date());
         bool excludeStart = i == 0 ? false : excludeStartDate_;
         bool includeEnd = i == numberCashflows - 1 ? true : includeEndDate_;

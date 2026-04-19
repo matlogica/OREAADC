@@ -49,6 +49,7 @@
 #include <ql/time/calendars/target.hpp>
 #include <ql/time/daycounters/actualactual.hpp>
 #include <ql/time/daycounters/actual360.hpp>
+#include <ql/types.hpp>
 
 using namespace QuantLib;
 using namespace ore::data;

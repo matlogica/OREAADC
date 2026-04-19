@@ -24,6 +24,7 @@
 #pragma once
 
 #include <qle/models/hwparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -43,11 +44,11 @@ public:
     QuantLib::Array g(const QuantLib::Time t, const QuantLib::Time T) const override;
 
 private:
-    static constexpr QuantLib::Real zeroKappaCutoff_ = 1.0E-6;
+    static constexpr double zeroKappaCutoff_ = 1.0E-6;
 
     QuantLib::Size sigmaIndex(const QuantLib::Size i, const QuantLib::Size j) const;
-    double sigmaComp(const QuantLib::Size i, const QuantLib::Size j) const;
-    double kappaComp(const QuantLib::Size i) const;
+    Real sigmaComp(const QuantLib::Size i, const QuantLib::Size j) const;
+    Real kappaComp(const QuantLib::Size i) const;
 
     QuantLib::ext::shared_ptr<PseudoParameter> sigma_, kappa_;
 };
@@ -81,11 +82,11 @@ QuantLib::Size HwConstantParametrization<TS>::sigmaIndex(const QuantLib::Size i,
 }
 
 template <class TS>
-double HwConstantParametrization<TS>::sigmaComp(const QuantLib::Size i, const QuantLib::Size j) const {
+Real HwConstantParametrization<TS>::sigmaComp(const QuantLib::Size i, const QuantLib::Size j) const {
     return sigma_->params()[sigmaIndex(i, j)];
 }
 
-template <class TS> double HwConstantParametrization<TS>::kappaComp(const QuantLib::Size i) const {
+template <class TS> Real HwConstantParametrization<TS>::kappaComp(const QuantLib::Size i) const {
     return kappa_->params()[i];
 }
 
@@ -105,11 +106,11 @@ template <class TS> QuantLib::Array HwConstantParametrization<TS>::kappa(const Q
 }
 
 template <class TS> QuantLib::Matrix HwConstantParametrization<TS>::y(const QuantLib::Time t) const {
-    QuantLib::Matrix y(this->n_, this->n_, 0.0);
+    QuantLib::Matrix y(this->n_, this->n_, Real(0.0));
     for (Size i = 0; i < this->n_; ++i) {
         for (Size j = 0; j <= i; ++j) {
             QuantLib::Real tmp;
-            if (std::abs(kappaComp(i) + kappaComp(j)) < zeroKappaCutoff_) {
+            if (AAD_BRANCH(std::abs(kappaComp(i) + kappaComp(j)) < zeroKappaCutoff_)) {
                 tmp = t;
             } else {
                 tmp = (1.0 - std::exp(-(kappaComp(i) + kappaComp(j)) * t)) / (kappaComp(i) + kappaComp(j));
@@ -130,9 +131,9 @@ template <class TS> QuantLib::Matrix HwConstantParametrization<TS>::y(const Quan
 template <class TS>
 QuantLib::Array HwConstantParametrization<TS>::g(const QuantLib::Time t, const QuantLib::Time T) const {
     QL_REQUIRE(t <= T, "HwConstantParametrization::g(" << t << "," << T << ") invalid, expected t < T");
-    QuantLib::Array g(this->n_, 0.0);
+    QuantLib::Array g(this->n_, Real(0.0));
     for (Size i = 0; i < this->n_; ++i) {
-        if (std::abs(kappaComp(i)) < zeroKappaCutoff_) {
+        if (AAD_BRANCH(std::abs(kappaComp(i)) < zeroKappaCutoff_)) {
             g[i] = T - t;
         } else {
             g[i] = (1.0 - std::exp(-kappaComp(i) * (T - t))) / kappaComp(i);

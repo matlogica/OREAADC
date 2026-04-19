@@ -78,7 +78,7 @@ QuantLib::Real CommodityBasisFutureIndex::pastFixing(const QuantLib::Date& fixin
     auto basisFixing = CommodityFuturesIndex::pastFixing(fixingDate);
     if (priceAsHistoricalFixing_) {
         return basisFixing;
-    } else if (basisFixing == QuantLib::Null<Real>()) {
+    } else if (AAD_BRANCH(basisFixing == QuantLib::Null<Real>())) {
         return QuantLib::Null<Real>();
     } else {
         return addBasis_ ? cashflow_->amount() + basisFixing : cashflow_->amount() - basisFixing;

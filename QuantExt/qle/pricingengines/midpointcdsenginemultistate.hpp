@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ql/pricingengines/credit/midpointcdsengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

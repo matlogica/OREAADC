@@ -36,7 +36,7 @@ AnalyticHwSwaptionEngine::AnalyticHwSwaptionEngine(const ext::shared_ptr<HwModel
     registerWith(c_);
 }
 
-double AnalyticHwSwaptionEngine::time(const QuantLib::Date& d) const {
+Real AnalyticHwSwaptionEngine::time(const QuantLib::Date& d) const {
     return p_->termStructure()->timeFromReference(d);
 }
 
@@ -141,14 +141,14 @@ void AnalyticHwSwaptionEngine::calculate() const {
         return DotProduct(tmp, tmp);
     };
 
-    std::set<double> pwTimes;
+    std::set<Real> pwTimes;
     pwTimes.insert(model_->parametrization()->parameterTimes(0).begin(),
                    model_->parametrization()->parameterTimes(0).end());
     pwTimes.insert(model_->parametrization()->parameterTimes(1).begin(),
                    model_->parametrization()->parameterTimes(1).end());
 
-    PiecewiseIntegral integrator(QuantLib::ext::make_shared<SimpsonIntegral>(1E-10, 16),
-                      std::vector<double>(pwTimes.begin(), pwTimes.end()));
+    PiecewiseIntegral integrator(QuantLib::ext::make_shared<SimpsonIntegral>(Real(1E-10), 16),
+                      std::vector<Real>(pwTimes.begin(), pwTimes.end()));
 
     Real variance = integrator(integrand, 0.0, model_->parametrization()->termStructure()->timeFromReference(expiry));
 
@@ -163,12 +163,12 @@ Array AnalyticHwSwaptionEngine::q(const Time t) const {
     // determinisitc approximation for x(t), simplest approach
     const Array x(p_->n(), 0.0);
 
-    double A = 0.0;
+    Real A = 0.0;
     for (Size i = 0; i < fixedAccrualFractions_.size(); ++i) {
         A += fixedAccrualFractions_[i] * model_->discountBond(t, fixedPaymentTimes_[i], x, c_);
     }
 
-    double S = (model_->discountBond(t, fixedAccrualTimes_[0], x, c_) -
+    Real S = (model_->discountBond(t, fixedAccrualTimes_[0], x, c_) -
                 model_->discountBond(t, fixedAccrualTimes_.back(), x, c_)) /
                A;
 

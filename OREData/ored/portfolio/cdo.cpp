@@ -133,7 +133,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
     // Checks for upfront date and upfront fee
     QL_REQUIRE(upfrontDate == Date() || upfrontFee_ != Null<Real>(),
                "If upfront date is given (" << upfrontDate << "), upfront fee must be given.");
-    QL_REQUIRE(upfrontDate != Date() || upfrontFee_ == Null<Real>() || close_enough(upfrontFee_, 0.0),
+    QL_REQUIRE(upfrontDate != Date() || AAD_BRANCH(upfrontFee_ == Null<Real>()) || close_enough(upfrontFee_, 0.0),
                "If no upfront date is given, no upfront fee should be given but got " << upfrontFee_ << ".");
 
     // Get the original total notional using the contractual attachment point and detachment point and the contractual
@@ -186,7 +186,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
                                                              << npvCurrency_);
             }
 
-            if (!close(0.0, ntl) && ntl > 0.0) {
+            if (!close(0.0, ntl) && AAD_BRANCH(ntl > 0.0)) {
                 if (std::find(creditCurves.begin(), creditCurves.end(), creditCurve) == creditCurves.end()) {
                     DLOG("Adding underlying " << creditCurve << " with notional " << ntl);
                     creditCurves.push_back(creditCurve);
@@ -222,11 +222,11 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
                                                                       << basketNotionals.size() << ") doesnt match");
         Real notionalCorrectionFactor = origTotalNtl / totalNtl;
         // Scaling to Notional if relative error is close less than 10^-4
-        if (!close(totalNtl, origTotalNtl) && (std::abs(notionalCorrectionFactor - 1.0) <= 1e-4)) {
+        if (!close(totalNtl, origTotalNtl) && AAD_BRANCH((std::abs(notionalCorrectionFactor - 1.0) <= 1e-4))) {
             ALOG("Trade " << id() << ", sum of notionals(" << totalNtl << ") is very close to total original notional ("
                           << origTotalNtl << "), will scale each notional by " << notionalCorrectionFactor
                           << ",  check the basket data for possible errors.");
-            totalRemainingNtl = 0;
+            totalRemainingNtl = 0.0;
             for (Size i = 0; i < basketNotionals.size(); i++) {
                 Real scaledNotional = basketNotionals[i] * notionalCorrectionFactor;
                 TLOG("Trade " << id() << ", Issuer" << creditCurves[i] << " unscaled Notional: " << basketNotionals[i]
@@ -239,10 +239,10 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
             totalNtl *= notionalCorrectionFactor;
         }
 
-        if (!close(totalRemainingNtl, origTotalNtl) && totalRemainingNtl > origTotalNtl) {
+        if (!close(totalRemainingNtl, origTotalNtl) && AAD_BRANCH(totalRemainingNtl > origTotalNtl)) {
             StructuredTradeErrorMessage(id(), "Synthetic CDO", "Error building trade",
-                                        ("Total remaining notional (" + std::to_string(totalRemainingNtl) +
-                                         ") is greater than total original notional (" + std::to_string(origTotalNtl) +
+                                        ("Total remaining notional (" + std::to_string(AAD_PASSIVE(totalRemainingNtl)) +
+                                         ") is greater than total original notional (" + std::to_string(AAD_PASSIVE(origTotalNtl)) +
                                          "),  check the basket data for possible errors.")
                                             .c_str())
                 .log();
@@ -250,9 +250,9 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
 
         if (!close(totalNtl, origTotalNtl)) {
             StructuredTradeErrorMessage(id(), "Synthetic CDO", "Error building trade",
-                                        ("Expected the total notional (" + std::to_string(totalNtl) + " = " +
-                                         std::to_string(totalRemainingNtl) + " + " + std::to_string(totalPriorNtl) +
-                                         ") to equal the total original notional (" + std::to_string(origTotalNtl) +
+                                        ("Expected the total notional (" + std::to_string(AAD_PASSIVE(totalNtl)) + " = " +
+                                         std::to_string(AAD_PASSIVE(totalRemainingNtl)) + " + " + std::to_string(AAD_PASSIVE(totalPriorNtl)) +
+                                         ") to equal the total original notional (" + std::to_string(AAD_PASSIVE(origTotalNtl)) +
                                          "),  check the basket data for possible errors.")
                                             .c_str())
                 .log();
@@ -303,7 +303,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         DLOG("All Underlyings added, total prior weight = " << totalPriorWeight);
         DLOG("All Underlyings added, total weight = " << totalWeight);
 
-        if (!close(totalRemainingWeight, 1.0) && totalRemainingWeight > 1.0) {
+        if (!close(totalRemainingWeight, 1.0) && AAD_BRANCH(totalRemainingWeight > 1.0)) {
             ALOG("Total remaining weight is greater than 1, possible error in CreditIndexReferenceDatum");
         }
 
@@ -319,7 +319,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
     // Lost notional eats into junior tranches and recovered amount reduces senior tranches.
     // Throw exception if tranche has been completely written down. Should be removed from portfolio or will be
     // ignored if continue on error is true. Maybe better to have instrument that gives an NPV of 0.
-    Real currTotalNtl = accumulate(basketNotionals.begin(), basketNotionals.end(), 0.0);
+    Real currTotalNtl = accumulate(basketNotionals.begin(), basketNotionals.end(), Real(0.0));
     QL_REQUIRE(!close(currTotalNtl, 0.0), "Trade " << id() << " has a current total notional of 0.0.");
     Real currEquityNtl = std::max(origEquityNtl - lostNotional, 0.0);
     Real currSeniorNtl = std::max(origSeniorNtl - recoveredNotional, 0.0);
@@ -485,7 +485,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         DefaultProbKey key = NorthAmericaCorpDefaultKey(ccy, SeniorSec, Period(), 1.0);
         Real recoveryRate = recoveryRates[i];
         auto defaultCurve = dpts[i];
-        expLoss.push_back((1 - recoveryRate) * defaultCurve->defaultProbability(maturity_, true) * basketNotionals[i]);
+        expLoss.push_back((1.0 - recoveryRate) * defaultCurve->defaultProbability(maturity_, true) * basketNotionals[i]);
         std::pair<DefaultProbKey, Handle<DefaultProbabilityTermStructure>> p(key, defaultCurve);
         vector<pair<DefaultProbKey, Handle<DefaultProbabilityTermStructure>>> probabilities(1, p);
         // Empty default set. Adjustments have been made above to account for existing credit events.
@@ -498,7 +498,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
 
     if (sensitivityDecomposition == CreditPortfolioSensitivityDecomposition::LossWeighted) {
         basketConstituents_.clear();
-        Real totalWeight = std::accumulate(expLoss.begin(), expLoss.end(), 0.0);
+        Real totalWeight = std::accumulate(expLoss.begin(), expLoss.end(), Real(0.0));
         for (Size basketIdx = 0; basketIdx < creditCurves.size(); basketIdx++) {
             string& creditCurve = creditCurves[basketIdx];
             Real weight = expLoss[basketIdx];
@@ -510,7 +510,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         }
     } else if (sensitivityDecomposition == CreditPortfolioSensitivityDecomposition::NotionalWeighted) {
         basketConstituents_.clear();
-        Real totalWeight = std::accumulate(basketNotionals.begin(), basketNotionals.end(), 0.0);
+        Real totalWeight = std::accumulate(basketNotionals.begin(), basketNotionals.end(), Real(0.0));
         for (Size basketIdx = 0; basketIdx < creditCurves.size(); basketIdx++) {
             string& creditCurve = creditCurves[basketIdx];
             Real weight = basketNotionals[basketIdx];
@@ -522,7 +522,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         }
     } else if (sensitivityDecomposition == CreditPortfolioSensitivityDecomposition::DeltaWeighted) {
         basketConstituents_.clear();
-        Real totalWeight = 0;
+        Real totalWeight = 0.0;
         for (Size basketIdx = 0; basketIdx < creditCurves.size(); basketIdx++) {
             string& creditCurve = creditCurves[basketIdx];
             Real notional = basketNotionals[basketIdx];
@@ -564,7 +564,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         DLOG("Building detachment tranche [0," << adjDetachPoint << "].");
         // Set up the basket loss model.
         auto basket = QuantLib::ext::make_shared<QuantExt::Basket>(
-            schedule[0], creditCurves, basketNotionals, pool, 0.0, adjDetachPoint,
+            schedule[0], creditCurves, basketNotionals, pool, Real(0.0), adjDetachPoint,
             QuantLib::ext::shared_ptr<Claim>(new FaceValueClaim()));
         basket->setLossModel(cdoEngineBuilder->lossModel(creditCurveIdWithTerm(), recoveryRates, adjDetachPoint, indexCdsMaturity,
                                                          homogeneous, creditCurves, indexSubFamily,
@@ -574,7 +574,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         DLOG("Tranche Notional (" << adjDetachPoint << ")" << basket->trancheNotional());
 
         auto cdoDetach = QuantLib::ext::make_shared<QuantExt::SyntheticCDO>(
-            basket, side, schedule, 0.0, runningRate, dayCounter, bdc, settlesAccrual_, protectionPaymentTime_,
+            basket, side, schedule, Real(0.0), runningRate, dayCounter, bdc, settlesAccrual_, protectionPaymentTime_,
             protectionStartDate, parseDate(upfrontDate_), QuantLib::ext::nullopt, Null<Real>(), lastPeriodDayCounter);
 
         cdoDetach->setPricingEngine(
@@ -589,7 +589,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         DLOG("Detachment point is 1.0 so building an index CDS for [0,1.0] 'tranche'.");
 
         auto cds = QuantLib::ext::make_shared<QuantExt::IndexCreditDefaultSwap>(
-            side, currTotalNtl, basketNotionals, 0.0, runningRate, schedule, bdc, dayCounter, settlesAccrual_,
+            side, currTotalNtl, basketNotionals, Real(0.0), runningRate, schedule, bdc, dayCounter, settlesAccrual_,
             protectionPaymentTime_, protectionStartDate, Date(), QuantLib::ext::shared_ptr<Claim>(),
             lastPeriodDayCounter, rebatesAccrual_, protectionStartDate, 3);
 
@@ -627,14 +627,14 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
 
         // Set up the basket loss model.
         auto basket = QuantLib::ext::make_shared<QuantExt::Basket>(
-            schedule[0], creditCurves, basketNotionals, pool, 0.0, adjAttachPoint,
+            schedule[0], creditCurves, basketNotionals, pool, Real(0.0), adjAttachPoint,
             QuantLib::ext::shared_ptr<Claim>(new FaceValueClaim()));
         basket->setLossModel(cdoEngineBuilder->lossModel(creditCurveIdWithTerm(), recoveryRates, adjAttachPoint, indexCdsMaturity,
                                                          homogeneous, creditCurves, indexSubFamily,
                                                          enforceExpectedRecoveryEqualsMarketRecovery));
 
         auto cdoA = QuantLib::ext::make_shared<QuantExt::SyntheticCDO>(
-            basket, side, schedule, 0.0, runningRate, dayCounter, bdc, settlesAccrual_, protectionPaymentTime_,
+            basket, side, schedule, Real(0.0), runningRate, dayCounter, bdc, settlesAccrual_, protectionPaymentTime_,
             protectionStartDate, parseDate(upfrontDate_), QuantLib::ext::nullopt, fixedRecovery, lastPeriodDayCounter);
 
         cdoA->setPricingEngine(
@@ -669,7 +669,7 @@ void SyntheticCDO::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineF
         if (maturity_ == lastPremiumDate)
             maturityType_ = "Last Premium Date";
 
-        instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(vanilla, 1.0, insts, mults);
+        instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(vanilla, Real(1.0), insts, mults);
 
     } else {
         // If no upfront payment, the instrument is simply the vanilla instrument.

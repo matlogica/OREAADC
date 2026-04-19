@@ -35,13 +35,13 @@ BOOST_AUTO_TEST_CASE(testAdjustmentFactors) {
 
     AdjustmentFactors adjFactors(asof);
     adjFactors.addFactor("Equity1", Date(1, January, 2010), 0.5);
-    adjFactors.addFactor("Equity1", Date(8, November, 2013), 5);
+    adjFactors.addFactor("Equity1", Date(8, November, 2013), 5.0);
     adjFactors.addFactor("Equity1", Date(14, October, 2017), 0.1);
 
-    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(10, December, 2009)), 0.25);
-    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(12, February, 2012)), 0.5);
-    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(6, October, 2015)), 0.10);
-    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(27, September, 2018)), 1.0);
+    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(10, December, 2009)), Real(0.25));
+    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(12, February, 2012)), Real(0.5));
+    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(6, October, 2015)), Real(0.10));
+    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(27, September, 2018)), Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testAdjustmentFactorsFromXml) {
@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE(testAdjustmentFactorsFromXml) {
     adjFactors.fromXML(factorsNode);
 
     // Check fields
-    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(27, September, 2018)), 0.5);
+    BOOST_CHECK_EQUAL(adjFactors.getFactor("Equity1", Date(27, September, 2018)), Real(0.5));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

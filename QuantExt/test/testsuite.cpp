@@ -95,10 +95,10 @@ public:
     // Method called in destructor to log time taken
     void stopTimer() {
         t.stop();
-        double seconds = t.elapsed().wall * 1e-9;
-        int hours = int(seconds / 3600);
+        Real seconds = t.elapsed().wall * 1e-9;
+        int hours = int(seconds / 3600.0);
         seconds -= hours * 3600;
-        int minutes = int(seconds / 60);
+        int minutes = int(seconds / 60.0);
         seconds -= minutes * 60;
         std::cout << std::endl << "QuantExt tests completed in ";
         if (hours > 0)

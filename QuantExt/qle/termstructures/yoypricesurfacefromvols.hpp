@@ -19,6 +19,7 @@
 #include <ql/math/interpolations/linearinterpolation.hpp>
 #include <ql/termstructures/volatility/capfloor/capfloortermvolsurface.hpp>
 #include <ql/experimental/inflation/yoycapfloortermpricesurface.hpp>
+#include <ql/types.hpp>
 #pragma once
 
 namespace QuantExt {

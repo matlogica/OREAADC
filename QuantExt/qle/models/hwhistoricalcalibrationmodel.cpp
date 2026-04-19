@@ -63,7 +63,7 @@ void HwHistoricalCalibrationModel::computeFxLogReturn() {
         for (Size i = 0; i < logReturn.size(); ++i) {
             avg += logReturn[i];
         }
-        avg /= static_cast<double>(logReturn.size());
+        avg /= static_cast<Real>(logReturn.size());
         logReturn = logReturn - avg;
 
         // Add exponential-weight to return matrix
@@ -78,7 +78,7 @@ void HwHistoricalCalibrationModel::computeFxLogReturn() {
             logReturn[i] *= ewma[i];
             logReturnSum += logReturn[i] * logReturn[i];
         }
-        Real variance = 252 * logReturnSum / ewmaSum;
+        Real variance = 252.0 * logReturnSum / ewmaSum;
         fxLogReturn_[outer.first] = logReturn;
         fxVariance_[outer.first] = variance;
         fxSigma_[outer.first] = sqrt(variance);
@@ -122,7 +122,7 @@ void HwHistoricalCalibrationModel::computeIrAbsoluteReturn() {
                 next = v;
                 std::transform(next.begin(), next.end(), prev.begin(), next.begin(), std::minus<Real>());
                 for (Size j = 0; j < next.size(); ++j) {
-                    if (std::abs(next[j]) > returnThreshold_) {
+                    if (AAD_BRANCH(std::abs(next[j]) > returnThreshold_)) {
                         std::ostringstream oss;
                         oss << "Absolute return " << next[j] << " at date " << outer.first << " tenor " << curveTenor_[j] << " above threshold.";
                         writeLog(oss.str());
@@ -140,8 +140,8 @@ void HwHistoricalCalibrationModel::computeIrAbsoluteReturn() {
             for (Size i = 0; i < irAbsoluteReturn.rows(); ++i) {
                 avg += irAbsoluteReturn[i][j];
             }
-            avg /= static_cast<double>(irAbsoluteReturn.rows());
-            if (std::abs(avg) > averageThreshold_) {
+            avg /= static_cast<Real>(irAbsoluteReturn.rows());
+            if (AAD_BRANCH(std::abs(avg) > averageThreshold_)) {
                 std::ostringstream oss;
                 oss << "Average " << avg << " for tenor " << curveTenor_[j] << " above threshold";
                 writeLog(oss.str());
@@ -153,7 +153,7 @@ void HwHistoricalCalibrationModel::computeIrAbsoluteReturn() {
 
         // Add exponential-weight to return matrix
         Array ewma(datesCount - 1);
-        Real ewmaSum = 0;
+        Real ewmaSum = 0.0;
         for (Size i = 0; i < datesCount - 1; ++i) {
             ewma[i] = std::pow(lambda_, 0.5 * (datesCount - i - 2));
             ewmaSum += ewma[i] * ewma[i];
@@ -163,7 +163,7 @@ void HwHistoricalCalibrationModel::computeIrAbsoluteReturn() {
                 irAbsoluteReturn[i][j] *= ewma[i];
             }
         }
-        irCovariance_[outer.first] = 252 * transpose(irAbsoluteReturn) * irAbsoluteReturn / ewmaSum;
+        irCovariance_[outer.first] = 252.0 * transpose(irAbsoluteReturn) * irAbsoluteReturn / ewmaSum;
         irAbsoluteReturn_[outer.first] = irAbsoluteReturn;
     }
 }
@@ -174,22 +174,22 @@ void HwHistoricalCalibrationModel::pca(const Real& varianceRetained) {
         SymmetricSchurDecomposition decomp(ccyMatrix.second);
         eigenValue_[ccyMatrix.first] = decomp.eigenvalues();
         eigenVector_[ccyMatrix.first] = decomp.eigenvectors();
-        Real sum = 0;
+        Real sum = 0.0;
         Size pc = 0;
-        Real variance = 0;
+        Real variance = 0.0;
         for (Size i = 0; i < decomp.eigenvalues().size(); ++i) {
             std::ostringstream oss;
             oss << "EigenValue[" << i << "] = " << std::scientific << decomp.eigenvalues()[i];
             writeLog(oss.str());
             sum += decomp.eigenvalues()[i];
         }
-        while (variance / sum < varianceRetained) {
+        while (AAD_BRANCH(variance / sum < varianceRetained)) {
             variance += decomp.eigenvalues()[pc];
             ++pc;
         }
         principalComponent_[ccyMatrix.first] = pc;
         writeLog("Principal Component: " + std::to_string(principalComponent_.find(ccyMatrix.first)->second));
-        writeLog("Variance Retained: " + std::to_string(variance / sum));
+        writeLog("Variance Retained: " + std::to_string(AAD_PASSIVE(variance / sum)));
 
         // transfrom absolute return matrix into pca eigenvector adjusted
         Matrix adjMatrix(decomp.eigenvalues().size(), pc);
@@ -219,9 +219,9 @@ struct StatModelTargetFunction : public CostFunction {
                 if (close_enough(kappaUpperBound_, 0.0))
                     kappa = x[basisFunctionNumber_ + j];
                 else
-                    kappa = kappaUpperBound_ / (std::acos(-1) / 2) * std::atan(x[basisFunctionNumber_ + j]);
-                Real t0 = i == 0 || !useForwardRate_ ? 0.0 : curveTenorReal_[i - 1];
-                if (std::abs(kappa) < 1E-6) {
+                    kappa = kappaUpperBound_ / (std::acos(-1) / 2.0) * std::atan(x[basisFunctionNumber_ + j]);
+                Real t0 = i == 0 || !useForwardRate_ ? Real(0.0) : curveTenorReal_[i - 1];
+                if (AAD_BRANCH(std::abs(kappa) < 1E-6)) {
                     sum += v;
                 } else {
                     sum += v / (t - t0) / kappa * (std::exp(-kappa * t0) - std::exp(-kappa * t));
@@ -275,7 +275,7 @@ void HwHistoricalCalibrationModel::meanReversionCalibration(const Size& basisFun
                 Problem problem(targetFunction, noConstraint, guess);
                 lm.minimize(problem, endCriteria);
 
-                if (problem.functionValue() < bestFunctionValue) {
+                if (AAD_BRANCH(problem.functionValue() < bestFunctionValue)) {
                     solution = problem.currentValue();
                     bestFunctionValue = problem.functionValue();
                     std::ostringstream oss;
@@ -288,7 +288,7 @@ void HwHistoricalCalibrationModel::meanReversionCalibration(const Size& basisFun
                 if (close_enough(kappaUpperBound, 0.0))
                     kappa[i][j] = solution[basisFunctionNumber_ + j];
                 else
-                    kappa[i][j] = kappaUpperBound / (std::acos(-1) / 2) * std::atan(solution[basisFunctionNumber_ + j]);
+                    kappa[i][j] = kappaUpperBound / (std::acos(-1) / 2.0) * std::atan(solution[basisFunctionNumber_ + j]);
             }
             std::ostringstream oss;
             oss << "Solution for Principal Component " << i << " is " << solution;
@@ -303,16 +303,16 @@ void HwHistoricalCalibrationModel::meanReversionCalibration(const Size& basisFun
                     if (close_enough(kappaUpperBound, 0.0))
                         kappaVal = solution[basisFunctionNumber_ + j];
                     else
-                        kappaVal = kappaUpperBound / (std::acos(-1) / 2) * std::atan(solution[basisFunctionNumber_ + j]);
-                    Real t0 = k == 0 || !useForwardRate_ ? 0.0 : curveTenorReal_[k - 1];
-                    if (std::abs(kappaVal) < 1E-6) {
+                        kappaVal = kappaUpperBound / (std::acos(-1) / 2.0) * std::atan(solution[basisFunctionNumber_ + j]);
+                    Real t0 = k == 0 || !useForwardRate_ ? Real(0.0) : curveTenorReal_[k - 1];
+                    if (AAD_BRANCH(std::abs(kappaVal) < 1E-6)) {
                         sum += vVal;
                     } else {
                         sum += vVal / (t - t0) / kappaVal * (std::exp(-kappaVal * t0) - std::exp(-kappaVal * t));
                     }
                 }
-                writeLog(std::to_string(curveTenorReal_[k]) + "," + std::to_string(i) + "," + std::to_string(sum) +
-                         "," + std::to_string(sum - eigenVector[k]));
+                writeLog(std::to_string(curveTenorReal_[k]) + "," + std::to_string(i) + "," + std::to_string(AAD_PASSIVE(sum)) +
+                         "," + std::to_string(AAD_PASSIVE(sum - eigenVector[k])));
             }
         }
         v_[ccyMatrix.first] = v;

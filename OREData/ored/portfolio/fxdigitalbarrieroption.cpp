@@ -51,7 +51,7 @@ void FxDigitalBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactory
     QL_REQUIRE(tradeActions().empty(), "TradeActions not supported for FxOption");
     QL_REQUIRE(option_.style() == "European", "Option Style unknown: " << option_.style());
     QL_REQUIRE(option_.exerciseDates().size() == 1, "Invalid number of exercise dates");
-    QL_REQUIRE(strike_ > 0.0 && strike_ != Null<Real>(), "Invalid strike " << strike_);
+    QL_REQUIRE(AAD_BRANCH(strike_ > 0.0) && strike_ != Null<Real>(), "Invalid strike " << strike_);
 
     Currency boughtCcy = parseCurrency(foreignCurrency_);
     Currency soldCcy = parseCurrency(domesticCurrency_);
@@ -60,9 +60,9 @@ void FxDigitalBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactory
     Real rebate = barrier_.rebate();
     int strictBarrier = barrier_.strictComparison() ? boost::lexical_cast<int>(barrier_.strictComparison().value()) : 0;
 
-    QL_REQUIRE(rebate >= 0, "rebate must be non-negative");
+    QL_REQUIRE(rebate >= 0.0, "rebate must be non-negative");
 
-    QL_REQUIRE(level > 0.0 && level != Null<Real>(), "Invalid level " << level);
+    QL_REQUIRE(AAD_BRANCH(level > 0.0) && level != Null<Real>(), "Invalid level " << level);
 
     // Payoff and Barrier Type
     QL_REQUIRE(barrier_.style().empty() || barrier_.style() == "American", "Only american barrier style suppported");

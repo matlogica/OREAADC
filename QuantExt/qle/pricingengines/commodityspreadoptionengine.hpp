@@ -31,6 +31,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/termstructures/correlationtermstructure.hpp>
 #include <ql/pricingengines/diffusioncalculator.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -71,10 +72,10 @@ private:
                                                     const ext::shared_ptr<FxIndex>& fxIndex) const;
 
     //! Return the correlation between two future expiry dates \p ed_1 and \p ed_2
-    double intraAssetCorrelation(const QuantLib::Date& e1, const QuantLib::Date& e2,
+    Real intraAssetCorrelation(const QuantLib::Date& e1, const QuantLib::Date& e2,
                                   const ext::shared_ptr<BlackVolTermStructure>& vol) const;
 
-    double rho() const;
+    Real rho() const;
 
 protected:
     QuantLib::Handle<QuantLib::YieldTermStructure> discountCurve_;

@@ -150,9 +150,9 @@ void LocalVol::populatePathValuesLv(const Size nSamples, std::map<Date, std::vec
                         t[i], std::exp(logState[j]));
                 } catch (...) {
                 }
-                if (!std::isfinite(volj))
+                if (AAD_BRANCH(!std::isfinite(volj)))
                     volj = 0.0;
-                Real dw = 0;
+                Real dw = 0.0;
                 for (Size k = 0; k < indices_.size(); ++k) {
                     dw += sqrtCorr[j][k] * p.value[i][k];
                 }

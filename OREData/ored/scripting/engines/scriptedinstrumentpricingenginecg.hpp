@@ -34,6 +34,7 @@
 #include <ored/scripting/engines/amccgpricingengine.hpp>
 
 #include <ored/configuration/conventions.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -47,7 +48,7 @@ public:
         const std::vector<std::string>& amcCgComponents, const std::string& amcCgTargetValue,
         const std::string& amcCgTargetDerivative, const ASTNodePtr ast,
         const QuantLib::ext::shared_ptr<Context>& context, const Model::Params& mcParams,
-        const double indicatorSmoothingForValues, const double indicatorSmoothingForDerivatives,
+        const Real indicatorSmoothingForValues, const Real indicatorSmoothingForDerivatives,
         const std::string& script = "", const bool interactive = false, const bool generateAdditionalResults = false,
         const bool includePastCashflows = false, const bool useCachedSensis = false,
         const bool useExternalComputeFramework = false, const bool useDoublePrecisionForExternalCalculation = false);
@@ -73,8 +74,8 @@ private:
     // external compute framework calculation id and results
 
     mutable std::size_t externalCalculationId_ = 0;
-    mutable std::vector<std::vector<double>> externalOutput_;
-    mutable std::vector<double*> externalOutputPtr_;
+    mutable std::vector<std::vector<Real>> externalOutput_;
+    mutable std::vector<Real*> externalOutputPtr_;
 
     // variables populated during cg building
 
@@ -97,9 +98,9 @@ private:
     // store base scenario model parameters to compute sensi-based NPVs
 
     mutable bool haveBaseValues_ = false;
-    mutable double baseNpv_;
-    mutable std::vector<std::pair<std::size_t, double>> baseModelParams_;
-    mutable std::vector<double> sensis_;
+    mutable Real baseNpv_;
+    mutable std::vector<std::pair<std::size_t, Real>> baseModelParams_;
+    mutable std::vector<Real> sensis_;
     mutable std::map<std::string, QuantLib::ext::any> instrumentAdditionalResults_;
 
     // inputs
@@ -115,8 +116,8 @@ private:
     ASTNodePtr ast_;
     QuantLib::ext::shared_ptr<Context> context_;
     Model::Params params_;
-    double indicatorSmoothingForValues_;
-    double indicatorSmoothingForDerivatives_;
+    Real indicatorSmoothingForValues_;
+    Real indicatorSmoothingForDerivatives_;
     std::string script_;
     bool interactive_;
     bool generateAdditionalResults_;

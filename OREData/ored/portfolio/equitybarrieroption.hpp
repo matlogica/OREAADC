@@ -27,6 +27,7 @@
 #include <ored/portfolio/trade.hpp>
 
 #include <ql/instruments/barriertype.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

@@ -41,12 +41,12 @@ namespace QuantExt {
 using namespace QuantLib;
 
 bool NumericLgmMultiLegOptionEngineBase::CashflowInfo::isPartOfUnderlying(const Real optionTime) const {
-    return optionTime < belongsToUnderlyingMaxTime_ || QuantLib::close_enough(optionTime, belongsToUnderlyingMaxTime_);
+    return AAD_BRANCH(optionTime < belongsToUnderlyingMaxTime_) || QuantLib::close_enough(optionTime, belongsToUnderlyingMaxTime_);
 }
 
 bool NumericLgmMultiLegOptionEngineBase::CashflowInfo::canBeEstimated(const Real time) const {
     if (maxEstimationTime_ != Null<Real>()) {
-        return time < maxEstimationTime_ || QuantLib::close_enough(time, maxEstimationTime_);
+        return AAD_BRANCH(time < maxEstimationTime_) || QuantLib::close_enough(time, maxEstimationTime_);
     } else {
         return QuantLib::close_enough(time, exactEstimationTime_);
     }
@@ -55,7 +55,7 @@ bool NumericLgmMultiLegOptionEngineBase::CashflowInfo::canBeEstimated(const Real
 bool NumericLgmMultiLegOptionEngineBase::CashflowInfo::mustBeEstimated(const Real time) const {
     if (maxEstimationTime_ != Null<Real>())
         return false;
-    return time < exactEstimationTime_ || QuantLib::close_enough(time, exactEstimationTime_);
+    return AAD_BRANCH(time < exactEstimationTime_) || QuantLib::close_enough(time, exactEstimationTime_);
 }
 
 Real NumericLgmMultiLegOptionEngineBase::CashflowInfo::requiredSimulationTime() const { return exactEstimationTime_; }
@@ -193,8 +193,8 @@ NumericLgmMultiLegOptionEngineBase::CashflowInfo NumericLgmMultiLegOptionEngineB
                 info.calculator_ = [cf, undibor, T, payrec](const LgmVectorised& lgm, const Real t,
                                                             const RandomVariable& x,
                                                             const Handle<YieldTermStructure>& discountCurve) {
-                    RandomVariable cap(x.size(), cf->cap() == Null<Real>() ? QL_MAX_REAL : cf->cap());
-                    RandomVariable floor(x.size(), cf->floor() == Null<Real>() ? -QL_MAX_REAL : cf->floor());
+                    RandomVariable cap(x.size(), AAD_BRANCH(cf->cap() == Null<Real>()) ? Real(QL_MAX_REAL) : cf->cap());
+                    RandomVariable floor(x.size(), AAD_BRANCH(cf->floor() == Null<Real>()) ? Real(-QL_MAX_REAL) : cf->floor());
 
                     return max(floor, min(cap, (RandomVariable(x.size(), undibor->gearing()) *
                                                     lgm.fixing(undibor->index(), undibor->fixingDate(), t, x) +
@@ -541,7 +541,7 @@ void NumericLgmMultiLegOptionEngineBase::calculate() const {
 
         // roll back
 
-        if (t_from != t_to) {
+        if (AAD_BRANCH(t_from != t_to)) {
             underlyingNpv = solver_->rollback(underlyingNpv, t_from, t_to);
             optionNpv = solver_->rollback(optionNpv, t_from, t_to);
             for (auto& c : cache) {

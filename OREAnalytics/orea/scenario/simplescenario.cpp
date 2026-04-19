@@ -49,7 +49,7 @@ void SimpleScenario::add(const RiskFactorKey& key, QuantLib::Real value) {
     }
 
     if (data_.size() <= dataIndex)
-        data_.resize(dataIndex + 1, QuantLib::Null<QuantLib::Real>());
+        data_.resize(dataIndex + 1, Real(QuantLib::Null<QuantLib::Real>()));
 
     data_[dataIndex] = value;
 }

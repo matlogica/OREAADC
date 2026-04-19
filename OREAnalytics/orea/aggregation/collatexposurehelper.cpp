@@ -69,12 +69,12 @@ Real CollateralExposureHelper::marginRequirementCalc(const QuantLib::ext::shared
     Real collatShortfall = csa - collatBalance - openMargins;
 
     Real mta;
-    if (collatShortfall >= 0.0)
+    if (AAD_BRANCH(collatShortfall >= 0.0))
       mta = collat->csaDef()->csaDetails()->mtaRcv();
     else
       mta = collat->csaDef()->csaDetails()->mtaPay();
 
-    Real deliveryAmount = fabs(collatShortfall) >= mta ? (collatShortfall) : 0.0;
+    Real deliveryAmount = AAD_BRANCH(fabs(collatShortfall) >= mta) ? (collatShortfall) : Real(0.0);
 
     return deliveryAmount;
 }
@@ -85,7 +85,7 @@ Real CollateralExposureHelper::marginRequirementCalc(const QuantLib::ext::shared
 
     Real ia = nettingSet->csaDetails()->independentAmountHeld();
     Real threshold, csa;
-    if (uncollatValueCsaCur + ia >= 0) {
+    if (AAD_BRANCH(uncollatValueCsaCur + ia >= 0.0)) {
         threshold = nettingSet->csaDetails()->thresholdRcv();
         csa = std::max(uncollatValueCsaCur + ia - threshold, 0.0);
     }
@@ -143,8 +143,8 @@ Real CollateralExposureHelper::estimateUncollatValue(const Date& simulationDate,
         npv2 = scenPvProfiles[pos2][scenIndex];
     }
 
-    Real newPv = npv1 + ((npv2 - npv1) * (double(simulationDate - t1) / double(t2 - t1)));
-    QL_REQUIRE((npv1 <= newPv && newPv <= npv2) || (npv1 >= newPv && newPv >= npv2),
+    Real newPv = npv1 + ((npv2 - npv1) * (Real(simulationDate - t1) / Real(t2 - t1)));
+    QL_REQUIRE((AAD_BRANCH(npv1 <= newPv) && AAD_BRANCH(newPv <= npv2)) || (AAD_BRANCH(npv1 >= newPv) && AAD_BRANCH(newPv >= npv2)),
                "CollatExposureHelper error; "
                    << "interpolated Pv value " << newPv << " out of range (" << npv1 << " " << npv2 << ") "
                    << "for simulation date " << simulationDate << " between " << t1 << " and " << t2);
@@ -160,7 +160,7 @@ void CollateralExposureHelper::updateMarginCall(const QuantLib::ext::shared_ptr<
 
     Real margin = marginRequirementCalc(collat, uncollatValue, simulationDate);
 
-    if (margin != 0.0) {
+    if (AAD_BRANCH(margin != 0.0)) {
         // settle margin call on appropriate date
         // (dependent upon MPR and collateralised calculation methodology)
         Date marginPayDate;
@@ -173,11 +173,11 @@ void CollateralExposureHelper::updateMarginCall(const QuantLib::ext::shared_ptr<
 	//    and we use the default date NPV.
 	//    This is the treatment in the ORE releases up to June 2020).
 	Period lag = (calcType == NoLag ? 0*Days : collat->csaDef()->csaDetails()->marginPeriodOfRisk());
-        if (margin > 0.0 && eligMarginReqDateUs) {
+        if (AAD_BRANCH(margin > 0.0) && eligMarginReqDateUs) {
 	    marginPayDate =
                 (calcType == AsymmetricDVA ? simulationDate : simulationDate + lag);
             collat->updateMarginCall(margin, marginPayDate, simulationDate);
-        } else if (margin < 0.0 && eligMarginReqDateCtp) {
+        } else if (AAD_BRANCH(margin < 0.0) && eligMarginReqDateCtp) {
             marginPayDate =
                 (calcType == AsymmetricCVA ? simulationDate : simulationDate + lag);
             collat->updateMarginCall(margin, marginPayDate, simulationDate);

@@ -43,6 +43,7 @@
 #include <qle/indexes/equityindex.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -123,12 +124,12 @@ public:
     //! Default constructor
     CashflowData() : LegAdditionalData(LegType::Cashflow, "CashflowData", true) {}
     //! Constructor
-    CashflowData(const vector<double>& amounts, const vector<string>& dates)
+    CashflowData(const vector<Real>& amounts, const vector<string>& dates)
         : LegAdditionalData(LegType::Cashflow, "CashflowData", true), amounts_(amounts), dates_(dates) {}
 
     //! \name Inspectors
     //@{
-    const vector<double>& amounts() const { return amounts_; }
+    const vector<Real>& amounts() const { return amounts_; }
     const vector<string>& dates() const { return dates_; }
     //@}
 
@@ -138,7 +139,7 @@ public:
     XMLNode* toXML(XMLDocument& doc) const override;
     //@}
 private:
-    vector<double> amounts_;
+    vector<Real> amounts_;
     vector<string> dates_;
 };
 
@@ -151,12 +152,12 @@ public:
     //! Default constructor
     FixedLegData() : LegAdditionalData(LegType::Fixed, true) {}
     //! Constructor
-    FixedLegData(const vector<double>& rates, const vector<string>& rateDates = vector<string>())
+    FixedLegData(const vector<Real>& rates, const vector<string>& rateDates = vector<string>())
         : LegAdditionalData(LegType::Fixed, true), rates_(rates), rateDates_(rateDates) {}
 
     //! \name Inspectors
     //@{
-    const vector<double>& rates() const { return rates_; }
+    const vector<Real>& rates() const { return rates_; }
     const vector<string>& rateDates() const { return rateDates_; }
     //@}
 
@@ -166,7 +167,7 @@ public:
     virtual XMLNode* toXML(XMLDocument& doc) const override;
     //@}
 private:
-    vector<double> rates_;
+    vector<Real> rates_;
     vector<string> rateDates_;
 };
 
@@ -179,14 +180,14 @@ public:
     //! Default constructor
     ZeroCouponFixedLegData() : LegAdditionalData(LegType::ZeroCouponFixed, false), subtractNotional_(true) {}
     //! Constructor
-    ZeroCouponFixedLegData(const vector<double>& rates, const vector<string>& rateDates = vector<string>(),
+    ZeroCouponFixedLegData(const vector<Real>& rates, const vector<string>& rateDates = vector<string>(),
                            const string& compounding = "Compounded", const bool subtractNotional = true)
         : LegAdditionalData(LegType::ZeroCouponFixed, false), rates_(rates), rateDates_(rateDates),
           compounding_(compounding), subtractNotional_(subtractNotional) {}
 
     //! \name Inspectors
     //@{
-    const vector<double>& rates() const { return rates_; }
+    const vector<Real>& rates() const { return rates_; }
     const vector<string>& rateDates() const { return rateDates_; }
     const string& compounding() const { return compounding_; }
     const bool& subtractNotional() const { return subtractNotional_; }
@@ -198,7 +199,7 @@ public:
     virtual XMLNode* toXML(XMLDocument& doc) const override;
     //@}
 private:
-    vector<double> rates_;
+    vector<Real> rates_;
     vector<string> rateDates_;
     string compounding_;
     bool subtractNotional_;
@@ -213,17 +214,17 @@ public:
     //! Default constructor
     FloatingLegData() : LegAdditionalData(LegType::Floating, true) {}
     //! Constructor
-    FloatingLegData(const string& index, QuantLib::Size fixingDays, bool isInArrears, const vector<double>& spreads,
-                    const vector<string>& spreadDates = vector<string>(), const vector<double>& caps = vector<double>(),
-                    const vector<string>& capDates = vector<string>(), const vector<double>& floors = vector<double>(),
+    FloatingLegData(const string& index, QuantLib::Size fixingDays, bool isInArrears, const vector<Real>& spreads,
+                    const vector<string>& spreadDates = vector<string>(), const vector<Real>& caps = vector<Real>(),
+                    const vector<string>& capDates = vector<string>(), const vector<Real>& floors = vector<Real>(),
                     const vector<string>& floorDates = vector<string>(),
-                    const vector<double>& gearings = vector<double>(),
+                    const vector<Real>& gearings = vector<Real>(),
                     const vector<string>& gearingDates = vector<string>(), bool isAveraged = false,
                     bool nakedOption = false, bool hasSubPeriods = false, bool includeSpread = false,
                     QuantLib::Period lookback = 0 * Days, const Size rateCutoff = Null<Size>(),
                     bool localCapFloor = false, const QuantLib::ext::optional<Period>& lastRecentPeriod = QuantLib::ext::nullopt,
                     const std::string& lastRecentPeriodCalendar = std::string(), bool telescopicValueDates = false,
-                    const std::map<QuantLib::Date, double>& historicalFixings = {}, const ScheduleData& valuationSchedule = ScheduleData(),
+                    const std::map<QuantLib::Date, Real>& historicalFixings = {}, const ScheduleData& valuationSchedule = ScheduleData(),
                     const string& frontStubShortIndex = std::string(), const string& frontStubLongIndex = std::string(),
                     const string& frontStubRoundingType = std::string(), const string& frontStubRoundingPrecision = std::string(),
                     const string& backStubShortIndex = std::string(), const string& backStubLongIndex = std::string(),
@@ -255,13 +256,13 @@ public:
     bool isAveraged() const { return isAveraged_; }
     bool hasSubPeriods() const { return hasSubPeriods_; }
     bool includeSpread() const { return includeSpread_; }
-    const vector<double>& spreads() const { return spreads_; }
+    const vector<Real>& spreads() const { return spreads_; }
     const vector<string>& spreadDates() const { return spreadDates_; }
-    const vector<double>& caps() const { return caps_; }
+    const vector<Real>& caps() const { return caps_; }
     const vector<string>& capDates() const { return capDates_; }
-    const vector<double>& floors() const { return floors_; }
+    const vector<Real>& floors() const { return floors_; }
     const vector<string>& floorDates() const { return floorDates_; }
-    const vector<double>& gearings() const { return gearings_; }
+    const vector<Real>& gearings() const { return gearings_; }
     const vector<string>& gearingDates() const { return gearingDates_; }
     bool nakedOption() const { return nakedOption_; }
     bool localCapFloor() const { return localCapFloor_; }
@@ -270,7 +271,7 @@ public:
     bool telescopicValueDates() const { return telescopicValueDates_; }
     ScheduleData fixingSchedule() const { return fixingSchedule_; }
     ScheduleData resetSchedule() const { return resetSchedule_; }
-    const std::map<QuantLib::Date, double>& historicalFixings() const { return historicalFixings_; }
+    const std::map<QuantLib::Date, Real>& historicalFixings() const { return historicalFixings_; }
     ScheduleData valuationSchedule() const { return valuationSchedule_; }
     const string& frontStubShortIndex() const { return frontStubShortIndex_; }
     const string& frontStubLongIndex() const { return frontStubLongIndex_; }
@@ -285,9 +286,9 @@ public:
 
     //! \name Modifiers
     //@{
-    vector<double>& caps() { return caps_; }
+    vector<Real>& caps() { return caps_; }
     vector<string>& capDates() { return capDates_; }
-    vector<double>& floors() { return floors_; }
+    vector<Real>& floors() { return floors_; }
     vector<string>& floorDates() { return floorDates_; }
     bool& nakedOption() { return nakedOption_; }
     bool& localCapFloor() { return localCapFloor_; }
@@ -308,13 +309,13 @@ private:
     bool isAveraged_ = false;
     bool hasSubPeriods_ = false;
     bool includeSpread_ = false;
-    vector<double> spreads_;
+    vector<Real> spreads_;
     vector<string> spreadDates_;
-    vector<double> caps_;
+    vector<Real> caps_;
     vector<string> capDates_;
-    vector<double> floors_;
+    vector<Real> floors_;
     vector<string> floorDates_;
-    vector<double> gearings_;
+    vector<Real> gearings_;
     vector<string> gearingDates_;
     bool nakedOption_ = false;
     bool localCapFloor_ = false;
@@ -323,7 +324,7 @@ private:
     bool telescopicValueDates_ = false;
     ScheduleData fixingSchedule_;
     ScheduleData resetSchedule_;
-    std::map<QuantLib::Date, double> historicalFixings_;
+    std::map<QuantLib::Date, Real> historicalFixings_;
     ScheduleData valuationSchedule_;
     string frontStubShortIndex_;
     string frontStubLongIndex_;
@@ -346,12 +347,12 @@ public:
     //! Default constructor
     CPILegData() : LegAdditionalData(LegType::CPI, false) {}
     //! Constructor
-    CPILegData(string index, string startDate, double baseCPI, string observationLag, string interpolation,
-               const vector<double>& rates, const vector<string>& rateDates = std::vector<string>(),
-               bool subtractInflationNominal = true, const vector<double>& caps = vector<double>(),
-               const vector<string>& capDates = vector<string>(), const vector<double>& floors = vector<double>(),
-               const vector<string>& floorDates = vector<string>(), double finalFlowCap = Null<Real>(),
-               double finalFlowFloor = Null<Real>(), bool nakedOption = false,
+    CPILegData(string index, string startDate, Real baseCPI, string observationLag, string interpolation,
+               const vector<Real>& rates, const vector<string>& rateDates = std::vector<string>(),
+               bool subtractInflationNominal = true, const vector<Real>& caps = vector<Real>(),
+               const vector<string>& capDates = vector<string>(), const vector<Real>& floors = vector<Real>(),
+               const vector<string>& floorDates = vector<string>(), Real finalFlowCap = Null<Real>(),
+               Real finalFlowFloor = Null<Real>(), bool nakedOption = false,
                bool subtractInflationNominalCoupons = false)
         : LegAdditionalData(LegType::CPI, false), index_(index), startDate_(startDate), baseCPI_(baseCPI),
           observationLag_(observationLag), interpolation_(interpolation), rates_(rates), rateDates_(rateDates),
@@ -365,18 +366,18 @@ public:
     //@{
     const string& index() const { return index_; }
     const string& startDate() const { return startDate_; }
-    double baseCPI() const { return baseCPI_; }
+    Real baseCPI() const { return baseCPI_; }
     const string& observationLag() const { return observationLag_; }
     const string& interpolation() const { return interpolation_; }
-    const std::vector<double>& rates() const { return rates_; }
+    const std::vector<Real>& rates() const { return rates_; }
     const std::vector<string>& rateDates() const { return rateDates_; }
     bool subtractInflationNominal() const { return subtractInflationNominal_; }
-    const vector<double>& caps() const { return caps_; }
+    const vector<Real>& caps() const { return caps_; }
     const vector<string>& capDates() const { return capDates_; }
-    const vector<double>& floors() const { return floors_; }
+    const vector<Real>& floors() const { return floors_; }
     const vector<string>& floorDates() const { return floorDates_; }
-    double finalFlowCap() const { return finalFlowCap_; }
-    double finalFlowFloor() const { return finalFlowFloor_; }
+    Real finalFlowCap() const { return finalFlowCap_; }
+    Real finalFlowFloor() const { return finalFlowFloor_; }
     bool nakedOption() const { return nakedOption_; }
     bool subtractInflationNominalCoupons() const { return subtractInflationNominalCoupons_; }
     //@}
@@ -389,18 +390,18 @@ public:
 private:
     string index_;
     string startDate_;
-    double baseCPI_;
+    Real baseCPI_;
     string observationLag_;
     string interpolation_;
-    vector<double> rates_;
+    vector<Real> rates_;
     vector<string> rateDates_;
     bool subtractInflationNominal_;
-    vector<double> caps_;
+    vector<Real> caps_;
     vector<string> capDates_;
-    vector<double> floors_;
+    vector<Real> floors_;
     vector<string> floorDates_;
-    double finalFlowCap_;
-    double finalFlowFloor_;
+    Real finalFlowCap_;
+    Real finalFlowFloor_;
     bool nakedOption_;
     bool subtractInflationNominalCoupons_;
 };
@@ -415,11 +416,11 @@ public:
     YoYLegData() : LegAdditionalData(LegType::YY, false) {}
     //! Constructor
     YoYLegData(string index, string observationLag, Size fixingDays,
-               const vector<double>& gearings = std::vector<double>(),
+               const vector<Real>& gearings = std::vector<Real>(),
                const vector<string>& gearingDates = std::vector<string>(),
-               const vector<double>& spreads = std::vector<double>(),
-               const vector<string>& spreadDates = std::vector<string>(), const vector<double>& caps = vector<double>(),
-               const vector<string>& capDates = vector<string>(), const vector<double>& floors = vector<double>(),
+               const vector<Real>& spreads = std::vector<Real>(),
+               const vector<string>& spreadDates = std::vector<string>(), const vector<Real>& caps = vector<Real>(),
+               const vector<string>& capDates = vector<string>(), const vector<Real>& floors = vector<Real>(),
                const vector<string>& floorDates = vector<string>(), bool nakedOption = false,
                bool addInflationNotional = false, bool irregularYoY = false)
         : LegAdditionalData(LegType::YY, false), index_(index), observationLag_(observationLag),
@@ -434,13 +435,13 @@ public:
     const string index() const { return index_; }
     const string observationLag() const { return observationLag_; }
     Size fixingDays() const { return fixingDays_; }
-    const std::vector<double>& gearings() const { return gearings_; }
+    const std::vector<Real>& gearings() const { return gearings_; }
     const std::vector<string>& gearingDates() const { return gearingDates_; }
-    const std::vector<double>& spreads() const { return spreads_; }
+    const std::vector<Real>& spreads() const { return spreads_; }
     const std::vector<string>& spreadDates() const { return spreadDates_; }
-    const vector<double>& caps() const { return caps_; }
+    const vector<Real>& caps() const { return caps_; }
     const vector<string>& capDates() const { return capDates_; }
-    const vector<double>& floors() const { return floors_; }
+    const vector<Real>& floors() const { return floors_; }
     const vector<string>& floorDates() const { return floorDates_; }
     bool nakedOption() const { return nakedOption_; }
     bool addInflationNotional() const { return addInflationNotional_; };
@@ -457,13 +458,13 @@ private:
     string index_;
     string observationLag_;
     Size fixingDays_;
-    vector<double> gearings_;
+    vector<Real> gearings_;
     vector<string> gearingDates_;
-    vector<double> spreads_;
+    vector<Real> spreads_;
     vector<string> spreadDates_;
-    vector<double> caps_;
+    vector<Real> caps_;
     vector<string> capDates_;
-    vector<double> floors_;
+    vector<Real> floors_;
     vector<string> floorDates_;
     bool nakedOption_;
     bool addInflationNotional_;
@@ -480,10 +481,10 @@ public:
     CMSLegData()
         : LegAdditionalData(LegType::CMS, false), fixingDays_(Null<Size>()), isInArrears_(true), nakedOption_(false) {}
     //! Constructor
-    CMSLegData(const string& swapIndex, Size fixingDays, bool isInArrears, const vector<double>& spreads,
-               const vector<string>& spreadDates = vector<string>(), const vector<double>& caps = vector<double>(),
-               const vector<string>& capDates = vector<string>(), const vector<double>& floors = vector<double>(),
-               const vector<string>& floorDates = vector<string>(), const vector<double>& gearings = vector<double>(),
+    CMSLegData(const string& swapIndex, Size fixingDays, bool isInArrears, const vector<Real>& spreads,
+               const vector<string>& spreadDates = vector<string>(), const vector<Real>& caps = vector<Real>(),
+               const vector<string>& capDates = vector<string>(), const vector<Real>& floors = vector<Real>(),
+               const vector<string>& floorDates = vector<string>(), const vector<Real>& gearings = vector<Real>(),
                const vector<string>& gearingDates = vector<string>(), bool nakedOption = false)
         : LegAdditionalData(LegType::CMS, false), swapIndex_(swapIndex), fixingDays_(fixingDays),
           isInArrears_(isInArrears), spreads_(spreads), spreadDates_(spreadDates), caps_(caps), capDates_(capDates),
@@ -497,22 +498,22 @@ public:
     const string& swapIndex() const { return swapIndex_; }
     Size fixingDays() const { return fixingDays_; }
     bool isInArrears() const { return isInArrears_; }
-    const vector<double>& spreads() const { return spreads_; }
+    const vector<Real>& spreads() const { return spreads_; }
     const vector<string>& spreadDates() const { return spreadDates_; }
-    const vector<double>& caps() const { return caps_; }
+    const vector<Real>& caps() const { return caps_; }
     const vector<string>& capDates() const { return capDates_; }
-    const vector<double>& floors() const { return floors_; }
+    const vector<Real>& floors() const { return floors_; }
     const vector<string>& floorDates() const { return floorDates_; }
-    const vector<double>& gearings() const { return gearings_; }
+    const vector<Real>& gearings() const { return gearings_; }
     const vector<string>& gearingDates() const { return gearingDates_; }
     bool nakedOption() const { return nakedOption_; }
     //@}
 
     //! \name Modifiers
     //@{
-    vector<double>& caps() { return caps_; }
+    vector<Real>& caps() { return caps_; }
     vector<string>& capDates() { return capDates_; }
-    vector<double>& floors() { return floors_; }
+    vector<Real>& floors() { return floors_; }
     vector<string>& floorDates() { return floorDates_; }
     bool& nakedOption() { return nakedOption_; }
     //@}
@@ -526,13 +527,13 @@ private:
     string swapIndex_;
     Size fixingDays_;
     bool isInArrears_;
-    vector<double> spreads_;
+    vector<Real> spreads_;
     vector<string> spreadDates_;
-    vector<double> caps_;
+    vector<Real> caps_;
     vector<string> capDates_;
-    vector<double> floors_;
+    vector<Real> floors_;
     vector<string> floorDates_;
-    vector<double> gearings_;
+    vector<Real> gearings_;
     vector<string> gearingDates_;
     bool nakedOption_;
 };
@@ -548,11 +549,11 @@ public:
     //! Constructor
     DigitalCMSLegData(
         const QuantLib::ext::shared_ptr<CMSLegData>& underlying, Position::Type callPosition = Position::Long,
-        bool isCallATMIncluded = false, const vector<double> callStrikes = vector<double>(),
-        const vector<string> callStrikeDates = vector<string>(), const vector<double> callPayoffs = vector<double>(),
+        bool isCallATMIncluded = false, const vector<Real> callStrikes = vector<Real>(),
+        const vector<string> callStrikeDates = vector<string>(), const vector<Real> callPayoffs = vector<Real>(),
         const vector<string> callPayoffDates = vector<string>(), Position::Type putPosition = Position::Long,
-        bool isPutATMIncluded = false, const vector<double> putStrikes = vector<double>(),
-        const vector<string> putStrikeDates = vector<string>(), const vector<double> putPayoffs = vector<double>(),
+        bool isPutATMIncluded = false, const vector<Real> putStrikes = vector<Real>(),
+        const vector<string> putStrikeDates = vector<string>(), const vector<Real> putPayoffs = vector<Real>(),
         const vector<string> putPayoffDates = vector<string>())
         : LegAdditionalData(LegType::DigitalCMS, false), underlying_(underlying), callPosition_(callPosition),
           isCallATMIncluded_(isCallATMIncluded), callStrikes_(callStrikes), callStrikeDates_(callStrikeDates),
@@ -568,15 +569,15 @@ public:
 
     const Position::Type callPosition() const { return callPosition_; }
     const bool isCallATMIncluded() const { return isCallATMIncluded_; }
-    const vector<double> callStrikes() const { return callStrikes_; }
-    const vector<double> callPayoffs() const { return callPayoffs_; }
+    const vector<Real> callStrikes() const { return callStrikes_; }
+    const vector<Real> callPayoffs() const { return callPayoffs_; }
     const vector<string> callStrikeDates() const { return callStrikeDates_; }
     const vector<string> callPayoffDates() const { return callPayoffDates_; }
 
     const Position::Type putPosition() const { return putPosition_; }
     const bool isPutATMIncluded() const { return isPutATMIncluded_; }
-    const vector<double> putStrikes() const { return putStrikes_; }
-    const vector<double> putPayoffs() const { return putPayoffs_; }
+    const vector<Real> putStrikes() const { return putStrikes_; }
+    const vector<Real> putPayoffs() const { return putPayoffs_; }
     const vector<string> putStrikeDates() const { return putStrikeDates_; }
     const vector<string> putPayoffDates() const { return putPayoffDates_; }
     //@}
@@ -591,16 +592,16 @@ private:
 
     Position::Type callPosition_;
     bool isCallATMIncluded_;
-    vector<double> callStrikes_;
+    vector<Real> callStrikes_;
     vector<string> callStrikeDates_;
-    vector<double> callPayoffs_;
+    vector<Real> callPayoffs_;
     vector<string> callPayoffDates_;
 
     Position::Type putPosition_;
     bool isPutATMIncluded_;
-    vector<double> putStrikes_;
+    vector<Real> putStrikes_;
     vector<string> putStrikeDates_;
-    vector<double> putPayoffs_;
+    vector<Real> putPayoffs_;
     vector<string> putPayoffDates_;
 };
 
@@ -616,11 +617,11 @@ public:
           nakedOption_(false) {}
     //! Constructor
     CMSSpreadLegData(const string& swapIndex1, const string& swapIndex2, Size fixingDays, bool isInArrears,
-                     const vector<double>& spreads, const vector<string>& spreadDates = vector<string>(),
-                     const vector<double>& caps = vector<double>(), const vector<string>& capDates = vector<string>(),
-                     const vector<double>& floors = vector<double>(),
+                     const vector<Real>& spreads, const vector<string>& spreadDates = vector<string>(),
+                     const vector<Real>& caps = vector<Real>(), const vector<string>& capDates = vector<string>(),
+                     const vector<Real>& floors = vector<Real>(),
                      const vector<string>& floorDates = vector<string>(),
-                     const vector<double>& gearings = vector<double>(),
+                     const vector<Real>& gearings = vector<Real>(),
                      const vector<string>& gearingDates = vector<string>(), bool nakedOption = false)
         : LegAdditionalData(LegType::CMSSpread, false), swapIndex1_(swapIndex1), swapIndex2_(swapIndex2),
           fixingDays_(fixingDays), isInArrears_(isInArrears), spreads_(spreads), spreadDates_(spreadDates), caps_(caps),
@@ -636,22 +637,22 @@ public:
     const string& swapIndex2() const { return swapIndex2_; }
     Size fixingDays() const { return fixingDays_; }
     bool isInArrears() const { return isInArrears_; }
-    const vector<double>& spreads() const { return spreads_; }
+    const vector<Real>& spreads() const { return spreads_; }
     const vector<string>& spreadDates() const { return spreadDates_; }
-    const vector<double>& caps() const { return caps_; }
+    const vector<Real>& caps() const { return caps_; }
     const vector<string>& capDates() const { return capDates_; }
-    const vector<double>& floors() const { return floors_; }
+    const vector<Real>& floors() const { return floors_; }
     const vector<string>& floorDates() const { return floorDates_; }
-    const vector<double>& gearings() const { return gearings_; }
+    const vector<Real>& gearings() const { return gearings_; }
     const vector<string>& gearingDates() const { return gearingDates_; }
     bool nakedOption() const { return nakedOption_; }
     //@}
 
     //! \name Modifiers
     //@{
-    vector<double>& caps() { return caps_; }
+    vector<Real>& caps() { return caps_; }
     vector<string>& capDates() { return capDates_; }
-    vector<double>& floors() { return floors_; }
+    vector<Real>& floors() { return floors_; }
     vector<string>& floorDates() { return floorDates_; }
     bool& nakedOption() { return nakedOption_; }
     //@}
@@ -666,13 +667,13 @@ private:
     string swapIndex2_;
     Size fixingDays_;
     bool isInArrears_;
-    vector<double> spreads_;
+    vector<Real> spreads_;
     vector<string> spreadDates_;
-    vector<double> caps_;
+    vector<Real> caps_;
     vector<string> capDates_;
-    vector<double> floors_;
+    vector<Real> floors_;
     vector<string> floorDates_;
-    vector<double> gearings_;
+    vector<Real> gearings_;
     vector<string> gearingDates_;
     bool nakedOption_;
 };
@@ -688,11 +689,11 @@ public:
     //! Constructor
     DigitalCMSSpreadLegData(
         const QuantLib::ext::shared_ptr<CMSSpreadLegData>& underlying, Position::Type callPosition = Position::Long,
-        bool isCallATMIncluded = false, const vector<double> callStrikes = vector<double>(),
-        const vector<string> callStrikeDates = vector<string>(), const vector<double> callPayoffs = vector<double>(),
+        bool isCallATMIncluded = false, const vector<Real> callStrikes = vector<Real>(),
+        const vector<string> callStrikeDates = vector<string>(), const vector<Real> callPayoffs = vector<Real>(),
         const vector<string> callPayoffDates = vector<string>(), Position::Type putPosition = Position::Long,
-        bool isPutATMIncluded = false, const vector<double> putStrikes = vector<double>(),
-        const vector<string> putStrikeDates = vector<string>(), const vector<double> putPayoffs = vector<double>(),
+        bool isPutATMIncluded = false, const vector<Real> putStrikes = vector<Real>(),
+        const vector<string> putStrikeDates = vector<string>(), const vector<Real> putPayoffs = vector<Real>(),
         const vector<string> putPayoffDates = vector<string>())
         : LegAdditionalData(LegType::DigitalCMSSpread, false), underlying_(underlying), callPosition_(callPosition),
           isCallATMIncluded_(isCallATMIncluded), callStrikes_(callStrikes), callStrikeDates_(callStrikeDates),
@@ -708,15 +709,15 @@ public:
 
     const Position::Type callPosition() const { return callPosition_; }
     const bool isCallATMIncluded() const { return isCallATMIncluded_; }
-    const vector<double> callStrikes() const { return callStrikes_; }
-    const vector<double> callPayoffs() const { return callPayoffs_; }
+    const vector<Real> callStrikes() const { return callStrikes_; }
+    const vector<Real> callPayoffs() const { return callPayoffs_; }
     const vector<string> callStrikeDates() const { return callStrikeDates_; }
     const vector<string> callPayoffDates() const { return callPayoffDates_; }
 
     const Position::Type putPosition() const { return putPosition_; }
     const bool isPutATMIncluded() const { return isPutATMIncluded_; }
-    const vector<double> putStrikes() const { return putStrikes_; }
-    const vector<double> putPayoffs() const { return putPayoffs_; }
+    const vector<Real> putStrikes() const { return putStrikes_; }
+    const vector<Real> putPayoffs() const { return putPayoffs_; }
     const vector<string> putStrikeDates() const { return putStrikeDates_; }
     const vector<string> putPayoffDates() const { return putPayoffDates_; }
     //@}
@@ -731,16 +732,16 @@ private:
 
     Position::Type callPosition_ = Position::Long;
     bool isCallATMIncluded_ = false;
-    vector<double> callStrikes_;
+    vector<Real> callStrikes_;
     vector<string> callStrikeDates_;
-    vector<double> callPayoffs_;
+    vector<Real> callPayoffs_;
     vector<string> callPayoffDates_;
 
     Position::Type putPosition_ = Position::Long;
     bool isPutATMIncluded_ = false;
-    vector<double> putStrikes_;
+    vector<Real> putStrikes_;
     vector<string> putStrikeDates_;
-    vector<double> putPayoffs_;
+    vector<Real> putPayoffs_;
     vector<string> putPayoffDates_;
 };
 
@@ -755,10 +756,10 @@ public:
         : LegAdditionalData(LegType::CMB, false), fixingDays_(Null<Size>()), isInArrears_(true), nakedOption_(false) {}
     //! Constructor
     CMBLegData(const string& genericBond, bool hasCreditRisk, Size fixingDays, bool isInArrears,
-               const vector<double>& spreads, const vector<string>& spreadDates = vector<string>(),
-               const vector<double>& caps = vector<double>(), const vector<string>& capDates = vector<string>(),
-               const vector<double>& floors = vector<double>(), const vector<string>& floorDates = vector<string>(),
-               const vector<double>& gearings = vector<double>(), const vector<string>& gearingDates = vector<string>(),
+               const vector<Real>& spreads, const vector<string>& spreadDates = vector<string>(),
+               const vector<Real>& caps = vector<Real>(), const vector<string>& capDates = vector<string>(),
+               const vector<Real>& floors = vector<Real>(), const vector<string>& floorDates = vector<string>(),
+               const vector<Real>& gearings = vector<Real>(), const vector<string>& gearingDates = vector<string>(),
                bool nakedOption = false)
         : LegAdditionalData(LegType::CMB, false), genericBond_(genericBond), hasCreditRisk_(hasCreditRisk),
           fixingDays_(fixingDays), isInArrears_(isInArrears), spreads_(spreads), spreadDates_(spreadDates), caps_(caps),
@@ -773,22 +774,22 @@ public:
     bool hasCreditRisk() const { return hasCreditRisk_; }
     Size fixingDays() const { return fixingDays_; }
     bool isInArrears() const { return isInArrears_; }
-    const vector<double>& spreads() const { return spreads_; }
+    const vector<Real>& spreads() const { return spreads_; }
     const vector<string>& spreadDates() const { return spreadDates_; }
-    const vector<double>& caps() const { return caps_; }
+    const vector<Real>& caps() const { return caps_; }
     const vector<string>& capDates() const { return capDates_; }
-    const vector<double>& floors() const { return floors_; }
+    const vector<Real>& floors() const { return floors_; }
     const vector<string>& floorDates() const { return floorDates_; }
-    const vector<double>& gearings() const { return gearings_; }
+    const vector<Real>& gearings() const { return gearings_; }
     const vector<string>& gearingDates() const { return gearingDates_; }
     bool nakedOption() const { return nakedOption_; }
     //@}
 
     //! \name Modifiers
     //@{
-    vector<double>& caps() { return caps_; }
+    vector<Real>& caps() { return caps_; }
     vector<string>& capDates() { return capDates_; }
-    vector<double>& floors() { return floors_; }
+    vector<Real>& floors() { return floors_; }
     vector<string>& floorDates() { return floorDates_; }
     bool& nakedOption() { return nakedOption_; }
     //@}
@@ -803,13 +804,13 @@ private:
     bool hasCreditRisk_;
     Size fixingDays_;
     bool isInArrears_;
-    vector<double> spreads_;
+    vector<Real> spreads_;
     vector<string> spreadDates_;
-    vector<double> caps_;
+    vector<Real> caps_;
     vector<string> capDates_;
-    vector<double> floors_;
+    vector<Real> floors_;
     vector<string> floorDates_;
-    vector<double> gearings_;
+    vector<Real> gearings_;
     vector<string> gearingDates_;
     bool nakedOption_;
 };
@@ -876,7 +877,7 @@ class AmortizationData : public XMLSerializable {
 public:
     AmortizationData() : value_(0.0), underflow_(false), initialized_(false) {}
 
-    AmortizationData(string type, double value, string startDate, string endDate, string frequency, bool underflow)
+    AmortizationData(string type, Real value, string startDate, string endDate, string frequency, bool underflow)
         : type_(type), value_(value), startDate_(startDate), endDate_(endDate), frequency_(frequency),
           underflow_(underflow), initialized_(true) {
         validate();
@@ -888,7 +889,7 @@ public:
     //! FixedAmount, RelativeToInitialNotional, RelativeToPreviousNotional, Annuity
     const string& type() const { return type_; }
     //! Interpretation depending on type()
-    double value() const { return value_; }
+    Real value() const { return value_; }
     //! Amortization start date
     const string& startDate() const { return startDate_; }
     //! Amortization end date
@@ -902,7 +903,7 @@ public:
 private:
     void validate() const;
     string type_;
-    double value_;
+    Real value_;
     string startDate_;
     string endDate_;
     string frequency_;
@@ -919,11 +920,11 @@ public:
     //! Constructor with concrete leg data
     LegData(const QuantLib::ext::shared_ptr<LegAdditionalData>& innerLegData, bool isPayer, const string& currency,
             const ScheduleData& scheduleData = ScheduleData(), const string& dayCounter = "",
-            const std::vector<double>& notionals = std::vector<double>(),
+            const std::vector<Real>& notionals = std::vector<Real>(),
             const std::vector<string>& notionalDates = std::vector<string>(), const string& paymentConvention = "F",
             const bool notionalInitialExchange = false, const bool notionalFinalExchange = false,
             const bool notionalAmortizingExchange = false, const bool isNotResetXCCY = true,
-            const string& foreignCurrency = "", const double foreignAmount = 0, const string& resetStartDate = "", const string& fxIndex = "",
+            const string& foreignCurrency = "", const Real foreignAmount = 0.0, const string& resetStartDate = "", const string& fxIndex = "",
             const std::vector<AmortizationData>& amortizationData = std::vector<AmortizationData>(),
             const string& paymentLag = "", const string& notionalPaymentLag = "",
             const std::string& paymentCalendar = "",
@@ -942,7 +943,7 @@ public:
     bool isPayer() const { return isPayer_; }
     const string& currency() const { return currency_; }
     const ScheduleData& schedule() const { return schedule_; }
-    const vector<double>& notionals() const { return notionals_; }
+    const vector<Real>& notionals() const { return notionals_; }
     const vector<string>& notionalDates() const { return notionalDates_; }
     const string& dayCounter() const { return dayCounter_; }
     const string& paymentConvention() const { return paymentConvention_; }
@@ -951,7 +952,7 @@ public:
     bool notionalAmortizingExchange() const { return notionalAmortizingExchange_; }
     bool isNotResetXCCY() const { return isNotResetXCCY_; }
     const string& foreignCurrency() const { return foreignCurrency_; }
-    double foreignAmount() const { return foreignAmount_; }
+    Real foreignAmount() const { return foreignAmount_; }
     const string& resetStartDate() const { return resetStartDate_; }
     const string& fxIndex() const { return fxIndex_; }
     const string& paymentLag() const { return paymentLag_; }
@@ -975,7 +976,7 @@ public:
 
     //! \name modifiers
     //@{
-    vector<double>& notionals() { return notionals_; }
+    vector<Real>& notionals() { return notionals_; }
     ScheduleData& schedule() { return schedule_; }
     vector<string>& notionalDates() { return notionalDates_; }
     string& dayCounter() { return dayCounter_; }
@@ -987,7 +988,7 @@ public:
     std::vector<std::string>& paymentDates() { return paymentDates_; }
     string& lastPeriodDayCounter() { return lastPeriodDayCounter_; }
     bool& strictNotionalDates() { return strictNotionalDates_; }
-    void setForeignAmount(double foreignAmount) { foreignAmount_ = foreignAmount; }
+    void setForeignAmount(Real foreignAmount) { foreignAmount_ = foreignAmount; }
     //@}
 
     virtual QuantLib::ext::shared_ptr<LegAdditionalData> initialiseConcreteLegData(const string&);
@@ -1007,7 +1008,7 @@ private:
     string legType_;
     ScheduleData schedule_;
     string dayCounter_;
-    vector<double> notionals_;
+    vector<Real> notionals_;
     vector<string> notionalDates_;
     string paymentConvention_;
     bool notionalInitialExchange_ = false;
@@ -1015,7 +1016,7 @@ private:
     bool notionalAmortizingExchange_ = false;
     bool isNotResetXCCY_ = true;
     string foreignCurrency_;
-    double foreignAmount_ = 0.0;
+    Real foreignAmount_ = 0.0;
     string resetStartDate_;
     string fxIndex_;
     std::vector<AmortizationData> amortizationData_;
@@ -1117,21 +1118,21 @@ typename vector<T>::const_iterator checkAllValuesAppearInScheduledVector(const v
                                                                          const vector<T>& inputValues);
 
 // notional vector derived from a fixed amortisation amount
-vector<double> buildAmortizationScheduleFixedAmount(const vector<double>& notionals, const Schedule& schedule,
+vector<Real> buildAmortizationScheduleFixedAmount(const vector<Real>& notionals, const Schedule& schedule,
                                                     const AmortizationData& data);
 
 // notional vector with amortizations expressed as a percentage of initial notional
-vector<double> buildAmortizationScheduleRelativeToInitialNotional(const vector<double>& notionals,
+vector<Real> buildAmortizationScheduleRelativeToInitialNotional(const vector<Real>& notionals,
                                                                   const Schedule& schedule,
                                                                   const AmortizationData& data);
 
 // notional vector with amortizations expressed as a percentage of the respective previous notional
-vector<double> buildAmortizationScheduleRelativeToPreviousNotional(const vector<double>& notionals,
+vector<Real> buildAmortizationScheduleRelativeToPreviousNotional(const vector<Real>& notionals,
                                                                    const Schedule& schedule,
                                                                    const AmortizationData& data);
 
 // notional vector derived from a fixed annuity amount
-vector<double> buildAmortizationScheduleFixedAnnuity(const vector<double>& notionals, const vector<double>& rates,
+vector<Real> buildAmortizationScheduleFixedAnnuity(const vector<Real>& notionals, const vector<Real>& rates,
                                                      const Schedule& schedule, const AmortizationData& data,
                                                      const DayCounter& dc);
 
@@ -1239,7 +1240,7 @@ typename vector<T>::const_iterator checkAllValuesAppearInScheduledVector(const v
     while (i != inputValues.end()) {
         if (s == scheduledVector.end())
             return i;
-        if (*i == *s) {
+        if (AAD_BRANCH(*i == *s)) {
             ++i;
         } else {
             ++s;

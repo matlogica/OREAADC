@@ -62,7 +62,7 @@ AverageOISRateHelper::AverageOISRateHelper(
 void AverageOISRateHelper::initializeDates() {
 
     averageOIS_ = MakeAverageOIS(swapTenor_, overnightIndex_, onTenor_,
-                                 quote().empty() || !quote()->isValid() ? 0.0 : quote()->value(), fixedTenor_,
+                                 quote().empty() || !quote()->isValid() ? Real(0.0) : quote()->value(), fixedTenor_,
                                  fixedDayCounter_, spotLagTenor_)
                       .withFixedCalendar(fixedCalendar_)
                       .withFixedConvention(fixedConvention_)
@@ -74,7 +74,7 @@ void AverageOISRateHelper::initializeDates() {
 
     spreadLeg_ = FixedRateLeg(averageOIS_->onSchedule())
                      .withNotionals(1.0)
-                     .withCouponRates(onSpread_.empty() ? 0.0 : onSpread_->value(), overnightIndex_->dayCounter())
+                     .withCouponRates(onSpread_.empty() ? Real(0.0) : onSpread_->value(), overnightIndex_->dayCounter())
                      .withPaymentAdjustment(overnightIndex_->businessDayConvention())
                      .withPaymentCalendar(overnightIndex_->fixingCalendar());
 
@@ -96,7 +96,7 @@ Real AverageOISRateHelper::impliedQuote() const {
     // intentionally not added to instrument averageOIS_.
     static const Spread basisPoint = 1.0e-4;
     Real onLegNPV = averageOIS_->overnightLegNPV();
-    Spread onSpread = onSpread_.empty() ? 0.0 : onSpread_->value();
+    Spread onSpread = onSpread_.empty() ? Real(0.0) : onSpread_->value();
     Real spreadNPV = averageOIS_->overnightLegBPS() * onSpread / basisPoint;
     Real onLegNPVwithSpread = onLegNPV + spreadNPV;
     Real result = -onLegNPVwithSpread / (averageOIS_->fixedLegBPS() / basisPoint);
@@ -117,7 +117,7 @@ void AverageOISRateHelper::setTermStructure(YieldTermStructure* t) {
     RelativeDateRateHelper::setTermStructure(t);
 }
 
-Spread AverageOISRateHelper::onSpread() const { return onSpread_.empty() ? 0.0 : onSpread_->value(); }
+Spread AverageOISRateHelper::onSpread() const { return onSpread_.empty() ? Real(0.0) : onSpread_->value(); }
 
 const Leg& AverageOISRateHelper::spreadLeg() const { return spreadLeg_; }
 

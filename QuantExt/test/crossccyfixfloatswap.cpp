@@ -43,7 +43,7 @@ Handle<YieldTermStructure> usdDiscountCurve() {
     Actual365Fixed dayCounter;
 
     dates[0] = Date(11, Sep, 2018);
-    dfs[0] = 1;
+    dfs[0] = 1.0;
     dates[1] = Date(14, Sep, 2018);
     dfs[1] = 0.99994666951096;
     dates[2] = Date(20, Sep, 2018);
@@ -107,7 +107,7 @@ Handle<YieldTermStructure> usdProjectionCurve() {
     Actual365Fixed dayCounter;
 
     dates[0] = Date(11, Sep, 2018);
-    dfs[0] = 1;
+    dfs[0] = 1.0;
     dates[1] = Date(13, Dec, 2018);
     dfs[1] = 0.994134145990132;
     dates[2] = Date(19, Dec, 2018);
@@ -167,7 +167,7 @@ Handle<YieldTermStructure> tryDiscountCurve() {
     Actual365Fixed dayCounter;
 
     dates[0] = Date(11, Sep, 2018);
-    dfs[0] = 1;
+    dfs[0] = 1.0;
     dates[1] = Date(15, Oct, 2018);
     dfs[1] = 0.979316826759248;
     dates[2] = Date(13, Nov, 2018);
@@ -285,8 +285,8 @@ BOOST_AUTO_TEST_CASE(testSwapPricing) {
     BOOST_CHECK_SMALL(swap->inCcyLegNPV(1) - expRecLegNpv, usdTolerance);
     BOOST_CHECK_SMALL(swap->inCcyLegBPS(1) - expRecLegBps, usdTolerance);
 
-    BOOST_CHECK_SMALL(0.253937551076 - swap->fairFixedRate(), 1e-10);
-    BOOST_CHECK_SMALL(-0.002740802104 - swap->fairSpread(), 1e-10);
+    BOOST_CHECK_SMALL(0.253937551076 - swap->fairFixedRate(), Real(1e-10));
+    BOOST_CHECK_SMALL(-0.002740802104 - swap->fairSpread(), Real(1e-10));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -42,9 +42,9 @@ struct TestData {
     TestData() : refDate(Date(22, Aug, 2016)) {
         Settings::instance().evaluationDate() = refDate;
         rateDiscount = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            0, NullCalendar(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), Actual365Fixed()));
+            0, NullCalendar(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), Actual365Fixed()));
         divDiscount = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            0, NullCalendar(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+            0, NullCalendar(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
         pillarDates.push_back(refDate + 1 * Years);
         pillarDates.push_back(refDate + 2 * Years);
         pillarDates.push_back(refDate + 3 * Years);
@@ -56,8 +56,8 @@ struct TestData {
         pillarDates.push_back(refDate + 20 * Years);
         std::vector<Handle<Quote>> tmpRateSpr, tmpDivSpr;
         for (Size i = 0; i < pillarDates.size(); ++i) {
-            QuantLib::ext::shared_ptr<SimpleQuote> qr = QuantLib::ext::make_shared<SimpleQuote>(0.0);
-            QuantLib::ext::shared_ptr<SimpleQuote> qd = QuantLib::ext::make_shared<SimpleQuote>(0.0);
+            QuantLib::ext::shared_ptr<SimpleQuote> qr = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
+            QuantLib::ext::shared_ptr<SimpleQuote> qd = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
             rateSpreads.push_back(qr);
             divSpreads.push_back(qd);
             tmpRateSpr.push_back(Handle<Quote>(qr));
@@ -72,10 +72,10 @@ struct TestData {
                 divDiscount, tmpDivSpr, pillarDates));
         rateCurve->enableExtrapolation();
         divCurve->enableExtrapolation();
-        vol = QuantLib::ext::make_shared<SimpleQuote>(0.20);
+        vol = QuantLib::ext::make_shared<SimpleQuote>(Real(0.20));
         volTs = Handle<BlackVolTermStructure>(
             QuantLib::ext::make_shared<BlackConstantVol>(0, NullCalendar(), Handle<Quote>(vol), Actual365Fixed()));
-        spot = QuantLib::ext::make_shared<SimpleQuote>(100.0);
+        spot = QuantLib::ext::make_shared<SimpleQuote>(Real(100.0));
         process = QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(Handle<Quote>(spot), divCurve, rateCurve, volTs);
     }
     Date refDate;
@@ -89,10 +89,10 @@ struct TestData {
 }; // TestData
 
 bool check(const Real reference, const Real value) {
-    if (std::fabs(reference) >= 1E-4) {
-        return std::fabs((reference - value) / reference) < 1E-3;
+    if (AAD_BRANCH(std::fabs(reference) >= 1E-4)) {
+        return AAD_BRANCH(std::fabs((reference - value) / reference) < 1E-3);
     } else {
-        return std::fabs(reference - value) < 1E-5;
+        return AAD_BRANCH(std::fabs(reference - value) < 1E-5);
     }
 }
 
@@ -127,7 +127,7 @@ BOOST_AUTO_TEST_CASE(testNpvDeltasGammaVegas) {
     Real npv = option->NPV();
 
     Real tol = 1E-8;
-    if (std::fabs(npv0 - npv) > tol)
+    if (AAD_BRANCH(std::fabs(npv0 - npv) > tol))
         BOOST_ERROR("npv (" << npv << ") can not be verified, expected " << npv0);
 
     // get results from sensi engine

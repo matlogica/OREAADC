@@ -27,6 +27,7 @@
 
 #include <ql/instruments/nonstandardswaption.hpp>
 #include <ql/instruments/swaption.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

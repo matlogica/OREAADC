@@ -20,7 +20,7 @@ std::vector<Time> getCreditCurveTimes(const QuantLib::Handle<QuantLib::DefaultPr
     } else if (auto c = QuantLib::ext::dynamic_pointer_cast<QuantExt::SurvivalProbabilityCurve<LogLinear>>(*dpts)) {
         return c->times();
     } else {
-        return std::vector<double>();
+        return std::vector<Real>();
     }
 }
 

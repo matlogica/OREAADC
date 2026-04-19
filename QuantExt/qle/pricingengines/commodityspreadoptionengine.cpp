@@ -71,7 +71,7 @@ void CommoditySpreadOptionAnalyticalEngine::calculate() const {
 
     QL_REQUIRE(paymentDate >= exerciseDate, "Payment date needs to be on or after exercise date");
 
-    double df = discountCurve_->discount(paymentDate);
+    Real df = discountCurve_->discount(paymentDate);
 
     Time ttp = discountCurve_->timeFromReference(paymentDate);
     Time tte = discountCurve_->timeFromReference(exerciseDate);
@@ -89,39 +89,39 @@ void CommoditySpreadOptionAnalyticalEngine::calculate() const {
                    QuantLib::close_enough(parameterFlow1.displacement, parameterFlow2.displacement),
                "Displacements of long and short asset must be the same, got " << parameterFlow1.displacement << " and "
                                                                               << parameterFlow2.displacement);
-    double F1 = parameterFlow1.atm;
-    double F2 = parameterFlow2.atm;
-    double sigma1 = parameterFlow1.sigma;
-    double sigma2 = parameterFlow2.sigma;
-    double pricingTime1 = parameterFlow1.tn;
-    double pricingTime2 = parameterFlow2.tn;
-    double obsTime1 = std::min(tte, pricingTime1);
-    double obsTime2 = std::min(tte, pricingTime2);
-    double accruals1 = parameterFlow1.accruals;
-    double accruals2 = parameterFlow2.accruals;
+    Real F1 = parameterFlow1.atm;
+    Real F2 = parameterFlow2.atm;
+    Real sigma1 = parameterFlow1.sigma;
+    Real sigma2 = parameterFlow2.sigma;
+    Real pricingTime1 = parameterFlow1.tn;
+    Real pricingTime2 = parameterFlow2.tn;
+    Real obsTime1 = std::min(tte, pricingTime1);
+    Real obsTime2 = std::min(tte, pricingTime2);
+    Real accruals1 = parameterFlow1.accruals;
+    Real accruals2 = parameterFlow2.accruals;
 
-    double sigma = 0;
-    double stdDev = 0;
-    double Y = 0;
-    double Z = 0;
-    double sigmaY = 0;
-    double w1 = arguments_.longAssetFlow->gearing();
-    double w2 = arguments_.shortAssetFlow->gearing();
+    Real sigma = 0.0;
+    Real stdDev = 0.0;
+    Real Y = 0.0;
+    Real Z = 0.0;
+    Real sigmaY = 0.0;
+    Real w1 = arguments_.longAssetFlow->gearing();
+    Real w2 = arguments_.shortAssetFlow->gearing();
     // Adjust strike for past fixings
-    double effectiveStrike = arguments_.effectiveStrike - w1 * accruals1 + w2 * accruals2;
+    Real effectiveStrike = arguments_.effectiveStrike - w1 * accruals1 + w2 * accruals2;
     Real correlation = QuantLib::Null<Real>();
     
     bool useBachelier = parameterFlow1.volType == VolatilityType::Normal;
     if (exerciseDate <= today && paymentDate <= today) {
-        results_.value = 0;
+        results_.value = 0.0;
     } else if (exerciseDate <= today && paymentDate > today) {
         // if observation time is before expiry, continue the process with zero vol and zero drift from pricing date to
         // expiry
-        double omega = arguments_.type == Option::Call ? 1 : -1;
+        Real omega = arguments_.type == Option::Call ? 1 : -1;
 
         results_.value = df * arguments_.quantity * omega * std::max(w1 * F1 - w2 * F2 - effectiveStrike, 0.0);
 
-    } else if (effectiveStrike + F2 * w2 < 0 && !useBachelier) {
+    } else if (AAD_BRANCH(effectiveStrike + F2 * w2 < 0.0) && !useBachelier) {
         // Effective strike can be become negative if accrueds large enough
         if (arguments_.type == Option::Call) {
             results_.value = df * arguments_.quantity * std::max(w1 * F1 - w2 * F2 - effectiveStrike, 0.0);
@@ -145,11 +145,11 @@ void CommoditySpreadOptionAnalyticalEngine::calculate() const {
             Z = w1 * (F1 + displacement_) / Y;
             sigmaY = sigma2 * F2 * w2 / Y;
 
-            sigma = std::sqrt(std::pow(sigma1, 2.0) + std::pow(sigmaY, 2.0) - 2 * sigma1 * sigmaY * correlation);
+            sigma = std::sqrt(std::pow(sigma1, 2.0) + std::pow(sigmaY, 2.0) - 2.0 * sigma1 * sigmaY * correlation);
 
             stdDev = sigma * sqrt(tte);
 
-            results_.value = arguments_.quantity * Y * blackFormula(arguments_.type, 1, Z, stdDev, df);
+            results_.value = arguments_.quantity * Y * blackFormula(arguments_.type, 1.0, Z, stdDev, df);
         }
     }
 
@@ -213,20 +213,20 @@ CommoditySpreadOptionAnalyticalEngine::derivePricingParameterFromFlow(const ext:
                                                                            : VolatilityType::Normal);
     res.displacement = modelType_ == QuantLib::DiffusionModelType::AsInputVolatilityType
                            ? vol->shift()
-                           : (modelType_ == QuantLib::DiffusionModelType::Black ? displacement_ : 0.0);
+                           : (modelType_ == QuantLib::DiffusionModelType::Black ? displacement_ : Real(0.0));
     if (auto cf = ext::dynamic_pointer_cast<CommodityIndexedCashFlow>(flow)) {
         res.accruals = 0.0;
         // In case exercise is after future expiry (e.g. calendar spreads)
         auto pricingDate = std::min(exerciseDate, cf->pricingDate());
         res.tn = std::max(vol->timeFromReference(pricingDate), 0.0);
-        double fxSpot = 1.0;
+        Real fxSpot = 1.0;
         if (fxIndex) {
             fxSpot = fxIndex->fixing(pricingDate);
         }
-        double atmUnderlyingCurrency = cf->index()->fixing(pricingDate);
+        Real atmUnderlyingCurrency = cf->index()->fixing(pricingDate);
         res.atm = atmUnderlyingCurrency * fxSpot;
-        res.sigma = 0;
-        if (res.tn > 0 && !QuantLib::close_enough(res.tn, 0.0)) {
+        res.sigma = 0.0;
+        if (AAD_BRANCH(res.tn > 0.0) && !QuantLib::close_enough(res.tn, 0.0)) {
             auto [volatility, volType, displacement] =
                 convertInputVolatility(modelType_, displacement_, vol, res.atm, res.atm, res.tn);
             res.sigma = volatility;
@@ -261,7 +261,7 @@ CommoditySpreadOptionAnalyticalEngine::derivePricingParameterFromFlow(const ext:
 
 Real CommoditySpreadOptionAnalyticalEngine::intraAssetCorrelation(
     const Date& ed_1, const Date& ed_2, const ext::shared_ptr<BlackVolTermStructure>& vol) const {
-    if (beta_ == 0.0 || ed_1 == ed_2) {
+    if (AAD_BRANCH(beta_ == 0.0) || ed_1 == ed_2) {
         return 1.0;
     } else {
         Time t_1 = vol->timeFromReference(ed_1);

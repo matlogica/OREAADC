@@ -27,6 +27,7 @@
 #include <qle/models/lgmconvolutionsolver2.hpp>
 
 #include <ql/termstructures/defaulttermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

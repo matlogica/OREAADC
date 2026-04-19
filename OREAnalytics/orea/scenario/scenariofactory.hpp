@@ -24,6 +24,7 @@
 #pragma once
 
 #include <orea/scenario/scenario.hpp>
+#include <ql/types.hpp>
 
 
 namespace ore {

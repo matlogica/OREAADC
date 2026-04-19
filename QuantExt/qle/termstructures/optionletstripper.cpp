@@ -153,7 +153,7 @@ void OptionletStripper::populateDates() const {
     Date referenceDate = termVolSurface_->referenceDate();
     DayCounter dc = termVolSurface_->dayCounter();
     QuantLib::ext::shared_ptr<BlackCapFloorEngine> dummyEngine =
-        QuantLib::ext::make_shared<BlackCapFloorEngine>(index_->forwardingTermStructure(), 0.20, dc);
+        QuantLib::ext::make_shared<BlackCapFloorEngine>(index_->forwardingTermStructure(), Real(0.20), dc);
 
     for (Size i = 0; i < nOptionletTenors_; ++i) {
         if (isOis) {

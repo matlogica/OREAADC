@@ -85,14 +85,14 @@ void IndexCdsTrancheEngine::calculate() const {
     results_.premiumValue = 0.0;
     results_.protectionValue = 0.0;
     Real inceptionTrancheNotional = arguments_.basket->trancheNotional();
-    std::vector<double> effectiveNotionals;
+    std::vector<Real> effectiveNotionals;
     std::vector<Date> defaultDates;
 
-    std::vector<double> defaultDiscountFactors;
-    std::vector<double> premiumAccrualPeriods;
-    std::vector<double> premiumDiscountFactors;
-    std::vector<double> zeroRecoveryExpectedLoss;
-    std::vector<double> accrualsDefault;
+    std::vector<Real> defaultDiscountFactors;
+    std::vector<Real> premiumAccrualPeriods;
+    std::vector<Real> premiumDiscountFactors;
+    std::vector<Real> zeroRecoveryExpectedLoss;
+    std::vector<Real> accrualsDefault;
     // Value the premium and protection leg.
     effectiveNotionals.push_back(inceptionTrancheNotional); // ensure at least one effective notional theree
     for (Size i = 0; i < arguments_.normalizedLeg.size(); i++) {
@@ -132,7 +132,7 @@ void IndexCdsTrancheEngine::calculate() const {
         effNtl = inceptionTrancheNotional - etl;
 
         if (QuantLib::close_enough(basket->detachmentRatio(), 1.0)) {
-            Real etlZR = basket->expectedTrancheLoss(endDate, 0);
+            Real etlZR = basket->expectedTrancheLoss(endDate, 0.0);
             zeroRecoveryExpectedLoss.push_back(etlZR);
             effNtl += etl - etlZR;
         }
@@ -141,8 +141,8 @@ void IndexCdsTrancheEngine::calculate() const {
             (coupon->amount() / inceptionTrancheNotional) * effNtl * discountCurve_->discount(paymentDate);
 
         if (arguments_.settlesAccrual) {
-            double expectedPeriodLoss = effectiveNotionals.back() - effNtl;
-            double accruals = (coupon->accruedAmount(defaultDate) / inceptionTrancheNotional) * expectedPeriodLoss *
+            Real expectedPeriodLoss = effectiveNotionals.back() - effNtl;
+            Real accruals = (coupon->accruedAmount(defaultDate) / inceptionTrancheNotional) * expectedPeriodLoss *
                               discountCurve_->discount(paymentDate);
             results_.premiumValue += accruals;
             accrualsDefault.push_back(accruals);
@@ -160,13 +160,13 @@ void IndexCdsTrancheEngine::calculate() const {
 
     // Apply correct sign to each PV'ed quantity depending on whether buying or selling protection on the tranche.
     if (arguments_.side == Protection::Buyer) {
-        results_.premiumValue *= -1;
-        results_.upfrontPremiumValue *= -1;
-        upfrontPremiumAmount *= -1;
+        results_.premiumValue *= -1.0;
+        results_.upfrontPremiumValue *= -1.0;
+        upfrontPremiumAmount *= -1.0;
     } else {
-        results_.protectionValue *= -1;
-        results_.accrualRebateValue *= -1;
-        results_.accrualRebateCurrentValue *= -1;
+        results_.protectionValue *= -1.0;
+        results_.accrualRebateValue *= -1.0;
+        results_.accrualRebateCurrentValue *= -1.0;
     }
 
     // Final tranche NPV.
@@ -179,7 +179,7 @@ void IndexCdsTrancheEngine::calculate() const {
     // Fair tranche spread.
     Real fairSpread = 0.0;
     Real fairSpreadClean = 0.0;
-    if (results_.premiumValue != 0.0) {
+    if (AAD_BRANCH(results_.premiumValue != 0.0)) {
         fairSpread = -(results_.protectionValue + results_.upfrontPremiumValue) * arguments_.runningRate /
                      (results_.premiumValue + results_.accrualRebateValue);
         fairSpreadClean = -(results_.protectionValue + results_.upfrontPremiumValue) * arguments_.runningRate /

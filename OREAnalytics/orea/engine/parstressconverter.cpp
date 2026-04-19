@@ -188,8 +188,8 @@ void ParStressTestConverter::writeParRateScenarioReport(
     // Write Header
     outputReport->addColumn("Scenario", string());
     outputReport->addColumn("ParKey", string());
-    outputReport->addColumn("BaseParRate", double(), 12);
-    outputReport->addColumn("ScenarioParRate", double(), 12);
+    outputReport->addColumn("BaseParRate", Real(Real()), 12);
+    outputReport->addColumn("ScenarioParRate", Real(Real()), 12);
     // Write data
     for (const auto& [scenarioLabel, scenarioData] : reportData) {
         for (const auto& [key, baseParRate, shiftedParRate] : scenarioData) {

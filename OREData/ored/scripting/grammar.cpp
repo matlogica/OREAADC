@@ -142,7 +142,7 @@ ScriptGrammar::ScriptGrammar(ScriptGrammarIterator first)
         | (varexpr > -( '(' > varexpr >
                         ( (qi::lit(')')           [ createASTNode<VarEvaluationNode>(evalStack, 2)          ]
                         | (',' > varexpr > ')')   [ createASTNode<VarEvaluationNode>(evalStack, 3)          ] ))))
-        | qi::double_                             [ createASTNode<ConstantNumberNode, double>(evalStack, 0) ]
+        | qi::double_                             [ createASTNode<ConstantNumberNode, Real>(evalStack, 0) ]
         | ('-' > factor)                          [ createASTNode<NegateNode>(evalStack, 1)                 ]
         | (qi::lit("abs") > "(" > term > ')')                   [ createASTNode<FunctionAbsNode>(evalStack, 1)            ]
         | (qi::lit("exp") > "(" > term > ')')                   [ createASTNode<FunctionExpNode>(evalStack, 1)            ]

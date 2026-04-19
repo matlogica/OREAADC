@@ -377,16 +377,16 @@ BOOST_AUTO_TEST_CASE(testNoTimeZeroWorks) {
     InterpolatedPriceCurve<Linear> priceCurve(tenors, td.prices, td.curveDayCounter, td.currency);
 
     // Check requests for prices between first curve time ~0.5 and 0
-    BOOST_CHECK_CLOSE(15.1391304347826, priceCurve.price(0.25, td.extrapolate), td.tolerance);
-    BOOST_CHECK_CLOSE(13.5521739130435, priceCurve.price(0.0, td.extrapolate), td.tolerance);
+    BOOST_CHECK_CLOSE(Real(15.1391304347826), priceCurve.price(Real(0.25), td.extrapolate), td.tolerance);
+    BOOST_CHECK_CLOSE(Real(13.5521739130435), priceCurve.price(Real(0.0), td.extrapolate), td.tolerance);
 
     // Test log-linear interpolation also
     InterpolatedPriceCurve<LogLinear> logPriceCurve(tenors, td.prices, td.curveDayCounter, td.currency);
-    BOOST_CHECK_CLOSE(15.331307232214800, logPriceCurve.price(0.25, td.extrapolate), td.tolerance);
-    BOOST_CHECK_CLOSE(14.054688467053400, logPriceCurve.price(0.0, td.extrapolate), td.tolerance);
+    BOOST_CHECK_CLOSE(Real(15.331307232214800), logPriceCurve.price(Real(0.25), td.extrapolate), td.tolerance);
+    BOOST_CHECK_CLOSE(Real(14.054688467053400), logPriceCurve.price(Real(0.0), td.extrapolate), td.tolerance);
 
     // Test that an exception is thrown when extrapolation is off
-    BOOST_CHECK_THROW(priceCurve.price(0.25, false), QuantLib::Error);
+    BOOST_CHECK_THROW(priceCurve.price(Real(0.25), false), QuantLib::Error);
 }
 
 BOOST_AUTO_TEST_CASE(testNegativeTimeRequestThrows) {

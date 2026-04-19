@@ -35,7 +35,7 @@ CrossAssetModelImpliedEqVolTermStructure::CrossAssetModelImpliedEqVolTermStructu
     registerWith(model_);
     // engine_->cache(false);
     Real eqSpot = model_->eqbs(eqIndex_)->eqSpotToday()->value();
-    QL_REQUIRE(eqSpot > 0, "EQ Spot for index " << eqIndex_ << " must be positive");
+    QL_REQUIRE(eqSpot > 0.0, "EQ Spot for index " << eqIndex_ << " must be positive");
     state(0.0, std::log(eqSpot));
     update();
 }
@@ -50,11 +50,11 @@ Real CrossAssetModelImpliedEqVolTermStructure::blackVarianceImpl(Time t, Real st
     // Real forDisc = model_->discountBond(fxIndex_ + 1, relativeTime_, relativeTime_ + t, irFor_);
     Real atm = eqSpot * divDisc / rateDisc;
 
-    if (tmpStrike == Null<Real>()) {
+    if (AAD_BRANCH(tmpStrike == Null<Real>())) {
         tmpStrike = atm;
     }
 
-    Option::Type type = tmpStrike >= atm ? Option::Call : Option::Put;
+    Option::Type type = AAD_BRANCH(tmpStrike >= atm) ? Option::Call : Option::Put;
 
     QuantLib::ext::shared_ptr<StrikedTypePayoff> payoff = QuantLib::ext::make_shared<PlainVanillaPayoff>(type, tmpStrike);
 

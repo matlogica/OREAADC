@@ -32,6 +32,7 @@
 #include <ored/configuration/baseltrafficlightconfig.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

@@ -31,6 +31,7 @@
 #include <qle/models/assetmodelwrapper.hpp>
 
 #include <ql/processes/blackscholesprocess.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

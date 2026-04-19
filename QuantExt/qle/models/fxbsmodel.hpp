@@ -27,6 +27,7 @@
 #include <qle/models/fxmodel.hpp>
 
 #include <iostream>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

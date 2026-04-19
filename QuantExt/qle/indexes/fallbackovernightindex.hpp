@@ -28,6 +28,7 @@
 #include <ql/indexes/iborindex.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

@@ -26,6 +26,7 @@
 
 #include <ql/termstructures/defaulttermstructure.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

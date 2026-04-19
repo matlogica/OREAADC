@@ -43,8 +43,8 @@ void CompositeTrade::build(const QuantLib::ext::shared_ptr<EngineFactory>& engin
 
     populateFromReferenceData(engineFactory->referenceData());
 
-    fxRates_.resize(trades_.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0)));
-    fxRatesNotional_.resize(trades_.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0)));
+    fxRates_.resize(trades_.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0))));
+    fxRatesNotional_.resize(trades_.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0))));
 
     for (Size i = 0; i < trades_.size(); i++) {
         const auto& trade = trades_[i];
@@ -72,7 +72,7 @@ void CompositeTrade::build(const QuantLib::ext::shared_ptr<EngineFactory>& engin
             fxRatesNotional_[i] = engineFactory->market()->fxRate(trade->notionalCurrency() + npvCurrency_);
 
         QuantLib::ext::shared_ptr<InstrumentWrapper> instrumentWrapper = trade->instrument();
-        Real effectiveMultiplier = (indexQuantity_ == Null<Real>() ? instrumentWrapper->multiplier() : indexQuantity_);
+        Real effectiveMultiplier = (AAD_BRANCH(indexQuantity_ == Null<Real>()) ? instrumentWrapper->multiplier() : indexQuantity_);
         if (auto optionWrapper = QuantLib::ext::dynamic_pointer_cast<ore::data::OptionWrapper>(instrumentWrapper)) {
             effectiveMultiplier *= optionWrapper->isLong() ? 1.0 : -1.0;
         }
@@ -105,7 +105,7 @@ QuantLib::Real CompositeTrade::notional() const {
     vector<Real> notionals;
     // trade is not guaranteed to provide a non-null notional
     for (const QuantLib::ext::shared_ptr<Trade>& trade : trades_)
-        notionals.push_back(trade->notional() != Null<Real>() ? trade->notional() : 0.0);
+        notionals.push_back(trade->notional() != Null<Real>() ? trade->notional() : Real(0.0));
 
     // need to convert the component notionals to the composite currency.
     QL_REQUIRE(notionals.size() == fxRates_.size(), "Size mismatch between notionals and fxRates");
@@ -129,7 +129,7 @@ void CompositeTrade::fromXML(XMLNode* node) {
     // Otherwise we calculate the notional as per the calculation specified
     if (XMLUtils::getChildNode(compNode, "NotionalOverride") != nullptr) {
         notionalOverride_ = XMLUtils::getChildValueAsDouble(compNode, "NotionalOverride");
-        QL_REQUIRE(notionalOverride_ >= 0, "Non-negative notional expected.");
+        QL_REQUIRE(notionalOverride_ >= 0.0, "Non-negative notional expected.");
         DLOG("Using override notional of " << notionalOverride_);
         notionalCalculation_ = "Override";
     } else {
@@ -235,9 +235,9 @@ XMLNode* CompositeTrade::toXML(XMLDocument& doc) const {
 
 Real CompositeTrade::calculateNotional(const vector<Real>& notionals) const {
     if (notionalCalculation_ == "Sum" || notionalCalculation_ == "")
-        return std::accumulate(notionals.begin(), notionals.end(), 0.0);
+        return std::accumulate(notionals.begin(), notionals.end(), Real(0.0));
     else if (notionalCalculation_ == "Mean" || notionalCalculation_ == "Average")
-        return std::accumulate(notionals.begin(), notionals.end(), 0.0) / notionals.size();
+        return std::accumulate(notionals.begin(), notionals.end(), Real(0.0)) / notionals.size();
     else if (notionalCalculation_ == "First")
         return notionals[0];
     else if (notionalCalculation_ == "Last")

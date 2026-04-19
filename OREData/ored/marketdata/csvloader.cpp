@@ -93,7 +93,7 @@ CSVLoader::CSVLoader(const vector<string>& marketFiles, const vector<string>& fi
 }
 
 QuantLib::ext::shared_ptr<MarketDatum> makeDummyMarketDatum(const Date& d, const std::string& name) {
-    return QuantLib::ext::make_shared<MarketDatum>(0.0, d, name, MarketDatum::QuoteType::NONE,
+    return QuantLib::ext::make_shared<MarketDatum>(Real(0.0), d, name, MarketDatum::QuoteType::NONE,
                                            MarketDatum::InstrumentType::NONE);
 }
 

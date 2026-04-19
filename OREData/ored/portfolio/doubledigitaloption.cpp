@@ -26,9 +26,9 @@ namespace data {
 std::pair<std::string, std::string> getLowerAndUpperBound(const std::string& type, const std::string& binaryLevelA,
                                                           const std::string& binaryLevelB) {
     if (type == "Call") {
-        return {binaryLevelA, ore::data::to_string(QL_MAX_REAL)};
+        return {binaryLevelA, ore::data::to_string(Real(QL_MAX_REAL))};
     } else if (type == "Put") {
-        return {ore::data::to_string(QL_MIN_REAL), binaryLevelA};
+        return {ore::data::to_string(Real(QL_MIN_REAL)), binaryLevelA};
     } else if (type == "Collar") {
         return {binaryLevelA, binaryLevelB};
     } else {

@@ -26,6 +26,7 @@
 #include <orea/app/analytics/xvaanalytic.hpp>
 #include <orea/scenario/stressscenariogenerator.hpp>
 #include <ored/report/inmemoryreport.hpp>
+#include <ql/types.hpp>
 namespace ore {
 namespace analytics {
 
@@ -39,17 +40,17 @@ public:
 
     XvaExplainResults(const QuantLib::ext::shared_ptr<InMemoryReport>& xvaReport);
 
-    const std::map<XvaReportKey, double>& baseCvaData() const {return baseCvaData_;}
-    const std::map<XvaReportKey, double>& fullRevalCva() const {return fullRevalCva_;}
-    const std::map<RiskFactorKey, std::map<XvaReportKey, double>>& fullRevalScenarioCva() const {
+    const std::map<XvaReportKey, Real>& baseCvaData() const {return baseCvaData_;}
+    const std::map<XvaReportKey, Real>& fullRevalCva() const {return fullRevalCva_;}
+    const std::map<RiskFactorKey, std::map<XvaReportKey, Real>>& fullRevalScenarioCva() const {
         return fullRevalScenarioCva_;
     }
     const std::set<RiskFactorKey::KeyType> keyTypes() const { return keyTypes_; }
 
 private:
-    std::map<XvaReportKey, double> baseCvaData_;
-    std::map<XvaReportKey, double> fullRevalCva_;
-    std::map<RiskFactorKey, std::map<XvaReportKey, double>> fullRevalScenarioCva_;
+    std::map<XvaReportKey, Real> baseCvaData_;
+    std::map<XvaReportKey, Real> fullRevalCva_;
+    std::map<RiskFactorKey, std::map<XvaReportKey, Real>> fullRevalScenarioCva_;
     std::set<RiskFactorKey::KeyType> keyTypes_;
 };
 

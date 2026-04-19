@@ -83,8 +83,8 @@ Real AnalyticOutperformanceOptionEngine::integrand(const Real x, Real phi, Real 
     Real v = M_SQRT2 * x;
     
     //a positive real number 'a', a negative real number 'b'
-    Real a = 1 / i1;
-    Real b = -1 / i2;
+    Real a = 1.0 / i1;
+    Real b = -1.0 / i2;
 
     CumulativeNormalDistribution cnd;
     
@@ -119,12 +119,12 @@ void AnalyticOutperformanceOptionEngine::calculate() const {
     Real phi = optionType == Option::Call ? 1.0 : -1.0;
 
     Real strike = arguments_.strikeReturn;
-    QL_REQUIRE(strike >= 0, "non-negative strike expected");
+    QL_REQUIRE(strike >= 0.0, "non-negative strike expected");
     
     Time fixingTime = process1_->time(arguments_.exercise->lastDate());
 
-    Real fx1 = arguments_.fxIndex1 ? getTodaysFxConversionRate(arguments_.fxIndex1) : 1.0;
-    Real fx2 = arguments_.fxIndex2 ? getTodaysFxConversionRate(arguments_.fxIndex2) : 1.0;
+    Real fx1 = arguments_.fxIndex1 ? getTodaysFxConversionRate(arguments_.fxIndex1) : Real(1.0);
+    Real fx2 = arguments_.fxIndex2 ? getTodaysFxConversionRate(arguments_.fxIndex2) : Real(1.0);
 
     Real s1 = process1_->stateVariable()->value(); 
     Real s2 = process2_->stateVariable()->value();
@@ -161,7 +161,7 @@ void AnalyticOutperformanceOptionEngine::calculate() const {
     Real res = 0.0;
     
     bool hasBarrier = (arguments_.knockInPrice != Null<Real>()) || (arguments_.knockOutPrice != Null<Real>());
-    Real integral = 0;
+    Real integral = 0.0;
     if (hasBarrier) {
         Real my = (m2 - 0.5 * v2 * v2) * fixingTime; 
         Real vy = v2 * std::sqrt(fixingTime);
@@ -177,10 +177,10 @@ void AnalyticOutperformanceOptionEngine::calculate() const {
             // we make a further variable change  x = v / sqrt(2)
             upperBound = (std::log(koPrice / s2) - my) / ( vy * M_SQRT2);
 
-            if (arguments_.knockInPrice == Null<Real>()) {
+            if (AAD_BRANCH(arguments_.knockInPrice == Null<Real>())) {
                 // we estimate the infinite boundary
-                lowerBound = -2 * std::fabs(upperBound);
-                while(integrand(lowerBound, phi, k, m1, m2, v1, v2, s1, s2, i1, i2, fixingTime) > precision)
+                lowerBound = -2.0 * std::fabs(upperBound);
+                while(AAD_BRANCH(integrand(lowerBound, phi, k, m1, m2, v1, v2, s1, s2, i1, i2, fixingTime) > precision))
                     lowerBound *=2.0;
             }
         }
@@ -192,15 +192,15 @@ void AnalyticOutperformanceOptionEngine::calculate() const {
             // we make a further variable change  x = v / sqrt(2)
             lowerBound = (std::log(kiPrice / s2) - my) / ( vy * M_SQRT2);
 
-            if (arguments_.knockOutPrice == Null<Real>()) {
+            if (AAD_BRANCH(arguments_.knockOutPrice == Null<Real>())) {
                 // we estimate the infinite boundary
-                upperBound = 2 * std::fabs(lowerBound);
-                while(integrand(upperBound, phi, k, m1, m2, v1, v2, s1, s2, i1, i2, fixingTime) > precision)
+                upperBound = 2.0 * std::fabs(lowerBound);
+                while(AAD_BRANCH(integrand(upperBound, phi, k, m1, m2, v1, v2, s1, s2, i1, i2, fixingTime) > precision))
                     upperBound *=2.0;
             }
         }
 
-        QuantLib::ext::shared_ptr<Integrator> integratorBounded = QuantLib::ext::make_shared<GaussKronrodNonAdaptive>(precision, 1000000, 1.0);
+        QuantLib::ext::shared_ptr<Integrator> integratorBounded = QuantLib::ext::make_shared<GaussKronrodNonAdaptive>(precision, 1000000, Real(1.0));
         
         QL_REQUIRE(upperBound != Null<Real>(), "AnalyticOutperformanceOptionEngine: expected valid upper bound.");
         QL_REQUIRE(lowerBound != Null<Real>(), "AnalyticOutperformanceOptionEngine: expected valid lower bound.");
@@ -223,7 +223,7 @@ void AnalyticOutperformanceOptionEngine::calculate() const {
                                             arguments_.exercise->lastDate(), s1);
     Real variance2 = process2_->blackVolatility()->blackVariance(
                                             arguments_.exercise->lastDate(), s2);
-    Real variance = variance1 + variance2 - 2 * rho(fixingTime) * std::sqrt(variance1)*std::sqrt(variance2);
+    Real variance = variance1 + variance2 - 2.0 * rho(fixingTime) * std::sqrt(variance1)*std::sqrt(variance2);
     Real stdDev = std::sqrt(variance);
     results_.standardDeviation = stdDev;
 

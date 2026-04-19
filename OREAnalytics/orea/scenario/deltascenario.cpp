@@ -36,7 +36,7 @@ DeltaScenario::DeltaScenario(const QuantLib::ext::shared_ptr<ore::analytics::Sce
 
 void DeltaScenario::add(const ore::analytics::RiskFactorKey& key, Real value) {
     QL_REQUIRE(baseScenario_->has(key), "base scenario must also possess key");
-    if (baseScenario_->get(key) != value)
+    if (AAD_BRANCH(baseScenario_->get(key) != value))
         delta_->add(key, value);
 }
 
@@ -56,7 +56,7 @@ QuantLib::ext::shared_ptr<ore::analytics::Scenario> DeltaScenario::clone() const
 
 Real DeltaScenario::getNumeraire() const {
     Real deltaNum = delta_->getNumeraire();
-    if (deltaNum == 0.0)
+    if (AAD_BRANCH(deltaNum == 0.0))
         deltaNum = baseScenario_->getNumeraire();
     return deltaNum;
 }

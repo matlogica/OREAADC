@@ -52,9 +52,9 @@ InterpolatedSmileSection::InterpolatedSmileSection(Real spot, Real rd, Real rf, 
 
 Volatility InterpolatedSmileSection::volatility(Real strike) const {
     if (flatExtrapolation_) {
-        if (strike < strikes_.front())
+        if (AAD_BRANCH(strike < strikes_.front()))
             return vols_.front();
-        else if (strike > strikes_.back())
+        else if (AAD_BRANCH(strike > strikes_.back()))
             return vols_.back();
     }
     // and then call the interpolator with extrapolation on
@@ -70,7 +70,7 @@ BlackVolatilitySurfaceDelta::BlackVolatilitySurfaceDelta(
     DeltaVolQuote::AtmType ltat, QuantLib::ext::optional<QuantLib::DeltaVolQuote::DeltaType> longTermAtmDeltaType,
     InterpolatedSmileSection::InterpolationMethod im, bool flatStrikeExtrapolation,
     QuantLib::BlackVolTimeExtrapolation timeExtrapolation)
-    : BlackVolatilityTermStructure(referenceDate, cal, Following, dayCounter), dates_(dates), times_(dates.size(), 0),
+    : BlackVolatilityTermStructure(referenceDate, cal, Following, dayCounter), dates_(dates), times_(dates.size(), 0.0),
       putDeltas_(putDeltas), callDeltas_(callDeltas), hasAtm_(hasAtm), spot_(spot), domesticTS_(domesticTS),
       foreignTS_(foreignTS), dt_(dt), at_(at), atmDeltaType_(atmDeltaType), switchTenor_(switchTenor), ltdt_(ltdt),
       ltat_(ltat), longTermAtmDeltaType_(longTermAtmDeltaType), interpolationMethod_(im),
@@ -83,7 +83,7 @@ BlackVolatilitySurfaceDelta::BlackVolatilitySurfaceDelta(
         longTermAtmDeltaType_ = ltdt_;
 
     // set switch time
-    switchTime_ = switchTenor_ == 0 * Days ? QL_MAX_REAL : timeFromReference(optionDateFromTenor(switchTenor));
+    switchTime_ = switchTenor_ == 0 * Days ? Real(QL_MAX_REAL) : timeFromReference(optionDateFromTenor(switchTenor));
 
     QL_REQUIRE(dates.size() > 1, "at least 1 date required");
     // this has already been done for dates
@@ -134,7 +134,7 @@ QuantLib::ext::shared_ptr<FxSmileSection> BlackVolatilitySurfaceDelta::blackVolS
     DeltaVolQuote::AtmType at;
     DeltaVolQuote::DeltaType dt;
     DeltaVolQuote::DeltaType atmDt;
-    if (t < switchTime_ && !close_enough(t, switchTime_)) {
+    if (AAD_BRANCH(t < switchTime_) && !close_enough(t, switchTime_)) {
         at = at_;
         dt = dt_;
         atmDt = *atmDeltaType_;
@@ -146,11 +146,11 @@ QuantLib::ext::shared_ptr<FxSmileSection> BlackVolatilitySurfaceDelta::blackVolS
 
     // Store smile section in map. Use strikes as key and vols as values for automatic sorting by strike.
     // If we have already have a strike from a previous delta, we do not overwrite it.
-    auto comp = [](Real a, Real b) { return !close(a, b) && a < b; };
+    auto comp = [](Real a, Real b) { return !close(a, b) && AAD_BRANCH(a < b); };
     map<Real, Real, decltype(comp)> smileSection(comp);
     Size i = 0;
     for (Real delta : putDeltas_) {
-        Real vol = interpolators_.at(i)->blackVol(t, 1, true);
+        Real vol = interpolators_.at(i)->blackVol(t, 1.0, true);
         try {
             BlackDeltaCalculator bdc(Option::Put, dt, spot, dDiscount, fDiscount, vol * sqrt(t));
             Real strike = bdc.strikeFromDelta(delta);
@@ -163,7 +163,7 @@ QuantLib::ext::shared_ptr<FxSmileSection> BlackVolatilitySurfaceDelta::blackVolS
         i++;
     }
     if (hasAtm_) {
-        Real vol = interpolators_.at(i)->blackVol(t, 1, true);
+        Real vol = interpolators_.at(i)->blackVol(t, 1.0, true);
         try {
             BlackDeltaCalculator bdc(Option::Put, atmDt, spot, dDiscount, fDiscount, vol * sqrt(t));
             Real strike = bdc.atmStrike(at);
@@ -175,7 +175,7 @@ QuantLib::ext::shared_ptr<FxSmileSection> BlackVolatilitySurfaceDelta::blackVolS
         i++;
     }
     for (Real delta : callDeltas_) {
-        Real vol = interpolators_.at(i)->blackVol(t, 1, true);
+        Real vol = interpolators_.at(i)->blackVol(t, 1.0, true);
         try {
             BlackDeltaCalculator bdc(Option::Call, dt, spot, dDiscount, fDiscount, vol * sqrt(t));
             Real strike = bdc.strikeFromDelta(delta);
@@ -221,10 +221,10 @@ Real BlackVolatilitySurfaceDelta::forward(Time t) const {
 
 Volatility BlackVolatilitySurfaceDelta::blackVolImpl(Time t, Real strike) const {
     // If asked for strike == 0, just return the ATM value.
-    double tme =
-        (t > times_.back() && timeExtrapolation_ == BlackVolTimeExtrapolation::FlatVolatility) ? times_.back() : t;
+    Real tme =
+        (AAD_BRANCH(t > times_.back()) && timeExtrapolation_ == BlackVolTimeExtrapolation::FlatVolatility) ? times_.back() : t;
 
-    if (strike == 0 || strike == Null<Real>()) {
+    if (AAD_BRANCH(strike == 0.0) || AAD_BRANCH(strike == Null<Real>())) {
         if (hasAtm_) {
             // ask the ATM interpolator directly
             return interpolators_[putDeltas_.size()]->blackVol(tme, Null<Real>(), true);

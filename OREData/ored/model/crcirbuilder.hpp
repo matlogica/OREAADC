@@ -31,6 +31,7 @@
 #include <qle/models/modelbuilder.hpp>
 
 #include <ored/model/crcirdata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

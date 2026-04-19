@@ -48,14 +48,14 @@ namespace {
 
 struct ZeroDatum {
     string date;
-    double zero;
+    Real zero;
 };
 
 struct ExpectedResult {
     string date;
-    double rate;
-    double discount;
-    double zero;
+    Real rate;
+    Real discount;
+    Real zero;
 };
 
 class MarketDataLoader : public Loader {
@@ -456,7 +456,7 @@ BOOST_AUTO_TEST_CASE(testQuadraticInterpolation) {
             chfYieldCurve.handle()->zeroRate(parseDate(zero_data[i].date),
                                              Actual365Fixed(), Compounded,
                                              Annual).rate(),
-            zero_data[i].zero, 1e-6
+            zero_data[i].zero, Real(1e-6)
             );
     }
     
@@ -551,11 +551,11 @@ BOOST_AUTO_TEST_CASE(testQuadraticInterpolation) {
             chfYieldCurve.handle()->zeroRate(parseDate(expected[i].date),
                                              Actual365Fixed(), Compounded,
                                              Annual).rate(),
-            expected[i].zero, 1e-7
+            expected[i].zero, Real(1e-7)
             );
         BOOST_CHECK_CLOSE(
             chfYieldCurve.handle()->discount(parseDate(expected[i].date)),
-            expected[i].discount, 1e-7
+            expected[i].discount, Real(1e-7)
             );
     }
     BOOST_TEST_MESSAGE("Test rates from YieldCurve cached result");

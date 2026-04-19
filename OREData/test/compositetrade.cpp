@@ -126,10 +126,10 @@ BOOST_AUTO_TEST_CASE(testSyntheticForward) {
     Envelope env("CP1");
     TradeStrike tradeStrike(95.0, "EUR");
     QuantLib::ext::shared_ptr<Trade> eqCall =
-        QuantLib::ext::make_shared<EquityOption>(env, callData, EquityUnderlying("eurCorp"), "EUR", 1.0, tradeStrike);
+        QuantLib::ext::make_shared<EquityOption>(env, callData, EquityUnderlying("eurCorp"), "EUR", Real(1.0), tradeStrike);
     eqCall->id() = "Long Call";
     QuantLib::ext::shared_ptr<Trade> eqPut =
-        QuantLib::ext::make_shared<EquityOption>(env, putData, EquityUnderlying("eurCorp"), "EUR", 1.0, tradeStrike);
+        QuantLib::ext::make_shared<EquityOption>(env, putData, EquityUnderlying("eurCorp"), "EUR", Real(1.0), tradeStrike);
     eqPut->id() = "Short Put";
     CompositeTrade syntheticForward("EUR", {eqCall, eqPut}, "Mean", 0.0, env);
     syntheticForward.id() = "Synthetic Forward Test";
@@ -149,8 +149,8 @@ BOOST_AUTO_TEST_CASE(testSyntheticForward) {
     Real npv_composite = syntheticForward.instrument()->NPV();
     Real npv_fwd = eqFwd.instrument()->NPV();
 
-    BOOST_CHECK_CLOSE(npv_composite, npv_fwd, 0.01);
-    BOOST_CHECK_CLOSE(syntheticForward.notional(), eqFwd.notional(), 0.01);
+    BOOST_CHECK_CLOSE(npv_composite, npv_fwd, Real(0.01));
+    BOOST_CHECK_CLOSE(syntheticForward.notional(), eqFwd.notional(), Real(0.01));
 }
 
 // Simple combination of 2 options in different currencies
@@ -162,7 +162,7 @@ BOOST_AUTO_TEST_CASE(testMultiCcyComposite) {
     InstrumentConventions::instance().setConventions(QuantLib::ext::make_shared<Conventions>());
 
     // build market
-    QuantLib::ext::shared_ptr<SimpleQuote> eurusdRate(QuantLib::ext::make_shared<SimpleQuote>(1.2));
+    QuantLib::ext::shared_ptr<SimpleQuote> eurusdRate(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
     map<string, Handle<Quote>> fxRates = {{"EURUSD", Handle<Quote>(eurusdRate)}};
     QuantLib::ext::shared_ptr<Market> market = QuantLib::ext::make_shared<TestMarket>(fxRates);
     Settings::instance().evaluationDate() = market->asofDate();
@@ -176,11 +176,11 @@ BOOST_AUTO_TEST_CASE(testMultiCcyComposite) {
     Envelope env("CP1");
     TradeStrike tradeStrike_EUR(95.0, "EUR");
     QuantLib::ext::shared_ptr<Trade> eurCall =
-        QuantLib::ext::make_shared<EquityOption>(env, callData, EquityUnderlying("eurCorp"), "EUR", 1.0, tradeStrike_EUR);
+        QuantLib::ext::make_shared<EquityOption>(env, callData, EquityUnderlying("eurCorp"), "EUR", Real(1.0), tradeStrike_EUR);
     eurCall->id() = "EUR Call";
     TradeStrike tradeStrike_USD(95.0, "USD");
     QuantLib::ext::shared_ptr<Trade> usdCall =
-        QuantLib::ext::make_shared<EquityOption>(env, callData, EquityUnderlying("usdCorp"), "USD", 1.0, tradeStrike_USD);
+        QuantLib::ext::make_shared<EquityOption>(env, callData, EquityUnderlying("usdCorp"), "USD", Real(1.0), tradeStrike_USD);
     usdCall->id() = "USD Call";
     CompositeTrade eurComp("EUR", {eurCall, usdCall}, "Sum", 0.0, env);
     CompositeTrade usdComp("USD", {eurCall, usdCall}, "Sum", 0.0, env);
@@ -201,16 +201,16 @@ BOOST_AUTO_TEST_CASE(testMultiCcyComposite) {
     Real npv_eurCall = eurCall->instrument()->NPV();
     Real npv_usdCall = usdCall->instrument()->NPV();
 
-    BOOST_CHECK_CLOSE(npv_eur_composite, npv_eurCall * 1.0 + npv_usdCall / 1.2, 0.01);
-    BOOST_CHECK_CLOSE(npv_usd_composite, npv_eurCall * 1.2 + npv_usdCall / 1.0, 0.01);
+    BOOST_CHECK_CLOSE(npv_eur_composite, npv_eurCall * 1.0 + npv_usdCall / 1.2, Real(0.01));
+    BOOST_CHECK_CLOSE(npv_usd_composite, npv_eurCall * 1.2 + npv_usdCall / 1.0, Real(0.01));
     // Check that the notional is calulated correctly.
-    BOOST_CHECK_CLOSE(usdComp.notional(), eurCall->notional() * 2.2, 0.01);
+    BOOST_CHECK_CLOSE(usdComp.notional(), eurCall->notional() * 2.2, Real(0.01));
 
     // let's bump the fx to check that observation is working
     auto testMarket = QuantLib::ext::dynamic_pointer_cast<TestMarket>(market);
     eurusdRate->setValue(1.25);
     npv_usd_composite = usdComp.instrument()->NPV();
-    BOOST_CHECK_CLOSE(npv_usd_composite, npv_eurCall * 1.25 + npv_usdCall / 1.0, 0.01);
+    BOOST_CHECK_CLOSE(npv_usd_composite, npv_eurCall * 1.25 + npv_usdCall / 1.0, Real(0.01));
 }
 
 BOOST_AUTO_TEST_CASE(testCompositeReferenceData) {
@@ -245,10 +245,10 @@ BOOST_AUTO_TEST_CASE(testCompositeReferenceData) {
     //Envelope env("CP1");
     TradeStrike tradeStrike(95.0, "EUR");
     QuantLib::ext::shared_ptr<Trade> eqCall =
-        QuantLib::ext::make_shared<EquityOption>(env, callData, EquityUnderlying("eurCorp"), "EUR", 1.0, tradeStrike);
+        QuantLib::ext::make_shared<EquityOption>(env, callData, EquityUnderlying("eurCorp"), "EUR", Real(1.0), tradeStrike);
     eqCall->id() = "Long Call";
     QuantLib::ext::shared_ptr<Trade> eqPut =
-        QuantLib::ext::make_shared<EquityOption>(env, putData, EquityUnderlying("eurCorp"), "EUR", 1.0, tradeStrike);
+        QuantLib::ext::make_shared<EquityOption>(env, putData, EquityUnderlying("eurCorp"), "EUR", Real(1.0), tradeStrike);
     eqPut->id() = "Short Put";
     CompositeTrade noRefData("EUR", {eqCall, eqPut}, "Mean", 0.0, env);
     noRefData.id() = "No Reference Data Test";
@@ -266,8 +266,8 @@ BOOST_AUTO_TEST_CASE(testCompositeReferenceData) {
     Real npv_composite_NoRefData = noRefData.instrument()->NPV();
     Real npv_composite_RefData = RefData.instrument()->NPV();
 
-    BOOST_CHECK_CLOSE(npv_composite_NoRefData, npv_composite_RefData, 0.01);
-    BOOST_CHECK_CLOSE(noRefData.notional(), RefData.notional(), 0.01);
+    BOOST_CHECK_CLOSE(npv_composite_NoRefData, npv_composite_RefData, Real(0.01));
+    BOOST_CHECK_CLOSE(noRefData.notional(), RefData.notional(), Real(0.01));
 }
 
 BOOST_AUTO_TEST_CASE(testConstructionWithCompositeTradeReferenceData) {

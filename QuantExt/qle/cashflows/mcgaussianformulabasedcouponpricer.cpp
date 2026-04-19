@@ -88,9 +88,9 @@ Real getCorrelation(
 
     Real corr;
     if (correlation.find(k1) != correlation.end()) {
-        corr = correlation.at(k1)->correlation(0.0, 1.0);
+        corr = correlation.at(k1)->correlation(Real(0.0), 1.0);
     } else if (correlation.find(k2) != correlation.end()) {
-        corr = correlation.at(k2)->correlation(0.0, 1.0);
+        corr = correlation.at(k2)->correlation(Real(0.0), 1.0);
     } else {
         // missing correlation entry in the map
         QL_FAIL("No correlation between " << key1 << " and " << key2 << " is given!");
@@ -116,7 +116,7 @@ void MCGaussianFormulaBasedCouponPricer::initialize(const FloatingRateCoupon& co
     paymentDate_ = coupon_->date();
     index_ = coupon_->formulaBasedIndex();
     discount_ =
-        paymentDate_ > couponDiscountCurve_->referenceDate() ? couponDiscountCurve_->discount(paymentDate_) : 1.0;
+        paymentDate_ > couponDiscountCurve_->referenceDate() ? couponDiscountCurve_->discount(paymentDate_) : Real(1.0);
 
     // for past fixing we are done, also if there are actually no indices on which the formula depends
 
@@ -144,7 +144,7 @@ void MCGaussianFormulaBasedCouponPricer::initialize(const FloatingRateCoupon& co
                        "MCGaussianFormulaBasedCouponPricer::initialize(): need ibor coupon pricer for key '"
                            << ibor->name() << "'");
             c = QuantLib::ext::make_shared<IborCoupon>(coupon_->date(), coupon_->nominal(), coupon_->accrualStartDate(),
-                                               coupon_->accrualEndDate(), coupon_->fixingDays(), ibor, 1.0, 0.0,
+                                               coupon_->accrualEndDate(), coupon_->fixingDays(), ibor, Real(1.0), Real(0.0),
                                                coupon_->referencePeriodStart(), coupon_->referencePeriodEnd(),
                                                coupon_->dayCounter(), coupon_->isInArrears());
             c->setPricer(iborPricer->second);
@@ -162,7 +162,7 @@ void MCGaussianFormulaBasedCouponPricer::initialize(const FloatingRateCoupon& co
                        "MCGaussianFormulaBasedCouponPricer::initialize(): need cms coupon pricer for key '"
                            << cms->iborIndex()->name() << "'");
             c = QuantLib::ext::make_shared<CmsCoupon>(coupon_->date(), coupon_->nominal(), coupon_->accrualStartDate(),
-                                              coupon_->accrualEndDate(), coupon_->fixingDays(), cms, 1.0, 0.0,
+                                              coupon_->accrualEndDate(), coupon_->fixingDays(), cms, Real(1.0), Real(0.0),
                                               coupon_->referencePeriodStart(), coupon_->referencePeriodEnd(),
                                               coupon_->dayCounter(), coupon_->isInArrears());
             c->setPricer(cmsPricer->second);
@@ -222,7 +222,7 @@ void MCGaussianFormulaBasedCouponPricer::compute() const {
 
     // the actual MC simulation
 
-    accumulator_set<double, stats<tag::mean>> acc;
+    accumulator_set<Real, stats<tag::mean>> acc;
 
     Matrix C = pseudoSqrt(covariance_, salvaging_);
     InverseCumulativeNormal icn;

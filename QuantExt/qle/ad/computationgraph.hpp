@@ -23,6 +23,7 @@
 #pragma once
 
 #include <boost/integer.hpp>
+#include <ql/types.hpp>
 
 #include <map>
 #include <set>
@@ -48,10 +49,10 @@ public:
 
     std::size_t maxNodeRequiringArg(const std::size_t node) const;
 
-    std::size_t constant(const double c);
-    const std::map<double, std::size_t>& constants() const;
+    std::size_t constant(const Real c);
+    const std::map<Real, std::size_t>& constants() const;
     bool isConstant(const std::size_t node) const;
-    double constantValue(const std::size_t node) const;
+    Real constantValue(const std::size_t node) const;
 
     std::size_t variable(const std::string& name, const VarDoesntExist v = VarDoesntExist::Throw);
     const std::map<std::string, std::size_t>& variables() const;
@@ -72,11 +73,11 @@ private:
     std::vector<std::vector<std::size_t>> predecessors_;
     std::vector<std::size_t> opId_;
     std::vector<bool> isConstant_;
-    std::vector<double> constantValue_;
+    std::vector<Real> constantValue_;
     std::vector<std::size_t> maxNodeRequiringArg_;
     std::vector<std::size_t> redBlockId_;
 
-    std::map<double, std::size_t> constants_;
+    std::map<Real, std::size_t> constants_;
 
     std::map<std::string, std::size_t> variables_;
     std::map<std::string, std::size_t> variableVersion_;
@@ -92,7 +93,7 @@ private:
 
 // methods to construct cg
 
-std::size_t cg_const(ComputationGraph& g, const double value);
+std::size_t cg_const(ComputationGraph& g, const Real value);
 std::size_t cg_insert(ComputationGraph& g, const std::string& label = std::string());
 std::size_t cg_var(ComputationGraph& g, const std::string& name,
                    ComputationGraph::VarDoesntExist = ComputationGraph::VarDoesntExist::Throw);

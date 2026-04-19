@@ -25,6 +25,7 @@
 #pragma once
 
 #include <ored/portfolio/swap.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -37,7 +38,7 @@ class ForwardRateAgreement : public Swap {
 public:
     ForwardRateAgreement() : ore::data::Swap("ForwardRateAgreement") {}
     ForwardRateAgreement(Envelope& env, string longShort, string currency, string startDate, string endDate,
-                         string index, double strike, double amount)
+                         string index, Real strike, Real amount)
         : ore::data::Swap(env, "ForwardRateAgreement"), longShort_(longShort), currency_(currency), startDate_(startDate),
           endDate_(endDate), index_(index), strike_(strike), amount_(amount) {}
 
@@ -60,8 +61,8 @@ private:
     string startDate_;
     string endDate_;
     string index_;
-    double strike_;
-    double amount_;
+    Real strike_;
+    Real amount_;
 };
 } // namespace data
 } // namespace ore

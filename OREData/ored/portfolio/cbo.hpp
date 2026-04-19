@@ -29,6 +29,7 @@
 #include <ored/portfolio/trsunderlyingbuilder.hpp>
 #include <ored/portfolio/tranche.hpp>
 #include <ored/portfolio/referencedata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -85,7 +86,7 @@ public:
 
     std::string investedTrancheName() { return investedTrancheName_; };
     const BondBasket& bondBasketData() { return bondbasketdata_; }
-    double underlyingMultiplier() { return multiplier_; }
+    Real underlyingMultiplier() { return multiplier_; }
 
 protected:
     std::map<std::string, std::set<Date>> fixings_;
@@ -109,9 +110,9 @@ private:
     ScheduleData scheduleData_;
     std::string daycounter_;
     std::string paymentConvention_;
-    double investedNotional_;
+    Real investedNotional_;
     std::string structureId_;
-    double multiplier_;
+    Real multiplier_;
 
 };
 
@@ -121,7 +122,7 @@ struct CBOTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates,
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
+          std::map<std::string, Real>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
           const std::function<QuantLib::ext::shared_ptr<QuantExt::FxIndex>(

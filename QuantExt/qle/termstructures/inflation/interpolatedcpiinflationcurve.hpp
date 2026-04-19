@@ -24,6 +24,7 @@
 #include <ql/termstructures/interpolatedcurve.hpp>
 #include <qle/termstructures/inflation/cpicurve.hpp>
 #include <utility>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

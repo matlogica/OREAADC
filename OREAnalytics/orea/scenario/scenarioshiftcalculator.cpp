@@ -56,11 +56,11 @@ Real ScenarioShiftCalculator::shift(const RiskFactorKey& key, const Scenario& s_
     }
 
     // If for any reason v_1 or v_2 are not finite or nan, log an alert and return 0
-    if (!std::isfinite(v_1) || std::isnan(v_1)) {
+    if (AAD_BRANCH(!std::isfinite(v_1)) || AAD_BRANCH(std::isnan(v_1))) {
         ALOG("The scenario value v_1 for key '" << key << "' is " << v_1 << " and is not usable so we are returning 0");
         return 0.0;
     }
-    if (!std::isfinite(v_2) || std::isnan(v_2)) {
+    if (AAD_BRANCH(!std::isfinite(v_2)) || AAD_BRANCH(std::isnan(v_2))) {
         ALOG("The scenario value v_2 for key '" << key << "' is " << v_2 << " and is not usable so we are returning 0");
         return 0.0;
     }

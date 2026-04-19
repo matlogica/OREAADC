@@ -28,6 +28,7 @@
 #include <ored/portfolio/tradefactory.hpp>
 
 #include <utility>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -51,7 +52,7 @@ public:
              string calendar, string issueDate, LegData& coupons, bool hasCreditRisk = true)
         : issuerId_(issuerId), creditCurveId_(creditCurveId), securityId_(securityId),
           referenceCurveId_(referenceCurveId), settlementDays_(settlementDays), calendar_(calendar),
-          issueDate_(issueDate), coupons_(std::vector<LegData>{coupons}), hasCreditRisk_(hasCreditRisk), faceAmount_(0),
+          issueDate_(issueDate), coupons_(std::vector<LegData>{coupons}), hasCreditRisk_(hasCreditRisk), faceAmount_(0.0),
           zeroBond_(false), bondNotional_(1.0) {
         initialise();
     }
@@ -61,7 +62,7 @@ public:
              string calendar, string issueDate, const std::vector<LegData>& coupons, bool hasCreditRisk = true)
         : issuerId_(issuerId), creditCurveId_(creditCurveId), securityId_(securityId),
           referenceCurveId_(referenceCurveId), settlementDays_(settlementDays), calendar_(calendar),
-          issueDate_(issueDate), coupons_(coupons), hasCreditRisk_(hasCreditRisk), faceAmount_(0), zeroBond_(false),
+          issueDate_(issueDate), coupons_(coupons), hasCreditRisk_(hasCreditRisk), faceAmount_(0.0), zeroBond_(false),
           bondNotional_(1.0) {
         initialise();
     }
@@ -195,10 +196,10 @@ struct BondBuilder {
         std::string securityId;
         std::string creditGroup;
         QuantExt::BondIndex::PriceQuoteMethod priceQuoteMethod = QuantExt::BondIndex::PriceQuoteMethod::PercentageOfPar;
-        double priceQuoteBaseValue = 1.0;
+        Real priceQuoteBaseValue = 1.0;
         std::optional<QuantLib::Bond::Price::Type> quotedDirtyPrices;
 
-        double inflationFactor() const;
+        Real inflationFactor() const;
     };
     virtual ~BondBuilder() {}
     virtual Result build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,

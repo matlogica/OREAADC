@@ -27,6 +27,7 @@
 #include <ql/termstructures/volatility/volatilitytype.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/termstructures/capfloortermvolsurface.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class IborIndex;

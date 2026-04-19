@@ -30,6 +30,7 @@
 
 #include <cstdint>
 #include <set>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -89,8 +90,8 @@ public:
                                                              const Settings settings = {}) = 0;
     virtual void disposeCalculation(const std::size_t id) = 0;
 
-    virtual std::size_t createInputVariable(double v) = 0;
-    virtual std::size_t createInputVariable(double* v) = 0;
+    virtual std::size_t createInputVariable(Real v) = 0;
+    virtual std::size_t createInputVariable(Real* v) = 0;
     virtual std::vector<std::vector<std::size_t>> createInputVariates(const std::size_t dim,
                                                                       const std::size_t steps) = 0;
 
@@ -99,7 +100,7 @@ public:
     virtual void freeVariable(const std::size_t id) = 0;
     virtual void declareOutputVariable(const std::size_t id) = 0;
 
-    virtual void finalizeCalculation(std::vector<double*>& output) = 0;
+    virtual void finalizeCalculation(std::vector<Real*>& output) = 0;
 
     // get device info
 
@@ -112,7 +113,7 @@ public:
 
     // convenience methods
 
-    void finalizeCalculation(std::vector<std::vector<double>>& output);
+    void finalizeCalculation(std::vector<std::vector<Real>>& output);
 };
 
 template <class T> T* createComputeFrameworkCreator() { return new T; }

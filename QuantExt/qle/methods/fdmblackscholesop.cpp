@@ -44,7 +44,7 @@ FdmBlackScholesOp::FdmBlackScholesOp(const ext::shared_ptr<FdmMesher>& mesher,
 void FdmBlackScholesOp::setTime(Time t1, Time t2) {
     const Rate r = rTS_->forwardRate(t1, t2, Continuous).rate();
     const Rate q = qTS_->forwardRate(t1, t2, Continuous).rate();
-    Rate discountRate = discounting_ ? r : 0.0;
+    Rate discountRate = discounting_ ? r : Real(0.0);
 
     if (localVol_) {
         const ext::shared_ptr<FdmLinearOpLayout> layout = mesher_->layout();
@@ -54,7 +54,7 @@ void FdmBlackScholesOp::setTime(Time t1, Time t2) {
         for (FdmLinearOpIterator iter = layout->begin(); iter != endIter; ++iter) {
             const Size i = iter.index();
 
-            if (illegalLocalVolOverwrite_ < 0.0) {
+            if (AAD_BRANCH(illegalLocalVolOverwrite_ < 0.0)) {
                 v[i] = squared(localVol_->localVol(0.5 * (t1 + t2), x_[i], true));
             } else {
                 try {
@@ -73,14 +73,14 @@ void FdmBlackScholesOp::setTime(Time t1, Time t2) {
         }
     } else {
         Real k1, k2;
-        if (strike_ == Null<Real>()) {
+        if (AAD_BRANCH(strike_ == Null<Real>())) {
             k1 = initialValue_ * qTS_->discount(t1) / rTS_->discount(t1);
             k2 = initialValue_ * qTS_->discount(t2) / rTS_->discount(t2);
         } else {
             k1 = k2 = strike_;
         }
-        Real v = ((close_enough(t2, 0.0) ? 0.0 : volTS_->blackVariance(t2, k2)) -
-                  (close_enough(t1, 0.0) ? 0.0 : volTS_->blackVariance(t1, k1))) /
+        Real v = ((close_enough(t2, 0.0) ? Real(0.0) : volTS_->blackVariance(t2, k2)) -
+                  (close_enough(t1, 0.0) ? Real(0.0) : volTS_->blackVariance(t1, k1))) /
                  (t2 - t1);
         if (ensureNonNegativeForwardVariance_)
             v = std::max(v, 0.0);

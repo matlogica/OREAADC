@@ -29,6 +29,7 @@
 
 #include <vector>
 #include <set>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

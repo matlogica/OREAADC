@@ -37,6 +37,7 @@
 #include <ql/instrument.hpp>
 #include <ql/time/date.hpp>
 #include <ql/cashflow.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

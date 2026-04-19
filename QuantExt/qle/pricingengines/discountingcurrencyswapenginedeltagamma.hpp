@@ -33,6 +33,7 @@
 
 #include <qle/currencies/currencycomparator.hpp>
 #include <qle/instruments/currencyswap.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

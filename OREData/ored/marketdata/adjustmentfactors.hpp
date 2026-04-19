@@ -20,6 +20,7 @@
 
 #include <ored/marketdata/inmemoryloader.hpp>
 #include <ored/utilities/xmlutils.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

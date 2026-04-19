@@ -576,7 +576,7 @@ void FixingDateGetter::visit(CPICashFlow& c) {
     bool isInterpolated = c.interpolation() == QuantLib::CPI::Linear;
     
     // if no base CPI was provided we needa fixing for the base date
-    if (c.baseFixing() == Null<Real>()) {
+    if (AAD_BRANCH(c.baseFixing() == Null<Real>())) {
         requiredFixings_.addZeroInflationFixingDate(
             c.baseDate(), IndexNameTranslator::instance().oreName(c.index()->name()), isInterpolated,
             zeroInflationIndex->frequency(), zeroInflationIndex->availabilityLag(), c.interpolation(), c.frequency(),
@@ -593,7 +593,7 @@ void FixingDateGetter::visit(CPICoupon& c) {
     bool isInterpolated = c.observationInterpolation() == QuantLib::CPI::Linear;
 
     // if no base CPI was provided we needa fixing for the base date
-    if (c.baseCPI() == Null<Real>()) {
+    if (AAD_BRANCH(c.baseCPI() == Null<Real>())) {
         requiredFixings_.addZeroInflationFixingDate(
             c.baseDate(), IndexNameTranslator::instance().oreName(c.cpiIndex()->name()), isInterpolated,
             c.cpiIndex()->frequency(), c.cpiIndex()->availabilityLag(), c.observationInterpolation(),
@@ -805,7 +805,7 @@ void FixingDateGetter::visit(CommodityCashFlow& c) {
 }
 
 void FixingDateGetter::visit(BondTRSCashFlow& bc) {
-    if (bc.initialPrice() == Null<Real>() || requireFixingStartDates_) {
+    if (AAD_BRANCH(bc.initialPrice() == Null<Real>()) || requireFixingStartDates_) {
         bool startTodaysFixing = Settings::instance().evaluationDate() == bc.fixingStartDate();
         requiredFixings_.addFixingDate(bc.fixingStartDate(), bc.index()->name(), bc.date(), false, !startTodaysFixing);
     }
@@ -851,7 +851,7 @@ void FixingDateGetter::visit(TRSCashFlow& bc) {
             auto gi = QuantLib::ext::dynamic_pointer_cast<QuantExt::GenericIndex>(ind);
 
             if (!gi || gi->expiry() == Date() || startDate < gi->expiry()) {
-                if (bc.initialPrice() == Null<Real>() || requireFixingStartDates_)
+                if (AAD_BRANCH(bc.initialPrice() == Null<Real>()) || requireFixingStartDates_)
                     requiredFixings_.addFixingDate(startDate, IndexNameTranslator::instance().oreName(ind->name()),
                                                    bc.date());
             }

@@ -26,6 +26,7 @@
 #include <ored/portfolio/vanillaoption.hpp>
 
 #include <ored/portfolio/tradefactory.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -40,8 +41,8 @@ public:
     //! Default constructor
     FxOption() : VanillaOptionTrade(AssetClass::FX) { tradeType_ = "FxOption"; }
     //! Constructor
-    FxOption(const Envelope& env, const OptionData& option, const string& boughtCurrency, double boughtAmount,
-             const string& soldCurrency, double soldAmount, const std::string& fxIndex = "", double delta = 0.0)
+    FxOption(const Envelope& env, const OptionData& option, const string& boughtCurrency, Real boughtAmount,
+             const string& soldCurrency, Real soldAmount, const std::string& fxIndex = "", Real delta = 0.0)
         : VanillaOptionTrade(env, AssetClass::FX, option, boughtCurrency, soldCurrency, boughtAmount,
                              TradeStrike(soldAmount / boughtAmount, soldCurrency)), fxIndex_(fxIndex), delta_(delta) {
         tradeType_ = "FxOption";
@@ -53,11 +54,11 @@ public:
     //! \name Inspectors
     //@{
     const string& boughtCurrency() const { return assetName_; }
-    double boughtAmount() const { return quantity_; }
+    Real boughtAmount() const { return quantity_; }
     const string& soldCurrency() const { return currency_; }
-    double soldAmount() const { return strike_.value() * quantity_; }
+    Real soldAmount() const { return strike_.value() * quantity_; }
     const std::string& fxIndex() const { return fxIndex_; }
-    double deltaAmount() const { return delta_; }
+    Real deltaAmount() const { return delta_; }
     //@}
 
     //! \name Serialisation
@@ -69,7 +70,7 @@ public:
 private:
     //! If the option has automatic exercise, need an FX index for settlement.
     std::string fxIndex_;
-    double delta_;
+    Real delta_;
 };
 } // namespace data
 } // namespace ore

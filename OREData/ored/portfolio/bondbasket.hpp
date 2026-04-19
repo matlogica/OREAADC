@@ -32,6 +32,7 @@
 #include <ored/utilities/parsers.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -79,7 +80,7 @@ private:
     std::map <string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>> fxIndexMap_;
     RequiredFixings requiredFixings_;
     QuantLib::Date reinvestment_;
-    std::map<std::string, std::vector<double> > reinvestmentScalar_;
+    std::map<std::string, std::vector<Real> > reinvestmentScalar_;
     std::map<std::string, std::vector<std::string> > flowType_;
 
 };

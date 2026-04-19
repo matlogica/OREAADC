@@ -36,25 +36,25 @@ BOOST_AUTO_TEST_SUITE(CorrelationTermstructureTest)
 
 BOOST_AUTO_TEST_CASE(testFlatCorrelation) {
 
-    QuantLib::ext::shared_ptr<SimpleQuote> q = QuantLib::ext::make_shared<SimpleQuote>(0.02);
+    QuantLib::ext::shared_ptr<SimpleQuote> q = QuantLib::ext::make_shared<SimpleQuote>(Real(0.02));
     Handle<Quote> hq(q);
     Handle<FlatCorrelation> flatCorr(QuantLib::ext::make_shared<FlatCorrelation>(0, NullCalendar(), hq, Actual365Fixed()));
 
     // check we get the expected quote value
-    BOOST_CHECK_MESSAGE(flatCorr->correlation(1) == 0.02, "unexpected correlation value: " << flatCorr->correlation(1));
+    BOOST_CHECK_MESSAGE(flatCorr->correlation(Real(1.0)) == 0.02, "unexpected correlation value: " << flatCorr->correlation(Real(1.0)));
 
     // move market data
     q->setValue(0.03);
 
-    BOOST_CHECK_MESSAGE(flatCorr->correlation(1) == 0.03, "unexpected correlation value: " << flatCorr->correlation(1));
+    BOOST_CHECK_MESSAGE(flatCorr->correlation(Real(1.0)) == 0.03, "unexpected correlation value: " << flatCorr->correlation(Real(1.0)));
 
     // check failures
 
     q->setValue(-1.1);
-    BOOST_CHECK_THROW(flatCorr->correlation(1), QuantLib::Error);
+    BOOST_CHECK_THROW(flatCorr->correlation(Real(1.0)), QuantLib::Error);
 
     q->setValue(1.1);
-    BOOST_CHECK_THROW(flatCorr->correlation(1), QuantLib::Error);
+    BOOST_CHECK_THROW(flatCorr->correlation(Real(1.0)), QuantLib::Error);
 }
 
 BOOST_AUTO_TEST_CASE(testInterpolatedCorrelationCurve) {
@@ -78,8 +78,8 @@ BOOST_AUTO_TEST_CASE(testInterpolatedCorrelationCurve) {
     Handle<PiecewiseLinearCorrelationCurve> interpCorr(
         QuantLib::ext::make_shared<PiecewiseLinearCorrelationCurve>(times, quotes, Actual365Fixed(), NullCalendar()));
 
-    Time t = 1;
-    while (t < numYears) {
+    Time t = 1.0;
+    while (AAD_BRANCH(t < numYears)) {
         BOOST_CHECK_MESSAGE(interpCorr->correlation(t) == 0.1,
                             "unexpected correlation value: " << interpCorr->correlation(t));
         t += 0.5;
@@ -87,12 +87,12 @@ BOOST_AUTO_TEST_CASE(testInterpolatedCorrelationCurve) {
 
     // Now check quotes update
     for (Size i = 0; i < simpleQuotes.size(); ++i) {
-        simpleQuotes[i]->setValue(1);
+        simpleQuotes[i]->setValue(1.0);
     }
 
-    t = 1;
-    while (t < numYears) {
-        BOOST_CHECK_MESSAGE(interpCorr->correlation(t) == 1,
+    t = 1.0;
+    while (AAD_BRANCH(t < numYears)) {
+        BOOST_CHECK_MESSAGE(interpCorr->correlation(t) == 1.0,
                             "unexpected correlation value: " << interpCorr->correlation(t));
         t += 0.5;
     }
@@ -103,10 +103,10 @@ BOOST_AUTO_TEST_CASE(testInterpolatedCorrelationCurve) {
     }
 
     Real tol = 1.0E-8;
-    BOOST_CHECK_CLOSE(interpCorr->correlation(1.5), 0.105, tol);
-    BOOST_CHECK_CLOSE(interpCorr->correlation(2.5), 0.115, tol);
-    BOOST_CHECK_CLOSE(interpCorr->correlation(3.5), 0.125, tol);
-    BOOST_CHECK_CLOSE(interpCorr->correlation(11), 0.18, tol);
+    BOOST_CHECK_CLOSE(interpCorr->correlation(Real(1.5)), Real(0.105), tol);
+    BOOST_CHECK_CLOSE(interpCorr->correlation(Real(2.5)), Real(0.115), tol);
+    BOOST_CHECK_CLOSE(interpCorr->correlation(Real(3.5)), Real(0.125), tol);
+    BOOST_CHECK_CLOSE(interpCorr->correlation(Real(11.0)), Real(0.18), tol);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

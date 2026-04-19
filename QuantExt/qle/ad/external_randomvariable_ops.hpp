@@ -25,6 +25,7 @@
 #include <qle/math/randomvariable_ops.hpp>
 
 #include <ostream>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -32,7 +33,7 @@ class ExternalRandomVariable {
 public:
     ExternalRandomVariable() {}
     explicit ExternalRandomVariable(std::size_t id);
-    explicit ExternalRandomVariable(double v);
+    explicit ExternalRandomVariable(Real v);
     ExternalRandomVariable(const std::size_t randomVariableOpCode,
                            const std::vector<const ExternalRandomVariable*>& args);
     void clear();
@@ -48,7 +49,7 @@ public:
 private:
     bool initialized_ = false;
     bool freed_ = false;
-    double v_;
+    Real v_;
     std::size_t id_;
 };
 

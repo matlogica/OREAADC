@@ -42,7 +42,7 @@ void McLgmBondEngine::calculate() const {
 } // McLgmBondEngine::calculate
 
 RandomVariable
-McLgmBondEngine::overwritePathValueUndDirty(double t, const RandomVariable& pathValueUndDirty,
+McLgmBondEngine::overwritePathValueUndDirty(Real t, const RandomVariable& pathValueUndDirty,
                                             const std::set<Real>& exerciseXvaTimes,
                                             const std::vector<std::vector<QuantExt::RandomVariable>>& paths) const {
 

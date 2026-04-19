@@ -147,7 +147,7 @@ Real SpreadedBlackVolatilitySurfaceMoneyness::blackVolImpl(Time t, Real strike) 
 
 Real SpreadedBlackVolatilitySurfaceMoneynessSpot::moneynessFromStrike(Time t, Real strike,
                                                                       const bool stickyReference) const {
-    if (strike == Null<Real>() || close_enough(strike, 0.0)) {
+    if (AAD_BRANCH(strike == Null<Real>()) || close_enough(strike, 0.0)) {
         return 1.0;
     } else {
         QL_REQUIRE(!stickyReference || !stickySpot_.empty(),
@@ -169,7 +169,7 @@ Real SpreadedBlackVolatilitySurfaceMoneynessSpot::strikeFromMoneyness(Time t, Re
 
 Real SpreadedBlackVolatilitySurfaceLogMoneynessSpot::moneynessFromStrike(Time t, Real strike,
                                                                          const bool stickyReference) const {
-    if (strike == Null<Real>() || close_enough(strike, 0.0)) {
+    if (AAD_BRANCH(strike == Null<Real>()) || close_enough(strike, 0.0)) {
         return 0.0;
     } else {
         QL_REQUIRE(!stickyReference || !stickySpot_.empty(),
@@ -191,7 +191,7 @@ Real SpreadedBlackVolatilitySurfaceLogMoneynessSpot::strikeFromMoneyness(Time t,
 
 Real SpreadedBlackVolatilitySurfaceMoneynessForward::moneynessFromStrike(Time t, Real strike,
                                                                          const bool stickyReference) const {
-    if (strike == Null<Real>() || close_enough(strike, 0.0))
+    if (AAD_BRANCH(strike == Null<Real>()) || close_enough(strike, 0.0))
         return 1.0;
     else {
         Real forward;
@@ -237,7 +237,7 @@ Real SpreadedBlackVolatilitySurfaceMoneynessForward::strikeFromMoneyness(Time t,
 
 Real SpreadedBlackVolatilitySurfaceLogMoneynessForward::moneynessFromStrike(Time t, Real strike,
                                                                             const bool stickyReference) const {
-    if (strike == Null<Real>() || close_enough(strike, 0.0))
+    if (AAD_BRANCH(strike == Null<Real>()) || close_enough(strike, 0.0))
         return 0.0;
     else {
         Real forward;
@@ -282,7 +282,7 @@ Real SpreadedBlackVolatilitySurfaceLogMoneynessForward::strikeFromMoneyness(Time
 }
 
 Real SpreadedBlackVolatilitySurfaceStdDevs::moneynessFromStrike(Time t, Real strike, const bool stickyReference) const {
-    if (strike == Null<Real>() || close_enough(strike, 0.0) || close_enough(t, 0.0))
+    if (AAD_BRANCH(strike == Null<Real>()) || close_enough(strike, 0.0) || close_enough(t, 0.0))
         return 0.0;
     else {
         QL_REQUIRE(!stickySpot_.empty(), "SpreadedBlackVolatilitySurfaceStdDevs: stickySpot is empty");
@@ -327,7 +327,7 @@ Real SpreadedBlackVolatilitySurfaceStdDevs::strikeFromMoneyness(Time t, Real mon
 
 Real SpreadedBlackVolatilitySurfaceMoneynessSpotAbsolute::moneynessFromStrike(Time t, Real strike,
                                                                               const bool stickyReference) const {
-    if (strike == Null<Real>() || close_enough(strike, 0.0)) {
+    if (AAD_BRANCH(strike == Null<Real>()) || close_enough(strike, 0.0)) {
         return 0.0;
     } else {
         QL_REQUIRE(!stickyReference || !stickySpot_.empty(),
@@ -349,7 +349,7 @@ Real SpreadedBlackVolatilitySurfaceMoneynessSpotAbsolute::strikeFromMoneyness(Ti
 
 Real SpreadedBlackVolatilitySurfaceMoneynessForwardAbsolute::moneynessFromStrike(Time t, Real strike,
                                                                                  const bool stickyReference) const {
-    if (strike == Null<Real>() || close_enough(strike, 0.0))
+    if (AAD_BRANCH(strike == Null<Real>()) || close_enough(strike, 0.0))
         return 0.0;
     else {
         Real forward;

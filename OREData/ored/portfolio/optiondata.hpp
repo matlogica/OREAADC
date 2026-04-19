@@ -34,6 +34,7 @@
 #include <ql/time/calendar.hpp>
 #include <ql/time/date.hpp>
 #include <ql/time/period.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -49,7 +50,7 @@ public:
     //! Constructor
     OptionData(string longShort, string callPut, string style, bool payoffAtExpiry, vector<string> exerciseDates,
                string settlement = "Cash", string settlementMethod = std::string(), const PremiumData& premiumData = {},
-               vector<double> exerciseFees = vector<Real>(), vector<double> exercisePrices = vector<Real>(),
+               vector<Real> exerciseFees = vector<Real>(), vector<Real> exercisePrices = vector<Real>(),
                string noticePeriod = std::string(), string noticeCalendar = std::string(), string noticeConvention = std::string(),
                const vector<string>& exerciseFeeDates = vector<string>(),
                const vector<string>& exerciseFeeTypes = vector<string>(), string exerciseFeeSettlementPeriod = std::string(),
@@ -89,13 +90,13 @@ public:
     const string& settlement() const { return settlement_; }
     const string& settlementMethod() const { return settlementMethod_; }
     const PremiumData& premiumData() const { return premiumData_; }
-    const vector<double>& exerciseFees() const { return exerciseFees_; }
+    const vector<Real>& exerciseFees() const { return exerciseFees_; }
     const vector<string>& exerciseFeeDates() const { return exerciseFeeDates_; }
     const vector<string>& exerciseFeeTypes() const { return exerciseFeeTypes_; }
     const string& exerciseFeeSettlementPeriod() const { return exerciseFeeSettlementPeriod_; }
     const string& exerciseFeeSettlementCalendar() const { return exerciseFeeSettlementCalendar_; }
     const string& exerciseFeeSettlementConvention() const { return exerciseFeeSettlementConvention_; }
-    const vector<double>& exercisePrices() const { return exercisePrices_; }
+    const vector<Real>& exercisePrices() const { return exercisePrices_; }
     QuantLib::ext::optional<bool> automaticExercise() const { return automaticExercise_; }
     const QuantLib::ext::optional<OptionExerciseData>& exerciseData() const { return exerciseData_; }
     const QuantLib::ext::optional<OptionPaymentData>& paymentData() const { return paymentData_; }
@@ -152,13 +153,13 @@ private:
     string settlement_;       // Cash or Physical, default Cash.
     string settlementMethod_; // QuantLib::Settlement::Method, default empty
     PremiumData premiumData_;
-    vector<double> exerciseFees_;
+    vector<Real> exerciseFees_;
     vector<string> exerciseFeeDates_;
     vector<string> exerciseFeeTypes_;
     string exerciseFeeSettlementPeriod_;
     string exerciseFeeSettlementCalendar_;
     string exerciseFeeSettlementConvention_;
-    vector<double> exercisePrices_;
+    vector<Real> exercisePrices_;
     QuantLib::ext::optional<bool> automaticExercise_;
     QuantLib::ext::optional<OptionExerciseData> exerciseData_;
     QuantLib::ext::optional<OptionPaymentData> paymentData_;

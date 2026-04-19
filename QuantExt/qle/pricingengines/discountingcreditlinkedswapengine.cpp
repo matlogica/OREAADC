@@ -201,7 +201,7 @@ void DiscountingCreditLinkedSwapEngine::calculate() const {
                 // interpolate a date for display in the cashflow report, since we can not determine it exactly
                 if (defaultPayTime != defaultPaymentTimes.end()) {
                     Date start = today;
-                    Real ts = 0;
+                    Real ts = 0.0;
                     if (index_d > 0) {
                         start = defaultPeriodEndDates[index_d - 1];
                         ts = *(std::next(defaultPayTime, -1));
@@ -213,7 +213,7 @@ void DiscountingCreditLinkedSwapEngine::calculate() const {
                 }
                 if (recoveryPayTime != recoveryPaymentTimes.end()) {
                     Date start = today;
-                    Real ts = 0;
+                    Real ts = 0.0;
                     if (index_r > 0) {
                         start = recoveryPeriodEndDates[index_r - 1];
                         ts = *(std::next(recoveryPayTime, -1));

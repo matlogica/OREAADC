@@ -80,7 +80,7 @@ void ScriptedTrade::build(const QuantLib::ext::shared_ptr<EngineFactory>& engine
         maturityType_ = "Latest Premium Date";
 
 
-    instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(qleInstr, 1.0, additionalInstruments, additionalMultipliers);
+    instrument_ = QuantLib::ext::make_shared<VanillaInstrument>(qleInstr, Real(1.0), additionalInstruments, additionalMultipliers);
     
     // add required fixings
     for (auto const& f : builder->fixings()) {

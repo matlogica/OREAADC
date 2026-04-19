@@ -21,7 +21,7 @@
 namespace ore {
 namespace analytics {
 
-template<> bool InMemoryCubeOpt<double>::usesDoublePrecision() const { return true; }
+template<> bool InMemoryCubeOpt<Real>::usesDoublePrecision() const { return true; }
 template<> bool InMemoryCubeOpt<float>::usesDoublePrecision() const { return false; }
 
 } // namespace analytics

@@ -110,7 +110,7 @@ Real CrossAssetModelImpliedSwaptionVolTermStructure::volatilityImpl(Time optionT
     // below a year or a multiple of yeats above                            
 
     Size settlementDays = 0;  //iborIndex->fixingDays();
-    Period expiryTenor = optionTime < 1.0 ? static_cast<Size>(optionTime * 12 + 0.5) * Months
+    Period expiryTenor = AAD_BRANCH(optionTime < 1.0) ? static_cast<Size>(optionTime * 12.0 + 0.5) * Months
                                           : static_cast<Size>(optionTime + 0.5) * Years;
     Date expiry = referenceDate_ + expiryTenor + settlementDays * Days;
     Date startDate = expiry;
@@ -171,11 +171,11 @@ ext::shared_ptr<FixedVsFloatingSwap> CrossAssetModelImpliedSwaptionVolTermStruct
         MakeSchedule().from(startDate).to(endDate).withTenor(onIndex ? swapIndex->fixedLegTenor() : iborIndex->tenor());
     if (onIndex) {
         return ext::make_shared<OvernightIndexedSwap>(type, nominal, std::move(fixedSchedule), fixedRate,
-                                                      swapIndex->dayCounter(), std::move(floatSchedule), onIndex, 0.0,
+                                                      swapIndex->dayCounter(), std::move(floatSchedule), onIndex, Real(0.0),
                                                       0, Following, Calendar(), true, averagingMethod_);
     } else {
         return ext::make_shared<VanillaSwap>(type, nominal, fixedSchedule, fixedRate, swapIndex->dayCounter(),
-                                             floatSchedule, iborIndex, 0.0, iborIndex->dayCounter());
+                                             floatSchedule, iborIndex, Real(0.0), iborIndex->dayCounter());
     }
 }
 

@@ -24,6 +24,7 @@
 #include <ored/portfolio/optiondata.hpp>
 #include <ored/portfolio/fxderivative.hpp>
 #include <ored/portfolio/barrierdata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -39,7 +40,7 @@ public:
     FxDigitalBarrierOption()
         : ore::data::Trade("FxDigitalBarrierOption"), FxSingleAssetDerivative("") {}
     //! Constructor
-    FxDigitalBarrierOption(Envelope& env, OptionData option, BarrierData barrier, double strike, double payoffAmount,
+    FxDigitalBarrierOption(Envelope& env, OptionData option, BarrierData barrier, Real strike, Real payoffAmount,
                            const string& foreignCurrency, const string& domesticCurrency, const string& startDate = "",
                            const string& calendar = "", const string& fxIndex = "", const string& payoffCurrency = "",
                            const string& fxIndexDailyLows = "", const string& fxIndexDailyHighs = "")
@@ -56,8 +57,8 @@ public:
     //@{
     const OptionData& option() const { return option_; }
     const BarrierData& barrier() const { return barrier_; }
-    double strike() const { return strike_; }
-    double payoffAmount() const { return payoffAmount_; }
+    Real strike() const { return strike_; }
+    Real payoffAmount() const { return payoffAmount_; }
     const string& payoffCurrency() const { return payoffCurrency_; }
     const string& startDate() const { return startDate_; }
     const string& calendar() const { return calendar_; }

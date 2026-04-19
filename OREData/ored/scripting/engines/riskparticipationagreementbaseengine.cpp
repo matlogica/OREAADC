@@ -45,7 +45,7 @@ RiskParticipationAgreementBaseEngine::RiskParticipationAgreementBaseEngine(
         registerWith(s.second);
     registerWith(defaultCurve_);
     registerWith(recoveryRate_);
-    fxSpots_[baseCcy_] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    fxSpots_[baseCcy_] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 }
 
 // just for debugging
@@ -184,7 +184,7 @@ void RiskParticipationAgreementBaseEngine::calculate() const {
     // effective recovery rate to use
 
     effectiveRecoveryRate_ =
-        arguments_.fixedRecoveryRate == Null<Real>() ? recoveryRate_->value() : arguments_.fixedRecoveryRate;
+        AAD_BRANCH(arguments_.fixedRecoveryRate == Null<Real>()) ? recoveryRate_->value() : arguments_.fixedRecoveryRate;
 
     // compute the fee leg NPV
 
@@ -194,13 +194,13 @@ void RiskParticipationAgreementBaseEngine::calculate() const {
     std::vector<std::vector<Date>> feeEndDates;
     std::vector<std::vector<Date>> feePayDates;
     std::vector<std::vector<Date>> feeMidDates;
-    std::vector<std::vector<double>> feeAmounts;
-    std::vector<std::vector<double>> feeMidAccrueds;
-    std::vector<std::vector<double>> feeMidDiscounts;
-    std::vector<std::vector<double>> feeDiscounts;
-    std::vector<std::vector<double>> feeSurvivalProbs;
-    std::vector<std::vector<double>> feePeriodPDs;
-    std::vector<double> feeFXSpot;
+    std::vector<std::vector<Real>> feeAmounts;
+    std::vector<std::vector<Real>> feeMidAccrueds;
+    std::vector<std::vector<Real>> feeMidDiscounts;
+    std::vector<std::vector<Real>> feeDiscounts;
+    std::vector<std::vector<Real>> feeSurvivalProbs;
+    std::vector<std::vector<Real>> feePeriodPDs;
+    std::vector<Real> feeFXSpot;
     for (auto const& l : arguments_.protectionFee) {
         QL_REQUIRE(!discountCurves_[arguments_.protectionFeeCcys[idx]].empty(),
                    "RiskParticipationAgreementBaseEngine::calculate(): empty discount curve for ccy "
@@ -213,12 +213,12 @@ void RiskParticipationAgreementBaseEngine::calculate() const {
         std::vector<Date> thisFeeEndDates;
         std::vector<Date> thisFeePayDates;
         std::vector<Date> thisFeeMidDates;
-        std::vector<double> thisFeeAmounts;
-        std::vector<double> thisFeeMidAccrueds;
-        std::vector<double> thisFeeMidDiscounts;
-        std::vector<double> thisFeeDiscounts;
-        std::vector<double> thisFeeSurvivalProbs;
-        std::vector<double> thisFeePeriodPDs;
+        std::vector<Real> thisFeeAmounts;
+        std::vector<Real> thisFeeMidAccrueds;
+        std::vector<Real> thisFeeMidDiscounts;
+        std::vector<Real> thisFeeDiscounts;
+        std::vector<Real> thisFeeSurvivalProbs;
+        std::vector<Real> thisFeePeriodPDs;
         for (auto const& c : l) {
             if (c->date() <= referenceDate_)
                 continue;

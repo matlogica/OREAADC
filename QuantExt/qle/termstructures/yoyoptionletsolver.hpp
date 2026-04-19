@@ -18,13 +18,14 @@
 #pragma once
 
 #include <ql/experimental/inflation/interpolatedyoyoptionletstripper.hpp>
+#include <ql/types.hpp>
 namespace QuantExt {
 
 class YoYOptionletStripperSolverWithFallBack : public QuantLib::YoYOptionletBaseSolver {
 public:
-    YoYOptionletStripperSolverWithFallBack(double minVol = 1e-8, double maxVol = 0.3, size_t steps = 10);
+    YoYOptionletStripperSolverWithFallBack(Real minVol = 1e-8, Real maxVol = 0.3, size_t steps = 10);
 
-    double solveForImpliedVol(QuantLib::YoYInflationCapFloor::Type type, QuantLib::Real slope, QuantLib::Rate K,
+    Real solveForImpliedVol(QuantLib::YoYInflationCapFloor::Type type, QuantLib::Real slope, QuantLib::Rate K,
                               QuantLib::Period& lag, QuantLib::Natural fixingDays,
                               const QuantLib::ext::shared_ptr<QuantLib::YoYInflationIndex>& anIndex,
                               const QuantLib::ext::shared_ptr<QuantLib::YoYCapFloorTermPriceSurface>& surf,
@@ -33,8 +34,8 @@ public:
 
 private:
     QuantLib::YoYOptionletSolver solver_;
-    double minVol_;
-    double maxVol_;
+    Real minVol_;
+    Real maxVol_;
     size_t steps_;
 };
 } // namespace QuantExt

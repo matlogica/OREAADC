@@ -28,7 +28,7 @@
 namespace QuantExt {
 
 namespace detail {
-void check(const Real p) { QL_REQUIRE(p >= 0.0 && p <= 1.0, "p (" << p << ") must be in [0,1] in VaR calculation"); }
+void check(const Real p) { QL_REQUIRE(AAD_BRANCH(p >= 0.0) && AAD_BRANCH(p <= 1.0), "p (" << p << ") must be in [0,1] in VaR calculation"); }
 
 void check(const Matrix& omega, const Array& delta) {
     QL_REQUIRE(omega.rows() == omega.columns(),
@@ -113,7 +113,7 @@ std::pair<Real, Real> bracketRoot(const std::function<Real(Real)>& p, const Real
     Real yl, yr;
     Real h0 = h;
     yl = yr = p(start);
-    if (std::abs(yl) < tol)
+    if (AAD_BRANCH(std::abs(yl) < tol))
         return std::make_pair(start, start);
     Size iter = 0;
     bool movingright = true, movingleft = true;
@@ -122,11 +122,11 @@ std::pair<Real, Real> bracketRoot(const std::function<Real(Real)>& p, const Real
         if (movingleft) {
             Real xlh = std::max(xl - h0, leftBoundary + QL_EPSILON);
             Real tmpl = p(xlh);
-            if (std::abs(tmpl) < tol)
+            if (AAD_BRANCH(std::abs(tmpl) < tol))
                 return std::make_pair(xlh, xlh);
-            if (yl * tmpl < 0)
+            if (AAD_BRANCH(yl * tmpl < 0.0))
                 return std::make_pair(std::min(xlh, xl), xl);
-            if (xl - h0 > leftBoundary) {
+            if (AAD_BRANCH(xl - h0 > leftBoundary)) {
                 xl -= h0;
                 yl = tmpl;
             } else {
@@ -137,11 +137,11 @@ std::pair<Real, Real> bracketRoot(const std::function<Real(Real)>& p, const Real
         if (movingright) {
             Real xrh = std::min(xr + h0, rightBoundary - QL_EPSILON);
             Real tmpr = p(xrh);
-            if (std::abs(tmpr) < tol)
+            if (AAD_BRANCH(std::abs(tmpr) < tol))
                 return std::make_pair(xrh, xrh);
-            if (yr * tmpr < 0)
+            if (AAD_BRANCH(yr * tmpr < 0.0))
                 return std::make_pair(xr, std::max(xrh, xr));
-            if (xr + h0 < rightBoundary) {
+            if (AAD_BRANCH(xr + h0 < rightBoundary)) {
                 xr += h0;
                 yr = tmpr;
             } else {
@@ -215,9 +215,9 @@ Real F(const Array& lambda, const Array& delta, const Real x) {
     Real c1 = -QL_MAX_REAL, c2 = QL_MAX_REAL;
     Real minl = *std::min_element(lambda.begin(), lambda.end());
     Real maxl = *std::max_element(lambda.begin(), lambda.end());
-    if (minl < 0.0 && !close_enough(minl, 0.0))
+    if (AAD_BRANCH(minl < 0.0) && !close_enough(minl, 0.0))
         c1 = 1.0 / (2.0 * minl);
-    if (maxl > 0.0 && !close_enough(maxl, 0.0))
+    if (AAD_BRANCH(maxl > 0.0) && !close_enough(maxl, 0.0))
         c2 = 1.0 / (2.0 * maxl);
 
     std::vector<Real> singularities;
@@ -231,7 +231,7 @@ Real F(const Array& lambda, const Array& delta, const Real x) {
     singularities.push_back(-QL_MAX_REAL);
     singularities.push_back(QL_MAX_REAL);
     std::sort(singularities.begin(), singularities.end());
-    Size index = std::upper_bound(singularities.begin(), singularities.end(), 0.0) - singularities.begin();
+    Size index = std::upper_bound(singularities.begin(), singularities.end(), Real(0.0)) - singularities.begin();
     int direction = 1;
     Size stepsize = 1, counter = 0, indextmp = index;
     while (counter < singularities.size() - 1) {
@@ -266,15 +266,15 @@ Real F(const Array& lambda, const Array& delta, const Real x) {
 
     Real eta = khat * std::sqrt(KPrime2(khat));
     Real tmp = 2.0 * (khat * x - K(khat));
-    Real xi = (khat >= 0.0 ? 1.0 : -1.0) * std::sqrt(tmp);
+    Real xi = (AAD_BRANCH(khat >= 0.0) ? 1.0 : -1.0) * std::sqrt(tmp);
 
     QuantLib::CumulativeNormalDistribution cnd;
     QuantLib::NormalDistribution nd;
 
-    if (std::abs(khat) > 1E-5) {
+    if (AAD_BRANCH(std::abs(khat) > 1E-5)) {
         Real res = cnd(xi) - nd(xi) * (1.0 / eta - 1.0 / xi);
         // handle nan, TODO what is reasonable here?
-        if (std::isnan(res))
+        if (AAD_BRANCH(std::isnan(res)))
             res = 1.0;
         return res;
     } else {
@@ -292,7 +292,7 @@ Real F(const Array& lambda, const Array& delta, const Real x) {
                               nd(eta) * (a3 * (eta2 - 1.0) / 6.0 - a4 * eta * (eta2 - 1.0) / 24.0 -
                                          eta3 * (eta4 - eta2 + 3.0) / 72.0));
         // handle nan, see above, TODO what is reasonable here?
-        if (std::isnan(res)) {
+        if (AAD_BRANCH(std::isnan(res))) {
             res = 1.0;
         }
         return res;
@@ -401,7 +401,7 @@ Real deltaGammaVarSaddlepoint(const Matrix& omega, const Array& delta, const Mat
         normDeltaBar += deltaBar[i] * deltaBar[i];
         normGammaBar += lambda[i] * lambda[i];
     }
-    if (normGammaBar / normDeltaBar < 1E-10)
+    if (AAD_BRANCH(normGammaBar / normDeltaBar < 1E-10))
         return QuantExt::deltaVar(S.first, delta, p);
 
     // continue with the saddlepoint approach
@@ -410,7 +410,7 @@ Real deltaGammaVarSaddlepoint(const Matrix& omega, const Array& delta, const Mat
     try {
         // TODO check hardcoded tolerance, guess and step
         Brent b;
-        quantile = b.solve(FMinusP, 1E-6, 0.0, 1.0);
+        quantile = b.solve(FMinusP, Real(1E-6), Real(0.0), Real(1.0));
     } catch (const std::exception& e) {
         QL_FAIL("deltaGammaVarSaddlepoint: could no solve for quantile p = " << p << ": " << e.what());
     }

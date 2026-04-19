@@ -27,7 +27,7 @@ SpreadedSmileSection2::SpreadedSmileSection2(const QuantLib::ext::shared_ptr<Smi
                                              const bool strikesRelativeToAtm, const Real baseAtmLevel,
                                              const Real simulatedAtmLevel, const bool stickyAbsMoney)
     : SmileSection(base->exerciseTime(), base->dayCounter(), base->volatilityType(),
-                   base->volatilityType() == ShiftedLognormal ? base->shift() : 0.0),
+                   base->volatilityType() == ShiftedLognormal ? base->shift() : Real(0.0)),
       base_(base), volSpreads_(volSpreads), strikes_(strikes), strikesRelativeToAtm_(strikesRelativeToAtm),
       baseAtmLevel_(baseAtmLevel), simulatedAtmLevel_(simulatedAtmLevel), stickyAbsMoney_(stickyAbsMoney) {
     registerWith(base_);
@@ -58,7 +58,7 @@ Rate SpreadedSmileSection2::getSafeBaseAtmLevel() const {
 }
 
 Volatility SpreadedSmileSection2::volatilityImpl(Rate strike) const {
-    if (strike == Null<Real>()) {
+    if (AAD_BRANCH(strike == Null<Real>())) {
         strike = getSafeAtmLevel();
     }
     Real effStrike;

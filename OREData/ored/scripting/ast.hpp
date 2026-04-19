@@ -228,10 +228,10 @@ struct PermuteNode : public ASTNode {
 };
 
 struct ConstantNumberNode : public ASTNode {
-    ConstantNumberNode(const double value, const std::vector<ASTNodePtr>& args = {})
+    ConstantNumberNode(const Real value, const std::vector<ASTNodePtr>& args = {})
         : ASTNode(args, 0, 0), value(value) {}
     void accept(AcyclicVisitor&) override;
-    const double value;
+    const Real value;
 };
 
 struct VariableNode : public ASTNode {

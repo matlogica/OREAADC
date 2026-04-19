@@ -168,7 +168,7 @@ void ParametricVarReport::createVarCalculator() {
 void ParametricVarReport::writeHeader(const ext::shared_ptr<Report>& report) const {
     report->addColumn("Portfolio", string()).addColumn("RiskClass", string()).addColumn("RiskType", string());
     for (const auto p : p())
-        report->addColumn("Quantile_" + std::to_string(p), double(), 6);
+        report->addColumn("Quantile_" + std::to_string(p), Real(Real()), 6);
 }
 
 std::vector<Real> ParametricVarReport::calcVarsForQuantiles() const {

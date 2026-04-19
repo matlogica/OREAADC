@@ -29,6 +29,7 @@
 #include <ql/cashflows/floatingratecoupon.hpp>
 #include <ql/cashflows/fixedratecoupon.hpp>
 #include <qle/models/crossassetmodel.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

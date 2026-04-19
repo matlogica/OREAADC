@@ -59,13 +59,13 @@ FxBsBuilder::FxBsBuilder(const QuantLib::ext::shared_ptr<ore::data::Market>& mar
     // try to get market objects, if sth fails, we fall back to a default and log a structured error
 
     Handle<YieldTermStructure> dummyYts(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
     try {
         fxSpot_ = market_->fxSpot(ccyPair, configuration_);
     } catch (const std::exception& e) {
         processException("fx spot", e);
-        fxSpot_ = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        fxSpot_ = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
     }
 
     try {
@@ -100,7 +100,7 @@ FxBsBuilder::FxBsBuilder(const QuantLib::ext::shared_ptr<ore::data::Market>& mar
         } catch (const std::exception& e) {
             processException("fx vol surface", e);
             fxVol_ = Handle<BlackVolTermStructure>(QuantLib::ext::make_shared<BlackConstantVol>(
-                0, NullCalendar(), 0.0010, Actual365Fixed()));
+                0, NullCalendar(), Real(0.0010), Actual365Fixed()));
         }
         registerWith(fxVol_);
         buildOptionBasket();

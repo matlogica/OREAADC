@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE(testSingleCurrencyYieldCurveBootstrap) {
     // The single trade in the portfolio is a MXN 10Y swap, i.e. 10 x 13 28D coupons, with nominal 100 million. The
     // rate on the swap is equal to the 10Y rate in the market file 'market_01.txt' so we should get an NPV of 0.
     BOOST_CHECK_EQUAL(portfolio->size(), 1);
-    BOOST_CHECK_SMALL(portfolio->trades().begin()->second->instrument()->NPV(), 0.01);
+    BOOST_CHECK_SMALL(portfolio->trades().begin()->second->instrument()->NPV(), Real(0.01));
 }
 
 // Test cross-currency yield curve bootstrap
@@ -116,7 +116,7 @@ BOOST_AUTO_TEST_CASE(testCrossCurrencyYieldCurveBootstrap) {
     // nominal USD 100 million. The spread on the swap is equal to the 10Y basis spread in the market file
     // 'market_02.txt' so we should get an NPV of 0.
     BOOST_CHECK_EQUAL(portfolio->size(), 1);
-    BOOST_CHECK_SMALL(portfolio->trades().begin()->second->instrument()->NPV(), 0.01);
+    BOOST_CHECK_SMALL(portfolio->trades().begin()->second->instrument()->NPV(), Real(0.01));
 }
 
 // Test cap floor strip
@@ -161,14 +161,14 @@ BOOST_AUTO_TEST_CASE(testCapFloorStrip) {
     BOOST_REQUIRE(trade);
     BOOST_REQUIRE(trade->legs().size() == 1);
     auto pricer = QuantLib::ext::make_shared<BlackIborCouponPricer>(Handle<OptionletVolatilityStructure>(
-        QuantLib::ext::make_shared<ConstantOptionletVolatility>(0, NullCalendar(), Unadjusted, 0.20320, Actual365Fixed())));
+        QuantLib::ext::make_shared<ConstantOptionletVolatility>(0, NullCalendar(), Unadjusted, Real(0.20320), Actual365Fixed())));
     Leg leg = trade->legs().front();
     setCouponPricer(leg, pricer);
     Real npvMarketVol = CashFlows::npv(leg, **market->discountCurve("MXN"), false);
     BOOST_TEST_MESSAGE("NPV using the constant market volatility is: " << npvMarketVol);
 
     // Check the difference in the NPVs. Should be small if the stripping is working correctly.
-    BOOST_CHECK_SMALL(fabs(npvTodaysMarket - npvMarketVol), 0.01);
+    BOOST_CHECK_SMALL(fabs(npvTodaysMarket - npvMarketVol), Real(0.01));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

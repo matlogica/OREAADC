@@ -36,6 +36,7 @@
 #include <qle/methods/irdeltaparconverter.hpp>
 
 #include <ql/math/matrix.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

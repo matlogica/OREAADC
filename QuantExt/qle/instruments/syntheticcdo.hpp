@@ -36,6 +36,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <ql/instruments/creditdefaultswap.hpp>
 #include <qle/models/basket.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

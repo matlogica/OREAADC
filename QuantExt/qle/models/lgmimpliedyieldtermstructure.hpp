@@ -27,6 +27,7 @@
 #include <qle/models/lgm.hpp>
 
 #include <ql/termstructures/yieldtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -165,7 +166,7 @@ inline void LgmImpliedYieldTermStructure::referenceTime(const Time t) {
 inline void LgmImpliedYtsFwdFwdCorrected::referenceTime(const Time t) {
     QL_REQUIRE(purelyTimeBased_, "reference time can only be set for purely "
                                  "time based term structure");
-    if (cacheValues_ && relativeTime_ != t) {
+    if (cacheValues_ && AAD_BRANCH(relativeTime_ != t)) {
         dt_ = targetCurve_->discount(t);
         zeta_ = model_->parametrization()->zeta(t);
         Ht_ = model_->parametrization()->H(t);

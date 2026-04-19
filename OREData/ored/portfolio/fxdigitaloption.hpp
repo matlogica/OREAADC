@@ -23,6 +23,7 @@
 
 #include <ored/portfolio/optiondata.hpp>
 #include <ored/portfolio/fxderivative.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -38,14 +39,14 @@ public:
     FxDigitalOption() : ore::data::Trade("FxDigitalOption"), FxSingleAssetDerivative("") {}
     
     //! Constructor
-    FxDigitalOption(Envelope& env, OptionData option, double strike, const string& payoffCurrency, double payoffAmount,
+    FxDigitalOption(Envelope& env, OptionData option, Real strike, const string& payoffCurrency, Real payoffAmount,
                     const string& foreignCurrency, const string& domesticCurrency)
         : ore::data::Trade("FxDigitalOption", env),
           FxSingleAssetDerivative("", env, foreignCurrency, domesticCurrency), option_(option),
           strike_(strike), payoffCurrency_(payoffCurrency), payoffAmount_(payoffAmount) {}
 
     //! Legacy Constructor
-    FxDigitalOption(Envelope& env, OptionData option, double strike, double payoffAmount, const string& foreignCurrency,
+    FxDigitalOption(Envelope& env, OptionData option, Real strike, Real payoffAmount, const string& foreignCurrency,
                     const string& domesticCurrency)
         : ore::data::Trade("FxDigitalOption", env),
           FxSingleAssetDerivative("FxDigitalOption", env, foreignCurrency, domesticCurrency), option_(option),
@@ -57,9 +58,9 @@ public:
     //! \name Inspectors
     //@{
     const OptionData& option() const { return option_; }
-    double strike() const { return strike_; }
+    Real strike() const { return strike_; }
     const string& payoffCurrency() const { return payoffCurrency_; }
-    double payoffAmount() const { return payoffAmount_; }
+    Real payoffAmount() const { return payoffAmount_; }
     //@}
 
     //! \name Serialisation

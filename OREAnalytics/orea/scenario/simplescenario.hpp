@@ -24,6 +24,7 @@
 #pragma once
 
 #include <orea/scenario/scenario.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -43,7 +44,7 @@ public:
 
     SimpleScenario() {}
     //! if sharedData is not provided, the instance will create its own shared data block
-    SimpleScenario(QuantLib::Date asof, const std::string& label = std::string(), QuantLib::Real numeraire = 0,
+    SimpleScenario(QuantLib::Date asof, const std::string& label = std::string(), QuantLib::Real numeraire = 0.0,
                    const QuantLib::ext::shared_ptr<SharedData>& sharedData = nullptr);
 
     const QuantLib::Date& asof() const override { return asof_; }

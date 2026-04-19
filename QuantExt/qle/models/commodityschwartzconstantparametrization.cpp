@@ -39,7 +39,7 @@ Real CommoditySchwartzConstantParametrization::VtT(Real t, Real T) {
     Real sig = sigmaParameter();
     Real kap = kappaParameter();
     Real season = m(T);
-    if (fabs(kap) < QL_EPSILON)
+    if (AAD_BRANCH(fabs(kap) < QL_EPSILON))
         return sig * sig *  season * season * (T-t);
     else
         return sig * sig * season * season * (1.0 - std::exp(-2.0 * kap * (T-t))) / (2.0 * kap);

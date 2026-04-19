@@ -83,8 +83,8 @@ BOOST_AUTO_TEST_CASE(testSurvivalProbabilityCurve) {
         new QuantExt::SurvivalProbabilityCurve<Linear>(dates, quotes, dc, cal));
 
     // now check that they give the same survivalProbabilities (including extrapolation)
-    for (Time t = 0.1; t < numYears + 10.0; t += 0.1) {
-        BOOST_CHECK_CLOSE(dtsBase->survivalProbability(t, true), dtsTest->survivalProbability(t, true), 1e-12);
+    for (Time t = 0.1; AAD_BRANCH(t < numYears + 10.0); t += 0.1) {
+        BOOST_CHECK_CLOSE(dtsBase->survivalProbability(t, true), dtsTest->survivalProbability(t, true), Real(1e-12));
     }
 
     for (Size i = 0; i < numYears; i++) {
@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE(testSurvivalProbabilityCurve) {
         simpleQuotes[i]->setValue(sp);
     }
     // now check that they no longer match
-    for (Time t = 0.1; t < numYears + 10.0; t += 0.1) {
+    for (Time t = 0.1; AAD_BRANCH(t < numYears + 10.0); t += 0.1) {
         BOOST_CHECK_PREDICATE(std::not_equal_to<Probability>(),
                               (dtsBase->survivalProbability(t, true))(dtsTest->survivalProbability(t, true)));
     }

@@ -118,7 +118,7 @@ RepresentativeFxOptionMatcher::RepresentativeFxOptionMatcher(
 
             // 3e push the cashflow with the correct sign to the vector holding the flows in the its pay ccy
 
-            res = QuantLib::ext::make_shared<ScaledCashFlow>(isPayer[i] ? -1.0 : 1.0, res);
+            res = QuantLib::ext::make_shared<ScaledCashFlow>(Real(isPayer[i] ? -1.0 : 1.0), res);
 
             if (currencies[i] == forCcy)
                 forCfs.push_back(res);
@@ -134,7 +134,7 @@ RepresentativeFxOptionMatcher::RepresentativeFxOptionMatcher(
 
     // 4b determine the FX Delta of the collected cashflows as seen from the global evaluation date
 
-    constexpr Real relShift = 0.01;
+    constexpr double relShift = 0.01;
 
     Real baseFx = fxScenarioValue->value();
 

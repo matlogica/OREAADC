@@ -30,10 +30,10 @@ namespace QuantExt {
 
 namespace {
 Real nccs(const Real df, const Real ncp, const Real x, const bool cumulative) {
-    QL_REQUIRE(std::isfinite(df) && df > 0, "CrCirpp::density(): illegal df=" << df);
+    QL_REQUIRE(AAD_BRANCH(std::isfinite(df)) && AAD_BRANCH(df > 0.0), "CrCirpp::density(): illegal df=" <aadc< df);
     // boost
-    boost::math::non_central_chi_squared_distribution<> d(df, ncp);
-    return cumulative ? cdf(d, x) : pdf(d, x);
+    aadcboost::math::non_central_chi_squared_distribution<Real> d(df, ncaadcboost::math::p);
+    return cumulative ? aaadcboost::math::adcboost::math::cdf(d, x) : aadcboost::math::pdf(d, x);
     // ql (use density from boost, there is none in ql?)
     // return cumulative ? NonCentralCumulativeChiSquareDistribution(df, ncp)(x) : pdf(d, x);
 }
@@ -131,8 +131,8 @@ Real CrCirpp::survivalProbability(Real t, Real T, Real y) const {
         Probability SP_T = parametrization_->termStructure()->survivalProbability(T);
         // std::cout<<" SP_T " << SP_T << std::endl;
         // std::cout<<" y0  " << parametrization_->y0(t) << std::endl;
-        Real A_bar = (SP_T * A(0, t) * exp(-B(0, t) * parametrization_->y0(t))) /
-                     (SP_t * A(0, T) * exp(-B(0, T) * parametrization_->y0(t)));
+        Real A_bar = (SP_T * A(0.0, t) * exp(-B(0.0, t) * parametrization_->y0(t))) /
+                     (SP_t * A(0.0, T) * exp(-B(0.0, T) * parametrization_->y0(t)));
         // std::cout<<"A_bar " <<A_bar<< std::endl;
         return A_bar * P_Cir;
     } else
@@ -147,9 +147,9 @@ Real CrCirpp::density(Real x, Real t) {
     Real y0 = parametrization_->y0(t);
     Real sigma2 = sigma * sigma;
 
-    Real c = 4 * kappa / (sigma2 * (1 - exp(-kappa * t)));
+    Real c = 4.0 * kappa / (sigma2 * (1.0 - exp(-kappa * t)));
     // degrees of freedom
-    Real df = 4 * kappa * theta / (sigma2);
+    Real df = 4.0 * kappa * theta / (sigma2);
     // non-central parameter
     Real ncp = c * y0 * exp(-kappa * t);
 
@@ -164,9 +164,9 @@ Real CrCirpp::cumulative(Real x, Real t) {
     Real y0 = parametrization_->y0(t);
     Real sigma2 = sigma * sigma;
 
-    Real c = 4 * kappa / (sigma2 * (1 - exp(-kappa * t)));
+    Real c = 4.0 * kappa / (sigma2 * (1.0 - exp(-kappa * t)));
     // degrees of freedom
-    Real df = 4 * kappa * theta / (sigma2);
+    Real df = 4.0 * kappa * theta / (sigma2);
     // non-central parameter
     Real ncp = c * y0 * exp(-kappa * t);
 
@@ -182,14 +182,14 @@ Real CrCirpp::densityForwardMeasure(Real x, Real t) {
     Real sigma2 = sigma * sigma;
 
     Real h = sqrt(kappa * kappa + 2.0 * sigma2);
-    Real rho = 2 * h / (sigma2 * (exp(h * t) - 1));
+    Real rho = 2.0 * h / (sigma2 * (exp(h * t) - 1.0));
     // q(t,s) in Brigo-Mercuri in (3.28)
-    Real c = 2 * (rho + (kappa + h) / sigma2 + 0.0); // 0.0 stands for the B term which is neglectible
+    Real c = 2.0 * (rho + (kappa + h) / sigma2 + 0.0); // 0.0 stands for the B term which is neglectible
     // degrees of freedom
-    Real df = 4 * kappa * theta / (sigma2);
+    Real df = 4.0 * kappa * theta / (sigma2);
     // non-central parameter
     // delta(t,s) in Brigo-Mercurio in (3.28)
-    Real ncp = 4 * (rho * rho * y0 * exp(h * t)) / c;
+    Real ncp = 4.0 * (rho * rho * y0 * exp(h * t)) / c;
 
     return c * nccs(df, ncp, c * x, false);
 }
@@ -203,15 +203,15 @@ Real CrCirpp::cumulativeForwardMeasure(Real x, Real t) {
     Real y0 = parametrization_->y0(t);
     Real sigma2 = sigma * sigma;
     Real h = sqrt(kappa * kappa + 2.0 * sigma2);
-    Real rho = 2 * h / (sigma2 * (exp(h * t) - 1));
+    Real rho = 2.0 * h / (sigma2 * (exp(h * t) - 1.0));
 
     // q(t,s) in Brigo-Mercurii (3.28)
-    Real c = 2 * (rho + (kappa + h) / sigma2 + 0.0); // 0.0 stands for the B term which is neglectible
+    Real c = 2.0 * (rho + (kappa + h) / sigma2 + 0.0); // 0.0 stands for the B term which is neglectible
     // degrees of freedom
-    Real df = 4 * kappa * theta / (sigma2);
+    Real df = 4.0 * kappa * theta / (sigma2);
     // non-central parameter
     // delta(t,s) in Brigo-Mercurio in (3.28)
-    Real ncp = 4 * (rho * rho * y0 * exp(h * t)) / c;
+    Real ncp = 4.0 * (rho * rho * y0 * exp(h * t)) / c;
 
     return c * nccs(df, ncp, c * x, true);
 }
@@ -249,19 +249,19 @@ Real CrCirpp::zeroBondOption(Real eval_t, Real expiry_T, Real maturity_tau, Real
     Real denom = rho + Psi + B(expiry_T, maturity_tau);
     Real df = 4.0 * kappa * theta / sigma2;
     Real ncp = 2.0 * rho * rho * y_t * exp(h * (expiry_T - eval_t)) / denom;
-    QL_REQUIRE(std::isfinite(df) && df > 0, "CrCirpp::zeroBondOption(): illegal df="
+    QL_REQUIRE(AAD_BRANCH(std::isfinite(df)) && AAD_BRANCH(df > 0.0), "CrCirpp::zeroBondOption(): illegal df="
                                                 << df << ", kappa=" << kappa << ", theta= " << theta
                                                 << ", sigma=" << sigma);
 
-    value += nccs(df, ncp, 2 * r_hat * denom, true) * SP_tau;
+    value += nccs(df, ncp, 2.0 * r_hat * denom, true) * SP_tau;
 
     denom = rho + Psi;
     // df unchanged
-    ncp = 2 * rho * rho * y_t * exp(h * (expiry_T - eval_t)) / denom;
+    ncp = 2.0 * rho * rho * y_t * exp(h * (expiry_T - eval_t)) / denom;
 
-    value -= nccs(df, ncp, 2 * r_hat * denom, true) * SP_T * strike_k;
+    value -= nccs(df, ncp, 2.0 * r_hat * denom, true) * SP_T * strike_k;
 
-    if (w < 0.0) {
+    if (AAD_BRANCH(w < 0.0)) {
         // PUT via put-call-paritiy
         // C - P = S_M(T) - S_M(t)*K
         // P = C - S_M(T) + S_M(t)*K

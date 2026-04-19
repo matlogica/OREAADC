@@ -55,7 +55,7 @@ void BlackIndexCdsOptionEngine::spreadStrikeCalculate(Real fep) const {
 
     // Calculate the risky annuity
     Real rpv01 = std::abs(cds.couponLegNPV() + cds.accrualRebateNPV()) / (cds.notional() * cds.runningSpread());
-    QL_REQUIRE(cds.notional() > 0.0 || close_enough(cds.notional(), 0.0),
+    QL_REQUIRE(AAD_BRANCH(cds.notional() > 0.0) || close_enough(cds.notional(), 0.0),
                "BlackIndexCdsOptionEngine: notional must not be negative (" << cds.notional() << ")");
     QL_REQUIRE(rpv01 > 0.0, "BlackIndexCdsOptionEngine: risky annuity must be positive (couponLegNPV="
                                 << cds.couponLegNPV() << ", accrualRebateNPV=" << cds.accrualRebateNPV()
@@ -69,7 +69,7 @@ void BlackIndexCdsOptionEngine::spreadStrikeCalculate(Real fep) const {
 
     // Adjusted strike spread. K' in O'Kane 2008, Section 11.7. K' in ICE paper (notation is poor).
     Real Kp = close_enough(strike, 0.0)
-                  ? 0.0
+                  ? Real(0.0)
                   : runningSpread + arguments_.tradeDateNtl / cds.notional() * forwardRiskyAnnuityStrike() *
                                         (strike - runningSpread) *
                                         (Settlement::Cash ? discSwapCurrToExercise : discTradeCollToExercise) / rpv01;
@@ -84,7 +84,7 @@ void BlackIndexCdsOptionEngine::spreadStrikeCalculate(Real fep) const {
     results_.additionalResults["callPut"] = callPut == Option::Call ? string("Call") : string("Put");
 
     // Check the forward before plugging it into the black formula
-    QL_REQUIRE(Fp > 0.0 || close_enough(stdDev, 0.0),
+    QL_REQUIRE(AAD_BRANCH(Fp > 0.0) || close_enough(stdDev, 0.0),
                "BlackIndexCdsOptionEngine: FEP adjusted forward spread ("
                    << Fp << ") is not positive, can not calculate a reasonable option price");
     // The strike spread might get negative through the adjustment above, but economically the strike is
@@ -131,7 +131,7 @@ void BlackIndexCdsOptionEngine::priceStrikeCalculate(Real fep) const {
     Real npv = cds.side() == Protection::Buyer ? cds.NPV() : -cds.NPV();
 
     Real forwardPrice =
-        1 - npv / cds.notional() / (Settlement::Cash ? discSwapCurrToExercise : discTradeCollToExercise);
+        1.0 - npv / cds.notional() / (Settlement::Cash ? discSwapCurrToExercise : discTradeCollToExercise);
 
     // Front end protection adjusted forward price.
     Real Fp = forwardPrice - fep / cds.notional() / discTradeCollToExercise;
@@ -145,10 +145,10 @@ void BlackIndexCdsOptionEngine::priceStrikeCalculate(Real fep) const {
     Option::Type cp = cds.side() == Protection::Buyer ? Option::Put : Option::Call;
 
     // Check the inputs to the black formula before applying it
-    QL_REQUIRE(Fp > 0.0 || close_enough(stdDev, 0.0),
+    QL_REQUIRE(AAD_BRANCH(Fp > 0.0) || close_enough(stdDev, 0.0),
                "BlackIndexCdsOptionEngine: FEP adjusted forward price ("
                    << Fp << ") is not positive, can not calculate a reasonable option price");
-    QL_REQUIRE(effStrike > 0 || close_enough(effStrike, 0.0),
+    QL_REQUIRE(AAD_BRANCH(effStrike > 0.0) || close_enough(effStrike, 0.0),
                "BlackIndexCdsOptionEngine: Effective Strike price ("
                    << effStrike << ") is not positive, can not calculate a reasonable option price");
 
@@ -164,7 +164,7 @@ void BlackIndexCdsOptionEngine::priceStrikeCalculate(Real fep) const {
         results_.additionalResults["discountToExerciseSwapCurrency"] = discSwapCurrToExercise;
         results_.additionalResults["upfront"] =
             npv *
-            (arguments_.settlementType == Settlement::Cash ? discTradeCollToExercise / discSwapCurrToExercise : 1.0);
+            (arguments_.settlementType == Settlement::Cash ? discTradeCollToExercise / discSwapCurrToExercise : Real(1.0));
         results_.additionalResults["forwardPrice"] = forwardPrice;
         results_.additionalResults["fepAdjustedForwardPrice"] = Fp;
         results_.additionalResults["volatility"] = volatility;
@@ -198,14 +198,14 @@ Real BlackIndexCdsOptionEngine::forwardRiskyAnnuityStrike() const {
     Real accuracy = 1e-8;
 
     auto strikeCds = QuantLib::ext::make_shared<CreditDefaultSwap>(
-        Protection::Buyer, 1 / accuracy, strike, schedule, Following, Actual360(), cds.settlesAccrual(),
+        Protection::Buyer, 1.0 / accuracy, strike, schedule, Following, Actual360(), cds.settlesAccrual(),
         cds.protectionPaymentTime(), cds.protectionStartDate(), QuantLib::ext::shared_ptr<Claim>(), Actual360(true),
         true, cds.tradeDate(), cds.cashSettlementDays());
     // dummy engine
     strikeCds->setPricingEngine(QuantLib::ext::make_shared<MidPointCdsEngine>(
         Handle<DefaultProbabilityTermStructure>(
-            QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), 0.0, Actual365Fixed())),
-        0.0, Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0, Actual365Fixed()))));
+            QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), Real(0.0), Actual365Fixed())),
+        Real(0.0), Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0), Actual365Fixed()))));
 
     Real hazardRate;
     try {

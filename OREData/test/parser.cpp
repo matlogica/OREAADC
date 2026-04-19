@@ -360,7 +360,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(capfloorVolDatum->underlying() == Period(3, Months));
         BOOST_CHECK(capfloorVolDatum->atm() == false);
         BOOST_CHECK(capfloorVolDatum->relative() == false);
-        BOOST_CHECK_CLOSE(capfloorVolDatum->strike(), 0.0, 1e-12);
+        BOOST_CHECK_CLOSE(capfloorVolDatum->strike(), Real(0.0), Real(1e-12));
     }
 
     { // test capfloor shifted lognormal vol ATM w/ index name
@@ -385,7 +385,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(capfloorVolDatum->underlying() == Period(3, Months));
         BOOST_CHECK(capfloorVolDatum->atm() == true);
         BOOST_CHECK(capfloorVolDatum->relative() == true);
-        BOOST_CHECK_CLOSE(capfloorVolDatum->strike(), 0.0075, 1e-12);
+        BOOST_CHECK_CLOSE(capfloorVolDatum->strike(), Real(0.0075), Real(1e-12));
     }
 
     { // test capfloor shift
@@ -450,7 +450,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(capfloorPremiumDatum->underlying() == Period(3, Months));
         BOOST_CHECK(capfloorPremiumDatum->atm() == false);
         BOOST_CHECK(capfloorPremiumDatum->relative() == false);
-        BOOST_CHECK_CLOSE(capfloorPremiumDatum->strike(), 0.0, 1e-12);
+        BOOST_CHECK_CLOSE(capfloorPremiumDatum->strike(), Real(0.0), Real(1e-12));
         BOOST_CHECK(capfloorPremiumDatum->isCap() == true);
     }
 
@@ -476,13 +476,13 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(capfloorVolDatum->underlying() == Period(3, Months));
         BOOST_CHECK(capfloorVolDatum->atm() == true);
         BOOST_CHECK(capfloorVolDatum->relative() == true);
-        BOOST_CHECK_CLOSE(capfloorVolDatum->strike(), -0.0075, 1e-12);
+        BOOST_CHECK_CLOSE(capfloorVolDatum->strike(), Real(-0.0075), Real(1e-12));
         BOOST_CHECK(capfloorVolDatum->isCap() == false);
     }
 
     { // test parsing throws
         Date d(3, Mar, 2018);
-        Real value = 10;
+        Real value = 10.0;
 
         BOOST_CHECK_THROW(
             ore::data::parseMarketDatum(d, "CAPFLOOR/RATE_LNVOL/JPY/EYTIBOR/fortnight/3M/1/1/0.0075", value),
@@ -523,7 +523,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(swaptionVolDatum->expiry() == Period(10, Years));
         BOOST_CHECK(swaptionVolDatum->term() == Period(30, Years));
         BOOST_CHECK(swaptionVolDatum->dimension() == "ATM");
-        BOOST_CHECK_CLOSE(swaptionVolDatum->strike(), 0.0, 1e-12);
+        BOOST_CHECK_CLOSE(swaptionVolDatum->strike(), Real(0.0), Real(1e-12));
         BOOST_CHECK(swaptionVolDatum->quoteTag() == "");
     }
 
@@ -545,7 +545,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(swaptionVolDatum->expiry() == Period(10, Years));
         BOOST_CHECK(swaptionVolDatum->term() == Period(30, Years));
         BOOST_CHECK(swaptionVolDatum->dimension() == "Smile");
-        BOOST_CHECK_CLOSE(swaptionVolDatum->strike(), -0.0025, 1e-12);
+        BOOST_CHECK_CLOSE(swaptionVolDatum->strike(), Real(-0.0025), Real(1e-12));
         BOOST_CHECK(swaptionVolDatum->quoteTag() == "EURIBOR");
     }
 
@@ -569,7 +569,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(swaptionVolDatum->expiry() == Period(10, Years));
         BOOST_CHECK(swaptionVolDatum->term() == Period(30, Years));
         BOOST_CHECK(swaptionVolDatum->dimension() == "Smile");
-        BOOST_CHECK_CLOSE(swaptionVolDatum->strike(), -0.0025, 1e-12);
+        BOOST_CHECK_CLOSE(swaptionVolDatum->strike(), Real(-0.0025), Real(1e-12));
         BOOST_CHECK(swaptionVolDatum->quoteTag() == "EURIBOR");
     }
 
@@ -610,7 +610,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(swaptionPremiumDatum->expiry() == Period(10, Years));
         BOOST_CHECK(swaptionPremiumDatum->term() == Period(30, Years));
         BOOST_CHECK(swaptionPremiumDatum->dimension() == "ATM");
-        BOOST_CHECK_CLOSE(swaptionPremiumDatum->strike(), 0.0, 1e-12);
+        BOOST_CHECK_CLOSE(swaptionPremiumDatum->strike(), Real(0.0), Real(1e-12));
         BOOST_CHECK(swaptionPremiumDatum->quoteTag() == "");
         BOOST_CHECK(swaptionPremiumDatum->isPayer() == true);
     }
@@ -633,7 +633,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
         BOOST_CHECK(swaptionPremiumDatum->expiry() == Period(10, Years));
         BOOST_CHECK(swaptionPremiumDatum->term() == Period(30, Years));
         BOOST_CHECK(swaptionPremiumDatum->dimension() == "Smile");
-        BOOST_CHECK_CLOSE(swaptionPremiumDatum->strike(), -0.0025, 1e-12);
+        BOOST_CHECK_CLOSE(swaptionPremiumDatum->strike(), Real(-0.0025), Real(1e-12));
         BOOST_CHECK(swaptionPremiumDatum->quoteTag() == "EURIBOR");
         BOOST_CHECK(swaptionPremiumDatum->isPayer() == false);
         BOOST_CHECK_THROW(ore::data::parseMarketDatum(d, "SWAPTION/543/EUR/EURIBOR/10Y/30Y/Smile/-0.0025", value),
@@ -659,7 +659,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
 
     { // test rate quote
         Date d(1, Jan, 1990);
-        Real value = 1;
+        Real value = 1.0;
 
         string input = "CORRELATION/RATE/INDEX1/INDEX2/1Y/ATM";
 
@@ -681,7 +681,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
 
     { // test price quote
         Date d(3, Mar, 2018);
-        Real value = 10;
+        Real value = 10.0;
 
         string input = "CORRELATION/PRICE/INDEX1/INDEX2/1Y/0.1";
 
@@ -703,7 +703,7 @@ BOOST_AUTO_TEST_CASE(testMarketDatumParsing) {
 
     { // test parsing throws
         Date d(3, Mar, 2018);
-        Real value = 10;
+        Real value = 10.0;
 
         BOOST_CHECK_THROW(ore::data::parseMarketDatum(d, "CORRELATION/PRICE/INDEX1/INDEX2/1Y/SS", value),
                           QuantLib::Error);

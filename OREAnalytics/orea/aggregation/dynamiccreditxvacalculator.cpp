@@ -76,7 +76,7 @@ const Real DynamicCreditXvaCalculator::calculateCvaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = cptyCube_->getDateIndex(d1);
     for (Size k = 0; k < tradeExposureCube_->samples(); ++k) {
-        Real s0 = d0 == asof() ? 1.0 : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
+        Real s0 = d0 == asof() ? Real(1.0) : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
         Real s1 = cptyCube_->get(cidx, d1idx, k, cptySpIndex_);
         Real epe = tradeExposureCube_->get(tidx, d1idx, k, tradeEpeIndex_);
         increment += (s0 - s1) * epe;
@@ -92,7 +92,7 @@ const Real DynamicCreditXvaCalculator::calculateDvaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = cptyCube_->getDateIndex(d1);
     for (Size k = 0; k < tradeExposureCube_->samples(); ++k) {
-        Real s0 = d0 == asof() ? 1.0 : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
+        Real s0 = d0 == asof() ? Real(1.0) : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
         Real s1 = cptyCube_->get(dvaidx, d1idx, k, cptySpIndex_);
         Real ene = tradeExposureCube_->get(tidx, d1idx, k, tradeEneIndex_);
         increment += (s0 - s1) * ene;
@@ -108,7 +108,7 @@ const Real DynamicCreditXvaCalculator::calculateNettingSetCvaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = cptyCube_->getDateIndex(d1);
     for (Size k = 0; k < nettingSetExposureCube_->samples(); ++k) {
-        Real s0 = d0 == asof() ? 1.0 : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
+        Real s0 = d0 == asof() ? Real(1.0) : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
         Real s1 = cptyCube_->get(cidx, d1idx, k, cptySpIndex_);
         Real epe = nettingSetExposureCube_->get(nidx, d1idx, k, nettingSetEpeIndex_);
         increment += (s0 - s1) * epe;
@@ -124,7 +124,7 @@ const Real DynamicCreditXvaCalculator::calculateNettingSetDvaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = cptyCube_->getDateIndex(d1);
     for (Size k = 0; k < nettingSetExposureCube_->samples(); ++k) {
-        Real s0 = d0 == asof() ? 1.0 : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
+        Real s0 = d0 == asof() ? Real(1.0) : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
         Real s1 = cptyCube_->get(dvaidx, d1idx, k, cptySpIndex_);
         Real ene = nettingSetExposureCube_->get(nidx, d1idx, k, nettingSetEneIndex_);
         increment += (s0 - s1) * ene;
@@ -142,8 +142,8 @@ const Real DynamicCreditXvaCalculator::calculateFbaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = tradeExposureCube_->getDateIndex(d1);
     for (Size k = 0; k < tradeExposureCube_->samples(); ++k) {
-        Real s0 = (d0 == asof() || cid.empty()) ? 1.0 : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
-        Real s1 = (d0 == asof() || dvaName.empty()) ? 1.0 : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
+        Real s0 = (d0 == asof() || cid.empty()) ? Real(1.0) : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
+        Real s1 = (d0 == asof() || dvaName.empty()) ? Real(1.0) : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
         Real ene = tradeExposureCube_->get(tidx, d1idx, k, tradeEneIndex_);
         increment += s0 * s1 * ene;
     }
@@ -160,8 +160,8 @@ const Real DynamicCreditXvaCalculator::calculateFcaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = tradeExposureCube_->getDateIndex(d1);
     for (Size k = 0; k < tradeExposureCube_->samples(); ++k) {
-        Real s0 = (d0 == asof() || cid.empty()) ? 1.0 : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
-        Real s1 = (d0 == asof() || dvaName.empty()) ? 1.0 : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
+        Real s0 = (d0 == asof() || cid.empty()) ? Real(1.0) : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
+        Real s1 = (d0 == asof() || dvaName.empty()) ? Real(1.0) : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
         Real epe = tradeExposureCube_->get(tidx, d1idx, k, tradeEpeIndex_);
         increment += s0 * s1 * epe;
     }
@@ -178,8 +178,8 @@ const Real DynamicCreditXvaCalculator::calculateNettingSetFbaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = nettingSetExposureCube_->getDateIndex(d1);
     for (Size k = 0; k < nettingSetExposureCube_->samples(); ++k) {
-        Real s0 = (d0 == asof() || cid.empty()) ? 1.0 : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
-        Real s1 = (d0 == asof() || dvaName.empty()) ? 1.0 : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
+        Real s0 = (d0 == asof() || cid.empty()) ? Real(1.0) : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
+        Real s1 = (d0 == asof() || dvaName.empty()) ? Real(1.0) : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
         Real ene = nettingSetExposureCube_->get(nidx, d1idx, k, nettingSetEneIndex_);
         increment += s0 * s1 * ene;
     }
@@ -196,8 +196,8 @@ const Real DynamicCreditXvaCalculator::calculateNettingSetFcaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = nettingSetExposureCube_->getDateIndex(d1);
     for (Size k = 0; k < nettingSetExposureCube_->samples(); ++k) {
-        Real s0 = (d0 == asof() || cid.empty()) ? 1.0 : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
-        Real s1 = (d0 == asof() || dvaName.empty()) ? 1.0 : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
+        Real s0 = (d0 == asof() || cid.empty()) ? Real(1.0) : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
+        Real s1 = (d0 == asof() || dvaName.empty()) ? Real(1.0) : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
         Real epe = nettingSetExposureCube_->get(nidx, d1idx, k, nettingSetEpeIndex_);
         increment += s0 * s1 * epe;
     }
@@ -213,8 +213,8 @@ const Real DynamicCreditXvaCalculator::calculateNettingSetMvaIncrement(
     std::size_t d0idx = d0 == asof() ? 0 : cptyCube_->getDateIndex(d0);
     std::size_t d1idx = dimCalculator_->dimCube()->getDateIndex(d1);
     for (Size k = 0; k < nettingSetExposureCube_->samples(); ++k) {
-        Real s0 = (d0 == asof() || cid.empty()) ? 1.0 : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
-        Real s1 = (d0 == asof() || dvaName_.empty()) ? 1.0 : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
+        Real s0 = (d0 == asof() || cid.empty()) ? Real(1.0) : cptyCube_->get(cidx, d0idx, k, cptySpIndex_);
+        Real s1 = (d0 == asof() || dvaName_.empty()) ? Real(1.0) : cptyCube_->get(dvaidx, d0idx, k, cptySpIndex_);
         Real im = dimCalculator_->dimCube()->get(nidx, d1idx, k);
         increment += s0 * s1 * im;
     }

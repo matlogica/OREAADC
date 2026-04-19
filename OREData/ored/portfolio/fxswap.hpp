@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -40,8 +41,8 @@ public:
         : Trade("FxSwap"), nearBoughtAmount_(0.0), nearSoldAmount_(0.0), farBoughtAmount_(0.0), farSoldAmount_(0.0) {}
     //! Constructor
     FxSwap(const Envelope& env, const string& nearDate, const string& farDate, const string& nearBoughtCurrency,
-           double nearBoughtAmount, const string& nearSoldCurrency, double nearSoldAmount, double farBoughtAmount,
-           double farSoldAmount, const string& settlement = "Physical")
+           Real nearBoughtAmount, const string& nearSoldCurrency, Real nearSoldAmount, Real farBoughtAmount,
+           Real farSoldAmount, const string& settlement = "Physical")
         : Trade("FxSwap", env), nearDate_(nearDate), farDate_(farDate), nearBoughtCurrency_(nearBoughtCurrency),
           nearBoughtAmount_(nearBoughtAmount), nearSoldCurrency_(nearSoldCurrency), nearSoldAmount_(nearSoldAmount),
           farBoughtAmount_(farBoughtAmount), farSoldAmount_(farSoldAmount), settlement_(settlement) {}
@@ -60,11 +61,11 @@ public:
     const string& nearDate() const { return nearDate_; }
     const string& farDate() const { return farDate_; }
     const string& nearBoughtCurrency() const { return nearBoughtCurrency_; }
-    double nearBoughtAmount() const { return nearBoughtAmount_; }
+    Real nearBoughtAmount() const { return nearBoughtAmount_; }
     const string& nearSoldCurrency() const { return nearSoldCurrency_; }
-    double nearSoldAmount() const { return nearSoldAmount_; }
-    double farBoughtAmount() const { return farBoughtAmount_; }
-    double farSoldAmount() const { return farSoldAmount_; }
+    Real nearSoldAmount() const { return nearSoldAmount_; }
+    Real farBoughtAmount() const { return farBoughtAmount_; }
+    Real farSoldAmount() const { return farSoldAmount_; }
     //! Settlement Type can be set to "Cash" for NDF. Default value is "Physical"
     const string& settlement() const { return settlement_; }
     //@}
@@ -78,11 +79,11 @@ private:
     string nearDate_;
     string farDate_;
     string nearBoughtCurrency_; // farBoughtCurrency==nearSoldCurrency
-    double nearBoughtAmount_;
+    Real nearBoughtAmount_;
     string nearSoldCurrency_;
-    double nearSoldAmount_;
-    double farBoughtAmount_;
-    double farSoldAmount_;
+    Real nearSoldAmount_;
+    Real farBoughtAmount_;
+    Real farSoldAmount_;
     string settlement_;
     QuantLib::ext::shared_ptr<QuantLib::Instrument> instNear_, instFar_;
 };

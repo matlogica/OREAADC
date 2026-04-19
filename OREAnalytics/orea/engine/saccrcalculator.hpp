@@ -25,6 +25,7 @@
 #include <ored/report/report.hpp>
 #include <ored/portfolio/counterpartymanager.hpp>
 #include <orea/engine/saccrtradedata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -129,7 +130,7 @@ private:
     QuantLib::ext::shared_ptr<ore::data::ReferenceDataManager> refDataManager_;
 
     bool hasNettingSetDetails_;
-    Real totalNPV_ = 0;
+    Real totalNPV_ = 0.0;
     map<NettingSetDetails, Real> NPV_;
     map<std::string, Real> tradeNPV_;
     map<NettingSetDetails, Real> RC_;
@@ -137,7 +138,7 @@ private:
     map<NettingSetDetails, Real> addOn_;
     map<NettingSetDetails, Real> EAD_;
     map<NettingSetDetails, Real> RW_;
-    Real totalCC_ = 0;
+    Real totalCC_ = 0.0;
     map<NettingSetDetails, Real> CC_;
     map<NettingSetDetails, Real> PFE_;
     map<NettingSetDetails, Real> multiplier_;

@@ -30,6 +30,7 @@
 #include <qle/utilities/serializationdate.hpp>
 #include <boost/serialization/serialization.hpp>
 #include <boost/serialization/export.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -51,7 +52,7 @@ struct Dividend {
              const QuantLib::Date& ad)
         : exDate(ed), name(s), rate(r), payDate(pd), announcementDate(ad) {}
     bool empty() {
-        return name.empty() && exDate == QuantLib::Date() && rate == QuantLib::Null<QuantLib::Real>() &&
+        return name.empty() && exDate == QuantLib::Date() && AAD_BRANCH(rate == QuantLib::Null<QuantLib::Real>()) &&
                payDate == QuantLib::Date() && announcementDate == QuantLib::Date();
     }
     friend class boost::serialization::access;

@@ -28,6 +28,7 @@
 #include <ql/instrument.hpp>
 #include <ql/instruments/capfloor.hpp>
 #include <ql/instruments/inflationcapfloor.hpp>
+#include <ql/types.hpp>
 namespace ore {
 namespace analytics {
 
@@ -37,7 +38,7 @@ Real impliedQuote(const QuantLib::ext::shared_ptr<QuantLib::Instrument>& i);
 //! true if key type and name are equal, do not care about the index though
 bool riskFactorKeysAreSimilar(const ore::analytics::RiskFactorKey& x, const ore::analytics::RiskFactorKey& y);
 
-double impliedVolatility(const RiskFactorKey& key, const ParSensitivityInstrumentBuilder::Instruments& instruments);
+Real impliedVolatility(const RiskFactorKey& key, const ParSensitivityInstrumentBuilder::Instruments& instruments);
 
 
 

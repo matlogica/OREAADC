@@ -34,6 +34,7 @@
 
 #include <stack>
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -51,10 +52,10 @@ QuantExt::CompiledFormula parseFormula(const std::string& text, std::vector<std:
 
 /* the formula parser provides a few non-standard operators which are not defined for T = double, for convenience we
  provide them here; */
-inline double gtZero(const double x) { return x > 0.0 && !QuantLib::close_enough(x, 0.0) ? 1.0 : 0.0; }
-inline double geqZero(const double x) { return x > 0.0 || QuantLib::close_enough(x, 0.0) ? 1.0 : 0.0; }
-inline double max(const double x, const double y) { return std::max(x, y); }
-inline double min(const double x, const double y) { return std::min(x, y); }
+inline Real gtZero(const Real x) { return Real(AAD_BRANCH(x > 0.0) && !QuantLib::close_enough(x, 0.0) ? 1.0 : 0.0); }
+inline Real geqZero(const Real x) { return Real(AAD_BRANCH(x > 0.0) || QuantLib::close_enough(x, 0.0) ? 1.0 : 0.0); }
+inline Real max(const Real x, const Real y) { return std::max(x, y); }
+inline Real min(const Real x, const Real y) { return std::min(x, y); }
 
 using std::abs;
 
@@ -83,7 +84,7 @@ template <class T> T parseFormula(const std::string& text, const std::function<T
 
     std::stack<T> evalStack;
 
-    auto pushConstant = [&evalStack](const double x) { evalStack.push(T(x)); };
+    auto pushConstant = [&evalStack](const Real x) { evalStack.push(T(x)); };
     auto pushVariable = [&variableMapping, &evalStack, &text](const std::string& s) {
         QL_REQUIRE(variableMapping, "parseFormula(" << text << "): could not resolve variable \"" << s
                                                     << "\", because no variable mapping is given");

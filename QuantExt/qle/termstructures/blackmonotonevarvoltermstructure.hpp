@@ -28,6 +28,7 @@
 #include <ql/math/interpolations/backwardflatinterpolation.hpp>
 #include <ql/math/rounding.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -102,8 +103,8 @@ private:
 
     class closeDouble {
     public:
-        bool operator()(const double& left, const double& right) const {
-            return left < right && !QuantLib::close_enough(left, right);
+        bool operator()(const Real& left, const Real& right) const {
+            return AAD_BRANCH(left < right) && !QuantLib::close_enough(left, right);
         }
     };
 

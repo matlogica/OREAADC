@@ -42,6 +42,7 @@
 #include <map>
 #include <set>
 #include <tuple>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -59,7 +60,7 @@ public:
     typedef std::map<std::pair<ore::analytics::RiskFactorKey, ore::analytics::RiskFactorKey>, Real> ParContainer;
 
     //! Threshold for small diagonal elements in par conversion matrix regularisation
-    static constexpr QuantLib::Real regularisationThreshold = 0.01;
+    static constexpr double regularisationThreshold = 0.01;
 
     //! Constructor
     ParSensitivityAnalysis(const QuantLib::Date& asof,

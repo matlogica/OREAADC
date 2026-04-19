@@ -228,7 +228,7 @@ void FlexiSwap::arguments::validate() const {
                            << i << "] = " << fixedNominal[i] << " does not match floatingNominal[" << i * ratio + j
                            << "] = " << floatingNominal[i * ratio + j] << ", ratio is " << ratio);
         }
-        QL_REQUIRE(lowerNotionalBound[i] < fixedNominal[i] ||
+        QL_REQUIRE(AAD_BRANCH(lowerNotionalBound[i] < fixedNominal[i]) ||
                        QuantLib::close_enough(lowerNotionalBound[i], fixedNominal[i]),
                    "FlexiSwap::arguments::validate(): lowerNotionalBound[" << i << "] = " << lowerNotionalBound[i]
                                                                            << " must be leq fixedNominal[" << i
@@ -236,12 +236,12 @@ void FlexiSwap::arguments::validate() const {
         if (floatingResetDates[ratio * i] > today && notionalCanBeDecreased[i])
             hasOptionality = hasOptionality || !QuantLib::close_enough(lowerNotionalBound[i], fixedNominal[i]);
         if (i > 0 && hasOptionality) {
-            QL_REQUIRE(lowerNotionalBound[i] < lowerNotionalBound[i - 1] ||
+            QL_REQUIRE(AAD_BRANCH(lowerNotionalBound[i] < lowerNotionalBound[i - 1]) ||
                            QuantLib::close_enough(lowerNotionalBound[i], lowerNotionalBound[i - 1]),
                        "FlexiSwap::arguments::validate(): lowerNotionalBound["
                            << i - 1 << "] = " << lowerNotionalBound[i - 1] << " < lowerNotionalBound[" << i << "] = "
                            << lowerNotionalBound[i] << ", not allowed, since optionality has kicked in already");
-            QL_REQUIRE(fixedNominal[i] < fixedNominal[i - 1] ||
+            QL_REQUIRE(AAD_BRANCH(fixedNominal[i] < fixedNominal[i - 1]) ||
                            QuantLib::close_enough(fixedNominal[i], fixedNominal[i - 1]),
                        "FlexiSwap::arguments::validate(): fixedNominal["
                            << i - 1 << "] = " << fixedNominal[i - 1] << " < fixedNominal[" << i

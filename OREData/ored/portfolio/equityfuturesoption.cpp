@@ -41,7 +41,7 @@ EquityFutureOption::EquityFutureOption(Envelope& env, OptionData option, const s
 }
 
 void EquityFutureOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
-    QL_REQUIRE(quantity_ > 0, "Equity futures option requires a positive quantity");
+    QL_REQUIRE(quantity_ > 0.0, "Equity futures option requires a positive quantity");
     assetName_ = name();
     // FIXME: use index once implemented
     // const QuantLib::ext::shared_ptr<Market>& market = engineFactory->market();

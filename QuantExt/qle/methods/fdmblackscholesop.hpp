@@ -30,6 +30,7 @@
 #include <ql/methods/finitedifferences/operators/triplebandlinearop.hpp>
 #include <ql/payoff.hpp>
 #include <ql/processes/blackscholesprocess.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

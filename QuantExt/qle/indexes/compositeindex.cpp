@@ -78,7 +78,7 @@ Real CompositeIndex::fixing(const Date& fixingDate, bool forecastTodaysFixing) c
         // if the fixing date is not a valid fx fixing date, adjust the latter to the preceding valid date
         result += indexFixing * weights_[i] *
                   (fxConversion_.empty() || fxConversion_[i] == nullptr
-                       ? 1.0
+                       ? Real(1.0)
                        : fxConversion_[i]->fixing(fxConversion_[i]->fixingCalendar().adjust(fixingDate, Preceding),
                                                   forecastTodaysFixing));
     }
@@ -96,7 +96,7 @@ Real CompositeIndex::dividendsBetweenDates(const Date& startDate, const Date& en
                     dividends +=
                         d.rate * weights_[i] *
                         (fxConversion_.empty() || fxConversion_[i] == nullptr
-                             ? 1.0
+                             ? Real(1.0)
                              : fxConversion_[i]->fixing(fxConversion_[i]->fixingCalendar().adjust(d.exDate, Preceding)));
                 }
             }

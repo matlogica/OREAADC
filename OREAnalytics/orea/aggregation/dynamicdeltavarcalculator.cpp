@@ -86,7 +86,7 @@ void DynamicDeltaVaRCalculator::build() {
         }
 
         Real nettingSetDimScaling =
-            nettingSetScaling_.find(nid) == nettingSetScaling_.end() ? 1.0 : nettingSetScaling_[nid];
+            nettingSetScaling_.find(nid) == nettingSetScaling_.end() ? Real(1.0) : nettingSetScaling_[nid];
         LOG("Netting set DIM scaling factor: " << nettingSetDimScaling);
 
         for (Size j = 0; j < stopDatesLoop; ++j)

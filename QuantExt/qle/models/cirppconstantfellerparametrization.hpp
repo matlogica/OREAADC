@@ -27,6 +27,7 @@
 #include <qle/models/cirppparametrization.hpp>
 
 #include <ql/errors.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -85,7 +86,7 @@ CirppConstantWithFellerParametrization<TS>::CirppConstantWithFellerParametrizati
 
 template <class TS>
 inline Real CirppConstantWithFellerParametrization<TS>::direct(const Size i, const Real x) const {
-    constexpr Real eps = 1E-10;
+    constexpr double eps = 1E-10;
     switch (i) {
     case 0:
     case 1:
@@ -93,7 +94,7 @@ inline Real CirppConstantWithFellerParametrization<TS>::direct(const Size i, con
         return x * x + eps;
     case 2: {
         const Real fellerBound =
-            std::sqrt((relaxed_ ? 4.0 : 2.0) * direct(0, kappa_->params()[0]) * direct(1, theta_->params()[0]));
+            std::sqrt((Real(relaxed_ ? 4.0 : 2.0)) * direct(0, kappa_->params()[0]) * direct(1, theta_->params()[0]));
         // return fellerBound * (std::atan(x) + M_PI_2 + eps) / (M_PI - 2.0 * eps); // "free sigma"
         return fellerBound / std::sqrt(fellerFactor_); // tie sigma to kappa/theta on feller boundary
     }
@@ -104,7 +105,7 @@ inline Real CirppConstantWithFellerParametrization<TS>::direct(const Size i, con
 
 template <class TS>
 inline Real CirppConstantWithFellerParametrization<TS>::inverse(const Size i, const Real y) const {
-    constexpr Real eps = 1E-10;
+    constexpr double eps = 1E-10;
     switch (i) {
     case 0:
     case 1:
@@ -112,7 +113,7 @@ inline Real CirppConstantWithFellerParametrization<TS>::inverse(const Size i, co
         return std::sqrt(y - eps);
     case 2: {
         const Real fellerBound =
-            std::sqrt((relaxed_ ? 4.0 : 2.0) * direct(0, kappa_->params()[0]) * direct(1, theta_->params()[0]));
+            std::sqrt((Real(relaxed_ ? 4.0 : 2.0)) * direct(0, kappa_->params()[0]) * direct(1, theta_->params()[0]));
         // return std::tan(y / fellerBound * (M_PI - 2.0 * eps) - M_PI_2 - eps); // see above
         return fellerBound / std::sqrt(fellerFactor_); // see above
     }

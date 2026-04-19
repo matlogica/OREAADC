@@ -63,7 +63,7 @@ namespace {
 // Used as comparator in various sets below.
 struct CloseCmp {
     bool operator() (QuantLib::Time s, QuantLib::Time t) const {
-        return s < t && !QuantLib::close(s, t);
+        return AAD_BRANCH(s < t) && !QuantLib::close(s, t);
     }
 };
 
@@ -286,7 +286,7 @@ Helpers InfJyBuilder::buildCpiCapFloorBasket(const CalibrationBasket& cb,
     // Also some variables used in the loop below.
     auto calendar = zeroInflationIndex_->fixingCalendar();
     auto baseDate = zts->baseDate();
-    auto baseCpi = dontCalibrate_ ? 100.0 : zeroInflationIndex_->fixing(baseDate);
+    auto baseCpi = dontCalibrate_ ? Real(100.0) : zeroInflationIndex_->fixing(baseDate);
     auto bdc = cpiVolatility_->businessDayConvention();
     auto obsLag = cpiVolatility_->observationLag();
     
@@ -341,7 +341,7 @@ Helpers InfJyBuilder::buildCpiCapFloorBasket(const CalibrationBasket& cb,
         Real premium;
         if(dontCalibrate_)
             premium = 0.01;
-        else if(t <= 0.0)
+        else if(AAD_BRANCH(t <= 0.0))
             premium = 0.0;
         else
             premium = inst->NPV();
@@ -351,7 +351,7 @@ Helpers InfJyBuilder::buildCpiCapFloorBasket(const CalibrationBasket& cb,
                                                             observationInterpolation);
 
         // if time is not positive or market prem is zero deactivate helper
-        if (t < 0.0 || QuantLib::close_enough(t, 0.0) || QuantLib::close_enough(premium, 0.0)) {
+        if (AAD_BRANCH(t < 0.0) || QuantLib::close_enough(t, 0.0) || QuantLib::close_enough(premium, 0.0)) {
             active[i] = false;
             continue;
         }
@@ -446,7 +446,7 @@ Helpers InfJyBuilder::buildYoYCapFloorBasket(const CalibrationBasket& cb, vector
         Real strikeValue = yoyCapFloorStrikeValue(yoyCapFloor->strike(), *yoyTs, maturityDate);
 
         // Build the YoY cap floor helper.
-        auto quote = QuantLib::ext::make_shared<SimpleQuote>(0.01);
+        auto quote = QuantLib::ext::make_shared<SimpleQuote>(Real(0.01));
         auto helper = QuantLib::ext::make_shared<YoYCapFloorHelper>(Handle<Quote>(quote), yoyCapFloor->type(), strikeValue,
             settlementDays, yoyCapFloor->tenor(), yoyInflationIndex_, obsLag, calendar, bdc, dc, calendar, bdc);
 
@@ -466,14 +466,14 @@ Helpers InfJyBuilder::buildYoYCapFloorBasket(const CalibrationBasket& cb, vector
         helperInst->setPricingEngine(engine);
 
         // Update the helper's market quote with the fair rate.
-        quote->setValue(dontCalibrate_ ? 0.1 : helperInst->NPV());
+        quote->setValue(dontCalibrate_ ? Real(0.1) : helperInst->NPV());
 
         // Add the helper's time to expiry.
         auto fixingDate = helperInst->lastYoYInflationCoupon()->fixingDate();
         auto t = inflationTime(fixingDate, *yoyTs, yoyInflationIndex_->interpolated());
 
         // if time is not positive deactivate helper
-        if (t < 0.0 || QuantLib::close_enough(t, 0.0)) {
+        if (AAD_BRANCH(t < 0.0) || QuantLib::close_enough(t, 0.0)) {
             active[i] = false;
             continue;
         }
@@ -552,7 +552,7 @@ Helpers InfJyBuilder::buildYoYSwapBasket(const CalibrationBasket& cb,
         QL_REQUIRE(yoySwap, "InfJyBuilder: expected YoYSwap calibration instrument.");
 
         // Build the YoY helper.
-        auto quote = QuantLib::ext::make_shared<SimpleQuote>(0.01);
+        auto quote = QuantLib::ext::make_shared<SimpleQuote>(Real(0.01));
         auto helper = QuantLib::ext::make_shared<YoYSwapHelper>(Handle<Quote>(quote), settlementDays, yoySwap->tenor(),
                                                         yoyInflationIndex_, rateCurve_, obsLag, calendar, bdc, dc,
                                                         calendar, bdc, dc, calendar, bdc);
@@ -594,7 +594,7 @@ Helpers InfJyBuilder::buildYoYSwapBasket(const CalibrationBasket& cb,
             t = inflationTime(denFixingDate, *yoyTs, yoyInflationIndex_->interpolated());
         }
 
-        if (t < 0 || close_enough(t, 0.0)) {
+        if (AAD_BRANCH(t < 0.0) || close_enough(t, 0.0)) {
             DLOG("The year on year swap with maturity tenor, " << yoySwap->tenor() << ", and date, " << maturity <<
                 ", has a non-positive parameter time, " << t << ", so skipping this as a calibration instrument.");
             continue;
@@ -684,7 +684,7 @@ QuantLib::ext::shared_ptr<Lgm1fParametrization<ZeroInflationTermStructure>> InfJ
     }
 
     Time horizon = data_->reversionTransformation().horizon();
-    if (horizon >= 0.0) {
+    if (AAD_BRANCH(horizon >= 0.0)) {
         DLOG("InfJyBuilder: apply shift horizon " << horizon << " to the JY real rate parameterisation for index " <<
             data_->index() << ".");
         realRateParam->shift() = horizon;
@@ -694,7 +694,7 @@ QuantLib::ext::shared_ptr<Lgm1fParametrization<ZeroInflationTermStructure>> InfJ
     }
 
     Real scaling = data_->reversionTransformation().scaling();
-    if (scaling > 0.0) {
+    if (AAD_BRANCH(scaling > 0.0)) {
         DLOG("InfJyBuilder: apply scaling " << scaling << " to the JY real rate parameterisation for index " <<
             data_->index() << ".");
         realRateParam->scaling() = scaling;
@@ -724,7 +724,7 @@ QuantLib::ext::shared_ptr<FxBsParametrization> InfJyBuilder::createIndexParam() 
     QuantLib::ext::shared_ptr<QuantExt::FxBsParametrization> indexParam;
 
     Handle<Quote> baseCpiQuote(QuantLib::ext::make_shared<SimpleQuote>(
-        dontCalibrate_ ? 100
+        dontCalibrate_ ? Real(100.0)
                        : zeroInflationIndex_->fixing(zeroInflationIndex_->zeroInflationTermStructure()->baseDate())));
 
     // Index volatility parameter constraints

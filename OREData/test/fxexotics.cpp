@@ -100,13 +100,13 @@ public:
         if (withFixings) {
             // add fixings
             TimeSeries<Real> pastFixings;
-            pastFixings[Date(1, Feb, 2016)] = 100;
-            pastFixings[Date(2, Feb, 2016)] = 90;
+            pastFixings[Date(1, Feb, 2016)] = 100.0;
+            pastFixings[Date(2, Feb, 2016)] = 90.0;
             QL_DEPRECATED_DISABLE_WARNING
             IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
             TimeSeries<Real> pastFixingsInverted;
-            pastFixingsInverted[Date(1, Feb, 2016)] = 1 / pastFixings[Date(1, Feb, 2016)];
-            pastFixingsInverted[Date(2, Feb, 2016)] = 1 / pastFixings[Date(2, Feb, 2016)];
+            pastFixingsInverted[Date(1, Feb, 2016)] = 1.0 / pastFixings[Date(1, Feb, 2016)];
+            pastFixingsInverted[Date(2, Feb, 2016)] = 1.0 / pastFixings[Date(2, Feb, 2016)];
             IndexManager::instance().setHistory("Reuters JPY/EUR", pastFixingsInverted);
             QL_DEPRECATED_ENABLE_WARNING
         }
@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(testFXDigitalOptionPrice) {
         // Date exDate = today + Integer(0.75*360+0.5);
         OptionData optionData("Long", "Put", "European", true, vector<string>(1, f.t));
         Envelope env("CP1");
-        FxDigitalOption fxOption(env, optionData, f.k, 10, "EUR", // foreign
+        FxDigitalOption fxOption(env, optionData, f.k, 10.0, "EUR", // foreign
                                  "JPY");                          // domestic
 
         Real expectedNPV = f.result;
@@ -174,7 +174,7 @@ BOOST_AUTO_TEST_CASE(testFXDigitalOptionPrice) {
         // Check NPV matches expected values.
         QL_REQUIRE(fxOption.npvCurrency() == "JPY", "unexpected NPV currency ");
 
-        BOOST_CHECK_CLOSE(npv, expectedNPV, 0.2);
+        BOOST_CHECK_CLOSE(npv, expectedNPV, Real(0.2));
         Settings::instance().evaluationDate() = today; // reset
     }
 }
@@ -199,117 +199,117 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionPrice) {
     // Testing option values when barrier untouched
     // Values from "Option pricing formulas", E.G. Haug, McGraw-Hill 1998 - pag 72
     BarrierOptionData fxb[] = {// barrierType, barrier, rebate,   type, strk,     s,    q,    r,    t,    v,  result
-                               {"DownAndOut", 95.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 9.0246},
-                               {"DownAndOut", 95.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 4.8759},
-                               {"DownAndOut", 100.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
-                               {"DownAndOut", 100.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
-                               {"DownAndOut", 100.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
-                               {"UpAndOut", 105.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.6789},
-                               {"UpAndOut", 105.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 2.3580},
-                               {"UpAndOut", 105.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.3453},
+                               {"DownAndOut", 95.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 9.0246},
+                               {"DownAndOut", 95.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 4.8759},
+                               {"DownAndOut", 100.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
+                               {"DownAndOut", 100.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
+                               {"DownAndOut", 100.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
+                               {"UpAndOut", 105.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.6789},
+                               {"UpAndOut", 105.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.3580},
+                               {"UpAndOut", 105.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.3453},
 
-                               {"DownAndIn", 95.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 7.7627},
-                               {"DownAndIn", 95.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 4.0109},
-                               {"DownAndIn", 95.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.0576},
-                               {"DownAndIn", 100.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 13.8333},
-                               {"DownAndIn", 100.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 7.8494},
-                               {"DownAndIn", 100.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.9795},
-                               {"UpAndIn", 105.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 14.1112},
-                               {"UpAndIn", 105.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 8.4482},
-                               {"UpAndIn", 105.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 4.5910},
+                               {"DownAndIn", 95.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 7.7627},
+                               {"DownAndIn", 95.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 4.0109},
+                               {"DownAndIn", 95.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.0576},
+                               {"DownAndIn", 100.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 13.8333},
+                               {"DownAndIn", 100.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 7.8494},
+                               {"DownAndIn", 100.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.9795},
+                               {"UpAndIn", 105.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 14.1112},
+                               {"UpAndIn", 105.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 8.4482},
+                               {"UpAndIn", 105.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 4.5910},
 
-                               {"DownAndOut", 95.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 8.8334},
-                               {"DownAndOut", 95.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 7.0285},
-                               {"DownAndOut", 95.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 5.4137},
-                               {"DownAndOut", 100.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
-                               {"DownAndOut", 100.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
-                               {"DownAndOut", 100.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
-                               {"UpAndOut", 105.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 2.6341},
-                               {"UpAndOut", 105.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4389},
-                               {"UpAndOut", 105.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4315},
+                               {"DownAndOut", 95.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 8.8334},
+                               {"DownAndOut", 95.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 7.0285},
+                               {"DownAndOut", 95.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 5.4137},
+                               {"DownAndOut", 100.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
+                               {"DownAndOut", 100.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
+                               {"DownAndOut", 100.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
+                               {"UpAndOut", 105.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.6341},
+                               {"UpAndOut", 105.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4389},
+                               {"UpAndOut", 105.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4315},
 
-                               {"DownAndIn", 95.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 9.0093},
-                               {"DownAndIn", 95.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 5.1370},
-                               {"DownAndIn", 95.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 2.8517},
-                               {"DownAndIn", 100.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 14.8816},
-                               {"DownAndIn", 100.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 9.2045},
-                               {"DownAndIn", 100.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 5.3043},
-                               {"UpAndIn", 105.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 15.2098},
-                               {"UpAndIn", 105.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 9.7278},
-                               {"UpAndIn", 105.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 5.8350},
+                               {"DownAndIn", 95.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 9.0093},
+                               {"DownAndIn", 95.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 5.1370},
+                               {"DownAndIn", 95.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.8517},
+                               {"DownAndIn", 100.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 14.8816},
+                               {"DownAndIn", 100.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 9.2045},
+                               {"DownAndIn", 100.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 5.3043},
+                               {"UpAndIn", 105.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 15.2098},
+                               {"UpAndIn", 105.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 9.7278},
+                               {"UpAndIn", 105.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 5.8350},
 
                                // barrierType, barrier, rebate,   type, strk,     s,    q,    r,    t,    v,  result
-                               {"DownAndOut", 95.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2798},
-                               {"DownAndOut", 95.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2947},
-                               {"DownAndOut", 95.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.6252},
-                               {"DownAndOut", 100.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
-                               {"DownAndOut", 100.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
-                               {"DownAndOut", 100.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
-                               {"UpAndOut", 105.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 3.7760},
-                               {"UpAndOut", 105.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 5.4932},
-                               {"UpAndOut", 105.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 7.5187},
+                               {"DownAndOut", 95.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2798},
+                               {"DownAndOut", 95.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2947},
+                               {"DownAndOut", 95.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.6252},
+                               {"DownAndOut", 100.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
+                               {"DownAndOut", 100.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
+                               {"DownAndOut", 100.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.0000},
+                               {"UpAndOut", 105.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.7760},
+                               {"UpAndOut", 105.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 5.4932},
+                               {"UpAndOut", 105.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 7.5187},
 
-                               {"DownAndIn", 95.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.9586},
-                               {"DownAndIn", 95.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 6.5677},
-                               {"DownAndIn", 95.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 11.9752},
-                               {"DownAndIn", 100.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2845},
-                               {"DownAndIn", 100.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 5.9085},
-                               {"DownAndIn", 100.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 11.6465},
-                               {"UpAndIn", 105.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 1.4653},
-                               {"UpAndIn", 105.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 3.3721},
-                               {"UpAndIn", 105.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 7.0846},
+                               {"DownAndIn", 95.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.9586},
+                               {"DownAndIn", 95.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 6.5677},
+                               {"DownAndIn", 95.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 11.9752},
+                               {"DownAndIn", 100.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.2845},
+                               {"DownAndIn", 100.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 5.9085},
+                               {"DownAndIn", 100.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 11.6465},
+                               {"UpAndIn", 105.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 1.4653},
+                               {"UpAndIn", 105.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.3721},
+                               {"UpAndIn", 105.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 7.0846},
 
-                               {"DownAndOut", 95.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4170},
-                               {"DownAndOut", 95.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4258},
-                               {"DownAndOut", 95.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 2.6246},
-                               {"DownAndOut", 100.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
-                               {"DownAndOut", 100.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
-                               {"DownAndOut", 100.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
-                               {"UpAndOut", 105.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 4.2293},
-                               {"UpAndOut", 105.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 5.8032},
-                               {"UpAndOut", 105.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 7.5649},
+                               {"DownAndOut", 95.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4170},
+                               {"DownAndOut", 95.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.4258},
+                               {"DownAndOut", 95.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.6246},
+                               {"DownAndOut", 100.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
+                               {"DownAndOut", 100.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
+                               {"DownAndOut", 100.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 3.0000},
+                               {"UpAndOut", 105.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 4.2293},
+                               {"UpAndOut", 105.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 5.8032},
+                               {"UpAndOut", 105.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 7.5649},
 
-                               {"DownAndIn", 95.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 3.8769},
-                               {"DownAndIn", 95.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 7.7989},
-                               {"DownAndIn", 95.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 13.3078},
-                               {"DownAndIn", 100.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 3.3328},
-                               {"DownAndIn", 100.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 7.2636},
-                               {"DownAndIn", 100.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 12.9713},
-                               {"UpAndIn", 105.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 2.0658},
-                               {"UpAndIn", 105.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 4.4226},
-                               {"UpAndIn", 105.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 8.3686},
+                               {"DownAndIn", 95.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 3.8769},
+                               {"DownAndIn", 95.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 7.7989},
+                               {"DownAndIn", 95.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 13.3078},
+                               {"DownAndIn", 100.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 3.3328},
+                               {"DownAndIn", 100.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 7.2636},
+                               {"DownAndIn", 100.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 12.9713},
+                               {"UpAndIn", 105.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.0658},
+                               {"UpAndIn", 105.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 4.4226},
+                               {"UpAndIn", 105.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 8.3686},
 
                                // Check 'Out' options return rebate when barrier touched
                                // barrierType, barrier, rebate,   type, strk,     s,    q,    r,    t,    v,  result
-                               {"DownAndOut", 95.0, 3.0, "Call", 90, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"DownAndOut", 95.0, 3.0, "Call", 110, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"DownAndOut", 100.0, 3.0, "Call", 90, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"DownAndOut", 100.0, 3.0, "Call", 100, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"DownAndOut", 100.0, 3.0, "Call", 110, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"UpAndOut", 105.0, 3.0, "Call", 90, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"UpAndOut", 105.0, 3.0, "Call", 100, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"UpAndOut", 105.0, 3.0, "Call", 110, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 95.0, 3.0, "Call", 90.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 95.0, 3.0, "Call", 110.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 100.0, 3.0, "Call", 90.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 100.0, 3.0, "Call", 100.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 100.0, 3.0, "Call", 110.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"UpAndOut", 105.0, 3.0, "Call", 90.0, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"UpAndOut", 105.0, 3.0, "Call", 100.0, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"UpAndOut", 105.0, 3.0, "Call", 110.0, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
 
-                               {"DownAndOut", 95.0, 3.0, "Put", 90, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"DownAndOut", 95.0, 3.0, "Put", 110, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"DownAndOut", 100.0, 3.0, "Put", 90, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"DownAndOut", 100.0, 3.0, "Put", 100, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"DownAndOut", 100.0, 3.0, "Put", 110, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"UpAndOut", 105.0, 3.0, "Put", 90, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"UpAndOut", 105.0, 3.0, "Put", 100, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
-                               {"UpAndOut", 105.0, 3.0, "Put", 110, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 95.0, 3.0, "Put", 90.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 95.0, 3.0, "Put", 110.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 100.0, 3.0, "Put", 90.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 100.0, 3.0, "Put", 100.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"DownAndOut", 100.0, 3.0, "Put", 110.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"UpAndOut", 105.0, 3.0, "Put", 90.0, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"UpAndOut", 105.0, 3.0, "Put", 100.0, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
+                               {"UpAndOut", 105.0, 3.0, "Put", 110.0, 110.0, 0.04, 0.08, 0.50, 0.25, 3.0},
 
                                // Check 'In' options return fxOption npv when barrier touched
                                // barrierType, barrier, rebate,   type, strk,     s,    q,    r,    t,    v,   result
-                               {"DownAndIn", 95.0, 3.0, "Call", 90, 90.0, 0.04, 0.08, 0.50, 0.25, 7.06448},
-                               {"DownAndIn", 95.0, 3.0, "Call", 100, 90.0, 0.04, 0.08, 0.50, 0.25, 3.29945},
-                               {"DownAndIn", 95.0, 3.0, "Call", 110, 90.0, 0.04, 0.08, 0.50, 0.25, 1.36007},
-                               {"DownAndIn", 100.0, 3.0, "Call", 90, 90.0, 0.04, 0.08, 0.50, 0.25, 7.06448},
-                               {"DownAndIn", 100.0, 3.0, "Call", 100, 90.0, 0.04, 0.08, 0.50, 0.25, 3.29945},
-                               {"DownAndIn", 100.0, 3.0, "Call", 110, 90.0, 0.04, 0.08, 0.50, 0.25, 1.36007},
-                               {"UpAndIn", 105.0, 3.0, "Call", 90, 110.0, 0.04, 0.08, 0.50, 0.25, 22.21500},
-                               {"UpAndIn", 105.0, 3.0, "Call", 100, 110.0, 0.04, 0.08, 0.50, 0.25, 14.52180},
-                               {"UpAndIn", 105.0, 3.0, "Call", 110, 110.0, 0.04, 0.08, 0.50, 0.25, 8.63437}};
+                               {"DownAndIn", 95.0, 3.0, "Call", 90.0, 90.0, 0.04, 0.08, 0.50, 0.25, 7.06448},
+                               {"DownAndIn", 95.0, 3.0, "Call", 100.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.29945},
+                               {"DownAndIn", 95.0, 3.0, "Call", 110.0, 90.0, 0.04, 0.08, 0.50, 0.25, 1.36007},
+                               {"DownAndIn", 100.0, 3.0, "Call", 90.0, 90.0, 0.04, 0.08, 0.50, 0.25, 7.06448},
+                               {"DownAndIn", 100.0, 3.0, "Call", 100.0, 90.0, 0.04, 0.08, 0.50, 0.25, 3.29945},
+                               {"DownAndIn", 100.0, 3.0, "Call", 110.0, 90.0, 0.04, 0.08, 0.50, 0.25, 1.36007},
+                               {"UpAndIn", 105.0, 3.0, "Call", 90.0, 110.0, 0.04, 0.08, 0.50, 0.25, 22.21500},
+                               {"UpAndIn", 105.0, 3.0, "Call", 100.0, 110.0, 0.04, 0.08, 0.50, 0.25, 14.52180},
+                               {"UpAndIn", 105.0, 3.0, "Call", 110.0, 110.0, 0.04, 0.08, 0.50, 0.25, 8.63437}};
 
     vector<string> positions = {"Long", "Short"};
     for (auto& f : fxb) {
@@ -326,12 +326,12 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionPrice) {
             tradeBarriers.push_back(TradeBarrier(f.barrier, ""));
             BarrierData barrierData(f.barrierType, barriers, f.rebate, tradeBarriers);
             Envelope env("CP1");
-            FxBarrierOption fxBarrierOption(env, optionData, barrierData, Date(), "", "EUR", 1, // foreign
+            FxBarrierOption fxBarrierOption(env, optionData, barrierData, Date(), "", "EUR", 1.0, // foreign
                                             "JPY", f.k);                                        // domestic
 
             // we'll check that the results scale as expected
             // scaling the notional and the rebate by a million we should get npv_scaled = 1million * npv
-            Real Notional = 1000000;
+            Real Notional = 1000000.0;
             BarrierData barrierDataScaled(f.barrierType, barriers, f.rebate * Notional, tradeBarriers);
             FxBarrierOption fxBarrierOptionNotional(env, optionData, barrierDataScaled, Date(), "", "EUR", Notional, // foreign
                                                     "JPY", Notional * f.k);                                          // domestic
@@ -358,9 +358,9 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionPrice) {
             // Check NPV matches expected values.
             QL_REQUIRE(fxBarrierOption.npvCurrency() == "JPY", "unexpected NPV currency ");
 
-            BOOST_CHECK_CLOSE(npv, expectedNPV, 0.2);
-            BOOST_CHECK_CLOSE(fxBarrierOption.instrument()->NPV() * 1000000,
-                              fxBarrierOptionNotional.instrument()->NPV(), 0.2);
+            BOOST_CHECK_CLOSE(npv, expectedNPV, Real(0.2));
+            BOOST_CHECK_CLOSE(fxBarrierOption.instrument()->NPV() * 1000000.0,
+                              fxBarrierOptionNotional.instrument()->NPV(), Real(0.2));
             Settings::instance().evaluationDate() = today; // reset
         }
     }
@@ -374,19 +374,19 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionSymmetry) {
     // c_di(spot, strike, barrier, r, q, vol) = p_di(strike, spot, strike*spot/barrier, q, r, vol);
 
     BarrierOptionData fxb[] = {// barrierType, barrier, rebate, type, strk,     s,    q,    r,    t,    v,  result
-                               {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 9.0246},
-                               {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 7.7627},
-                               {"", 95.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 4.0109},
-                               {"", 95.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 2.0576},
-                               {"", 100.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 13.8333},
-                               {"", 100.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 7.8494},
-                               {"", 100.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 3.9795},
-                               {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 9.0093},
-                               {"", 95.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 5.1370},
-                               {"", 95.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 2.8517},
-                               {"", 100.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 14.8816},
-                               {"", 100.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 9.2045},
-                               {"", 100.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 5.3043}};
+                               {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 9.0246},
+                               {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 7.7627},
+                               {"", 95.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 4.0109},
+                               {"", 95.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 2.0576},
+                               {"", 100.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 13.8333},
+                               {"", 100.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 7.8494},
+                               {"", 100.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 3.9795},
+                               {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 9.0093},
+                               {"", 95.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 5.1370},
+                               {"", 95.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 2.8517},
+                               {"", 100.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 14.8816},
+                               {"", 100.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 9.2045},
+                               {"", 100.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 5.3043}};
 
     for (auto& f : fxb) {
         // build market
@@ -407,9 +407,9 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionSymmetry) {
         BarrierData barrierPutData("UpAndIn", barriersPut, 0.0, tradeBarriers_put);
         Envelope env("CP1");
 
-        FxBarrierOption fxCallOption(env, optionCallData, barrierCallData, Date(), "", "EUR", 1, // foreign
+        FxBarrierOption fxCallOption(env, optionCallData, barrierCallData, Date(), "", "EUR", 1.0, // foreign
                                      "JPY", f.k);                                                // domestic
-        FxBarrierOption fxPutOption(env, optionPutData, barrierPutData, Date(), "", "EUR", 1,    // foreign
+        FxBarrierOption fxPutOption(env, optionPutData, barrierPutData, Date(), "", "EUR", 1.0,    // foreign
                                     "JPY", f.s);                                                 // domestic
 
         // Build and price
@@ -432,7 +432,7 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionSymmetry) {
         BOOST_TEST_MESSAGE("FX Barrier Option, NPV Call " << npvCall);
         BOOST_TEST_MESSAGE("FX Barrier Option, NPV Put " << npvPut);
         // Check NPV matches expected values.
-        BOOST_CHECK_CLOSE(npvCall, npvPut, 0.01);
+        BOOST_CHECK_CLOSE(npvCall, npvPut, Real(0.01));
 
         Settings::instance().evaluationDate() = today; // reset
     }
@@ -445,19 +445,19 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionParity) {
     // vanilla Call option
     BarrierOptionData fxb[] = {
         // barrierType, barrier, rebate, type, strk,     s,    q,    r,    t,    v,  result
-        {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 95.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 95.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
     };
 
     for (auto& f : fxb) {
@@ -479,16 +479,16 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionParity) {
 
         Envelope env("CP1");
 
-        FxOption fxOption(env, optionData, "EUR", 1, // foreign
+        FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
                           "JPY", f.k);
 
-        FxBarrierOption downInOption(env, optionData, downInData, Date(), "", "EUR", 1,   // foreign
+        FxBarrierOption downInOption(env, optionData, downInData, Date(), "", "EUR", 1.0,   // foreign
                                      "JPY", f.k);                                         // domestic
-        FxBarrierOption upInOption(env, optionData, upInData, Date(), "", "EUR", 1,       // foreign
+        FxBarrierOption upInOption(env, optionData, upInData, Date(), "", "EUR", 1.0,       // foreign
                                    "JPY", f.k);                                           // domestic
-        FxBarrierOption downOutOption(env, optionData, downOutData, Date(), "", "EUR", 1, // foreign
+        FxBarrierOption downOutOption(env, optionData, downOutData, Date(), "", "EUR", 1.0, // foreign
                                       "JPY", f.k);                                        // domestic
-        FxBarrierOption upOutOption(env, optionData, upOutData, Date(), "", "EUR", 1,     // foreign
+        FxBarrierOption upOutOption(env, optionData, upOutData, Date(), "", "EUR", 1.0,     // foreign
                                     "JPY", f.k);                                          // domestic
 
         // Build and price
@@ -509,8 +509,8 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionParity) {
         Real npv = fxOption.instrument()->NPV();
 
         // Check NPV matches expected values.
-        BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV() + downOutOption.instrument()->NPV(), 0.01);
-        BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV() + upOutOption.instrument()->NPV(), 0.01);
+        BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV() + downOutOption.instrument()->NPV(), Real(0.01));
+        BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV() + upOutOption.instrument()->NPV(), Real(0.01));
 
         Settings::instance().evaluationDate() = today; // reset
     }
@@ -522,45 +522,45 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionTouched) {
     // An "In" option is equivalent to an fxOption once the barrier has been touched
     // An "Out" option has zero value once the barrier has been touched and the rebate paid
     BarrierOptionData fxb[] = {// barrierType, barrier, rebate,   type, strk,     s,    q,    r,    t,    v,  result
-                               {"DownAndIn", 95.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 95.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 95.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 100.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 100.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 100.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndIn", 95.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndIn", 95.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndIn", 95.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 95.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 95.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 95.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 100.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 100.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 100.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndIn", 95.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndIn", 95.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndIn", 95.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
 
-                               {"DownAndIn", 95.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 95.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 95.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 100.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 100.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndIn", 100.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndIn", 95.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndIn", 95.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndIn", 95.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 95.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 95.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 95.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 100.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 100.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndIn", 100.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndIn", 95.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndIn", 95.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndIn", 95.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
 
-                               {"DownAndOut", 95.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 95.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 95.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 100.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 100.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 100.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndOut", 95.0, 3.0, "Call", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndOut", 95.0, 3.0, "Call", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndOut", 95.0, 3.0, "Call", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 95.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 95.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 95.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 100.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 100.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 100.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndOut", 95.0, 3.0, "Call", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndOut", 95.0, 3.0, "Call", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndOut", 95.0, 3.0, "Call", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
 
-                               {"DownAndOut", 95.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 95.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 95.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 100.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 100.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"DownAndOut", 100.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndOut", 95.0, 3.0, "Put", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndOut", 95.0, 3.0, "Put", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-                               {"UpAndOut", 95.0, 3.0, "Put", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0}};
+                               {"DownAndOut", 95.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 95.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 95.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 100.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 100.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"DownAndOut", 100.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndOut", 95.0, 3.0, "Put", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndOut", 95.0, 3.0, "Put", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+                               {"UpAndOut", 95.0, 3.0, "Put", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0}};
 
     for (auto& f : fxb) {
         // build market
@@ -579,12 +579,12 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionTouched) {
         Envelope env("CP1");
 
         FxBarrierOption fxBarrierOption(env, optionData, barrierData, Date(1, Month::February, 2016), 
-            "TARGET", "EUR", 1, "JPY", f.k, "FX-Reuters-EUR-JPY"); 
-        FxOption fxOption(env, optionData, "EUR", 1,                                             // foreign
+            "TARGET", "EUR", 1.0, "JPY", f.k, "FX-Reuters-EUR-JPY"); 
+        FxOption fxOption(env, optionData, "EUR", 1.0,                                             // foreign
                           "JPY", f.k);                                                           // domestic
 
         FxBarrierOption fxBarrierOptionInverted(env, optionData, barrierData, Date(1, Month::February, 2016), 
-            "TARGET", "EUR", 1,                                                // foreign
+            "TARGET", "EUR", 1.0,                                                // foreign
             "JPY", f.k, "FX-Reuters-JPY-EUR"); // domestic
 
         // Build and price
@@ -602,11 +602,11 @@ BOOST_AUTO_TEST_CASE(testFXBarrierOptionTouched) {
 
         // Check NPV matches expected values.
         if (f.barrierType == "DownAndIn" || f.barrierType == "UpAndIn") {
-            BOOST_CHECK_CLOSE(fxBarrierOption.instrument()->NPV(), fxOption.instrument()->NPV(), 0.01);
-            BOOST_CHECK_CLOSE(fxBarrierOptionInverted.instrument()->NPV(), fxOption.instrument()->NPV(), 0.01);
+            BOOST_CHECK_CLOSE(fxBarrierOption.instrument()->NPV(), fxOption.instrument()->NPV(), Real(0.01));
+            BOOST_CHECK_CLOSE(fxBarrierOptionInverted.instrument()->NPV(), fxOption.instrument()->NPV(), Real(0.01));
         } else {
-            BOOST_CHECK_CLOSE(fxBarrierOption.instrument()->NPV(), 0.0, 0.01);
-            BOOST_CHECK_CLOSE(fxBarrierOptionInverted.instrument()->NPV(), 0.0, 0.01);
+            BOOST_CHECK_CLOSE(fxBarrierOption.instrument()->NPV(), Real(0.0), Real(0.01));
+            BOOST_CHECK_CLOSE(fxBarrierOptionInverted.instrument()->NPV(), Real(0.0), Real(0.01));
         }
 
         Settings::instance().evaluationDate() = today; // reset
@@ -664,7 +664,7 @@ BOOST_AUTO_TEST_CASE(testFXDigitalBarrierOptionPrice) {
         vector<Real> barriers = {f.barrier};
         vector<TradeBarrier> tradeBarriers;
         tradeBarriers.push_back(TradeBarrier(f.barrier, ""));
-        BarrierData barrierData(f.barrierType, barriers, 0, tradeBarriers);
+        BarrierData barrierData(f.barrierType, barriers, 0.0, tradeBarriers);
 
         Envelope env("CP1");
         FxDigitalBarrierOption barrierOption(env, optionData, barrierData, f.k, f.cash, "EUR", // foreign
@@ -694,7 +694,7 @@ BOOST_AUTO_TEST_CASE(testFXDigitalBarrierOptionPrice) {
 
         // Check NPV matches expected values.
         // TODO: Implement analytical formula to improve accuracy
-        BOOST_CHECK_SMALL(npv - expectedNPV, 1e-3);
+        BOOST_CHECK_SMALL(npv - expectedNPV, Real(1e-3));
         Settings::instance().evaluationDate() = today; // reset
     }
 }
@@ -742,7 +742,7 @@ BOOST_AUTO_TEST_CASE(testFXDigitalBarrierOptionParity) {
             BarrierData upInData("UpAndIn", barriers, 0.0, tradeBarriers);
             BarrierData downOutData("DownAndOut", barriers, 0.0, tradeBarriers);
             BarrierData upOutData("UpAndOut", barriers, 0.0, tradeBarriers);
-            BarrierData barrierData(f.barrierType, barriers, 0, tradeBarriers);
+            BarrierData barrierData(f.barrierType, barriers, 0.0, tradeBarriers);
 
             Envelope env("CP1");
             FxDigitalOption fxOption(env, optionData, f.k, payoutCcy, f.cash, "EUR", // foreign
@@ -786,8 +786,8 @@ BOOST_AUTO_TEST_CASE(testFXDigitalBarrierOptionParity) {
 
             // Check NPV matches expected values.
             // Check NPV matches expected values.
-            BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV() + downOutOption.instrument()->NPV(), 0.1);
-            BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV() + upOutOption.instrument()->NPV(), 0.1);
+            BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV() + downOutOption.instrument()->NPV(), Real(0.1));
+            BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV() + upOutOption.instrument()->NPV(), Real(0.1));
         }
         Settings::instance().evaluationDate() = today; // reset
     }
@@ -876,10 +876,10 @@ BOOST_AUTO_TEST_CASE(testFXDigitalBarrierOptionTouched) {
                 BOOST_TEST_MESSAGE("NPV Currency " << fxOption.npvCurrency());
 
                 // Check NPV matches expected values.
-                BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV(), 0.01);
-                BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV(), 0.01);
-                BOOST_CHECK_CLOSE(0.0, downOutOption.instrument()->NPV(), 0.01);
-                BOOST_CHECK_CLOSE(0.0, upOutOption.instrument()->NPV(), 0.01);
+                BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV(), Real(0.01));
+                BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV(), Real(0.01));
+                BOOST_CHECK_CLOSE(Real(0.0), downOutOption.instrument()->NPV(), Real(0.01));
+                BOOST_CHECK_CLOSE(Real(0.0), upOutOption.instrument()->NPV(), Real(0.01));
             }
         }
         Settings::instance().evaluationDate() = today; // reset
@@ -967,7 +967,7 @@ BOOST_AUTO_TEST_CASE(testFXTouchOptionPrice) {
         BOOST_TEST_MESSAGE("NPV =                     " << npv);
         BOOST_TEST_MESSAGE("Expected NPV =                     " << expectedNPV);
 
-        BOOST_CHECK_SMALL(npv - expectedNPV, 0.01);
+        BOOST_CHECK_SMALL(npv - expectedNPV, Real(0.01));
         Settings::instance().evaluationDate() = today; // reset
     }
 }
@@ -1005,7 +1005,7 @@ BOOST_AUTO_TEST_CASE(testFXTouchOptionParity) {
 
         Envelope env("CP1");
 
-        vector<double> amounts = {f.cash};
+        vector<Real> amounts = {f.cash};
         vector<string> dates = {"2016-08-01"};
 
         LegData legData(QuantLib::ext::make_shared<CashflowData>(amounts, dates), true,
@@ -1040,8 +1040,8 @@ BOOST_AUTO_TEST_CASE(testFXTouchOptionParity) {
         Real npv = swap.instrument()->NPV();
 
         // Check NPV matches expected values.
-        BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV() + downOutOption.instrument()->NPV(), 0.01);
-        BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV() + upOutOption.instrument()->NPV(), 0.01);
+        BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV() + downOutOption.instrument()->NPV(), Real(0.01));
+        BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV() + upOutOption.instrument()->NPV(), Real(0.01));
 
         Settings::instance().evaluationDate() = today; // reset
     }
@@ -1110,8 +1110,8 @@ BOOST_AUTO_TEST_CASE(testFXTouchOptionTouched) {
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
         TimeSeries<Real> pastFixingsInverted;
-        pastFixingsInverted[market->asofDate() - 1 * Days] = 1 / pastFixings[market->asofDate() - 1 * Days];
-        pastFixingsInverted[market->asofDate() - 2 * Days] = 1 / pastFixings[market->asofDate() - 2 * Days];
+        pastFixingsInverted[market->asofDate() - 1 * Days] = 1.0 / pastFixings[market->asofDate() - 1 * Days];
+        pastFixingsInverted[market->asofDate() - 2 * Days] = 1.0 / pastFixings[market->asofDate() - 2 * Days];
         IndexManager::instance().setHistory("Reuters JPY/EUR", pastFixingsInverted);
         QL_DEPRECATED_ENABLE_WARNING
         for (auto& payoutCcy : payoutCcys) {
@@ -1126,7 +1126,7 @@ BOOST_AUTO_TEST_CASE(testFXTouchOptionTouched) {
 
                 Envelope env("CP1");
 
-                vector<double> amounts = {f.cash};
+                vector<Real> amounts = {f.cash};
                 vector<string> dates = {"2016-08-01"};
 
                 LegData legData(QuantLib::ext::make_shared<CashflowData>(amounts, dates), true, payoutCcy);
@@ -1150,9 +1150,9 @@ BOOST_AUTO_TEST_CASE(testFXTouchOptionTouched) {
 
                 // Check NPV matches expected values.
                 if (f.barrierType == "DownAndIn" || f.barrierType == "UpAndIn")
-                    BOOST_CHECK_CLOSE(touchOption.instrument()->NPV(), swap.instrument()->NPV(), 0.01);
+                    BOOST_CHECK_CLOSE(touchOption.instrument()->NPV(), swap.instrument()->NPV(), Real(0.01));
                 else
-                    BOOST_CHECK_CLOSE(touchOption.instrument()->NPV(), 0.0, 0.01);
+                    BOOST_CHECK_CLOSE(touchOption.instrument()->NPV(), Real(0.0), Real(0.01));
             }
         }
         Settings::instance().evaluationDate() = today; // reset
@@ -1193,41 +1193,41 @@ namespace {
 // Values from "Option pricing formulas", E.G. Haug, McGraw-Hill 1998 - pag 158
 DoubleBarrierOptionData fxdb[] = {
     // barrierType, barrierLow, barrierHigh, rebate,   type, strk,     s,   q,   r,    t,    v,  result
-    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.15, 4.3515},
-    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.25, 6.1644},
-    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.35, 7.0373},
-    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.15, 6.9853},
-    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.25, 7.9336},
-    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.35, 6.5088},
+    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.15, 4.3515},
+    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.25, 6.1644},
+    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.35, 7.0373},
+    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.15, 6.9853},
+    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.25, 7.9336},
+    {"KnockOut", 50.0, 150.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.35, 6.5088},
 
-    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.15, 4.3505},
-    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.25, 5.8500},
-    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.35, 5.7726},
-    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.15, 6.8082},
-    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.25, 6.3383},
-    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.35, 4.3841},
+    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.15, 4.3505},
+    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.25, 5.8500},
+    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.35, 5.7726},
+    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.15, 6.8082},
+    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.25, 6.3383},
+    {"KnockOut", 60.0, 140.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.35, 4.3841},
 
-    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.15, 4.3139},
-    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.25, 4.8293},
-    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.35, 3.7765},
-    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.15, 5.9697},
-    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.25, 4.0004},
-    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.35, 2.2563},
+    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.15, 4.3139},
+    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.25, 4.8293},
+    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.35, 3.7765},
+    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.15, 5.9697},
+    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.25, 4.0004},
+    {"KnockOut", 70.0, 130.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.35, 2.2563},
 
-    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.15, 3.7516},
-    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.25, 2.6387},
-    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.35, 1.4903},
-    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.15, 3.5805},
-    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.25, 1.5098},
-    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.35, 0.5635},
+    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.15, 3.7516},
+    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.25, 2.6387},
+    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.35, 1.4903},
+    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.15, 3.5805},
+    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.25, 1.5098},
+    {"KnockOut", 80.0, 120.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.35, 0.5635},
 
-    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.15, 1.2055},
-    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.25, 0.3098},
-    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.25, 0.35, 0.0477},
-    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.15, 0.5537},
-    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.25, 0.0441},
+    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.15, 1.2055},
+    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.25, 0.3098},
+    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.25, 0.35, 0.0477},
+    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.15, 0.5537},
+    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.25, 0.0441},
     // Haug's result is 0.0011. Added 1 dp to pass closeness test
-    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100, 100.0, 0.0, 0.1, 0.50, 0.35, 0.00109}};
+    {"KnockOut", 90.0, 110.0, 0.0, "Call", 100.0, 100.0, 0.0, 0.1, 0.50, 0.35, 0.00109}};
 
 // Testing option values when barrier untouched
 // Values from "Option pricing formulas", E.G. Haug, McGraw-Hill 1998 - pag 181 & 182
@@ -1263,7 +1263,7 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionPrice) {
         Settings::instance().evaluationDate() = market->asofDate();
 
         // build FXBarrierOption - expiry in 6 months
-        Date exDate = today + Integer(f.t * 360 + 0.5);
+        Date exDate = today + Integer(f.t * 360.0 + 0.5);
         OptionData optionData("Long", f.optionType, "European", true, vector<string>(1, ore::data::to_string(exDate)));
         vector<Real> barriers = {f.barrierLow, f.barrierHigh};
         vector<TradeBarrier> tradeBarriers;
@@ -1272,12 +1272,12 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionPrice) {
         BarrierData barrierData(f.barrierType, barriers, f.rebate, tradeBarriers);
         Envelope env("CP1");
         FxDoubleBarrierOption fxDoubleBarrierOption(env, optionData, barrierData, Date(), "", 
-            "EUR", 1,    // foreign
+            "EUR", 1.0,    // foreign
             "JPY", f.k); // domestic
 
         // we'll check that the results scale as expected
         // scaling the notional and the rebate by a million we should get npv_scaled = 1million * npv
-        Real Notional = 1000000;
+        Real Notional = 1000000.0;
         BarrierData barrierDataScaled(f.barrierType, barriers, f.rebate * Notional, tradeBarriers);
         FxDoubleBarrierOption fxDoubleBarrierOptionNotional(env, optionData, barrierDataScaled, Date(), "", 
             "EUR", Notional,        // foreign
@@ -1303,9 +1303,9 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionPrice) {
         BOOST_TEST_MESSAGE("NPV Currency " << fxDoubleBarrierOption.npvCurrency());
         BOOST_TEST_MESSAGE("FX Barrier Option NPV =                     " << npv);
 
-        BOOST_CHECK_CLOSE(npv, expectedNPV, 0.2);
-        BOOST_CHECK_CLOSE(fxDoubleBarrierOption.instrument()->NPV() * 1000000,
-                          fxDoubleBarrierOptionNotional.instrument()->NPV(), 0.2);
+        BOOST_CHECK_CLOSE(npv, expectedNPV, Real(0.2));
+        BOOST_CHECK_CLOSE(fxDoubleBarrierOption.instrument()->NPV() * 1000000.0,
+                          fxDoubleBarrierOptionNotional.instrument()->NPV(), Real(0.2));
         Settings::instance().evaluationDate() = today; // reset
     }
 }
@@ -1318,7 +1318,7 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionParity) {
         Date today = Settings::instance().evaluationDate();
         Settings::instance().evaluationDate() = market->asofDate();
 
-        Date exDate = parseCalendar("EUR,JPY").adjust(today + Integer(f.t * 360 + 0.5));
+        Date exDate = parseCalendar("EUR,JPY").adjust(today + Integer(f.t * 360.0 + 0.5));
         OptionData optionData("Long", f.optionType, "European", true, vector<string>(1, ore::data::to_string(exDate)));
         vector<Real> barriers = {f.barrierLow, f.barrierHigh};
         vector<TradeBarrier> tradeBarriers;
@@ -1328,18 +1328,18 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionParity) {
         BarrierData barrierDataOut("KnockOut", barriers, f.rebate, tradeBarriers);
         Envelope env("CP1");
         FxDoubleBarrierOption fxDoubleBarrierInOption(env, optionData, barrierDataIn, Date(), "", 
-            "EUR", 1,    // foreign
+            "EUR", 1.0,    // foreign
             "JPY", f.k); // domestic
         FxDoubleBarrierOption fxDoubleBarrierOutOption(env, optionData, barrierDataOut, Date(), "", 
-            "EUR", 1,    // foreign
+            "EUR", 1.0,    // foreign
             "JPY", f.k); // domestic
 
-        FxOption fxOption(env, optionData, "EUR", 1, // foreign
+        FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
                           "JPY", f.k);               // domestic
 
         // we'll check that the results scale as expected
         // scaling the notional and the rebate by a million we should get npv_scaled = 1million * npv
-        Real Notional = 1000000;
+        Real Notional = 1000000.0;
         BarrierData barrierDataScaled(f.barrierType, barriers, f.rebate * Notional, tradeBarriers);
         FxDoubleBarrierOption fxDoubleBarrierOptionNotional(env, optionData, barrierDataScaled, Date(), "",
             "EUR", Notional,        // foreign
@@ -1368,7 +1368,7 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionParity) {
         QL_REQUIRE(fxOption.npvCurrency() == "JPY", "unexpected NPV currency ");
 
         BOOST_CHECK_CLOSE(fxDoubleBarrierInOption.instrument()->NPV() + fxDoubleBarrierOutOption.instrument()->NPV(),
-                          fxOption.instrument()->NPV(), 0.0000000002);
+                          fxOption.instrument()->NPV(), Real(0.0000000002));
         Settings::instance().evaluationDate() = today; // reset
     }
 }
@@ -1465,8 +1465,8 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionTouched) {
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
         TimeSeries<Real> pastFixingsInverted;
-        pastFixingsInverted[market->asofDate() - 1 * Days] = 1 / pastFixings[market->asofDate() - 1 * Days];
-        pastFixingsInverted[market->asofDate() - 2 * Days] = 1 / pastFixings[market->asofDate() - 2 * Days];
+        pastFixingsInverted[market->asofDate() - 1 * Days] = 1.0 / pastFixings[market->asofDate() - 1 * Days];
+        pastFixingsInverted[market->asofDate() - 2 * Days] = 1.0 / pastFixings[market->asofDate() - 2 * Days];
         IndexManager::instance().setHistory("Reuters JPY/EUR", pastFixingsInverted);
         QL_DEPRECATED_ENABLE_WARNING
         // build FXBarrierOption - expiry in 6 months
@@ -1481,10 +1481,10 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionTouched) {
         Envelope env("CP1");
 
         FxDoubleBarrierOption doubleBarrierOption(env, optionData, barrierData, Date(1, Month::February, 2016), "TARGET", 
-            "EUR", 1, "JPY", f.k, "FX-Reuters-EUR-JPY");
+            "EUR", 1.0, "JPY", f.k, "FX-Reuters-EUR-JPY");
         FxDoubleBarrierOption doubleBarrierOptionInverted(env, optionData, barrierData, Date(1, Month::February, 2016), "TARGET", 
-            "EUR", 1, "JPY", f.k, "FX-Reuters-JPY-EUR");
-        FxOption fxOption(env, optionData, "EUR", 1, // foreign
+            "EUR", 1.0, "JPY", f.k, "FX-Reuters-JPY-EUR");
+        FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
             "JPY", f.k);               // domestic
 
         // Build and price
@@ -1502,11 +1502,11 @@ BOOST_AUTO_TEST_CASE(testFXDoubleBarrierOptionTouched) {
 
         // Check NPV matches expected values.
         if (f.barrierType == "KnockIn") {
-            BOOST_CHECK_CLOSE(doubleBarrierOption.instrument()->NPV(), fxOption.instrument()->NPV(), 0.01);
-            BOOST_CHECK_CLOSE(doubleBarrierOptionInverted.instrument()->NPV(), fxOption.instrument()->NPV(), 0.01);
+            BOOST_CHECK_CLOSE(doubleBarrierOption.instrument()->NPV(), fxOption.instrument()->NPV(), Real(0.01));
+            BOOST_CHECK_CLOSE(doubleBarrierOptionInverted.instrument()->NPV(), fxOption.instrument()->NPV(), Real(0.01));
         } else {
-            BOOST_CHECK_CLOSE(doubleBarrierOption.instrument()->NPV(), 0.0, 0.01);
-            BOOST_CHECK_CLOSE(doubleBarrierOptionInverted.instrument()->NPV(), 0.0, 0.01);
+            BOOST_CHECK_CLOSE(doubleBarrierOption.instrument()->NPV(), Real(0.0), Real(0.01));
+            BOOST_CHECK_CLOSE(doubleBarrierOptionInverted.instrument()->NPV(), Real(0.0), Real(0.01));
         }
 
         Settings::instance().evaluationDate() = today; // reset
@@ -1531,7 +1531,7 @@ BOOST_AUTO_TEST_CASE(testFXDoubleTouchOptionPrice) {
         Date today = Settings::instance().evaluationDate();
         Settings::instance().evaluationDate() = market->asofDate();
 
-        Date exDate = today + Integer(f.t * 360 + 0.5);
+        Date exDate = today + Integer(f.t * 360.0 + 0.5);
         vector<Real> barriers = {f.barrierLow, f.barrierHigh};
         vector<TradeBarrier> tradeBarriers;
         tradeBarriers.push_back(TradeBarrier(f.barrierLow, ""));
@@ -1555,7 +1555,7 @@ BOOST_AUTO_TEST_CASE(testFXDoubleTouchOptionPrice) {
         BOOST_TEST_MESSAGE("NPV =                     " << npv);
         BOOST_TEST_MESSAGE("Expected NPV =                     " << expectedNPV);
 
-        BOOST_CHECK_SMALL(npv - expectedNPV, 0.01);
+        BOOST_CHECK_SMALL(npv - expectedNPV, Real(0.01));
         Settings::instance().evaluationDate() = today; // reset
     }
 }
@@ -1583,7 +1583,7 @@ BOOST_AUTO_TEST_CASE(testFXDoubleTouchOptionParity) {
 
         Envelope env("CP1");
 
-        vector<double> amounts = {f.cash};
+        vector<Real> amounts = {f.cash};
         vector<string> dates = {"2016-08-01"};
 
         LegData legData(QuantLib::ext::make_shared<CashflowData>(amounts, dates), true, "JPY");
@@ -1609,7 +1609,7 @@ BOOST_AUTO_TEST_CASE(testFXDoubleTouchOptionParity) {
         Real npv = swap.instrument()->NPV();
 
         // Check NPV matches expected values.
-        BOOST_CHECK_CLOSE(npv, knockOutOption.instrument()->NPV() + knockInOption.instrument()->NPV(), 0.01);
+        BOOST_CHECK_CLOSE(npv, knockOutOption.instrument()->NPV() + knockInOption.instrument()->NPV(), Real(0.01));
 
         Settings::instance().evaluationDate() = today; // reset
     }
@@ -1674,8 +1674,8 @@ BOOST_AUTO_TEST_CASE(testFXDoubleTouchOptionTouched) {
         QL_DEPRECATED_DISABLE_WARNING
         IndexManager::instance().setHistory("Reuters EUR/JPY", pastFixings);
         TimeSeries<Real> pastFixingsInverted;
-        pastFixingsInverted[market->asofDate() - 1 * Days] = 1 / pastFixings[market->asofDate() - 1 * Days];
-        pastFixingsInverted[market->asofDate() - 2 * Days] = 1 / pastFixings[market->asofDate() - 2 * Days];
+        pastFixingsInverted[market->asofDate() - 1 * Days] = 1.0 / pastFixings[market->asofDate() - 1 * Days];
+        pastFixingsInverted[market->asofDate() - 2 * Days] = 1.0 / pastFixings[market->asofDate() - 2 * Days];
         IndexManager::instance().setHistory("Reuters JPY/EUR", pastFixingsInverted);
         QL_DEPRECATED_ENABLE_WARNING
         for (auto& payoutCcy : payoutCcys) {
@@ -1691,7 +1691,7 @@ BOOST_AUTO_TEST_CASE(testFXDoubleTouchOptionTouched) {
 
                 Envelope env("CP1");
 
-                vector<double> amounts = {f.cash};
+                vector<Real> amounts = {f.cash};
                 vector<string> dates = {"2016-08-01"};
 
                 LegData legData(QuantLib::ext::make_shared<CashflowData>(amounts, dates), true, payoutCcy);
@@ -1714,9 +1714,9 @@ BOOST_AUTO_TEST_CASE(testFXDoubleTouchOptionTouched) {
 
                 // Check NPV matches expected values.
                 if (f.barrierType == "KnockIn")
-                    BOOST_CHECK_CLOSE(doubleTouchOption.instrument()->NPV(), swap.instrument()->NPV(), 0.01);
+                    BOOST_CHECK_CLOSE(doubleTouchOption.instrument()->NPV(), swap.instrument()->NPV(), Real(0.01));
                 else
-                    BOOST_CHECK_CLOSE(doubleTouchOption.instrument()->NPV(), 0.0, 0.01);
+                    BOOST_CHECK_CLOSE(doubleTouchOption.instrument()->NPV(), Real(0.0), Real(0.01));
             }
         }
         Settings::instance().evaluationDate() = today; // reset
@@ -1731,18 +1731,18 @@ BOOST_AUTO_TEST_CASE(testFXEuropeanBarrierOptionSymmetry) {
 
     BarrierOptionData fxb[] = {
         // barrierType, barrier, rebate, type, strk,     s,    q,    r,    t,    v,  result
-        {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 95.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 95.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
     };
 
     for (auto& f : fxb) {
@@ -1765,9 +1765,9 @@ BOOST_AUTO_TEST_CASE(testFXEuropeanBarrierOptionSymmetry) {
         BarrierData barrierPutData("UpAndIn", barriersPut, f.rebate, tradeBarriers_put);
         Envelope env("CP1");
 
-        FxEuropeanBarrierOption fxCallOption(env, optionCallData, barrierCallData, "EUR", 1, // foreign
+        FxEuropeanBarrierOption fxCallOption(env, optionCallData, barrierCallData, "EUR", 1.0, // foreign
                                              "JPY", f.k);                                    // domestic
-        FxEuropeanBarrierOption fxPutOption(env, optionPutData, barrierPutData, "EUR", 1,    // foreign
+        FxEuropeanBarrierOption fxPutOption(env, optionPutData, barrierPutData, "EUR", 1.0,    // foreign
                                             "JPY", f.s);                                     // domestic
 
         // Build and price
@@ -1792,7 +1792,7 @@ BOOST_AUTO_TEST_CASE(testFXEuropeanBarrierOptionSymmetry) {
         // Check NPV matches expected values.
         BOOST_TEST(npvCall >= 0);
         BOOST_TEST(npvPut >= 0);
-        BOOST_CHECK_CLOSE(npvCall, npvPut, 0.01);
+        BOOST_CHECK_CLOSE(npvCall, npvPut, Real(0.01));
 
         Settings::instance().evaluationDate() = today; // reset
     }
@@ -1805,18 +1805,18 @@ BOOST_AUTO_TEST_CASE(testFXEuropeanBarrierOptionParity) {
     // vanilla Call option
     BarrierOptionData fxb[] = {
         // barrierType, barrier, rebate, type, strk,     s,    q,    r,    t,    v,  result
-        {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 100.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
-        {"", 95.0, 0.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 95.0, 0.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 95.0, 0.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 3.0, "", 90, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 3.0, "", 100, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
-        {"", 100.0, 3.0, "", 110, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 100.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.25, 0.0},
+        {"", 95.0, 0.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 95.0, 0.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 3.0, "", 90.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 3.0, "", 100.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
+        {"", 100.0, 3.0, "", 110.0, 100.0, 0.04, 0.08, 0.50, 0.30, 0.0},
     };
 
     vector<string> optionTypes = {"Call", "Put"};
@@ -1841,19 +1841,19 @@ BOOST_AUTO_TEST_CASE(testFXEuropeanBarrierOptionParity) {
 
             Envelope env("CP1");
 
-            FxOption fxOption(env, optionData, "EUR", 1, // foreign
+            FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
                               "JPY", f.k);
 
-            FxEuropeanBarrierOption downInOption(env, optionData, downInData, "EUR", 1,   // foreign
+            FxEuropeanBarrierOption downInOption(env, optionData, downInData, "EUR", 1.0,   // foreign
                                                  "JPY", f.k);                             // domestic
-            FxEuropeanBarrierOption upInOption(env, optionData, upInData, "EUR", 1,       // foreign
+            FxEuropeanBarrierOption upInOption(env, optionData, upInData, "EUR", 1.0,       // foreign
                                                "JPY", f.k);                               // domestic
-            FxEuropeanBarrierOption downOutOption(env, optionData, downOutData, "EUR", 1, // foreign
+            FxEuropeanBarrierOption downOutOption(env, optionData, downOutData, "EUR", 1.0, // foreign
                                                   "JPY", f.k);                            // domestic
-            FxEuropeanBarrierOption upOutOption(env, optionData, upOutData, "EUR", 1,     // foreign
+            FxEuropeanBarrierOption upOutOption(env, optionData, upOutData, "EUR", 1.0,     // foreign
                                                 "JPY", f.k);                              // domestic
 
-            vector<double> amounts = {f.rebate};
+            vector<Real> amounts = {f.rebate};
             vector<string> dates = {"2016-08-01"};
             LegData legData(QuantLib::ext::make_shared<CashflowData>(amounts, dates), false, "JPY");
             ore::data::Swap swap(env, {legData});
@@ -1883,8 +1883,8 @@ BOOST_AUTO_TEST_CASE(testFXEuropeanBarrierOptionParity) {
             BOOST_TEST(downOutOption.instrument()->NPV() >= 0);
             BOOST_TEST(upInOption.instrument()->NPV() >= 0);
             BOOST_TEST(upOutOption.instrument()->NPV() >= 0);
-            BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV() + downOutOption.instrument()->NPV(), 0.01);
-            BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV() + upOutOption.instrument()->NPV(), 0.01);
+            BOOST_CHECK_CLOSE(npv, downInOption.instrument()->NPV() + downOutOption.instrument()->NPV(), Real(0.01));
+            BOOST_CHECK_CLOSE(npv, upInOption.instrument()->NPV() + upOutOption.instrument()->NPV(), Real(0.01));
 
             Settings::instance().evaluationDate() = today; // reset
         }
@@ -1937,12 +1937,12 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         vector<BarrierData> barriers = {knockInBarrierData, knockOutBarrierData};
         Envelope env("CP1");
 
-        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1, "JPY", f.k, "20160201", "TARGET",
+        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1.0, "JPY", f.k, "20160201", "TARGET",
                                               "FX-Reuters-EUR-JPY");
-        FxBarrierOption koBarrierOption(env, optionData, knockOutBarrierData, Date(1, Month::February, 2016), "TARGET", "EUR", 1, 
+        FxBarrierOption koBarrierOption(env, optionData, knockOutBarrierData, Date(1, Month::February, 2016), "TARGET", "EUR", 1.0, 
             "JPY", f.k, "FX-Reuters-EUR-JPY");
 
-        FxOption fxOption(env, optionData, "EUR", 1, // foreign
+        FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
                           "JPY", f.k);               // domestic
 
         // Build and price
@@ -1965,7 +1965,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         kikoBarrierOption.reset();
         kikoBarrierOption.build(engineFactory);
         koBarrierOption.build(engineFactory);
-        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), koBarrierOption.instrument()->NPV(), 0.01);
+        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), koBarrierOption.instrument()->NPV(), Real(0.01));
         // knocked out npv = 0
         IndexManager::instance().clearHistories(); // reset
         TimeSeries<Real> pastFixings2;
@@ -1977,7 +1977,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         kikoBarrierOption.reset();
         kikoBarrierOption.build(engineFactory);
 
-        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), 0.0, 0.01);
+        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), Real(0.0), Real(0.01));
 
         IndexManager::instance().clearHistories(); // reset
     }
@@ -2010,12 +2010,12 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         vector<BarrierData> barriers = {knockInBarrierData, knockOutBarrierData};
         Envelope env("CP1");
 
-        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1, "JPY", f.k, "20160201", "TARGET",
+        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1.0, "JPY", f.k, "20160201", "TARGET",
                                               "FX-Reuters-EUR-JPY");
         FxBarrierOption koBarrierOption(env, optionData, knockOutBarrierData, Date(1, Month::February, 2016), "TARGET",
-                                        "EUR", 1, "JPY", f.k, "FX-Reuters-EUR-JPY");
+                                        "EUR", 1.0, "JPY", f.k, "FX-Reuters-EUR-JPY");
 
-        FxOption fxOption(env, optionData, "EUR", 1, // foreign
+        FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
                           "JPY", f.k);               // domestic
 
         // Build and price
@@ -2031,7 +2031,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
 
         kikoBarrierOption.build(engineFactory);
         koBarrierOption.build(engineFactory);
-        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), koBarrierOption.instrument()->NPV(), 0.01);
+        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), koBarrierOption.instrument()->NPV(), Real(0.01));
     }
 
     KIKOBarrierOptionData fxdb4[] = {
@@ -2062,12 +2062,12 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         vector<BarrierData> barriers = {knockInBarrierData, knockOutBarrierData};
         Envelope env("CP1");
 
-        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1, "JPY", f.k, "20160201", "TARGET",
+        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1.0, "JPY", f.k, "20160201", "TARGET",
                                               "FX-Reuters-EUR-JPY");
         FxBarrierOption koBarrierOption(env, optionData, knockOutBarrierData, Date(1, Month::February, 2016), "TARGET",
-                                        "EUR", 1, "JPY", f.k, "FX-Reuters-EUR-JPY");
+                                        "EUR", 1.0, "JPY", f.k, "FX-Reuters-EUR-JPY");
 
-        FxOption fxOption(env, optionData, "EUR", 1, // foreign
+        FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
                           "JPY", f.k);               // domestic
 
         // Build and price
@@ -2084,7 +2084,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         // knocked out npv = 0
         kikoBarrierOption.build(engineFactory);
 
-        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), 0.0, 0.01);
+        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), Real(0.0), Real(0.01));
     }
 
     // we also test the cases where the knockOut barrier is an extreme value, unlikely to be triggered.
@@ -2118,25 +2118,25 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         vector<BarrierData> barriers = {knockInBarrierData, knockOutBarrierData};
         Envelope env("CP1");
 
-        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1, "JPY", f.k, "20160201", "TARGET",
+        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1.0, "JPY", f.k, "20160201", "TARGET",
                                               "FX-Reuters-EUR-JPY");
         FxBarrierOption kiBarrierOption(env, optionData, knockInBarrierData, Date(1, Month::February, 2016), "TARGET",
-                                        "EUR", 1, "JPY", f.k,  "FX-Reuters-EUR-JPY");
+                                        "EUR", 1.0, "JPY", f.k,  "FX-Reuters-EUR-JPY");
         FxBarrierOption koBarrierOption(env, optionData, knockOutBarrierData, Date(1, Month::February, 2016), "TARGET",
-                                        "EUR", 1, "JPY", f.k, "FX-Reuters-EUR-JPY");
+                                        "EUR", 1.0, "JPY", f.k, "FX-Reuters-EUR-JPY");
         FxBarrierOption koBarrierOption2(env, optionData, knockOutBarrierData2, Date(1, Month::February, 2016),
-                                         "TARGET", "EUR", 1, "JPY", f.k, "FX-Reuters-EUR-JPY");
+                                         "TARGET", "EUR", 1.0, "JPY", f.k, "FX-Reuters-EUR-JPY");
 
         vector<Real> barrier = {std::min(f.barrierKnockIn, f.barrierKnockOut),
                                 std::max(f.barrierKnockIn, f.barrierKnockOut)};
         vector<TradeBarrier> tradeBarriers = {TradeBarrier(std::min(f.barrierKnockIn, f.barrierKnockOut), ""),
                                               TradeBarrier(std::max(f.barrierKnockIn, f.barrierKnockOut), "")};
-        BarrierData barrierData("KnockOut", barrier, 0, tradeBarriers);
+        BarrierData barrierData("KnockOut", barrier, 0.0, tradeBarriers);
 
-        FxDoubleBarrierOption dkoBarrierOption(env, optionData, barrierData, Date(), "", "EUR", 1, // foreign
+        FxDoubleBarrierOption dkoBarrierOption(env, optionData, barrierData, Date(), "", "EUR", 1.0, // foreign
             "JPY", f.k);                            // domestic
 
-        FxOption fxOption(env, optionData, "EUR", 1, // foreign
+        FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
                           "JPY", f.k);               // domestic
 
         // Build and price
@@ -2169,7 +2169,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         BOOST_TEST_MESSAGE("DoubleKnockOut NPV: " << dkoBarrierOption.instrument()->NPV());
         BOOST_TEST_MESSAGE("FXOption NPV: " << fxOption.instrument()->NPV());
 
-        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), kiBarrierOption.instrument()->NPV(), 0.01);
+        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), kiBarrierOption.instrument()->NPV(), Real(0.01));
 
         // knocked in  kiko_npv = knocked in ki_npv
         pastFixings[market->asofDate() - 1 * Days] = f.barrierKnockIn;
@@ -2197,7 +2197,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         BOOST_TEST_MESSAGE("FXOption NPV: " << fxOption.instrument()->NPV());
 
 
-        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), kiBarrierOption.instrument()->NPV(), 0.01);
+        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), kiBarrierOption.instrument()->NPV(), Real(0.01));
 
         IndexManager::instance().clearHistories(); // reset
     }
@@ -2208,7 +2208,7 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         // knockInBarrierType, knockOutBarrierType, barrierKnockIn, barrierKnockOut, rebate,   type,     k,     s,   q,
         // r,    t
         {"UpAndIn", "UpAndOut", 80.0, 150.0, 0.0, "Call", 100.0, 70.0, 0.04, 0.08, 0.50, 0.2},
-        {"DownAndIn", "DownAndOut", 150.0, 80, 0.0, "Call", 100.0, 160.0, 0.04, 0.08, 0.50, 0.2}};
+        {"DownAndIn", "DownAndOut", 150.0, 80.0, 0.0, "Call", 100.0, 160.0, 0.04, 0.08, 0.50, 0.2}};
 
     for (auto& f : fxdb5) {
         BOOST_TEST_MESSAGE("testing " << f.knockInType << " " << f.knockOutType);
@@ -2229,26 +2229,26 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
         vector<BarrierData> barriers = {knockInBarrierData, knockOutBarrierData};
         Envelope env("CP1");
 
-        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1, "JPY", f.k, "20160201", "TARGET",
+        FxKIKOBarrierOption kikoBarrierOption(env, optionData, barriers, "EUR", 1.0, "JPY", f.k, "20160201", "TARGET",
                                               "FX-Reuters-EUR-JPY");
         FxBarrierOption kiBarrierOption(env, optionData, knockInBarrierData, Date(1, Month::February, 2016), "TARGET",
-                                        "EUR", 1, "JPY", f.k,  "FX-Reuters-EUR-JPY");
+                                        "EUR", 1.0, "JPY", f.k,  "FX-Reuters-EUR-JPY");
         FxBarrierOption koBarrierOption(env, optionData, knockOutBarrierData, Date(1, Month::February, 2016), "TARGET",
-                                        "EUR", 1, "JPY", f.k, "FX-Reuters-EUR-JPY");
+                                        "EUR", 1.0, "JPY", f.k, "FX-Reuters-EUR-JPY");
         FxBarrierOption koBarrierOption2(env, optionData, knockOutBarrierData2, Date(1, Month::February, 2016),
-                                         "TARGET", "EUR", 1, "JPY", f.k, "FX-Reuters-EUR-JPY");
+                                         "TARGET", "EUR", 1.0, "JPY", f.k, "FX-Reuters-EUR-JPY");
 
         vector<Real> barrier = {std::min(f.barrierKnockIn, f.barrierKnockOut),
                                 std::max(f.barrierKnockIn, f.barrierKnockOut)};
         vector<TradeBarrier> tradeBarriers = {TradeBarrier(std::min(f.barrierKnockIn, f.barrierKnockOut), ""),
                                               TradeBarrier(std::max(f.barrierKnockIn, f.barrierKnockOut), "")};
-        BarrierData barrierData("KnockOut", barrier, 0, tradeBarriers);
+        BarrierData barrierData("KnockOut", barrier, 0.0, tradeBarriers);
 
         FxDoubleBarrierOption dkoBarrierOption(env, optionData, barrierData, Date(), "",
-            "EUR", 1,    // foreign
+            "EUR", 1.0,    // foreign
             "JPY", f.k); // domestic
 
-        FxOption fxOption(env, optionData, "EUR", 1, // foreign
+        FxOption fxOption(env, optionData, "EUR", 1.0, // foreign
             "JPY", f.k);               // domestic
 
         // Build and price
@@ -2282,11 +2282,11 @@ BOOST_AUTO_TEST_CASE(testFXKIKOBarrierOption) {
 
         //check trade knockedIn
         dynamic_pointer_cast<TestMarket>(market)->setFxSpot("EURJPY", f.barrierKnockIn);
-        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), koBarrierOption.instrument()->NPV(), 0.01);
+        BOOST_CHECK_CLOSE(kikoBarrierOption.instrument()->NPV(), koBarrierOption.instrument()->NPV(), Real(0.01));
         
         //check trade knockedOut
         dynamic_pointer_cast<TestMarket>(market)->setFxSpot("EURJPY", f.barrierKnockOut);
-        BOOST_CHECK_SMALL(kikoBarrierOption.instrument()->NPV(), 0.0001);
+        BOOST_CHECK_SMALL(kikoBarrierOption.instrument()->NPV(), Real(0.0001));
 
         IndexManager::instance().clearHistories(); // reset
     }

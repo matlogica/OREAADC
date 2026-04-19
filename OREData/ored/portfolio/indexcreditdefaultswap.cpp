@@ -118,7 +118,7 @@ void IndexCreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory
                 ntl = c.notional();
             }
 
-            if (!close(0.0, ntl) && ntl > 0.0) {
+            if (!close(0.0, ntl) && AAD_BRANCH(ntl > 0.0)) {
                 if (std::find(basketCreditCurves.begin(), basketCreditCurves.end(), creditCurve) ==
                     basketCreditCurves.end()) {
                     DLOG("Adding underlying " << creditCurve << " with notional " << ntl);
@@ -143,9 +143,9 @@ void IndexCreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory
                                                   << basketNotionals.size() << ") doesnt match");
         DLOG("All underlyings added, total notional = " << totalNtl);
 
-        if (totalNtl > notional_ * (1.0 + 1.0E-4)) {
+        if (AAD_BRANCH(totalNtl > notional_ * (1.0 + 1.0E-4))) {
             StructuredTradeErrorMessage(id(), "IndexCDS", "Error building trade",
-                                             ("Sum of basket notionals (" + std::to_string(totalNtl) +
+                                             ("Sum of basket notionals (" + std::to_string(AAD_PASSIVE(totalNtl)) +
                                               ") is greater than trade notional (" + std::to_string(notional_) +
                                               "). Check the basket data for possible errors.")
                                             .c_str())
@@ -175,7 +175,7 @@ void IndexCreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory
             const auto& name = c.name();
             auto weight = c.weight();
 
-            if (!close(0.0, weight) && weight > 0.0) {
+            if (!close(0.0, weight) && AAD_BRANCH(weight > 0.0)) {
                 DLOG("Adding underlying " << name << " with weight " << weight);
                 constituents_[name] = notional_ * weight;
                 basketCreditCurves.push_back(name);
@@ -191,13 +191,13 @@ void IndexCreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory
 
         DLOG("All underlyings added, total weight = " << totalWeight);
 
-        if (!close(1.0, totalWeight) && totalWeight > 1.0) {
+        if (!close(1.0, totalWeight) && AAD_BRANCH(totalWeight > 1.0)) {
             ALOG("Total weight is greater than 1, possible error in CreditIndexReferenceDatum");
         }
     }
 
     QuantLib::ext::shared_ptr<QuantExt::IndexCreditDefaultSwap> cds;
-    if (swap_.upfrontFee() == Null<Real>()) {
+    if (AAD_BRANCH(swap_.upfrontFee() == Null<Real>())) {
         cds = QuantLib::ext::make_shared<QuantExt::IndexCreditDefaultSwap>(
             prot, indexFactor * notional_, basketNotionals, fixedLegData->rates().front(), schedule, payConvention, dc,
             swap_.settlesAccrual(), swap_.protectionPaymentTime(), swap_.protectionStart(),

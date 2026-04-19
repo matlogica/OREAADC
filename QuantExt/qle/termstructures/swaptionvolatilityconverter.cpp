@@ -56,14 +56,14 @@ Real convertSwaptionVolatility(const Date& asof, const Period& optionTenor, cons
 
     // convert input vol to premium
 
-    Option::Type otmOptionType = strikeSpread < 0.0 ? Option::Put : Option::Call;
+    Option::Type otmOptionType = AAD_BRANCH(strikeSpread < 0.0) ? Option::Put : Option::Call;
 
     Real forwardPremium;
     if (inputType == QuantLib::VolatilityType::Normal) {
         forwardPremium = bachelierBlackFormula(otmOptionType, atmStrike + strikeSpread, atmStrike,
                                                inputVol * std::sqrt(timeToExpiry));
     } else {
-        if (atmStrike + strikeSpread < -inputShift)
+        if (AAD_BRANCH(atmStrike + strikeSpread < -inputShift))
             forwardPremium = 0.0;
         else
             forwardPremium = blackFormula(otmOptionType, atmStrike + strikeSpread, atmStrike,

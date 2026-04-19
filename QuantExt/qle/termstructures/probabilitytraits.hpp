@@ -27,6 +27,7 @@
 #include <ql/termstructures/credit/interpolateddefaultdensitycurve.hpp>
 #include <ql/termstructures/credit/interpolatedhazardratecurve.hpp>
 #include <ql/termstructures/credit/interpolatedsurvivalprobabilitycurve.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

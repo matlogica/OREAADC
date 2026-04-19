@@ -118,7 +118,7 @@ QuantLib::ext::shared_ptr<SmileSection> SpreadedSwaptionVolatility::smileSection
     auto baseSection = base_->smileSection(optionTime, swapLength);
     Real baseAtmLevel = Null<Real>();
     Real simulatedAtmLevel = Null<Real>();
-    if (baseSection->atmLevel() == Null<Real>() && baseSwapIndexBase_) {
+    if (AAD_BRANCH(baseSection->atmLevel() == Null<Real>()) && baseSwapIndexBase_) {
         baseAtmLevel = getAtmLevel(optionTime, swapLength, baseSwapIndexBase_, baseShortSwapIndexBase_);
     }
     if (simulatedSwapIndexBase_ != nullptr) {

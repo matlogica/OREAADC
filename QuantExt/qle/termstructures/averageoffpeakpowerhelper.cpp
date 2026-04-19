@@ -75,19 +75,19 @@ void AverageOffPeakPowerHelper::init(const QuantLib::ext::shared_ptr<CommodityIn
 
     // Create the business day off-peak portion of the cashflow.
     bool useBusinessDays = true;
-    businessOffPeak_ = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(1.0, start, end, end, indexClone,
-        peakCalendar, 0.0, 1.0, true, 0, 0, calc, true, false, useBusinessDays);
+    businessOffPeak_ = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(Real(1.0), start, end, end, indexClone,
+        peakCalendar, Real(0.0), Real(1.0), true, 0, 0, calc, true, false, useBusinessDays);
     peakDays_ = businessOffPeak_->indices().size();
 
     // Create the holiday off-peak portion of the cashflow.
     useBusinessDays = false;
     holidayOffPeak_ = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(ophpd / 24.0, start, end, end, indexClone,
-        peakCalendar, 0.0, 1.0, true, 0, 0, calc, true, false, useBusinessDays);
+        peakCalendar, Real(0.0), Real(1.0), true, 0, 0, calc, true, false, useBusinessDays);
     nonPeakDays_ = holidayOffPeak_->indices().size();
 
     // Create the holiday peak portion of the cashflow.
     holidayPeak_ = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(peakHoursPerDay / 24.0, start, end, end,
-        peakIndex, peakCalendar, 0.0, 1.0, true, 0, 0, calc, true, false, useBusinessDays);
+        peakIndex, peakCalendar, Real(0.0), Real(1.0), true, 0, 0, calc, true, false, useBusinessDays);
 
     // Get the date index pairs involved in the averaging. The earliest date is the expiry date of the future contract 
     // referenced in the first element and the latest date is the expiry date of the future contract referenced in 

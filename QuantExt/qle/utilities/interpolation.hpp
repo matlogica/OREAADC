@@ -23,6 +23,7 @@
 #pragma once
 
 #include <tuple>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -35,12 +36,12 @@ template <typename T> std::tuple<Size, Size, Real> interpolationIndices(const T&
     QL_REQUIRE(!x.empty(), "interpolationIndices(x," << v << "): empty x");
     if (x.size() == 1)
         return std::make_tuple(0, 0, 1.0);
-    if (v < x.front() || QuantLib::close_enough(v, x.front()))
+    if (AAD_BRANCH(v < x.front()) || QuantLib::close_enough(v, x.front()))
         return std::make_tuple(0, 0, 1.0);
-    if (v > x.back() || QuantLib::close_enough(v, x.back()))
+    if (AAD_BRANCH(v > x.back()) || QuantLib::close_enough(v, x.back()))
         return std::make_tuple(x.size() - 1, x.size() - 1, 1.0);
     Size index = std::distance(x.begin(), std::upper_bound(x.begin(), x.end(), v, [](Real x1, Real x2) {
-                                   return x1 < x2 && !QuantLib::close_enough(x1, x2);
+                                   return AAD_BRANCH(x1 < x2) && !QuantLib::close_enough(x1, x2);
                                }));
     return std::make_tuple(index - 1, index, (x[index] - v) / (x[index] - x[index - 1]));
 }

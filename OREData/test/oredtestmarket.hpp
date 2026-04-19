@@ -33,6 +33,7 @@
 #include <qle/termstructures/crossccybasisswaphelper.hpp>
 #include <ql/termstructures/credit/defaultprobabilityhelpers.hpp>
 #include <qle/termstructures/oisratehelper.hpp>
+#include <ql/types.hpp>
 
 using namespace QuantLib;
 using namespace ore::data;

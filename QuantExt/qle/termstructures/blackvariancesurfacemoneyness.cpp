@@ -70,7 +70,7 @@ void BlackVarianceSurfaceMoneyness::init() {
     QL_REQUIRE(times_.size() == quotes_.front().size(), "mismatch between times vector and vol matrix columns");
     QL_REQUIRE(moneyness_.size() == quotes_.size(), "mismatch between moneyness vector and vol matrix rows");
 
-    QL_REQUIRE(times_[0] > 0, "The first time must be greater than 0.0.");
+    QL_REQUIRE(times_[0] > 0.0, "The first time must be greater than 0.0.");
 
     if (stickyStrike_) {
         // we don't want to know if the spot has changed - we take a copy here
@@ -80,7 +80,7 @@ void BlackVarianceSurfaceMoneyness::init() {
     }
 
     // Insert time 0.0 in times_ and initialise variances_ with 0.0.
-    times_.insert(times_.begin(), 0.0);
+    times_.insert(times_.begin(), Real(0.0));
     variances_ = Matrix(moneyness_.size(), times_.size(), 0.0);
 
     // Check times_ and register with quotes
@@ -106,18 +106,18 @@ Real BlackVarianceSurfaceMoneyness::blackVarianceImpl(Time t, Real strike) const
 
     calculate();
 
-    if (t == 0.0)
+    if (AAD_BRANCH(t == 0.0))
         return 0.0;
 
     return std::max(blackVarianceMoneyness(t, moneyness(t, strike)), 0.0);
 }
 
 Real BlackVarianceSurfaceMoneyness::blackVarianceMoneyness(Time t, Real m) const {
-    if (t <= times_.back() || timeExtrapolation_ == BlackVolTimeExtrapolation::UseInterpolatorVariance) {
+    if (AAD_BRANCH(t <= times_.back()) || timeExtrapolation_ == BlackVolTimeExtrapolation::UseInterpolatorVariance) {
         return varianceSurface_(t, m, true);
-    } else if (t > times_.back() && timeExtrapolation_ == BlackVolTimeExtrapolation::FlatVolatility) {
+    } else if (AAD_BRANCH(t > times_.back()) && timeExtrapolation_ == BlackVolTimeExtrapolation::FlatVolatility) {
         return timeExtrapolatationBlackVarianceFlat(t, m, times_, varianceSurface_);
-    } else if (t > times_.back() && timeExtrapolation_ == BlackVolTimeExtrapolation::UseInterpolatorVolatility) {
+    } else if (AAD_BRANCH(t > times_.back()) && timeExtrapolation_ == BlackVolTimeExtrapolation::UseInterpolatorVolatility) {
         return timeExtrapolatationBlackVarianceInVolatility(t, m, times_, varianceSurface_);
     } else {
         QL_FAIL("Unknown time extrapolation method");
@@ -140,14 +140,14 @@ BlackVarianceSurfaceMoneynessSpot::BlackVarianceSurfaceMoneynessSpot(
                                     stickyStrike, flatExtrapMoneyness, timeExtrapolation, type, shift) {}
 
 Real BlackVarianceSurfaceMoneynessSpot::moneyness(Time, Real strike) const {
-    if (strike == Null<Real>() || strike == 0) {
+    if (AAD_BRANCH(strike == Null<Real>()) || AAD_BRANCH(strike == 0.0)) {
         return 1.0;
     } else {
         Real moneyness = strike / spot_->value();
         if (flatExtrapMoneyness_) {
-            if (moneyness < moneyness_.front()) {
+            if (AAD_BRANCH(moneyness < moneyness_.front())) {
                 moneyness = moneyness_.front();
-            } else if (moneyness > moneyness_.back()) {
+            } else if (AAD_BRANCH(moneyness > moneyness_.back())) {
                 moneyness = moneyness_.back();
             }
         }
@@ -198,7 +198,7 @@ void BlackVarianceSurfaceMoneynessForward::init() {
 Real BlackVarianceSurfaceMoneynessForward::moneyness(Time t, Real strike) const {
     Real fwd;
     Real reqMoneyness; // for flat extrapolation
-    if (strike == Null<Real>() || strike == 0)
+    if (AAD_BRANCH(strike == Null<Real>()) || AAD_BRANCH(strike == 0.0))
         return 1.0;
     else {
         if (stickyStrike_)
@@ -207,9 +207,9 @@ Real BlackVarianceSurfaceMoneynessForward::moneyness(Time t, Real strike) const 
             fwd = spot_->value() * forTS_->discount(t) / domTS_->discount(t);
         reqMoneyness = strike / fwd;
         if (flatExtrapMoneyness_) {
-            if ((strike / fwd) < moneyness_.front()) {
+            if (AAD_BRANCH((strike / fwd) < moneyness_.front())) {
                 reqMoneyness = moneyness_.front();
-            } else if ((strike / fwd) > moneyness_.back()) {
+            } else if (AAD_BRANCH((strike / fwd) > moneyness_.back())) {
                 reqMoneyness = moneyness_.back();
             }
         }

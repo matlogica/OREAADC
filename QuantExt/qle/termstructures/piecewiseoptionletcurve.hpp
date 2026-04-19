@@ -29,6 +29,7 @@
 #include <qle/termstructures/capfloorhelper.hpp>
 #include <qle/termstructures/iterativebootstrap.hpp>
 #include <qle/termstructures/optionletcurve.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -86,7 +87,7 @@ struct OptionletTraits {
         if (c->volatilityType() == QuantLib::Normal) {
             return 0.50;
         } else {
-            return 5;
+            return 5.0;
         }
     }
 

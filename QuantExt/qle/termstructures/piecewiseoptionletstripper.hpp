@@ -27,6 +27,7 @@
 #include <qle/termstructures/optionletstripper.hpp>
 #include <qle/termstructures/piecewiseoptionletcurve.hpp>
 #include <qle/termstructures/oiscapfloorhelper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -103,7 +104,7 @@ PiecewiseOptionletStripper<Interpolator, Bootstrap>::PiecewiseOptionletStripper(
     const QuantLib::ext::optional<QuantLib::Real> optionletVolDisplacement, bool interpOnOptionlets, const Interpolator& i,
     const Bootstrap<optionlet_curve>& bootstrap, const Period& rateComputationPeriod, const Size onCapSettlementDays)
     : OptionletStripper(capFloorSurface, index, discount, optionletVolType ? *optionletVolType : capFloorVolType,
-                        optionletVolDisplacement ? *optionletVolDisplacement : 0.0, rateComputationPeriod,
+                        optionletVolDisplacement ? *optionletVolDisplacement : Real(0.0), rateComputationPeriod,
                         onCapSettlementDays),
       flatFirstPeriod_(flatFirstPeriod), capFloorVolType_(capFloorVolType),
       capFloorVolDisplacement_(capFloorVolDisplacement), interpOnOptionlets_(interpOnOptionlets), interpolator_(i),

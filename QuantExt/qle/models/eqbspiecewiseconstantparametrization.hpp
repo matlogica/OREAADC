@@ -26,6 +26,7 @@
 
 #include <qle/models/eqbsparametrization.hpp>
 #include <qle/models/piecewiseconstanthelper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! EQ Black Scholes constant parametrization

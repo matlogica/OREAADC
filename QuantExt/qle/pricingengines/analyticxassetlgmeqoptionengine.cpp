@@ -39,7 +39,7 @@ Real AnalyticXAssetLgmEquityOptionEngine::value(const Time t0, const Time t,
     Real Hi_t = Hz(i).eval(*model_, t);
 
     // calculate the full variance. This is the equity analogy to eqn: 12.18 in Lichters,Stamm,Gallagher
-    Real variance = 0;
+    Real variance = 0.0;
     variance += (vs(k).eval(*model_, t) - vs(k).eval(*model_, t0));
 
     variance += Hi_t * Hi_t * (zetaz(i).eval(*model_, t) - zetaz(i).eval(*model_, t0));
@@ -65,7 +65,7 @@ void AnalyticXAssetLgmEquityOptionEngine::calculate() const {
     Date expiry = arguments_.exercise->lastDate();
     Time t = model_->irlgm1f(0)->termStructure()->timeFromReference(expiry);
 
-    if (t <= 0.0) {
+    if (AAD_BRANCH(t <= 0.0)) {
         // option is expired, we do not value any possibly non settled
         // flows, i.e. set the npv to zero in this case
         results_.value = 0.0;

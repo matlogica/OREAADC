@@ -56,7 +56,7 @@ void DiscountingFxForwardEngineDeltaGamma::calculate() const {
 
     std::vector<Currency> currencies = {arguments_.currency1, arguments_.currency2};
 
-    std::vector<Real> payer = {arguments_.payCurrency1 ? -1.0 : 1.0, arguments_.payCurrency1 ? 1.0 : -1.0};
+    std::vector<Real> payer = {Real(arguments_.payCurrency1 ? -1.0 : 1.0), Real(arguments_.payCurrency1 ? 1.0 : -1.0)};
 
     results_.value = 0.0;
 
@@ -66,7 +66,7 @@ void DiscountingFxForwardEngineDeltaGamma::calculate() const {
     std::map<std::pair<Date, Date>, Real> empty2;
     Real empty3 = 0.0;
 
-    Real domFlow = 0, forFlow = 0, domNPV = 0, forNPV = 0;
+    Real domFlow = 0.0, forFlow = 0.0, domNPV = 0.0, forNPV = 0.0;
     for (Size i = 0; i < 2; ++i) {
         try {
             Handle<YieldTermStructure> yts;
@@ -148,7 +148,7 @@ void DiscountingFxForwardEngineDeltaGamma::calculate() const {
     }
 
     // Align notional with ISDA AANA/GRID guidance as of November 2020 for deliverable forwards
-    if (fabs(domNPV) > fabs(forNPV) * spotFx_->value()) {
+    if (AAD_BRANCH(fabs(domNPV) > fabs(forNPV) * spotFx_->value())) {
         results_.additionalResults["currentNotional"] = domFlow;
      	results_.additionalResults["notionalCurrency"] = domCcy_.code();
     } else {

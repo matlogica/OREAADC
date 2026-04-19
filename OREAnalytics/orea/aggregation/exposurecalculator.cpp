@@ -50,7 +50,7 @@ ExposureCalculator::ExposureCalculator(
 
     // EPE, ENE, allocatedEPE, allocatedENE
     if (useDoublePrecisionCubes) {
-        exposureCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(
+        exposureCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(
             market->asofDate(), portfolio_->ids(), dates_, multiPath ? cube_->samples() : 1, EXPOSURE_CUBE_DEPTH);
     } else {
         exposureCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(
@@ -78,7 +78,7 @@ void ExposureCalculator::build() {
     vector<Real> timeDeltas(cube_->dates().size(), 0.0);
     for (Size i = 0; i < cube_->dates().size(); i++) {
         times[i] = dc.yearFraction(today, cube_->dates()[i]);
-        timeDeltas[i] = times[i] - (i > 0 ? times[i - 1] : 0.0);
+        timeDeltas[i] = times[i] - (i > 0 ? times[i - 1] : Real(0.0));
     }
     /*The time average in the EEPE calculation is taken over the first year of the exposure evolution
         (or until maturity if all positions of the netting set mature before one year).
@@ -183,13 +183,13 @@ void ExposureCalculator::build() {
                 //    grid has MPoR spacing), and we use the default date NPV.
                 //    This is the treatment in the ORE releases up to June 2020).
                 Real defaultValue =
-                    d > nextBreakDate && exerciseNextBreak_ ? 0.0 : cubeInterpretation_->getDefaultNpv(cube_, i, j, k);
+                    d > nextBreakDate && exerciseNextBreak_ ? Real(0.0) : cubeInterpretation_->getDefaultNpv(cube_, i, j, k);
                 Real closeOutValue;
                 if (isRegularCubeStorage_ && j == dates_.size() - 1)
                     closeOutValue = defaultValue;
                 else
                     closeOutValue = d > nextBreakDate && exerciseNextBreak_
-                                        ? 0.0
+                                        ? Real(0.0)
                                         : cubeInterpretation_->getCloseOutNpv(cube_, i, j, k, aggregationScenarioData_);
 
                 Real positiveCashFlow = cubeInterpretation_->getMporPositiveFlows(cube_, i, j, k);

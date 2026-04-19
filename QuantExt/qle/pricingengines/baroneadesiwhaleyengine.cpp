@@ -79,7 +79,7 @@ Real BaroneAdesiWhaleyApproximationEngine::criticalPrice(const QuantLib::ext::sh
         QL_FAIL("unknown option type");
     }
 
-    Real maxIterations = 100;
+    Real maxIterations = 100.0;
     // Newton Raphson algorithm for finding critical price Si
     Real Q, LHS, RHS, bi;
     Real forwardSi = Si * dividendDiscount / riskFreeDiscount;
@@ -92,46 +92,46 @@ Real BaroneAdesiWhaleyApproximationEngine::criticalPrice(const QuantLib::ext::sh
     Real i;
     switch (payoff->optionType()) {
     case Option::Call:
-        Q = (-(n - 1.0) + std::sqrt(((n - 1.0) * (n - 1.0)) + 4 * K)) / 2;
+        Q = (-(n - 1.0) + std::sqrt(((n - 1.0) * (n - 1.0)) + 4.0 * K)) / 2.0;
         LHS = Si - payoff->strike();
-        RHS = temp + (1 - dividendDiscount * cumNormalDist(d1)) * Si / Q;
-        bi = dividendDiscount * cumNormalDist(d1) * (1 - 1 / Q) +
-             (1 - dividendDiscount * cumNormalDist.derivative(d1) / std::sqrt(variance)) / Q;
-        i = 0;
-        while ((std::fabs(LHS - RHS) / payoff->strike()) > tolerance) {
-            if (i > maxIterations)
+        RHS = temp + (1.0 - dividendDiscount * cumNormalDist(d1)) * Si / Q;
+        bi = dividendDiscount * cumNormalDist(d1) * (1.0 - 1.0 / Q) +
+             (1.0 - dividendDiscount * cumNormalDist.derivative(d1) / std::sqrt(variance)) / Q;
+        i = 0.0;
+        while (AAD_BRANCH((std::fabs(LHS - RHS) / payoff->strike()) > tolerance)) {
+            if (AAD_BRANCH(i > maxIterations))
                 QL_FAIL("Failed to find critical price after " << maxIterations << "iterations.");
-            Si = (payoff->strike() + RHS - bi * Si) / (1 - bi);
+            Si = (payoff->strike() + RHS - bi * Si) / (1.0 - bi);
             forwardSi = Si * dividendDiscount / riskFreeDiscount;
             d1 = (std::log(forwardSi / payoff->strike()) + 0.5 * variance) / std::sqrt(variance);
             LHS = Si - payoff->strike();
             Real temp2 =
                 blackFormula(payoff->optionType(), payoff->strike(), forwardSi, std::sqrt(variance)) * riskFreeDiscount;
-            RHS = temp2 + (1 - dividendDiscount * cumNormalDist(d1)) * Si / Q;
-            bi = dividendDiscount * cumNormalDist(d1) * (1 - 1 / Q) +
-                 (1 - dividendDiscount * cumNormalDist.derivative(d1) / std::sqrt(variance)) / Q;
+            RHS = temp2 + (1.0 - dividendDiscount * cumNormalDist(d1)) * Si / Q;
+            bi = dividendDiscount * cumNormalDist(d1) * (1.0 - 1.0 / Q) +
+                 (1.0 - dividendDiscount * cumNormalDist.derivative(d1) / std::sqrt(variance)) / Q;
             i++;
         }
         break;
     case Option::Put:
-        Q = (-(n - 1.0) - std::sqrt(((n - 1.0) * (n - 1.0)) + 4 * K)) / 2;
+        Q = (-(n - 1.0) - std::sqrt(((n - 1.0) * (n - 1.0)) + 4.0 * K)) / 2.0;
         LHS = payoff->strike() - Si;
-        RHS = temp - (1 - dividendDiscount * cumNormalDist(-d1)) * Si / Q;
-        bi = -dividendDiscount * cumNormalDist(-d1) * (1 - 1 / Q) -
-             (1 + dividendDiscount * cumNormalDist.derivative(-d1) / std::sqrt(variance)) / Q;
-        i = 0;
-        while ((std::fabs(LHS - RHS) / payoff->strike()) > tolerance) {
-            if (i > maxIterations)
+        RHS = temp - (1.0 - dividendDiscount * cumNormalDist(-d1)) * Si / Q;
+        bi = -dividendDiscount * cumNormalDist(-d1) * (1.0 - 1.0 / Q) -
+             (1.0 + dividendDiscount * cumNormalDist.derivative(-d1) / std::sqrt(variance)) / Q;
+        i = 0.0;
+        while (AAD_BRANCH((std::fabs(LHS - RHS) / payoff->strike()) > tolerance)) {
+            if (AAD_BRANCH(i > maxIterations))
                 QL_FAIL("Failed to find critical price after " << maxIterations << "iterations.");
-            Si = (payoff->strike() - RHS + bi * Si) / (1 + bi);
+            Si = (payoff->strike() - RHS + bi * Si) / (1.0 + bi);
             forwardSi = Si * dividendDiscount / riskFreeDiscount;
             d1 = (std::log(forwardSi / payoff->strike()) + 0.5 * variance) / std::sqrt(variance);
             LHS = payoff->strike() - Si;
             Real temp2 =
                 blackFormula(payoff->optionType(), payoff->strike(), forwardSi, std::sqrt(variance)) * riskFreeDiscount;
-            RHS = temp2 - (1 - dividendDiscount * cumNormalDist(-d1)) * Si / Q;
-            bi = -dividendDiscount * cumNormalDist(-d1) * (1 - 1 / Q) -
-                 (1 + dividendDiscount * cumNormalDist.derivative(-d1) / std::sqrt(variance)) / Q;
+            RHS = temp2 - (1.0 - dividendDiscount * cumNormalDist(-d1)) * Si / Q;
+            bi = -dividendDiscount * cumNormalDist(-d1) * (1.0 - 1.0 / Q) -
+                 (1.0 + dividendDiscount * cumNormalDist.derivative(-d1) / std::sqrt(variance)) / Q;
             i++;
         }
         break;
@@ -161,9 +161,9 @@ void BaroneAdesiWhaleyApproximationEngine::calculate() const {
     Real forwardPrice = spot * dividendDiscount / riskFreeDiscount;
     BlackCalculator black(payoff, forwardPrice, std::sqrt(variance), riskFreeDiscount);
     bool useEuropeanPrice = (payoff->optionType() == Option::Call &&
-                             ((dividendDiscount >= 1.0 && riskFreeDiscount < 1.0) ||
-                              (riskFreeDiscount >= 1.0 && (dividendDiscount / riskFreeDiscount) >= 1.0))) ||
-                            (dividendDiscount < 1.0 && riskFreeDiscount >= 1.0 && payoff->optionType() == Option::Put);
+                             ((AAD_BRANCH(dividendDiscount >= 1.0) && AAD_BRANCH(riskFreeDiscount < 1.0)) ||
+                              (AAD_BRANCH(riskFreeDiscount >= 1.0) && AAD_BRANCH((dividendDiscount / riskFreeDiscount) >= 1.0)))) ||
+                            (AAD_BRANCH(dividendDiscount < 1.0) && AAD_BRANCH(riskFreeDiscount >= 1.0) && payoff->optionType() == Option::Put);
 
     Real tolerance = 1e-6;
     Real Sk = 0.0;
@@ -216,7 +216,7 @@ void BaroneAdesiWhaleyApproximationEngine::calculate() const {
         case Option::Call:
             Q = (-(n - 1.0) + std::sqrt(((n - 1.0) * (n - 1.0)) + 4.0 * K)) / 2.0;
             a = (Sk / Q) * (1.0 - dividendDiscount * cumNormalDist(d1));
-            if (spot < Sk) {
+            if (AAD_BRANCH(spot < Sk)) {
                 results_.value = black.value() + a * std::pow((spot / Sk), Q);
             } else {
                 results_.value = spot - payoff->strike();
@@ -225,7 +225,7 @@ void BaroneAdesiWhaleyApproximationEngine::calculate() const {
         case Option::Put:
             Q = (-(n - 1.0) - std::sqrt(((n - 1.0) * (n - 1.0)) + 4.0 * K)) / 2.0;
             a = -(Sk / Q) * (1.0 - dividendDiscount * cumNormalDist(-d1));
-            if (spot > Sk) {
+            if (AAD_BRANCH(spot > Sk)) {
                 results_.value = black.value() + a * std::pow((spot / Sk), Q);
             } else {
                 results_.value = payoff->strike() - spot;

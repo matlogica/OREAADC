@@ -27,6 +27,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/instruments/cdsoption.hpp>
 #include <qle/termstructures/creditvolcurve.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

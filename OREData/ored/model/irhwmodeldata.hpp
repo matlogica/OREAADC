@@ -56,9 +56,9 @@ public:
     HwModelData(std::string qualifier, CalibrationType calibrationType, bool calibrateKappa, ParamType kappaType,
                 std::vector<Time> kappaTimes, std::vector<QuantLib::Array> kappaValues, bool calibrateSigma,
                 ParamType sigmaType, std::vector<Time> sigmaTimes, std::vector<QuantLib::Matrix> sigmaValues,
-                std::vector<std::vector<double>> pcaLoadings = {}, bool calibratePcaSigma0 = false,
-                ParamType pcaSigma0Type = ParamType::Constant, std::vector<double> pcaSigma0Times = {},
-                std::vector<double> pcaSigma0Values = {}, std::vector<double> pcaSigmaRatios = {},
+                std::vector<std::vector<Real>> pcaLoadings = {}, bool calibratePcaSigma0 = false,
+                ParamType pcaSigma0Type = ParamType::Constant, std::vector<Real> pcaSigma0Times = {},
+                std::vector<Real> pcaSigma0Values = {}, std::vector<Real> pcaSigmaRatios = {},
                 std::vector<std::string> optionExpiries = std::vector<std::string>(),
                 std::vector<std::string> optionTerms = std::vector<std::string>(),
                 std::vector<std::string> optionStrikes = std::vector<std::string>())
@@ -95,12 +95,12 @@ public:
     std::vector<Time>& sigmaTimes() { return sigmaTimes_; }
     std::vector<QuantLib::Matrix>& sigmaValues() { return sigmaValues_; }
 
-    std::vector<std::vector<double>>& pcaLoadings() { return pcaLoadings_; }
+    std::vector<std::vector<Real>>& pcaLoadings() { return pcaLoadings_; }
     bool& calibratePcaSigma0() { return calibratePcaSigma0_; }
     ParamType& pcaSigma0Type() { return kappaType_; }
     std::vector<Time>& pcaSigma0Times() { return kappaTimes_; }
-    std::vector<double>& pcaSigma0Values() { return pcaSigma0Values_; }
-    std::vector<double>& pcaSigmaRatios() { return pcaSigmaRatios_; }
+    std::vector<Real>& pcaSigma0Values() { return pcaSigma0Values_; }
+    std::vector<Real>& pcaSigmaRatios() { return pcaSigmaRatios_; }
 
     std::vector<std::string>& optionExpiries() { return optionExpiries_; }
     std::vector<std::string>& optionTerms() { return optionTerms_; }
@@ -124,12 +124,12 @@ private:
     std::vector<Time> sigmaTimes_;
     std::vector<QuantLib::Matrix> sigmaValues_;
 
-    std::vector<std::vector<double>> pcaLoadings_;
+    std::vector<std::vector<Real>> pcaLoadings_;
     bool calibratePcaSigma0_;
     ParamType pcaSigma0Type_;
     std::vector<Time> pcaSigma0Times_;
-    std::vector<double> pcaSigma0Values_;
-    std::vector<double> pcaSigmaRatios_;
+    std::vector<Real> pcaSigma0Values_;
+    std::vector<Real> pcaSigmaRatios_;
 
     std::vector<std::string> optionExpiries_;
     std::vector<std::string> optionTerms_;

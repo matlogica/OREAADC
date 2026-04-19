@@ -32,6 +32,7 @@
 #include <qle/models/crossassetmodel.hpp>
 #include <qle/models/marketobserver.hpp>
 #include <qle/models/modelbuilder.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

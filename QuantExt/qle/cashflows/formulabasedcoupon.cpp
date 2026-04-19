@@ -128,7 +128,7 @@ FormulaBasedLeg::operator Leg() const {
             refEnd = calendar.adjust(start + schedule_.tenor(), bdc);
         }
         leg.push_back(QuantLib::ext::shared_ptr<CashFlow>(
-            new FormulaBasedCoupon(paymentCurrency_, paymentDate, detail::get(notionals_, i, 1.0), start, end,
+            new FormulaBasedCoupon(paymentCurrency_, paymentDate, detail::get(notionals_, i, Real(1.0)), start, end,
                                    detail::get(fixingDays_, i, index_->fixingDays()), index_, refStart, refEnd,
                                    paymentDayCounter_, inArrears_)));
     }

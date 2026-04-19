@@ -40,13 +40,13 @@ CdsOptionHelper::CdsOptionHelper(const Date& exerciseDate, const Handle<Quote>& 
                                  const QuantLib::ext::shared_ptr<Claim>& claim,
                                  const BlackCalibrationHelper::CalibrationErrorType errorType)
     : BlackCalibrationHelper(volatility, errorType), termStructure_(termStructure),
-      blackVol_(QuantLib::ext::make_shared<SimpleQuote>(0.0)) {
+      blackVol_(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0))) {
 
     QuantLib::ext::shared_ptr<PricingEngine> cdsEngine =
         QuantLib::ext::make_shared<QuantExt::MidPointCdsEngine>(probability, recoveryRate, termStructure);
 
     QuantLib::ext::shared_ptr<CreditDefaultSwap> tmp;
-    if (upfront == Null<Real>())
+    if (AAD_BRANCH(upfront == Null<Real>()))
         tmp = QuantLib::ext::shared_ptr<CreditDefaultSwap>(
             new CreditDefaultSwap(side, 1.0, 0.02, schedule, paymentConvention, dayCounter, settlesAccrual,
                                   protectionPaymentTime, protectionStart, claim));
@@ -56,8 +56,8 @@ CdsOptionHelper::CdsOptionHelper(const Date& exerciseDate, const Handle<Quote>& 
                                   protectionPaymentTime, protectionStart, upfrontDate, claim));
     tmp->setPricingEngine(cdsEngine);
 
-    Real strike = spread == Null<Real>() ? tmp->fairSpreadClean() : spread;
-    if (upfront == Null<Real>())
+    Real strike = AAD_BRANCH(spread == Null<Real>()) ? tmp->fairSpreadClean() : spread;
+    if (AAD_BRANCH(upfront == Null<Real>()))
         cds_ = QuantLib::ext::shared_ptr<CreditDefaultSwap>(
             new CreditDefaultSwap(side, 1.0, strike, schedule, paymentConvention, dayCounter, settlesAccrual,
                                   protectionPaymentTime, protectionStart, claim));

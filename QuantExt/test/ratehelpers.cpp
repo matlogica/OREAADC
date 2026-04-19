@@ -42,17 +42,17 @@ BOOST_AUTO_TEST_CASE(testTenorBasisSwapHelperLastRelevantDate) {
     Date today = Settings::instance().evaluationDate();
 
     Handle<YieldTermStructure> flat6m(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), Actual365Fixed()));
     QuantLib::ext::shared_ptr<IborIndex> usdLibor6m = QuantLib::ext::make_shared<USDLibor>(6 * Months, flat6m);
     QuantLib::ext::shared_ptr<IborIndex> usdLibor1m = QuantLib::ext::make_shared<USDLibor>(1 * Months);
 
     QuantLib::ext::shared_ptr<RateHelper> helper = QuantLib::ext::make_shared<QuantExt::TenorBasisSwapHelper>(
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0)), 30 * Years, usdLibor6m, usdLibor1m,
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0))), 30 * Years, usdLibor6m, usdLibor1m,
         Handle<YieldTermStructure>(), true, false, false, true, false, 6 * Months);
 
     PiecewiseYieldCurve<Discount, LogLinear> curve(today, std::vector<QuantLib::ext::shared_ptr<RateHelper> >(1, helper),
                                                    Actual365Fixed());
-    BOOST_CHECK_NO_THROW(curve.discount(1.0));
+    BOOST_CHECK_NO_THROW(curve.discount(Real(1.0)));
 }
 
 BOOST_AUTO_TEST_CASE(testTenorBasisSwapHelperDegenerateSchedule) {
@@ -64,17 +64,17 @@ BOOST_AUTO_TEST_CASE(testTenorBasisSwapHelperDegenerateSchedule) {
     Date today = Settings::instance().evaluationDate();
 
     Handle<YieldTermStructure> flat6m(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), Actual365Fixed()));
     QuantLib::ext::shared_ptr<IborIndex> usdLibor6m = QuantLib::ext::make_shared<USDLibor>(6 * Months, flat6m);
     QuantLib::ext::shared_ptr<IborIndex> usdLibor3m = QuantLib::ext::make_shared<USDLibor>(3 * Months);
 
     QuantLib::ext::shared_ptr<RateHelper> helper = QuantLib::ext::make_shared<QuantExt::TenorBasisSwapHelper>(
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0)), 18 * Months, usdLibor6m, usdLibor3m,
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0))), 18 * Months, usdLibor6m, usdLibor3m,
         Handle<YieldTermStructure>(), true, false, false, true, false, 6 * Months);
 
     PiecewiseYieldCurve<Discount, LogLinear> curve(today, std::vector<QuantLib::ext::shared_ptr<RateHelper> >(1, helper),
                                                    Actual365Fixed());
-    BOOST_CHECK_NO_THROW(curve.discount(1.0));
+    BOOST_CHECK_NO_THROW(curve.discount(Real(1.0)));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

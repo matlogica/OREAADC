@@ -27,6 +27,7 @@
 #include <boost/accumulators/statistics/mean.hpp>
 #include <boost/accumulators/statistics/stats.hpp>
 #include <boost/accumulators/statistics/variance.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -38,7 +39,7 @@ void distributionCount(I begin, I end, const Size steps, std::vector<Real>& boun
     std::sort(v.begin(), v.end());
 
     Real xmin, xmax;
-    if (coveredStdDevs == Null<Real>()) {
+    if (AAD_BRANCH(coveredStdDevs == Null<Real>())) {
 
         // cover [xmin, xmax] in output
 
@@ -50,23 +51,23 @@ void distributionCount(I begin, I end, const Size steps, std::vector<Real>& boun
         // cover given number of std devs around mean in output
 
         boost::accumulators::accumulator_set<
-            double, boost::accumulators::stats<boost::accumulators::tag::mean, boost::accumulators::tag::variance>>
+            Real, boost::accumulators::stats<boost::accumulators::tag::mean, boost::accumulators::tag::variance>>
             acc;
-        std::for_each(v.begin(), v.end(), [&acc](double x) { acc(x); });
-        double mean = boost::accumulators::mean(acc);
-        double stdDev = std::sqrt(boost::accumulators::variance(acc));
+        std::for_each(v.begin(), v.end(), [&acc](Real x) { acc(x); });
+        Real mean = boost::accumulators::mean(acc);
+        Real stdDev = std::sqrt(boost::accumulators::variance(acc));
         xmin = mean - coveredStdDevs * stdDev;
         xmax = mean + coveredStdDevs * stdDev;
     }
 
     Real h = (xmax - xmin) / static_cast<Real>(steps);
-    Size idx0 = coveredStdDevs == Null<Real>() ? 0 : std::upper_bound(v.begin(), v.end(), xmin) - v.begin();
+    Size idx0 = AAD_BRANCH(coveredStdDevs == Null<Real>()) ? 0 : std::upper_bound(v.begin(), v.end(), xmin) - v.begin();
     counts.resize(steps);
     bounds.resize(steps);
     for (Size i = 0; i < steps; ++i) {
         Real v1 = xmin + static_cast<Real>(i + 1) * h;
         // if all data should be covered, ensure the counts sum up to v.size()
-        Size idx1 = coveredStdDevs == Null<Real>() && i == steps - 1
+        Size idx1 = AAD_BRANCH(coveredStdDevs == Null<Real>()) && i == steps - 1
                         ? v.size()
                         : std::upper_bound(v.begin(), v.end(), v1) - v.begin();
         counts[i] = idx1 - idx0;

@@ -47,6 +47,7 @@
 
 #include <ql/math/optimization/method.hpp>
 #include <ql/math/optimization/costfunction.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
     class Constraint;

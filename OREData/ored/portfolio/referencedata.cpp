@@ -319,7 +319,7 @@ void IndexReferenceDatum::fromXML(XMLNode* node) {
     for (XMLNode* child = XMLUtils::getChildNode(innerNode, "Underlying"); child;
          child = XMLUtils::getNextSibling(child, "Underlying")) {
         string name = XMLUtils::getChildValue(child, "Name", true);
-        double weight = XMLUtils::getChildValueAsDouble(child, "Weight", true);
+        Real weight = XMLUtils::getChildValueAsDouble(child, "Weight", true);
         addUnderlying(name, weight);
     }
 }
@@ -403,12 +403,12 @@ void CurrencyHedgedEquityIndexReferenceDatum::fromXML(XMLNode* node) {
     // and populate it...
     XMLNode* currencyWeightNode = XMLUtils::getChildNode(innerNode, "IndexWeightsAtLastRebalancingDate");
     if (currencyWeightNode) {
-        double totalWeight = 0.0;
+        Real totalWeight = 0.0;
         for (XMLNode* child = XMLUtils::getChildNode(currencyWeightNode, "Underlying"); child;
              child = XMLUtils::getNextSibling(child, "Underlying")) {
             string name = XMLUtils::getChildValue(child, "Name", true);
-            double weight = XMLUtils::getChildValueAsDouble(child, "Weight", true);
-            QL_REQUIRE(weight > 0 || QuantLib::close_enough(weight, 0.0),
+            Real weight = XMLUtils::getChildValueAsDouble(child, "Weight", true);
+            QL_REQUIRE(AAD_BRANCH(weight > 0.0) || QuantLib::close_enough(weight, 0.0),
                        "Try to add negtive weight for Underlying" << name);
             data_[name] += weight;
             totalWeight += weight;

@@ -68,7 +68,7 @@ private:
 inline BaseCorrelationQuote::BaseCorrelationQuote(const Handle<QuantExt::BaseCorrelationTermStructure>& bcts,
                                                   Period term, Real lossLevel, bool extrapolate)
     : bcts_(bcts), term_(term), lossLevel_(lossLevel), extrapolate_(extrapolate) {
-    QL_REQUIRE(lossLevel > 0.0 && lossLevel <= 1.0, "lossLevel " << lossLevel << " out of range");
+    QL_REQUIRE(AAD_BRANCH(lossLevel > 0.0) && AAD_BRANCH(lossLevel <= 1.0), "lossLevel " << lossLevel << " out of range");
     registerWith(bcts_);
 }
 

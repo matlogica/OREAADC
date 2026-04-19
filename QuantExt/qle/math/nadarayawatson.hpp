@@ -22,6 +22,7 @@
 #include <ql/math/comparison.hpp>
 
 #include <boost/make_shared.hpp>
+#include <ql/types.hpp>
 
 /*! \file qle/math/nadarayawatson.hpp
     \brief Nadaraya-Watson regression
@@ -67,7 +68,7 @@ public:
             tmp2 += tmp;
         }
 
-        return QuantLib::close_enough(tmp2, 0.0) ? 0.0 : tmp1 / tmp2;
+        return QuantLib::close_enough(tmp2, 0.0) ? Real(0.0) : tmp1 / tmp2;
     }
 
     Real standardDeviation(Real x) const override {
@@ -81,7 +82,7 @@ public:
             tmp2 += tmp;
         }
 
-        return QuantLib::close_enough(tmp2, 0.0) ? 0.0 : std::sqrt(tmp1b / tmp2 - (tmp1 * tmp1) / (tmp2 * tmp2));
+        return QuantLib::close_enough(tmp2, 0.0) ? Real(0.0) : std::sqrt(tmp1b / tmp2 - (tmp1 * tmp1) / (tmp2 * tmp2));
     }
 
 private:

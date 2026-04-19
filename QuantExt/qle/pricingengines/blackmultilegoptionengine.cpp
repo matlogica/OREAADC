@@ -195,7 +195,7 @@ void BlackMultiLegOptionEngineBase::calculate() const {
                     cfInfo.back().discountFactor = discountCurve_->discount(c->date());
                     // mid cpn exercise assumes short coupon is paid
                     cfInfo.back().amount =
-                        c->amount() * payer * (midCouponExercise_ ? cfInfo.back().accrual / c->accrualPeriod() : 1.0);
+                        c->amount() * payer * (midCouponExercise_ ? cfInfo.back().accrual / c->accrualPeriod() : Real(1.0));
                     cfInfo.back().payDate = c->date();
                 }
 
@@ -218,7 +218,7 @@ void BlackMultiLegOptionEngineBase::calculate() const {
             if (c.floatingSpread != Null<Real>()) {
                 cfInfo.push_back(CfInfo());
                 cfInfo.back().fixedRate = 0.0;
-                cfInfo.back().nominal = c.nominal * -1; // assume opposite direction
+                cfInfo.back().nominal = c.nominal * -1.0; // assume opposite direction
                 cfInfo.back().accrual = c.accrual;
                 cfInfo.back().discountFactor = c.discountFactor;
                 cfInfo.back().amount = 0.0;
@@ -255,7 +255,7 @@ void BlackMultiLegOptionEngineBase::calculate() const {
         }
     }
     Real weightedFixedRate =
-        QuantLib::close_enough(weightedFixedRateDenom, 0.0) ? 0.0 : weightedFixedRateNom / weightedFixedRateDenom;
+        QuantLib::close_enough(weightedFixedRateDenom, 0.0) ? Real(0.0) : weightedFixedRateNom / weightedFixedRateDenom;
 
     // determine the pv-weighted floating margin, the floating bps, the floating npv
 
@@ -271,26 +271,26 @@ void BlackMultiLegOptionEngineBase::calculate() const {
         }
     }
     Real weightedFloatingSpread = QuantLib::close_enough(weightedFloatingSpreadDenom, 0.0)
-                                      ? 0.0
+                                      ? Real(0.0)
                                       : weightedFloatingSpreadNom / weightedFloatingSpreadDenom;
 
     // determine the simple cf npv
 
     Real simpleCfNpv = 0.0;
     for (auto const& c : cfInfo) {
-        if (c.fixedRate == Null<Real>() && c.floatingSpread == Null<Real>()) {
+        if (AAD_BRANCH(c.fixedRate == Null<Real>()) && AAD_BRANCH(c.floatingSpread == Null<Real>())) {
             simpleCfNpv += c.amount * c.discountFactor;
         }
     }
 
     // determine the fair swap rate
 
-    Real atmForward = close_enough(fixedBps, 0.0) ? 0.0 : -floatingNpv / fixedBps;
+    Real atmForward = close_enough(fixedBps, 0.0) ? Real(0.0) : -floatingNpv / fixedBps;
 
     // determine the spread correction
 
     Real spreadCorrection =
-        weightedFloatingSpread * (QuantLib::close_enough(fixedBps, 0.0) ? 0.0 : std::abs(floatingBps / fixedBps));
+        weightedFloatingSpread * (QuantLib::close_enough(fixedBps, 0.0) ? Real(0.0) : std::abs(floatingBps / fixedBps));
 
     Real effectiveAtmForward = atmForward - spreadCorrection;
     Real effectiveFixedRate = weightedFixedRate - spreadCorrection;
@@ -299,8 +299,8 @@ void BlackMultiLegOptionEngineBase::calculate() const {
 
     Real simpleCfCorrection = 0.0;
     for (auto const& c : cfInfo) {
-        if (c.fixedRate == Null<Real>() && c.floatingSpread == Null<Real>()) {
-            simpleCfCorrection += QuantLib::close_enough(fixedBps, 0.0) ? 0.0 : c.amount * c.discountFactor / fixedBps;
+        if (AAD_BRANCH(c.fixedRate == Null<Real>()) && AAD_BRANCH(c.floatingSpread == Null<Real>())) {
+            simpleCfCorrection += QuantLib::close_enough(fixedBps, 0.0) ? Real(0.0) : c.amount * c.discountFactor / fixedBps;
         }
     }
 
@@ -336,13 +336,13 @@ void BlackMultiLegOptionEngineBase::calculate() const {
 
     Date today = Settings::instance().evaluationDate();
     Real variance =
-        exerciseDate == today ? 0.0 : volatility_->blackVariance(exerciseDate, swapLength, effectiveFixedRate);
+        exerciseDate == today ? Real(0.0) : volatility_->blackVariance(exerciseDate, swapLength, effectiveFixedRate);
     Real displacement =
-        volatility_->volatilityType() == ShiftedLognormal ? volatility_->shift(exerciseDate, swapLength) : 0.0;
+        volatility_->volatilityType() == ShiftedLognormal ? volatility_->shift(exerciseDate, swapLength) : Real(0.0);
 
     Real stdDev = std::sqrt(variance);
     Real delta = 0.0, vega = 0.0;
-    Option::Type optionType = fixedBps > 0 ? Option::Put : Option::Call;
+    Option::Type optionType = AAD_BRANCH(fixedBps > 0.0) ? Option::Put : Option::Call;
 
     if (close_enough(annuity, 0.0)) {
         npv_ = 0.0;

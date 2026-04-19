@@ -126,7 +126,7 @@
          vector<Date> fixingDates(a.fixings);
          vector<std::string> strFixingDates(a.fixings);
          for (Size i = 0; i < a.fixings; ++i) {
-             fixingDates[i] = (asof + static_cast<Integer>((a.firstFixing + i * deltaT) * 360 + 0.5));
+             fixingDates[i] = (asof + static_cast<Integer>((a.firstFixing + i * deltaT) * 360.0 + 0.5));
              strFixingDates[i] = to_string(fixingDates[i]);
          }
          expiry = fixingDates[a.fixings - 1];
@@ -155,8 +155,8 @@
                                "", "Asian", "Arithmetic", QuantLib::ext::nullopt, QuantLib::ext::nullopt, QuantLib::ext::nullopt);
 
          QuantLib::ext::shared_ptr<FxAsianOption> asianOption = QuantLib::ext::make_shared<FxAsianOption>(
-             env, "FxAsianOption", 1.0, TradeStrike(a.strike, "USD"), optionData, scheduleData,
-             QuantLib::ext::make_shared<FXUnderlying>("FX", "ECB-JPY-USD", 1.0), Date(), "USD");
+             env, "FxAsianOption", Real(1.0), TradeStrike(a.strike, "USD"), optionData, scheduleData,
+             QuantLib::ext::make_shared<FXUnderlying>("FX", "ECB-JPY-USD", Real(1.0)), Date(), "USD");
          BOOST_CHECK_NO_THROW(asianOption->build(engineFactory));
 
          // Check the underlying instrument was built as expected
@@ -177,7 +177,7 @@
          Real expectedPrice = a.expectedNPV;
 
          // Check the price
-         BOOST_CHECK_SMALL(asianOption->instrument()->NPV() - expectedPrice, 2e-2);
+         BOOST_CHECK_SMALL(asianOption->instrument()->NPV() - expectedPrice, Real(2e-2));
      }
  }
 
@@ -255,8 +255,8 @@
      BOOST_CHECK_EQUAL(option->tradeType(), "FxAsianOption");
      BOOST_CHECK_EQUAL(option->id(), "FxAsianOption_USDJPY");
      // BOOST_CHECK_EQUAL(option->asset(), "USD"); // only available after build
-     BOOST_CHECK_EQUAL(option->quantity(), 104.6860);
-     BOOST_CHECK_EQUAL(option->strike().value(), 104.6860);
+     BOOST_CHECK_EQUAL(option->quantity(), Real(104.6860));
+     BOOST_CHECK_EQUAL(option->strike().value(), Real(104.6860));
      BOOST_CHECK_EQUAL(option->indexName(), "FX-ECB-USD-JPY");
      BOOST_CHECK_EQUAL(option->option().longShort(), "Long");
      BOOST_CHECK_EQUAL(option->option().callPut(), "Call");

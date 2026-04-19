@@ -30,6 +30,7 @@
 #include <ored/portfolio/referencedata.hpp>
 #include <set>
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -56,33 +57,33 @@ public:
 private:
     // Result of a equity / commodity index decomposition
     struct IndexDecompositionResult {
-        std::map<std::string, double> spotRisk;
-        std::map<std::string, double> fxRisk;
+        std::map<std::string, Real> spotRisk;
+        std::map<std::string, Real> fxRisk;
         std::string indexCurrency;
     };
 
 
     //! Decompose a equity/commodity spot sensitivity into the constituent spot sensistivities
-    std::map<std::string, double>
-    constituentSpotRiskFromDecomposition(const double spotDelta, const std::map<std::string, double>& indexWeights) const;
+    std::map<std::string, Real>
+    constituentSpotRiskFromDecomposition(const Real spotDelta, const std::map<std::string, Real>& indexWeights) const;
 
     //! Compute the resulting fx risks from a given equity/commodity decomposition
-    std::map<std::string, double>
-    fxRiskFromDecomposition(const std::map<std::string, double>& spotRisk,
+    std::map<std::string, Real>
+    fxRiskFromDecomposition(const std::map<std::string, Real>& spotRisk,
                             const std::map<std::string, std::vector<std::string>>& constituentCurrencies,
-                            const std::map<std::string, double>& fxSpotShiftSize, const double eqShiftSize) const;
+                            const std::map<std::string, Real>& fxSpotShiftSize, const Real eqShiftSize) const;
 
     //! Return the sensi shift size for the shifting the ccy-baseCurrency spot quote
-    double fxRiskShiftSize(const std::string ccy) const;
+    Real fxRiskShiftSize(const std::string ccy) const;
     //! Returns the shift sizes for all currencies in the map
-    std::map<std::string, double> fxRiskShiftSizes(const std::map<std::string, std::vector<std::string>>& constituentCurrencies) const;
+    std::map<std::string, Real> fxRiskShiftSizes(const std::map<std::string, std::vector<std::string>>& constituentCurrencies) const;
     
     //! Return the asset spot shift size
-    double assetSpotShiftSize(const std::string name, const ore::data::CurveSpec::CurveType curveType) const;
-    double equitySpotShiftSize(const std::string name) const;
-    double commoditySpotShiftSize(const std::string name) const;
+    Real assetSpotShiftSize(const std::string name, const ore::data::CurveSpec::CurveType curveType) const;
+    Real equitySpotShiftSize(const std::string name) const;
+    Real commoditySpotShiftSize(const std::string name) const;
     
-    std::map<std::string, std::vector<std::string>> getConstituentCurrencies(const std::map<std::string, double>& constituents,
+    std::map<std::string, std::vector<std::string>> getConstituentCurrencies(const std::map<std::string, Real>& constituents,
                                                                 const std::string& indexCurrency,
                                                                 const ore::data::CurveSpec::CurveType curveType) const;
 
@@ -91,11 +92,11 @@ private:
     std::vector<SensitivityRecord> decomposeSurvivalProbability(const SensitivityRecord& record) const;
     std::vector<SensitivityRecord> decomposeCurrencyHedgedIndexRisk(const SensitivityRecord& record) const;
 
-    IndexDecompositionResult indexDecomposition(double delta, const std::string& indexName,
+    IndexDecompositionResult indexDecomposition(Real delta, const std::string& indexName,
                                                 const ore::data::CurveSpec::CurveType curveType) const;
 
-    std::vector<SensitivityRecord> sensitivityRecords(const std::map<std::string, double>& eqDeltas,
-                                                      const std::map<std::string, double>& fxDeltas,
+    std::vector<SensitivityRecord> sensitivityRecords(const std::map<std::string, Real>& eqDeltas,
+                                                      const std::map<std::string, Real>& fxDeltas,
                                                       const std::string indexCurrency,
                                                       const SensitivityRecord& orginialRecord) const;
 
@@ -109,11 +110,11 @@ private:
     QuantLib::ext::shared_ptr<SensitivityStream> ss_;
     std::string baseCurrency_;
     //! map of trade ids to the basket consituents with their resp. weights
-    std::map<std::string, std::map<std::string, double>> defaultRiskDecompositionWeights_;
+    std::map<std::string, std::map<std::string, Real>> defaultRiskDecompositionWeights_;
     //! list of trade id, for which a equity index decomposition should be applied
     std::set<std::string> eqComDecompositionTradeIds_;
     //! list of trade id, for which a commodity index decomposition should be applied
-    std::map<std::string, std::map<std::string, double>> currencyHedgedIndexQuantities_;
+    std::map<std::string, std::map<std::string, Real>> currencyHedgedIndexQuantities_;
     //! refDataManager holding the equity and commodity index decomposition weights
     QuantLib::ext::shared_ptr<ore::data::ReferenceDataManager> refDataManager_;
     QuantLib::ext::shared_ptr<ore::data::CurveConfigurations> curveConfigs_;

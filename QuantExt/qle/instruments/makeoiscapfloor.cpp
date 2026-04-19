@@ -48,7 +48,7 @@ MakeOISCapFloor::operator Leg() const {
 
     // determine atm strike if required
     Real effectiveStrike = strike_;
-    if (effectiveStrike == Null<Real>()) {
+    if (AAD_BRANCH(effectiveStrike == Null<Real>())) {
         Leg leg = OvernightLeg(schedule, index_)
                       .withNotionals(nominal_)
                       .withPaymentDayCounter(dayCounter_)

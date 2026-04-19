@@ -107,11 +107,11 @@ namespace QuantExt {
         bool useNormalModel = modelType_ == QuantLib::DiffusionModelType::Bachelier ||
                               (modelType_ == QuantLib::DiffusionModelType::AsInputVolatilityType &&
                                process_->blackVolatility()->volType() == QuantLib::VolatilityType::Normal);
-        double shift = useNormalModel
-                           ? 0.0
+        Real shift = useNormalModel
+                           ? Real(0.0)
                            : (modelType_ == QuantLib::DiffusionModelType::Black ? displacement_
                                                                                 : process_->blackVolatility()->shift());
-        QL_REQUIRE(useNormalModel || (spot > -shift),
+        QL_REQUIRE(useNormalModel || AAD_BRANCH((spot > -shift)),
                    "underlying spot (" << spot << ") + displacement (" << shift << ") is not positive");
         Real forwardPrice = spot * dividendDiscount / riskFreeDiscountForFwdEstimation;
 

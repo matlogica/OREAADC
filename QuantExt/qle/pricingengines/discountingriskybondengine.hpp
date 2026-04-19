@@ -30,6 +30,7 @@
 #include <ql/termstructures/defaulttermstructure.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <ql/time/period.hpp>
+#include <ql/types.hpp>
 
 
 namespace QuantExt {

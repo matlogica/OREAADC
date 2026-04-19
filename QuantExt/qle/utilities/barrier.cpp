@@ -26,21 +26,21 @@
 
 namespace QuantExt {
 
-bool checkBarrier(const double spot, const QuantLib::Barrier::Type type, const double barrier, const int strictComparison) {
+bool checkBarrier(const Real spot, const QuantLib::Barrier::Type type, const Real barrier, const int strictComparison) {
     switch (type) {
     case QuantLib::Barrier::DownIn:
     case QuantLib::Barrier::DownOut:
         if (strictComparison == 1) {
-            return spot < barrier;
+            return AAD_BRANCH(spot < barrier);
         } else {
-            return spot <= barrier;
+            return AAD_BRANCH(spot <= barrier);
         }       
     case QuantLib::Barrier::UpIn:
     case QuantLib::Barrier::UpOut:
         if (strictComparison == 1) {
-            return spot > barrier;
+            return AAD_BRANCH(spot > barrier);
         } else {
-            return spot >= barrier;
+            return AAD_BRANCH(spot >= barrier);
         }
     default:
         QL_FAIL("unhandled barrier type " << type);

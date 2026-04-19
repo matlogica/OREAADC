@@ -33,6 +33,7 @@
 #include <numeric>
 #include <ql/experimental/math/latentmodel.hpp>
 #include <qle/models/basket.hpp>
+#include <ql/types.hpp>
 
 /* Intended to replace GaussianLHPCDOEngine in
     ql/experimental/credit/syntheticcdoengines.hpp
@@ -148,7 +149,7 @@ public:
         // weighted average by programmed exposure.
         const std::vector<Probability> probs = basket_->remainingProbabilities(d); // use remaining basket
         const std::vector<Real> remainingNots = basket_->remainingNotionals(d);
-        return std::inner_product(probs.begin(), probs.end(), remainingNots.begin(), 0.) /
+        return std::inner_product(probs.begin(), probs.end(), remainingNots.begin(), Real(0.)) /
                basket_->remainingNotional(d);
     }
 
@@ -167,13 +168,13 @@ public:
         for (Size i = 0; i < basket_->remainingSize(); i++)
             recoveries.push_back(rrQuotes_[i]->value());
         std::vector<Real> notionals = basket_->remainingNotionals(d);
-        Real denominator = std::inner_product(notionals.begin(), notionals.end(), probs.begin(), 0.);
-        if (denominator == 0.)
+        Real denominator = std::inner_product(notionals.begin(), notionals.end(), probs.begin(), Real(0.));
+        if (AAD_BRANCH(denominator == 0.))
             return 0.;
 
         std::transform(notionals.begin(), notionals.end(), probs.begin(), notionals.begin(), std::multiplies<Real>());
 
-        return std::inner_product(recoveries.begin(), recoveries.end(), notionals.begin(), 0.) / denominator;
+        return std::inner_product(recoveries.begin(), recoveries.end(), notionals.begin(), Real(0.)) / denominator;
     }
 
 private:

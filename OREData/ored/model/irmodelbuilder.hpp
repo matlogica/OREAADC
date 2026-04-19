@@ -35,6 +35,7 @@
 #include <map>
 #include <ostream>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -49,7 +50,7 @@ public:
 
     /* Rule 1 If the helper's strike is too far away from the ATM level in terms of the relevant std dev, we move the
               calibration strike closer to the ATM level */
-    static constexpr Real maxAtmStdDev = 3.0;
+    static constexpr double maxAtmStdDev = 3.0;
 
     /*! The configuration refers to the configuration to read swaption vol and swap index from the market.
         The discounting curve to price calibrating swaptions is derived from the swap index directly though,
@@ -143,8 +144,8 @@ protected:
     mutable std::vector<QuantLib::ext::shared_ptr<SimpleQuote>> swaptionBasketVols_;
     mutable std::vector<FallbackType> swaptionFallbackType_;
 
-    mutable std::set<double> swaptionExpiries_;
-    mutable std::set<double> swaptionMaturities_;
+    mutable std::set<Real> swaptionExpiries_;
+    mutable std::set<Real> swaptionMaturities_;
 
     mutable Date swaptionBasketRefDate_;
 

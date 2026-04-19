@@ -33,10 +33,10 @@ BlackVarianceCurve3::BlackVarianceCurve3(Natural settlementDays, const Calendar&
     // cannot have dates[0]==referenceDate, since the
     // value of the vol at dates[0] would be lost
     // (variance at referenceDate must be zero)
-    QL_REQUIRE(times[0] > 0, "cannot have times[0] <= 0");
+    QL_REQUIRE(times[0] > 0.0, "cannot have times[0] <= 0");
 
     // Now insert 0 at the start of times_
-    times_.insert(times_.begin(), 0);
+    times_.insert(times_.begin(), Real(0.0));
 
     variances_ = std::vector<Real>(times_.size());
     variances_[0] = 0.0;
@@ -66,7 +66,7 @@ void BlackVarianceCurve3::performCalculations() const {
 
 Real BlackVarianceCurve3::blackVarianceImpl(Time t, Real) const {
     calculate();
-    if (t <= times_.back()) {
+    if (AAD_BRANCH(t <= times_.back())) {
         return varianceCurve_(t, true);
     } else {
         // extrapolate with flat vol

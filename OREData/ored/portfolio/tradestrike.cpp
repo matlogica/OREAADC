@@ -141,7 +141,7 @@ void TradeStrike::setCurrency(const std::string& currency) {
 
 const bool TradeStrike::empty() const {
     try {      
-        return value() == Null<Real>();
+        return AAD_BRANCH(value() == Null<Real>());
     } catch (...) {
         return true;
     }

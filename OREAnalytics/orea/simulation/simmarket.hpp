@@ -27,6 +27,7 @@
 #include <orea/simulation/fixingmanager.hpp>
 #include <ored/configuration/conventions.hpp>
 #include <ored/marketdata/marketimpl.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

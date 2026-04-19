@@ -25,6 +25,7 @@
 
 #include <ored/utilities/xmlutils.hpp>
 #include <ql/utilities/null.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

@@ -287,8 +287,8 @@ void SaccrCalculator::aggregate() {
                                << addOnHedgingSet_[it->first]);
 
         } else if (assetClass == AssetClass::Commodity) {
-            Real addonType = 0;
-            Real addonTypeSquared = 0;
+            Real addonType = 0.0;
+            Real addonTypeSquared = 0.0;
             for (const auto& [hedgingSubsetKey, effectiveNotional] : subsetEffectiveNotional_) {
                 HedgingSetKey hedgingSetKey(std::get<0>(hedgingSubsetKey),
                                             std::get<1>(hedgingSubsetKey),
@@ -311,13 +311,13 @@ void SaccrCalculator::aggregate() {
                 addonType += tmp;
                 addonTypeSquared += tmp * tmp;
             }
-            const constexpr Real corr = 0.4;
+            constexpr double corr = 0.4;
             addOnHedgingSet_[it->first] =
-                std::sqrt((corr * addonType) * (corr * addonType) + (1 - corr * corr) * addonTypeSquared);
+                AAD_PASSIVE(AAD_PASSIVE(std::sqrt((corr * addonType) * (corr * addonType) + (1.0 - corr * corr) * addonTypeSquared)));
         } else if (assetClass == AssetClass::Equity) {
             // Close duplicate of commodity logic
-            Real addonType = 0;
-            Real addonTypeSquared = 0;
+            Real addonType = 0.0;
+            Real addonTypeSquared = 0.0;
             for (const auto& [hedgingSubsetKey, effectiveNotional] : subsetEffectiveNotional_) {
                 string hedgingSubset = std::get<3>(hedgingSubsetKey);
                 HedgingSetKey hedgingSetKey(std::get<0>(hedgingSubsetKey),
@@ -331,7 +331,7 @@ void SaccrCalculator::aggregate() {
                 Real tmp = supervisoryFactor * effectiveNotional;
 
                 addonType += corr * tmp;
-                addonTypeSquared += (1 - corr * corr) * tmp * tmp;
+                addonTypeSquared += (1.0 - corr * corr) * tmp * tmp;
             }
             addOnHedgingSet_[it->first] = std::sqrt(addonType * addonType + addonTypeSquared);
         } else if (assetClass == AssetClass::Credit) {
@@ -345,7 +345,7 @@ void SaccrCalculator::aggregate() {
             addOnHedgingSet_[it->first] *= 0.5;
 
         if (volatilityHedgingSets_.find(hedgingSet) != volatilityHedgingSets_.end())
-            addOnHedgingSet_[it->first] *= 5;
+            addOnHedgingSet_[it->first] *= 5.0;
     }
 
     // Asset class AddOn calculation, pure aggregation across matching hedging sets
@@ -390,7 +390,7 @@ void SaccrCalculator::aggregate() {
         const Real A = addOn_[nettingSetDetails];
         multiplier_[nettingSetDetails] = std::min(1.0, 0.05 + 0.95 * std::exp((V - C) / (2.0 * 0.95 * A)));
         PFE_[nettingSetDetails] = multiplier_[nettingSetDetails] * addOn_[nettingSetDetails];
-        const constexpr Real alpha = 1.4;
+        constexpr double alpha = 1.4;
         Real ead = alpha * (RC_[nettingSetDetails] + PFE_[nettingSetDetails]);
         EAD_[nettingSetDetails] = ead;
 
@@ -557,7 +557,7 @@ void SaccrCalculator::writeReports() {
         summaryReportIt->second->add("All")
             .add("All")
             .add("")
-            .add(std::to_string(totalNPV_))
+            .add(std::to_string(AAD_PASSIVE(totalNPV_)))
             .add("")
             .add("")
             .add("")
@@ -568,7 +568,7 @@ void SaccrCalculator::writeReports() {
             .add("")
             .add("")
             .add("")
-            .add(std::to_string(CC()));
+            .add(std::to_string(AAD_PASSIVE(CC())));
 
         for (const NettingSetDetails& nettingSetDetails : nettingSetDetails_) {
             const set<AssetClass>& assetClasses = assetClasses_[nettingSetDetails];
@@ -582,19 +582,19 @@ void SaccrCalculator::writeReports() {
 
             summaryReportIt->second->add("All")
                 .add("All")
-                .add(std::to_string(addOn(nettingSetDetails)))
-                .add(std::to_string(NPV(nettingSetDetails)))
-                .add(std::to_string(amountsBase_[nettingSetDetails].iah))
-                .add(std::to_string(amountsBase_[nettingSetDetails].im))
-                .add(std::to_string(amountsBase_[nettingSetDetails].vm))
-                .add(std::to_string(amountsBase_[nettingSetDetails].tha))
-                .add(std::to_string(amountsBase_[nettingSetDetails].mta))
-                .add(std::to_string(RC(nettingSetDetails)))
-                .add(std::to_string(multiplier(nettingSetDetails)))
-                .add(std::to_string(PFE(nettingSetDetails)))
-                .add(std::to_string(EAD(nettingSetDetails)))
-                .add(std::to_string(RW(nettingSetDetails)))
-                .add(std::to_string(CC(nettingSetDetails)));
+                .add(std::to_string(AAD_PASSIVE(addOn(nettingSetDetails))))
+                .add(std::to_string(AAD_PASSIVE(NPV(nettingSetDetails))))
+                .add(std::to_string(AAD_PASSIVE(amountsBase_[nettingSetDetails].iah)))
+                .add(std::to_string(AAD_PASSIVE(amountsBase_[nettingSetDetails].im)))
+                .add(std::to_string(AAD_PASSIVE(amountsBase_[nettingSetDetails].vm)))
+                .add(std::to_string(AAD_PASSIVE(amountsBase_[nettingSetDetails].tha)))
+                .add(std::to_string(AAD_PASSIVE(amountsBase_[nettingSetDetails].mta)))
+                .add(std::to_string(AAD_PASSIVE(RC(nettingSetDetails))))
+                .add(std::to_string(AAD_PASSIVE(multiplier(nettingSetDetails))))
+                .add(std::to_string(AAD_PASSIVE(PFE(nettingSetDetails))))
+                .add(std::to_string(AAD_PASSIVE(EAD(nettingSetDetails))))
+                .add(std::to_string(AAD_PASSIVE(RW(nettingSetDetails))))
+                .add(std::to_string(AAD_PASSIVE(CC(nettingSetDetails))));
 
             for (const AssetClass& assetClass : assetClasses) {
                 // Asset class level
@@ -605,7 +605,7 @@ void SaccrCalculator::writeReports() {
 
                 summaryReportIt->second->add(to_string(assetClass))
                     .add("All")
-                    .add(std::to_string(addOn(nettingSetDetails, assetClass)))
+                    .add(std::to_string(AAD_PASSIVE(addOn(nettingSetDetails, assetClass))))
                     .add("")
                     .add("")
                     .add("")
@@ -629,7 +629,7 @@ void SaccrCalculator::writeReports() {
 
                     summaryReportIt->second->add(to_string(assetClass))
                         .add(hedgingSet)
-                        .add(std::to_string(addOn(nettingSetDetails, assetClass, hedgingSet)))
+                        .add(std::to_string(AAD_PASSIVE(addOn(nettingSetDetails, assetClass, hedgingSet))))
                         .add("")
                         .add("")
                         .add("")

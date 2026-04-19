@@ -27,6 +27,7 @@
 #include <ql/termstructures/volatility/swaption/swaptionvolcube.hpp>
 
 #include <ql/shared_ptr.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -37,7 +38,7 @@ public:
                                const Handle<SwaptionVolatilityStructure>& cube, const Real optionTime,
                                const Real swapLength)
         : SmileSection(optionTime, DayCounter(), atm->volatilityType(),
-                       atm->volatilityType() == ShiftedLognormal ? atm->shift(optionTime, swapLength) : 0.0),
+                       atm->volatilityType() == ShiftedLognormal ? atm->shift(optionTime, swapLength) : Real(0.0)),
           atm_(atm), cube_(cube), swapLength_(swapLength), section_(cube_->smileSection(optionTime, swapLength_)),
           atmStrike_(section_->atmLevel()) {
         registerWith(atm_);

@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_SUITE(BaseCorrelationTests)
 
 struct CommonData {
     Date today;
-    std::vector<double> detachmentPoints;
+    std::vector<Real> detachmentPoints;
     std::vector<Period> tenors;
     Date startDate;
 
@@ -51,7 +51,7 @@ void initializeSettings(CommonData& cd) {
 
 Handle<QuantExt::BaseCorrelationTermStructure> buildBilinearFlatBaseCorrelationCurve(CommonData& cd) {    
     // Correlation matrix detachmentPoints x tenors
-    std::vector<std::vector<double>> correlations{
+    std::vector<std::vector<Real>> correlations{
         {0.409223169, 0.405249307}, {0.507498351, 0.486937064}, {0.614741119, 0.623673691}, {1.0, 1.0}};
 
     std::vector<std::vector<Handle<Quote>>> quotes;
@@ -79,19 +79,19 @@ BOOST_AUTO_TEST_CASE(testBaseCorrelationCurve) {
     BOOST_CHECK_EQUAL(curve->dates()[1], Date(20, Dec, 2026));
 
     // Check quoted points
-    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2026), 0.03), 0.405249307, 1e-10);
-    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2026), 0.07), 0.486937064, 1e-10);
+    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2026), 0.03), Real(0.405249307), Real(1e-10));
+    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2026), 0.07), Real(0.486937064), Real(1e-10));
     // Check detachment point interpolation
-    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2026), 0.05), (0.405249307 + 0.486937064) / 2.0, 1e-10);
+    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2026), 0.05), Real((0.405249307 + 0.486937064) / 2.0), Real(1e-10));
     // Check if exceptions are thrown for extrapolation without enable extrapolation
     curve->disableExtrapolation();
     BOOST_CHECK_THROW(curve->correlation(Date(20, Dec, 2026), 0.01), std::exception);
     BOOST_CHECK_THROW(curve->correlation(Date(20, Dec, 2021), 0.03), std::exception);
     curve->enableExtrapolation();
     // Check if extrapolation is flat 
-    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2026), 0.01), 0.405249307, 1e-10);
-    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2028), 0.05), (0.405249307 + 0.486937064) / 2.0, 1e-10);
-    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2022), 0.05), (0.409223169 + 0.507498351) / 2.0, 1e-10);
+    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2026), 0.01), Real(0.405249307), Real(1e-10));
+    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2028), 0.05), Real((0.405249307 + 0.486937064) / 2.0), Real(1e-10));
+    BOOST_CHECK_CLOSE(curve->correlation(Date(20, Dec, 2022), 0.05), Real((0.409223169 + 0.507498351) / 2.0), Real(1e-10));
 
     
 }
@@ -109,21 +109,21 @@ BOOST_AUTO_TEST_CASE(testSpreadedCorrelationCurve) {
     for (Size i = 0; i < cd.detachmentPoints.size(); ++i) {
         shifts.push_back(std::vector<Handle<Quote>>());
         for (Size j = 0; j < cd.tenors.size(); ++j) {
-            shifts[i].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0)));
+            shifts[i].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0))));
         }
     }
     
     QuantExt::SpreadedBaseCorrelationCurve shiftedCurve(curve, cd.tenors, cd.detachmentPoints, shifts, cd.startDate, DateGeneration::CDS2015);
 
-    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.03), 0.405249307, 1e-10);
-    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.07), 0.486937064, 1e-10);
+    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.03), Real(0.405249307), Real(1e-10));
+    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.07), Real(0.486937064), Real(1e-10));
 
     QuantLib::ext::dynamic_pointer_cast<SimpleQuote>(*shifts[0][1])->setValue(0.01);
 
-    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.03), 0.415249307, 1e-10);
-    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.07), 0.486937064, 1e-10);
+    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.03), Real(0.415249307), Real(1e-10));
+    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.07), Real(0.486937064), Real(1e-10));
 
-    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.05), (0.415249307 + 0.486937064) / 2.0, 1e-10);
+    BOOST_CHECK_CLOSE(shiftedCurve.correlation(Date(20, Dec, 2026), 0.05), Real((0.415249307 + 0.486937064) / 2.0), Real(1e-10));
 }
 
 BOOST_AUTO_TEST_CASE(testParallelShift) {
@@ -134,12 +134,12 @@ BOOST_AUTO_TEST_CASE(testParallelShift) {
     auto curve = buildBilinearFlatBaseCorrelationCurve(cd);
     // Simple parallel shift, we need at least a 2 x 2 matrix for the interpolation
     // but the actual tenor and detachments points doesn't matter
-    auto parallelShift = QuantLib::ext::make_shared<SimpleQuote>(0.0);
+    auto parallelShift = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
 
     std::vector<std::vector<Handle<Quote>>> quotes{{Handle<Quote>(parallelShift)}};
 
     std::vector<Period> terms{1 * Days};
-    std::vector<double> detachmentPoints{1.0};
+    std::vector<Real> detachmentPoints{1.0};
 
     Size nt = terms.size();
     Size nd = detachmentPoints.size();
@@ -155,26 +155,26 @@ BOOST_AUTO_TEST_CASE(testParallelShift) {
         for (Size j = 0; j < terms.size(); ++j)
             quotes[1][j] = quotes[0][j];
 
-        if (detachmentPoints[0] < 1.0 && !QuantLib::close_enough(detachmentPoints[0], 1.0)) {
+        if (AAD_BRANCH(detachmentPoints[0] < 1.0) && !QuantLib::close_enough(detachmentPoints[0], 1.0)) {
             detachmentPoints.push_back(1.0);
         } else {
-            detachmentPoints.insert(detachmentPoints.begin(), 0.01);
+            detachmentPoints.insert(detachmentPoints.begin(), Real(0.01));
         }
     }
 
 
     QuantExt::SpreadedBaseCorrelationCurve shiftedCurveParallel(curve, terms, detachmentPoints, quotes);
-    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.03), 0.405249307, 1e-10);
-    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.07), 0.486937064, 1e-10);
+    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.03), Real(0.405249307), Real(1e-10));
+    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.07), Real(0.486937064), Real(1e-10));
 
     parallelShift->setValue(0.01);
 
-    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.03), 0.415249307, 1e-10);
-    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.07), 0.496937064, 1e-10);
-    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 1.0), 1.0, 1e-10);
+    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.03), Real(0.415249307), Real(1e-10));
+    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.07), Real(0.496937064), Real(1e-10));
+    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 1.0), Real(1.0), Real(1e-10));
 
-    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.05), (0.415249307 + 0.496937064) / 2.0,
-                      1e-10);
+    BOOST_CHECK_CLOSE(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.05), Real((0.415249307 + 0.496937064) / 2.0),
+                      Real(1e-10));
 
     BOOST_CHECK_THROW(shiftedCurveParallel.correlation(Date(20, Dec, 2026), 0.01), std::exception);
     BOOST_CHECK_THROW(shiftedCurveParallel.correlation(Date(20, Dec, 2028), 0.03), std::exception);

@@ -30,6 +30,7 @@
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/termstructures/fxvannavolgasmilesection.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -58,7 +59,7 @@ public:
     //@}
     //! \name VolatilityTermStructure interface
     //@{
-    Real minStrike() const override { return 0; } // we allow 0 for ATM vols
+    Real minStrike() const override { return 0.0; } // we allow 0 for ATM vols
     Real maxStrike() const override { return QL_MAX_REAL; }
     //@}
     //! \name Visitability

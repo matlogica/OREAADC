@@ -26,6 +26,7 @@
 
 #include <ql/stochasticprocess.hpp>
 #include <qle/models/irlgm1fparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

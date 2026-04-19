@@ -26,6 +26,7 @@
 #include <qle/instruments/creditlinkedswap.hpp>
 
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -55,7 +56,7 @@ public:
 private:
     std::string creditCurveId_;
     bool settlesAccrual_;
-    double fixedRecoveryRate_;
+    Real fixedRecoveryRate_;
     QuantExt::CreditDefaultSwap::ProtectionPaymentTime defaultPaymentTime_;
     std::vector<LegData> independentPayments_;
     std::vector<LegData> contingentPayments_;

@@ -73,11 +73,11 @@ BOOST_AUTO_TEST_CASE(testCommodityAPO) {
     priceCurve->enableExtrapolation();
 
     // Market - flat discount curve
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     Handle<YieldTermStructure> discountCurve(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Annual));
 
     // Market - flat volatility structure
-    Handle<QuantLib::BlackVolTermStructure> vol(QuantLib::ext::make_shared<QuantLib::BlackConstantVol>(today, cal, 0.3, dc));
+    Handle<QuantLib::BlackVolTermStructure> vol(QuantLib::ext::make_shared<QuantLib::BlackConstantVol>(today, cal, Real(0.3), dc));
 
     // Analytical engine
     Real beta = 0.0;
@@ -139,7 +139,7 @@ BOOST_AUTO_TEST_CASE(testCommodityAPO) {
                                                 << std::setprecision(2) << anPrice << " vs " << mcPrice << " diff "
                                                 << anPrice - mcPrice << " error " << std::max(error1, error2) << "% ("
                                                 << anTime << " ms, " << mcTime << " ms)");
-            BOOST_CHECK_CLOSE(anPrice, mcPrice, 1.0); // accept 1% relative error
+            BOOST_CHECK_CLOSE(anPrice, mcPrice, Real(1.0)); // accept 1% relative error
         }
     }
 }

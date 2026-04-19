@@ -73,9 +73,9 @@ SensitivityRecord SensitivityReportStream::processRecord(const vector<Report::Re
     sr.currency = boost::get<std::string>(entries[6]);
     sr.baseNpv = boost::get<Real>(entries[7]);
     Real delta = boost::get<Real>(entries[8]);
-    sr.delta = delta != Null<Real>() ? delta : 0;
+    sr.delta = delta != Null<Real>() ? delta : Real(0.0);
     Real gamma = boost::get<Real>(entries[9]);
-    sr.gamma = gamma != Null<Real>() ? gamma : 0;
+    sr.gamma = gamma != Null<Real>() ? gamma : Real(0.0);
 
     return sr;
 }

@@ -28,6 +28,7 @@
 #include <ql/time/daycounter.hpp>
 
 #include <map>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -38,34 +39,34 @@ public:
     FxVolatilityTimeWeighting() {}
     FxVolatilityTimeWeighting(const FxVolatilityTimeWeighting& w);
     FxVolatilityTimeWeighting(const Date& asof, const DayCounter& dayCounter,
-                              const std::vector<double>& weekdayWeights = {},
-                              const std::vector<std::pair<Calendar, double>>& tradingCenters = {},
-                              const std::map<Date, double>& events = {});
+                              const std::vector<Real>& weekdayWeights = {},
+                              const std::vector<std::pair<Calendar, Real>>& tradingCenters = {},
+                              const std::map<Date, Real>& events = {});
 
-    Real operator()(const double t) const;
+    Real operator()(const Real t) const;
     Real operator()(const Date& d) const;
 
     const Date& asof() const { return asof_; }
     const DayCounter& dayCounter() const { return dayCounter_; }
-    const std::vector<double>& weekdayWeights() const { return weekdayWeights_; }
-    const std::vector<std::pair<Calendar, double>>& tradingCenters() const { return tradingCenters_; }
-    const std::map<Date, double>& events() const { return events_; }
+    const std::vector<Real>& weekdayWeights() const { return weekdayWeights_; }
+    const std::vector<std::pair<Calendar, Real>>& tradingCenters() const { return tradingCenters_; }
+    const std::map<Date, Real>& events() const { return events_; }
 
 private:
-    void update(const double t) const;
+    void update(const Real t) const;
 
     Date asof_;
     DayCounter dayCounter_;
-    std::vector<double> weekdayWeights_;
-    std::vector<std::pair<Calendar, double>> tradingCenters_;
-    std::map<Date, double> events_;
+    std::vector<Real> weekdayWeights_;
+    std::vector<std::pair<Calendar, Real>> tradingCenters_;
+    std::map<Date, Real> events_;
 
     mutable Date maxDate_, lastDateInInterpolation_;
     mutable Real maxTime_ = -1.0;
     mutable Real lastSlope_ = -1.0;
 
     mutable std::unique_ptr<Interpolation> w_;
-    mutable std::vector<double> x_, y_;
+    mutable std::vector<Real> x_, y_;
 };
 
 } // namespace QuantExt

@@ -28,6 +28,7 @@
 #include <ql/handle.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <ql/time/date.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

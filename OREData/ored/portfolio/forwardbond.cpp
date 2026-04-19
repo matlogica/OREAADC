@@ -142,9 +142,9 @@ void ForwardBond::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFa
     else {
         QL_FAIL("ForwardBond: invalid settlement '" << settlement_ << "', expected Cash or Physical");
     }
-    Real amount = amount_.empty() ? Null<Real>() : parseReal(amount_);
-    Real lockRate = lockRate_.empty() ? Null<Real>() : parseReal(lockRate_);
-    Real dv01 = dv01_.empty() ? Null<Real>() : parseReal(dv01_);
+    Real amount = amount_.empty() ? Real(Null<Real>()) : parseReal(amount_);
+    Real lockRate = lockRate_.empty() ? Real(Null<Real>()) : parseReal(lockRate_);
+    Real dv01 = dv01_.empty() ? Real(Null<Real>()) : parseReal(dv01_);
     DayCounter lockRateDayCounter = lockRateDayCounter_.empty() ? Actual360() : parseDayCounter(lockRateDayCounter_);
     bool settlementDirty = settlementDirty_.empty() ? true : parseBool(settlementDirty_);
     Real compensationPayment = parseReal(compensationPayment_);
@@ -152,8 +152,8 @@ void ForwardBond::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFa
     bool longInForward = parseBool(longInForward_);
     bool knockOut = knockOut_.empty() ? !lockRate_.empty() : parseBool(knockOut_);
 
-    QL_REQUIRE((amount == Null<Real>() && lockRate != Null<Real>()) ||
-                   (amount != Null<Real>() && lockRate == Null<Real>()),
+    QL_REQUIRE((AAD_BRANCH(amount == Null<Real>()) && lockRate != Null<Real>()) ||
+                   (amount != Null<Real>() && AAD_BRANCH(lockRate == Null<Real>())),
                "ForwardBond: exactly one of Amount of LockRate must be given");
     QL_REQUIRE(dv01 >= 0.0, "negative DV01 given");
     QL_REQUIRE(compensationPaymentDate <= fwdMaturityDate, "Premium cannot be paid after forward contract maturity");
@@ -164,7 +164,7 @@ void ForwardBond::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFa
     bool firstLegIsPayer = bondData_.coupons()[0].isPayer();
     QL_REQUIRE(firstLegIsPayer == false, "ForwardBond: The underlying bond must be entered with a receiver leg. Use "
                                          "LongInBond to specify pay direction of forward payoff");
-    QL_REQUIRE(compensationPayment > 0.0 || close_enough(compensationPayment, 0.0),
+    QL_REQUIRE(AAD_BRANCH(compensationPayment > 0.0) || close_enough(compensationPayment, 0.0),
                "ForwardBond: Negative compensation payments ("
                    << compensationPayment
                    << ") are not allowed. Notice that we will ensure that a positive compensation amount will be paid "
@@ -197,7 +197,7 @@ void ForwardBond::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFa
     fwdBond->setPricingEngine(fwdBondBuilder->engine(
         id(), currency, bondData_.securityId(), envelope().additionalField("discount_curve", false, std::string()),
         bondData_.creditCurveId(), bondData_.securityId(), bondData_.referenceCurveId(), bondData_.incomeCurveId(),
-        settlementDirty, Real()));
+        settlementDirty, Real(Real())));
 
     setSensitivityTemplate(*fwdBondBuilder);
     addProductModelEngine(*fwdBondBuilder);

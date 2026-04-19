@@ -31,6 +31,7 @@
 
 #include <map>
 #include <set>
+#include <ql/types.hpp>
 
 using ore::data::NettingSetDetails;
 using ore::data::parseBool;
@@ -63,25 +64,25 @@ public:
         const std::set<CrifRecord::Regulation>& getSimmCollectRegulations() const { return simmCollectRegulations_; }
         const std::set<CrifRecord::Regulation>& getSimmPostRegulations() const { return simmPostRegulations_; }
         // We add these to support populating a CRIF for IM Schedule calcs 
-        double getNotional() const { return notional_; }
+        Real getNotional() const { return notional_; }
         const string& getNotionalCurrency() const { return notionalCurrency_; }
         QuantLib::Real getPresentValue() const { return presentValue_; }
         const string& getPresentValueCurrency() const { return presentValueCurrency_; }
         const string& getEndDate() const { return endDate_; }
-        double getPresentValueUSD() const { return presentValueUSD_; }
-        double getNotionalUSD() const { return notionalUSD_; }
+        Real getPresentValueUSD() const { return presentValueUSD_; }
+        Real getNotionalUSD() const { return notionalUSD_; }
 
         void setTradeType(const string tradeType);
         void setSimmProductClass(const CrifRecord::ProductClass& pc);
         void setScheduleProductClass(const CrifRecord::ProductClass& pc);
         // We add these to support populating a CRIF for IM Schedule calcs 
-        void setNotional(double d);
+        void setNotional(Real d);
         void setNotionalCurrency(const string& s);
-        void setPresentValue(double d);
+        void setPresentValue(Real d);
         void setPresentValueCurrency(const string& s);
         void setEndDate(const string& s);
-        void setPresentValueUSD(double d);
-        void setNotionalUSD(double d);
+        void setPresentValueUSD(Real d);
+        void setNotionalUSD(Real d);
 
         /*! Set relevant extended attributes for each trade type, relevant for IM Schedule */
         virtual void
@@ -97,13 +98,13 @@ public:
         std::set<CrifRecord::Regulation> simmCollectRegulations_;
         std::set<CrifRecord::Regulation> simmPostRegulations_;
         // We add these to support populating a CRIF for IM Schedule calculation
-        double notional_ = 0.0;
+        Real notional_ = 0.0;
         string notionalCurrency_;
-        double presentValue_ = 0.0;
+        Real presentValue_ = 0.0;
         string presentValueCurrency_;
         string endDate_;
-        double presentValueUSD_ = 0.0;
-        double notionalUSD_ = 0.0;
+        Real presentValueUSD_ = 0.0;
+        Real notionalUSD_ = 0.0;
     };
 
     //! Default constructor giving an empty string default portfolio and counterparty ID

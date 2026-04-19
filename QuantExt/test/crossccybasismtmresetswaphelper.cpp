@@ -72,16 +72,16 @@ struct CommonVars {
         foreignCurrency = GBPCurrency();
         dayCount = Actual360();
         foreignNominal = 10000000.0;
-        spotFxQuote = QuantLib::ext::make_shared<SimpleQuote>(1.2);
-        spreadQuote = QuantLib::ext::make_shared<SimpleQuote>(-0.0015);
+        spotFxQuote = QuantLib::ext::make_shared<SimpleQuote>(Real(1.2));
+        spreadQuote = QuantLib::ext::make_shared<SimpleQuote>(Real(-0.0015));
 
         // curves
         domesticProjCurve =
-            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, domesticCalendar, 0.02, Actual365Fixed()));
+            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, domesticCalendar, Real(0.02), Actual365Fixed()));
         foreignProjCurve =
-            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, foreignCalendar, 0.03, Actual365Fixed()));
+            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, foreignCalendar, Real(0.03), Actual365Fixed()));
         domesticDiscCurve =
-            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, domesticCalendar, 0.01, Actual365Fixed()));
+            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, domesticCalendar, Real(0.01), Actual365Fixed()));
 
         // indices
         foreignIndex = QuantLib::ext::make_shared<GBPLibor>(3 * Months, foreignProjCurve);

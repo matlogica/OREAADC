@@ -30,6 +30,7 @@
 #include <ql/termstructures/bootstraphelper.hpp>
 #include <ql/utilities/dataformatters.hpp>
 #include <functional>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -50,14 +51,14 @@ QuantLib::Real dontThrowFallback(const ErrorFunctor& error, QuantLib::Real xMin,
     QuantLib::Real stepSize = (xMax - xMin) / steps;
 
     for (QuantLib::Size i = 0; i <= steps; ++i) {
-        QuantLib::Real x = xMin + stepSize * static_cast<double>(i);
+        QuantLib::Real x = xMin + stepSize * static_cast<Real>(i);
         QuantLib::Real absError = QL_MAX_REAL;
         try {
             absError = std::abs(error(x));
         } catch (...) {
         }
 
-        if (absError < minError) {
+        if (AAD_BRANCH(absError < minError)) {
             result = x;
             minError = absError;
         }
@@ -239,7 +240,7 @@ template <class Curve> void IterativeBootstrap<Curve>::calculate() const {
     const std::vector<QuantLib::Time>& times = ts_->times_;
     const std::vector<QuantLib::Real>& data = ts_->data_;
     QuantLib::Real accuracy = accuracy_ != QuantLib::Null<QuantLib::Real>() ? accuracy_ : ts_->accuracy_;
-    QuantLib::Real globalAccuracy = globalAccuracy_ == QuantLib::Null<QuantLib::Real>() ? accuracy : globalAccuracy_;
+    QuantLib::Real globalAccuracy = AAD_BRANCH(globalAccuracy_ == QuantLib::Null<QuantLib::Real>()) ? accuracy : globalAccuracy_;
 
     QuantLib::Size maxIterations = Traits::maxIterations() - 1;
 
@@ -256,24 +257,24 @@ template <class Curve> void IterativeBootstrap<Curve>::calculate() const {
         for (QuantLib::Size i = 1; i <= alive_; ++i) {
 
             // bracket root and calculate guess
-            if (minValues[i - 1] == QuantLib::Null<QuantLib::Real>()) {
+            if (AAD_BRANCH(minValues[i - 1] == QuantLib::Null<QuantLib::Real>())) {
                 minValues[i - 1] = Traits::minValueAfter(i, ts_, validData, firstAliveHelper_);
             } else {
                 minValues[i - 1] =
-                    minValues[i - 1] < 0.0 ? minFactor_ * minValues[i - 1] : minValues[i - 1] / minFactor_;
+                    AAD_BRANCH(minValues[i - 1] < 0.0) ? minFactor_ * minValues[i - 1] : minValues[i - 1] / minFactor_;
             }
-            if (maxValues[i - 1] == QuantLib::Null<QuantLib::Real>()) {
+            if (AAD_BRANCH(maxValues[i - 1] == QuantLib::Null<QuantLib::Real>())) {
                 maxValues[i - 1] = Traits::maxValueAfter(i, ts_, validData, firstAliveHelper_);
             } else {
                 maxValues[i - 1] =
-                    maxValues[i - 1] > 0.0 ? maxFactor_ * maxValues[i - 1] : maxValues[i - 1] / maxFactor_;
+                    AAD_BRANCH(maxValues[i - 1] > 0.0) ? maxFactor_ * maxValues[i - 1] : maxValues[i - 1] / maxFactor_;
             }
             QuantLib::Real guess = Traits::guess(i, ts_, validData, firstAliveHelper_);
 
             // adjust guess if needed
-            if (guess >= maxValues[i - 1])
+            if (AAD_BRANCH(guess >= maxValues[i - 1]))
                 guess = maxValues[i - 1] - (maxValues[i - 1] - minValues[i - 1]) / 5.0;
-            else if (guess <= minValues[i - 1])
+            else if (AAD_BRANCH(guess <= minValues[i - 1]))
                 guess = minValues[i - 1] + (maxValues[i - 1] - minValues[i - 1]) / 5.0;
 
             // extend interpolation if needed
@@ -350,7 +351,7 @@ template <class Curve> void IterativeBootstrap<Curve>::calculate() const {
         for (QuantLib::Size i = 2; i <= alive_; ++i)
             change = std::max(change, std::fabs(data[i] - previousData_[i]));
 
-        if (change <= globalAccuracy || change <= accuracy)
+        if (AAD_BRANCH(change <= globalAccuracy) || AAD_BRANCH(change <= accuracy))
             break;
 
         // If we hit the max number of iterations and dontThrow is true, just use what we have

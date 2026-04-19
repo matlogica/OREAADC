@@ -314,8 +314,8 @@ ExerciseBuilder::ExerciseBuilder(const OptionData& optionData, const std::vector
 
         std::vector<Date> exDatesPlusInf(sortedExerciseDates);
         exDatesPlusInf.push_back(Date::maxDate());
-        vector<double> allRebates = buildScheduledVectorNormalised(optionData.exerciseFees(),
-                                                                   optionData.exerciseFeeDates(), exDatesPlusInf, 0.0);
+        vector<Real> allRebates = buildScheduledVectorNormalised(optionData.exerciseFees(),
+                                                                   optionData.exerciseFeeDates(), exDatesPlusInf, Real(0.0));
 
         // flip the sign of the fee to get a rebate
 
@@ -390,9 +390,9 @@ ExerciseBuilder::ExerciseBuilder(const OptionData& optionData, const std::vector
         // update exercise instance with rebate information
 
         if (exercise_ != nullptr) {
-            vector<double> rebates;
+            vector<Real> rebates;
             for (Size i = 0; i < sortedExerciseDates.size(); ++i) {
-                if (isExerciseDateAlive[i])
+                if (bool(bool(isExerciseDateAlive[i])))
                     rebates.push_back(allRebates[i]);
             }
             if (optionData.style() == "American") {

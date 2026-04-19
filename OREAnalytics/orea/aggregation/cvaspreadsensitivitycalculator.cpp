@@ -74,11 +74,11 @@ Real CVASpreadSensitivityCalculator::survivalProbability(Time t, bool shift, Siz
 
     QL_REQUIRE(index < shiftTimes_.size(), "index " << index << " out of range");
     Real t2 = shiftTimes_[index];
-    Real t1 = index == 0 ? 0.0 : shiftTimes_[index - 1];
+    Real t1 = index == 0 ? Real(0.0) : shiftTimes_[index - 1];
     bool lastBucket = index == shiftTimes_.size() - 1 ? true : false;
-    if (t < t1)
+    if (AAD_BRANCH(t < t1))
         return dts_->survivalProbability(t);
-    else if (t < t2) {
+    else if (AAD_BRANCH(t < t2)) {
         return dts_->survivalProbability(t) * std::exp(-shiftSize_ * (t - t1));
     } else { // t >= t2
         if (!lastBucket)

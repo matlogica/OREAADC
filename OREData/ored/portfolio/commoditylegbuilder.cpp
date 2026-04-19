@@ -61,7 +61,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
         Date pricingDate = ccf->pricingDate();
         if (cqf == CQF::PerHourAndCalendarDay || cqf == CQF::PerHour){
             if (offPeakPowerData) {
-                auto hours = offPeakPowerData->first.isHoliday(pricingDate) ? 24.0 : offPeakPowerData->second ;
+                auto hours = offPeakPowerData->first.isHoliday(pricingDate) ? Real(24.0) : offPeakPowerData->second ;
                 ccf->setPeriodQuantity(hours * ccf->quantity());
                 return;
             }
@@ -118,10 +118,10 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
 
                             Calendar peakCalendar = offPeakPowerData->first;
                             Real offPeakHours = offPeakPowerData->second;
-                            Real total = 0;
-                            Real unrealised = 0;
+                            Real total = 0.0;
+                            Real unrealised = 0.0;
                             for (const auto& pd : pds) {
-                                Real numHours = peakCalendar.isHoliday(pd) ? 24.0 : offPeakHours;
+                                Real numHours = peakCalendar.isHoliday(pd) ? Real(24.0) : offPeakHours;
                                 total += numHours;
                                 if (pd > today)
                                     unrealised += numHours;
@@ -140,7 +140,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
 
                         }
 
-                        if (unrealisedFraction > 0) {
+                        if (AAD_BRANCH(unrealisedFraction > 0.0)) {
                             Real oldQuantity = ccf->quantity();
                             Real newQuantity = oldQuantity / unrealisedFraction;
                             DLOG("old quantity: " << oldQuantity);
@@ -218,7 +218,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
                     Calendar peakCalendar = offPeakPowerData->first;
                     Real offPeakHours = offPeakPowerData->second;
                     for (Size i = 0; i < numberCashflows; ++i) {
-                        Real numHours = peakCalendar.isHoliday(ccfs[i]->pricingDate()) ? 24.0 : offPeakHours;
+                        Real numHours = peakCalendar.isHoliday(ccfs[i]->pricingDate()) ? Real(24.0) : offPeakHours;
                         ccfs[i]->setPeriodQuantity(quantities[i] * numHours);
                         DLOG("updateQuantities: updating quantity for pricing date " << ccfs[i]->pricingDate() <<
                             " from " << quantities[i] << " to " << (quantities[i] * numHours));
@@ -282,7 +282,7 @@ void updateQuantities(Leg& leg, bool isAveragingFuture, CommodityQuantityFrequen
                             Real offPeakHours = offPeakPowerData->second;
                             Real newQuantity = 0.0;
                             for (const auto& pd : pds) {
-                                newQuantity += quantities[i] * (peakCalendar.isHoliday(pd) ? 24.0 : offPeakHours);
+                                newQuantity += quantities[i] * (peakCalendar.isHoliday(pd) ? Real(24.0) : offPeakHours);
                             }
                             ccfs[i]->setPeriodQuantity(newQuantity);
                             DLOG("updateQuantities: updating quantity for pricing date " << ccfs[i]->pricingDate() <<

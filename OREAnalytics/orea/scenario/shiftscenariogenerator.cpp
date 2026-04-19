@@ -178,9 +178,9 @@ void ShiftScenarioGenerator::applyShift(Size j, Real shiftSize, bool up, ShiftTy
         Time t2 = tenors[j + 1];
         for (Size k = 0; k < times.size(); k++) {
             Real w = 0.0;
-            if (times[k] <= t1) // full shift
+            if (AAD_BRANCH(times[k] <= t1)) // full shift
                 w = 1.0;
-            else if (times[k] <= t2) // linear interpolation in t1 < times[k] < t2
+            else if (AAD_BRANCH(times[k] <= t2)) // linear interpolation in t1 < times[k] < t2
                 w = (t2 - times[k]) / (t2 - t1);
             if (!up)
                 w *= -1.0;
@@ -193,9 +193,9 @@ void ShiftScenarioGenerator::applyShift(Size j, Real shiftSize, bool up, ShiftTy
         Time t0 = tenors[j - 1];
         for (Size k = 0; k < times.size(); k++) {
             Real w = 0.0;
-            if (times[k] >= t0 && times[k] <= t1) // linear interpolation in t0 < times[k] < t1
+            if (AAD_BRANCH(times[k] >= t0) && AAD_BRANCH(times[k] <= t1)) // linear interpolation in t0 < times[k] < t1
                 w = (times[k] - t0) / (t1 - t0);
-            else if (times[k] > t1) // full shift
+            else if (AAD_BRANCH(times[k] > t1)) // full shift
                 w = 1.0;
             if (!up)
                 w *= -1.0;
@@ -209,9 +209,9 @@ void ShiftScenarioGenerator::applyShift(Size j, Real shiftSize, bool up, ShiftTy
         Time t2 = tenors[j + 1];
         for (Size k = 0; k < times.size(); k++) {
             Real w = 0.0;
-            if (times[k] >= t0 && times[k] <= t1) // linear interpolation in t0 < times[k] < t1
+            if (AAD_BRANCH(times[k] >= t0) && AAD_BRANCH(times[k] <= t1)) // linear interpolation in t0 < times[k] < t1
                 w = (times[k] - t0) / (t1 - t0);
-            else if (times[k] > t1 && times[k] <= t2) // linear interpolation in t1 < times[k] < t2
+            else if (AAD_BRANCH(times[k] > t1) && AAD_BRANCH(times[k] <= t2)) // linear interpolation in t1 < times[k] < t2
                 w = (t2 - times[k]) / (t2 - t1);
             if (!up)
                 w *= -1.0;
@@ -258,10 +258,10 @@ void ShiftScenarioGenerator::applyShift(Size i, Size j, Real shiftSize, bool up,
     Size jMax = shiftY.size() - 1;
     Real tx = shiftX[i];
     Real ty = shiftY[j];
-    Real tx1 = i > 0 ? shiftX[i - 1] : QL_MAX_REAL;
-    Real ty1 = j > 0 ? shiftY[j - 1] : QL_MAX_REAL;
-    Real tx2 = i < iMax ? shiftX[i + 1] : -QL_MAX_REAL;
-    Real ty2 = j < jMax ? shiftY[j + 1] : -QL_MAX_REAL;
+    Real tx1 = i > 0 ? shiftX[i - 1] : Real(QL_MAX_REAL);
+    Real ty1 = j > 0 ? shiftY[j - 1] : Real(QL_MAX_REAL);
+    Real tx2 = i < iMax ? shiftX[i + 1] : Real(-QL_MAX_REAL);
+    Real ty2 = j < jMax ? shiftY[j + 1] : Real(-QL_MAX_REAL);
 
     for (Size ix = 0; ix < dataX.size(); ++ix) {
         Real x = dataX[ix];
@@ -269,37 +269,37 @@ void ShiftScenarioGenerator::applyShift(Size i, Size j, Real shiftSize, bool up,
             Real y = dataY[iy];
             Real wx = 0.0;
             Real wy = 0.0;
-            if (x >= tx && x <= tx2 && y >= ty && y <= ty2) {
+            if (AAD_BRANCH(x >= tx) && AAD_BRANCH(x <= tx2) && AAD_BRANCH(y >= ty) && AAD_BRANCH(y <= ty2)) {
                 wx = (tx2 - x) / (tx2 - tx);
                 wy = (ty2 - y) / (ty2 - ty);
-            } else if (x >= tx && x <= tx2 && y >= ty1 && y <= ty) {
+            } else if (AAD_BRANCH(x >= tx) && AAD_BRANCH(x <= tx2) && AAD_BRANCH(y >= ty1) && AAD_BRANCH(y <= ty)) {
                 wx = (tx2 - x) / (tx2 - tx);
                 wy = (y - ty1) / (ty - ty1);
-            } else if (x >= tx1 && x <= tx && y >= ty1 && y <= ty) {
+            } else if (AAD_BRANCH(x >= tx1) && AAD_BRANCH(x <= tx) && AAD_BRANCH(y >= ty1) && AAD_BRANCH(y <= ty)) {
                 wx = (x - tx1) / (tx - tx1);
                 wy = (y - ty1) / (ty - ty1);
-            } else if (x >= tx1 && x <= tx && y >= ty && y <= ty2) {
+            } else if (AAD_BRANCH(x >= tx1) && AAD_BRANCH(x <= tx) && AAD_BRANCH(y >= ty) && AAD_BRANCH(y <= ty2)) {
                 wx = (x - tx1) / (tx - tx1);
                 wy = (ty2 - y) / (ty2 - ty);
-            } else if ((x <= tx && i == 0 && y < ty && j == 0) || (x <= tx && i == 0 && y >= ty && j == jMax) ||
-                       (x >= tx && i == iMax && y >= ty && j == jMax) || (x >= tx && i == iMax && y < ty && j == 0)) {
+            } else if ((AAD_BRANCH(x <= tx) && i == 0 && AAD_BRANCH(y < ty) && j == 0) || (AAD_BRANCH(x <= tx) && i == 0 && AAD_BRANCH(y >= ty) && j == jMax) ||
+                       (AAD_BRANCH(x >= tx) && i == iMax && AAD_BRANCH(y >= ty) && j == jMax) || (AAD_BRANCH(x >= tx) && i == iMax && AAD_BRANCH(y < ty) && j == 0)) {
                 wx = 1.0;
                 wy = 1.0;
-            } else if (((x <= tx && i == 0) || (x >= tx && i == iMax)) && y >= ty1 && y <= ty) {
+            } else if (((AAD_BRANCH(x <= tx) && i == 0) || (AAD_BRANCH(x >= tx) && i == iMax)) && AAD_BRANCH(y >= ty1) && AAD_BRANCH(y <= ty)) {
                 wx = 1.0;
                 wy = (y - ty1) / (ty - ty1);
-            } else if (((x <= tx && i == 0) || (x >= tx && i == iMax)) && y >= ty && y <= ty2) {
+            } else if (((AAD_BRANCH(x <= tx) && i == 0) || (AAD_BRANCH(x >= tx) && i == iMax)) && AAD_BRANCH(y >= ty) && AAD_BRANCH(y <= ty2)) {
                 wx = 1.0;
                 wy = (ty2 - y) / (ty2 - ty);
-            } else if (x >= tx1 && x <= tx && ((y < ty && j == 0) || (y >= ty && j == jMax))) {
+            } else if (AAD_BRANCH(x >= tx1) && AAD_BRANCH(x <= tx) && ((AAD_BRANCH(y < ty) && j == 0) || (AAD_BRANCH(y >= ty) && j == jMax))) {
                 wx = (x - tx1) / (tx - tx1);
                 wy = 1.0;
-            } else if (x >= tx && x <= tx2 && ((y < ty && j == 0) || (y >= ty && j == jMax))) {
+            } else if (AAD_BRANCH(x >= tx) && AAD_BRANCH(x <= tx2) && ((AAD_BRANCH(y < ty) && j == 0) || (AAD_BRANCH(y >= ty) && j == jMax))) {
                 wx = (tx2 - x) / (tx2 - tx);
                 wy = 1.0;
             }
-            QL_REQUIRE(wx >= 0.0 && wx <= 1.0, "wx out of range");
-            QL_REQUIRE(wy >= 0.0 && wy <= 1.0, "wy out of range");
+            QL_REQUIRE(AAD_BRANCH(wx >= 0.0) && AAD_BRANCH(wx <= 1.0), "wx out of range");
+            QL_REQUIRE(AAD_BRANCH(wy >= 0.0) && AAD_BRANCH(wy <= 1.0), "wy out of range");
 
             Real w = up ? 1.0 : -1.0;
             if (shiftType == ShiftType::Absolute)

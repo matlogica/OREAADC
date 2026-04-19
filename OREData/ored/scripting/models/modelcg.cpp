@@ -38,14 +38,14 @@ ModelCG::getInterpolationWeights(const QuantLib::Date& d, const std::set<Date>& 
     auto u = std::upper_bound(knownDates.begin(), knownDates.end(), d);
     QL_REQUIRE(u != knownDates.begin(), "getInterpolationWeights(" << d << "): outside knownDates range");
     auto l = std::next(u, -1);
-    Real tmp = static_cast<double>(d - *l) / static_cast<double>(*u - *l);
+    Real tmp = static_cast<Real>(d - *l) / static_cast<Real>(*u - *l);
     std::size_t w1 = cg_const(*g_, 1.0 - tmp);
     std::size_t w2 = cg_const(*g_, tmp);
     return std::make_tuple(*l, *u, w1, w2);
 }
 
 std::tuple<std::size_t, std::size_t, std::size_t, std::size_t>
-ModelCG::getInterpolationWeights(const double t, const QuantLib::TimeGrid& knownTimes) const {
+ModelCG::getInterpolationWeights(const Real t, const QuantLib::TimeGrid& knownTimes) const {
     auto u = std::upper_bound(knownTimes.begin(), knownTimes.end(), t);
     QL_REQUIRE(u != knownTimes.begin(), "getInterpolationWeights(" << t << "): outside knownTimes range");
     auto l = std::next(u, -1);
@@ -58,14 +58,14 @@ ModelCG::getInterpolationWeights(const double t, const QuantLib::TimeGrid& known
 ModelCG::ModelParameter::ModelParameter(const Type type, const std::string& qualifier, const std::string& qualifier2,
                                         const QuantLib::Date& date, const QuantLib::Date& date2,
                                         const QuantLib::Date& date3, const std::size_t index, const std::size_t index2,
-                                        const std::size_t hash, const double time)
+                                        const std::size_t hash, const Real time)
     : type_(type), qualifier_(qualifier), qualifier2_(qualifier2), date_(date), date2_(date2), date3_(date3),
       index_(index), index2_(index2), hash_(hash), time_(time) {}
 
 bool operator==(const ModelCG::ModelParameter& x, const ModelCG::ModelParameter& y) {
     return x.type_ == y.type_ && x.qualifier_ == y.qualifier_ && x.qualifier2_ == y.qualifier2_ && x.date_ == y.date_ &&
            x.date2_ == y.date2_ && x.date3_ == y.date3_ && x.index_ == y.index_ && x.index2_ == y.index2_ &&
-           x.hash_ == y.hash_ && x.time_ == y.time_;
+           x.hash_ == y.hash_ && AAD_BRANCH(x.time_ == y.time_);
 }
 
 bool operator<(const ModelCG::ModelParameter& x, const ModelCG::ModelParameter& y) {
@@ -74,12 +74,12 @@ bool operator<(const ModelCG::ModelParameter& x, const ModelCG::ModelParameter& 
                                         y.index2_, y.hash_, y.time_);
 }
 
-std::size_t ModelCG::addModelParameter(const ModelParameter& p, const std::function<double(void)>& f) const {
+std::size_t ModelCG::addModelParameter(const ModelParameter& p, const std::function<Real(void)>& f) const {
     return ::ore::data::addModelParameter(*g_, modelParameters_, p, f);
 }
 
 std::size_t addModelParameter(QuantExt::ComputationGraph& g, std::set<ModelCG::ModelParameter>& modelParameters,
-                              const ModelCG::ModelParameter& p, const std::function<double(void)>& f) {
+                              const ModelCG::ModelParameter& p, const std::function<Real(void)>& f) {
     if (auto m = modelParameters.find(p); m != modelParameters.end()) {
         return m->node();
     } else {

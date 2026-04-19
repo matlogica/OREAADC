@@ -37,6 +37,7 @@
 #include <ored/utilities/to_string.hpp>
 #include <string>
 #include <boost/variant.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -105,7 +106,7 @@ public:
     QuantLib::Real amount() const { return amount_; }
     QuantLib::Real amountUsd() const { return amountUsd_; }
     QuantLib::Real amountResultCurrency() const { return amountResultCcy_; }
-    const std::map<std::string, std::variant<std::string, double, bool>>& additionalFields() const {
+    const std::map<std::string, std::variant<std::string, Real, bool>>& additionalFields() const {
         return additionalFields_;
     }
 
@@ -182,8 +183,8 @@ public:
     }
 
     CrifRecord::CurvatureScenario frtbCurveatureScenario() const {
-        double shift = 0.0;
-        if (isFrtbCurvatureRisk() && ore::data::tryParseReal(getLabel1(), shift) && shift < 0.0) {
+        Real shift = 0.0;
+        if (isFrtbCurvatureRisk() && ore::data::tryParseReal(getLabel1(), shift) && AAD_BRANCH(shift < 0.0)) {
             return CrifRecord::CurvatureScenario::Down;
         } else if (isFrtbCurvatureRisk()) {
             return CrifRecord::CurvatureScenario::Up;
@@ -198,7 +199,7 @@ public:
         if (it != additionalFields_.end()) {
             if (const std::string* vstr = std::get_if<std::string>(&it->second)) {
                 value = *vstr;
-            } else if (const double* vdouble = std::get_if<double>(&it->second)) {
+            } else if (const Real* vdouble = std::get_if<Real>(&it->second)) {
                 value = ore::data::to_string(*vdouble);
             } else {
                 const bool* vbool = std::get_if<bool>(&it->second);
@@ -208,11 +209,11 @@ public:
         return value;
     }
 
-    double getAdditionalFieldAsDouble(const std::string& fieldName) const {
+    Real getAdditionalFieldAsDouble(const std::string& fieldName) const {
         auto it = additionalFields_.find(fieldName);
-        double value = QuantLib::Null<double>();
+        Real value = QuantLib::Null<Real>();
         if (it != additionalFields_.end()) {
-            if (const double* vdouble = std::get_if<double>(&it->second)) {
+            if (const Real* vdouble = std::get_if<Real>(&it->second)) {
                 value = *vdouble;
             } else if (const std::string* vstr = std::get_if<std::string>(&it->second)) {
                 value = ore::data::parseReal(*vstr);
@@ -413,7 +414,7 @@ private:
     QuantLib::Real saccrEndDate_ = QuantLib::Null<QuantLib::Real>();
 
     // additional data
-    std::map<std::string, std::variant<std::string, double, bool>> additionalFields_;
+    std::map<std::string, std::variant<std::string, Real, bool>> additionalFields_;
 };
 
 struct QualifierTag {};
@@ -540,7 +541,7 @@ public:
 
     //! returns a crif without zero amount records, FXRisk entries in currency *alwaysIncludeFxRiskCcy* are always
     //! included
-    QuantLib::ext::shared_ptr<Crif> filterNonZeroAmount(double threshold = 0.0, std::string alwaysIncludeFxRiskCcy = "") const;
+    QuantLib::ext::shared_ptr<Crif> filterNonZeroAmount(Real threshold = 0.0, std::string alwaysIncludeFxRiskCcy = "") const;
 
     //! returns a Crif containing only simmParameter entries
     QuantLib::ext::shared_ptr<Crif> simmParameters() const;

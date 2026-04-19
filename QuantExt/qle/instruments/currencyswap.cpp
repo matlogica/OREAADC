@@ -72,12 +72,12 @@ bool CurrencySwap::isExpired() const {
 
 void CurrencySwap::setupExpired() const {
     Instrument::setupExpired();
-    std::fill(legBPS_.begin(), legBPS_.end(), 0.0);
-    std::fill(legNPV_.begin(), legNPV_.end(), 0.0);
-    std::fill(inCcyLegBPS_.begin(), inCcyLegBPS_.end(), 0.0);
-    std::fill(inCcyLegNPV_.begin(), inCcyLegNPV_.end(), 0.0);
-    std::fill(startDiscounts_.begin(), startDiscounts_.end(), 0.0);
-    std::fill(endDiscounts_.begin(), endDiscounts_.end(), 0.0);
+    std::fill(legBPS_.begin(), legBPS_.end(), Real(0.0));
+    std::fill(legNPV_.begin(), legNPV_.end(), Real(0.0));
+    std::fill(inCcyLegBPS_.begin(), inCcyLegBPS_.end(), Real(0.0));
+    std::fill(inCcyLegNPV_.begin(), inCcyLegNPV_.end(), Real(0.0));
+    std::fill(startDiscounts_.begin(), startDiscounts_.end(), Real(0.0));
+    std::fill(endDiscounts_.begin(), endDiscounts_.end(), Real(0.0));
     npvDateDiscount_ = 0.0;
 }
 
@@ -296,7 +296,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool payFixed, Currency fixedCcy, std::vect
         legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(flow, fixedSchedule.calendar().adjust(fixedSchedule[i], convention))));
     }
-    if (fixedNominals.back() > 0)
+    if (AAD_BRANCH(fixedNominals.back() > 0.0))
         legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(
             fixedNominals.back(), fixedSchedule.calendar().adjust(fixedSchedule.dates().back(), convention))));
 
@@ -322,7 +322,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool payFixed, Currency fixedCcy, std::vect
         legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(flow, floatSchedule.calendar().adjust(floatSchedule[i], convention))));
     }
-    if (floatNominals.back() > 0)
+    if (AAD_BRANCH(floatNominals.back() > 0.0))
         legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(
             floatNominals.back(), floatSchedule.calendar().adjust(floatSchedule.dates().back(), convention))));
 }
@@ -364,7 +364,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
         legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(flow, schedule1.calendar().adjust(schedule1[i], convention))));
     }
-    if (nominals1.back() > 0)
+    if (AAD_BRANCH(nominals1.back() > 0.0))
         legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(nominals1.back(), schedule1.calendar().adjust(schedule1.dates().back(), convention))));
 
@@ -387,7 +387,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
         legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(flow, schedule2.calendar().adjust(schedule2[i], convention))));
     }
-    if (nominals2.back() > 0)
+    if (AAD_BRANCH(nominals2.back() > 0.0))
         legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(nominals2.back(), schedule2.calendar().adjust(schedule2.dates().back(), convention))));
 }
@@ -432,7 +432,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
         legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(flow, schedule1.calendar().adjust(schedule1[i], convention))));
     }
-    if (nominals1.back() > 0)
+    if (AAD_BRANCH(nominals1.back() > 0.0))
         legs_[1].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(nominals1.back(), schedule1.calendar().adjust(schedule1.dates().back(), convention))));
 
@@ -458,7 +458,7 @@ CrossCurrencySwap::CrossCurrencySwap(bool pay1, Currency ccy1, std::vector<Real>
         legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(flow, schedule2.calendar().adjust(schedule2[i], convention))));
     }
-    if (nominals2.back() > 0)
+    if (AAD_BRANCH(nominals2.back() > 0.0))
         legs_[3].push_back(QuantLib::ext::shared_ptr<CashFlow>(
             new SimpleCashFlow(nominals2.back(), schedule2.calendar().adjust(schedule2.dates().back(), convention))));
 }

@@ -89,7 +89,7 @@ void InterpolatedDiscountCurve2::performCalculations() const {
     today_ = Settings::instance().evaluationDate();
     for (Size i = 0; i < times_.size(); ++i) {
         data_[i] = quotes_[i]->value();
-        QL_REQUIRE(data_[i] > 0, "InterpolatedDiscountCurve2: invalid value " << data_[i] << " at index " << i);
+        QL_REQUIRE(data_[i] > 0.0, "InterpolatedDiscountCurve2: invalid value " << data_[i] << " at index " << i);
         for (Size j = 0; j < bases_.size(); ++j) {
             data_[i] *= std::pow(bases_[j]->discount(times_[i]) / basesOffset_[j][i], multiplier_[j]);
         }
@@ -104,7 +104,7 @@ void InterpolatedDiscountCurve2::performCalculations() const {
 
 DiscountFactor InterpolatedDiscountCurve2::discountImpl(Time t) const {
     calculate();
-    if (t <= this->times_.back()) {
+    if (AAD_BRANCH(t <= this->times_.back())) {
         Real tmp = (*dataInterpolation_)(t, true);
         if (interpolation_ == Interpolation::logLinear)
             return tmp;
@@ -123,7 +123,7 @@ DiscountFactor InterpolatedDiscountCurve2::discountImpl(Time t) const {
 }
 
 void InterpolatedDiscountCurve2::makeThisCurveSpreaded(const std::vector<Handle<YieldTermStructure>>& bases,
-                                                       const std::vector<double>& multiplier) {
+                                                       const std::vector<Real>& multiplier) {
 
     for (auto const& b : bases_)
         unregisterWith(b);
@@ -141,7 +141,7 @@ void InterpolatedDiscountCurve2::makeThisCurveSpreaded(const std::vector<Handle<
     for (Size i = 0; i < bases_.size(); ++i) {
         basesOffset_[i].resize(times_.size());
         for (Size j = 0; j < times_.size(); ++j) {
-            basesOffset_[i][j] = bases_[i].empty() ? 1.0 : bases_[i]->discount(times_[j]);
+            basesOffset_[i][j] = bases_[i].empty() ? Real(1.0) : bases_[i]->discount(times_[j]);
         }
     }
 

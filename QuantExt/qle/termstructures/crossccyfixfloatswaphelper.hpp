@@ -28,6 +28,7 @@
 #include <ql/termstructures/yield/ratehelpers.hpp>
 
 #include <qle/instruments/crossccyfixfloatswap.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

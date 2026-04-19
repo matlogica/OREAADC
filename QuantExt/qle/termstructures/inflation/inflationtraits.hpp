@@ -20,6 +20,7 @@
 #include <ql/termstructures/bootstraphelper.hpp>
 #include <qle/termstructures/inflation/cpicurve.hpp>
 #include <qle/termstructures/inflation/interpolatedcpiinflationcurve.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -61,7 +62,7 @@ public:
     {
         if (validData) {
             QuantLib::Rate r = *(std::min_element(c->data().begin(), c->data().end()));
-            return r < 0.0 ? QuantLib::Real(r * 2.0) : r / 2.0;
+            return AAD_BRANCH(r < 0.0) ? QuantLib::Real(r * 2.0) : r / 2.0;
         }
         return detail::minCPI;
     }
@@ -71,7 +72,7 @@ public:
     {
         if (validData) {
             QuantLib::Rate r = *(std::max_element(c->data().begin(), c->data().end()));
-            return r < 0.0 ? QuantLib::Real(r / 2.0) : r * 2.0;
+            return AAD_BRANCH(r < 0.0) ? QuantLib::Real(r / 2.0) : r * 2.0;
         }
         // no constraints.
         // We choose as max a value very unlikely to be exceeded.

@@ -340,12 +340,12 @@ Bond::underlyingIndices(const QuantLib::ext::shared_ptr<ReferenceDataManager>& r
     return result;
 }
 
-double BondBuilder::Result::inflationFactor() const {
+Real BondBuilder::Result::inflationFactor() const {
     if (!isInflationLinked) {
         return 1.0;
     } else {
         QL_REQUIRE(bond, "need to set the bond before calling inflationFactor()");
-        double factor = 1.0;
+        Real factor = 1.0;
         try {
             factor = QuantExt::inflationLinkedBondQuoteFactor(bond);
         } catch (const std::exception& e) {

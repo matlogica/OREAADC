@@ -46,7 +46,7 @@ NumericLgmRiskParticipationAgreementEngineTLock::NumericLgmRiskParticipationAgre
         registerWith(d.second);
     for (auto const& s : fxSpots_)
         registerWith(s.second);
-    fxSpots_[baseCcy] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    fxSpots_[baseCcy] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
     registerWith(treasuryCurve_);
     registerWith(defaultCurve_);
     registerWith(recoveryRate_);
@@ -68,7 +68,7 @@ void NumericLgmRiskParticipationAgreementEngineTLock::calculate() const {
     // effective recovery rate to use
 
     Real effectiveRecoveryRate =
-        arguments_.fixedRecoveryRate == Null<Real>() ? recoveryRate_->value() : arguments_.fixedRecoveryRate;
+        AAD_BRANCH(arguments_.fixedRecoveryRate == Null<Real>()) ? recoveryRate_->value() : arguments_.fixedRecoveryRate;
 
     // Compute the fee leg NPV
 
@@ -118,7 +118,7 @@ void NumericLgmRiskParticipationAgreementEngineTLock::calculate() const {
             Date riskHorizon = std::min(arguments_.protectionEnd, arguments_.paymentDate);
             Real t = discountCurves_[baseCcy_]->timeFromReference(riskHorizon);
             if (riskHorizon > referenceDate_) {
-                protection = optionPv * defaultCurve_->defaultProbability(0.0, t) * (1.0 - effectiveRecoveryRate) *
+                protection = optionPv * defaultCurve_->defaultProbability(0.0, AAD_PASSIVE(t)) * (1.0 - effectiveRecoveryRate) *
                              discountCurves_[baseCcy_]->discount(t / 2.0);
             }
 
@@ -162,9 +162,9 @@ void NumericLgmRiskParticipationAgreementEngineTLock::calculate() const {
                     t1 = 0.5 * (grid[i] + grid[i + 1]);
                 }
                 t1 = std::min(t1, discountCurves_[baseCcy_]->timeFromReference(arguments_.protectionEnd));
-                if (t1 > t0 && !QuantLib::close_enough(t0, t1)) {
+                if (AAD_BRANCH(t1 > t0) && !QuantLib::close_enough(t0, t1)) {
                     protection +=
-                        optionPv[i] * defaultCurve_->defaultProbability(t0, t1) * (1.0 - effectiveRecoveryRate);
+                        optionPv[i] * defaultCurve_->defaultProbability(t0, AAD_PASSIVE(t1)) * (1.0 - effectiveRecoveryRate);
                 }
             }
         }

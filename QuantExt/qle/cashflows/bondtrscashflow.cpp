@@ -71,7 +71,7 @@ BondTRSLeg::operator Leg() const {
     Leg leg;
     Real initialPrice;
    for (Size i = 0; i < valuationDates_.size() - 1; ++i) {
-        initialPrice = i == 0 ? initialPrice_ : Null<Real>();
+        initialPrice = i == 0 ? initialPrice_ : Real(Null<Real>());
         leg.push_back(QuantLib::ext::make_shared<BondTRSCashFlow>(paymentDates_[i], valuationDates_[i],
                                                                   valuationDates_[i + 1], bondNotional_, index_,
                                                                   initialPrice, fxIndex_, applyFXIndexFixingDays_));

@@ -24,6 +24,7 @@
 
 #include <ored/marketdata/market.hpp>
 #include <ored/portfolio/portfolio.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

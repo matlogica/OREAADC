@@ -302,7 +302,7 @@ void CrifAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::data::In
     LOG("Generate CRIF report");
     CONSOLEW("CRIF: Generate Report");
     string baseCcy = crifAnalytic->baseCurrency();
-    Real usdSpot = baseCcy == "USD" ? 1.0 : analytic()->market()->fxRate(baseCcy + "USD")->value();
+    Real usdSpot = baseCcy == "USD" ? Real(1.0) : analytic()->market()->fxRate(baseCcy + "USD")->value();
     QuantLib::ext::shared_ptr<InMemoryReport> crifReport = QuantLib::ext::make_shared<InMemoryReport>();
     auto crif = crifAnalytic->computeCrif(portfolioSimmExemptions, ss, inputs_, crifMarket, usdSpot);
     crifAnalytic->crif() = crif;
@@ -325,7 +325,7 @@ QuantLib::ext::shared_ptr<ore::analytics::Crif>
 CrifAnalytic::computeCrif(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfolio,
                           const QuantLib::ext::shared_ptr<SensitivityStream>& sensiStream,
                           const QuantLib::ext::shared_ptr<InputParameters>& inputs,
-                          const QuantLib::ext::shared_ptr<CrifMarket>& crifMarket, double usdSpot) {
+                          const QuantLib::ext::shared_ptr<CrifMarket>& crifMarket, Real usdSpot) {
     startTimer("computeCrif()");
     if (portfolio != nullptr && portfolio->size() > 0) {
         auto tradeData = QuantLib::ext::make_shared<SimmTradeData>(portfolio, market(), inputs->refDataManager(),

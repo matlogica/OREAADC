@@ -130,7 +130,7 @@ void StandardApproachCvaCalculator::checkRiskFactor(const CvaRiskFactorKey::KeyT
 Real StandardApproachCvaCalculator::getRiskFactorCorrelation(const CvaRiskFactorKey::KeyType& riskType, const std::string& bucket, 
     const CvaRiskFactorKey::MarginType& marginType, const std::string& riskFactor_1, const std::string& riskFactor_2) {
     if (riskFactor_1 == riskFactor_2) 
-        return 1;
+        return 1.0;
     if (riskType == CvaRiskFactorKey::KeyType::InterestRate) {
         if (marginType == CvaRiskFactorKey::MarginType::Delta) {
             if (std::find(irRiskWeightCcys_.begin(), irRiskWeightCcys_.end(), bucket) == irRiskWeightCcys_.end()) {
@@ -175,7 +175,7 @@ Real StandardApproachCvaCalculator::getRiskFactorCorrelation(const CvaRiskFactor
 
 Real StandardApproachCvaCalculator::getBucketCorrelation(const CvaRiskFactorKey::KeyType& riskType, const std::string& bucket_1, const std::string& bucket_2) {
     if (bucket_1 == bucket_2) 
-        return 1;
+        return 1.0;
     if (riskType == CvaRiskFactorKey::KeyType::InterestRate) {
         // For interest rate delta and vega risks, cross-bucket correlation is 0.5 for all currency pairs.
         return 0.5;
@@ -266,9 +266,9 @@ void StandardApproachCvaCalculator::calculate() {
                         CvaRiskFactorKey::MarginType::Vega};
     
     for (auto n : nettingSets_) {
-        Real cva = 0;
+        Real cva = 0.0;
         for (auto rt : riskTypes) {
-            Real cvaRiskType = 0;
+            Real cvaRiskType = 0.0;
             for (auto mt : marginTypes) {
                 set<std::string> buckets;
                 set<std::string> riskFactors;
@@ -298,9 +298,9 @@ void StandardApproachCvaCalculator::calculate() {
                         }
                     }
 
-                    Real sum_ws = 0;
-                    Real sum_ws_sq = 0;
-                    Real sum_ws_hdg_sq = 0;
+                    Real sum_ws = 0.0;
+                    Real sum_ws_sq = 0.0;
+                    Real sum_ws_hdg_sq = 0.0;
                     Real R = 0.01;
 
                     for (auto it_1 : ws) {
@@ -315,15 +315,15 @@ void StandardApproachCvaCalculator::calculate() {
                     }
 
                     Real k = std::sqrt(sum_ws_sq + R * sum_ws_hdg_sq);
-                    sb[b] = std::max( - 1 * k, std::min(sum_ws, k));
+                    sb[b] = std::max( Real(Real(Real(- 1))) * k, std::min(sum_ws, k));
                     kb[b] = k;
 
                     cvaRiskTypeResults_[SaCvaSummaryKey(n, rt, mt, b)] = k;
                 }
 
-                Real mcva = 1;// A bank’s relevant supervisor may require a bank to use a higher value of mCVA
-                Real sum_kb = 0;
-                Real sum_sb = 0;
+                Real mcva = 1.0;// A bank’s relevant supervisor may require a bank to use a higher value of mCVA
+                Real sum_kb = 0.0;
+                Real sum_sb = 0.0;
                 for (auto it : kb) {
                     sum_kb += it.second * it.second;
                 }
@@ -356,8 +356,8 @@ void StandardApproachCvaCalculator::openReports() {
             .addColumn("MarginType", string())
             .addColumn("RiskFactor", string())
             .addColumn("CvaType", string())
-            .addColumn("Sensitivity", double(), 4)
-            .addColumn("RiskWeight", double(), 4);
+            .addColumn("Sensitivity", Real(Real()), 4)
+            .addColumn("RiskWeight", Real(Real()), 4);
     }
 
     if (reports_.count(ReportType::Summary) > 0 ) {
@@ -368,7 +368,7 @@ void StandardApproachCvaCalculator::openReports() {
             .addColumn("MarginType", string())
             .addColumn("Bucket", string())
             .addColumn("Analytic", string())
-            .addColumn("Value", double(), 4);
+            .addColumn("Value", Real(Real()), 4);
     }
 }
 
@@ -416,7 +416,7 @@ void StandardApproachCvaCalculator::writeSummaryReport() {
 
         }
         for (auto r : cvaRiskTypeResults()) {
-            if (r.second > 0) {
+            if (AAD_BRANCH(r.second > 0.0)) {
                 reports_.at(ReportType::Summary)->next()
                     .add(r.first.nettingSet)
                     .add(to_string(r.first.keyType))

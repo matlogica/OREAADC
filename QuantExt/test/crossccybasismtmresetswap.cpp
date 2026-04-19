@@ -46,7 +46,7 @@ Handle<YieldTermStructure> USDDiscountCurve() {
     Actual365Fixed dayCounter;
 
     dates[0] = Date(11, Sep, 2018);
-    dfs[0] = 1;
+    dfs[0] = 1.0;
     dates[1] = Date(14, Sep, 2018);
     dfs[1] = 0.99994666951096;
     dates[2] = Date(20, Sep, 2018);
@@ -110,7 +110,7 @@ Handle<YieldTermStructure> USDProjectionCurve() {
     Actual365Fixed dayCounter;
 
     dates[0] = Date(11, Sep, 2018);
-    dfs[0] = 1;
+    dfs[0] = 1.0;
     dates[1] = Date(13, Dec, 2018);
     dfs[1] = 0.994134145990132;
     dates[2] = Date(19, Dec, 2018);
@@ -170,7 +170,7 @@ Handle<YieldTermStructure> GBPDiscountCurve() {
     Actual365Fixed dayCounter;
 
     dates[0] = Date(11, Sep, 2018);
-    dfs[0] = 1;
+    dfs[0] = 1.0;
     dates[1] = Date(14, Sep, 2018);
     dfs[1] = 0.99994666951096;
     dates[2] = Date(20, Sep, 2018);
@@ -234,7 +234,7 @@ Handle<YieldTermStructure> GBPProjectionCurve() {
     Actual365Fixed dayCounter;
 
     dates[0] = Date(11, Sep, 2018);
-    dfs[0] = 1;
+    dfs[0] = 1.0;
     dates[1] = Date(13, Dec, 2018);
     dfs[1] = 0.994134145990132;
     dates[2] = Date(19, Dec, 2018);
@@ -326,8 +326,8 @@ BOOST_AUTO_TEST_CASE(testSwapPricing) {
     Settings::instance().evaluationDate() = Date(11, Sep, 2018);
 
     // Create swap
-    Rate spotFx = 1;
-    Spread spread = 0;
+    Rate spotFx = 1.0;
+    Spread spread = 0.0;
     QuantLib::ext::shared_ptr<CrossCcyBasisMtMResetSwap> swap = makeTestSwap(spotFx, spread);
 
     // Attach pricing engine

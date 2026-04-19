@@ -66,7 +66,7 @@ void EquityEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFa
 
     Real level = barrier_.levels()[0].value();
     Real rebate = barrier_.rebate() / quantity_;
-    QL_REQUIRE(rebate >= 0, "Rebate must be non-negative");
+    QL_REQUIRE(rebate >= 0.0, "Rebate must be non-negative");
     
     Option::Type type = parseOptionType(option_.callPut());
 
@@ -119,17 +119,17 @@ void EquityEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFa
     qlInstrument->add(rebateInstrument);
     if (type == Option::Call) {
         if (barrierType == Barrier::Type::UpIn || barrierType == Barrier::Type::DownOut) {
-            if (level > strike_.value()) {
+            if (AAD_BRANCH(level > strike_.value())) {
                 qlInstrument->add(vanillaB);
                 qlInstrument->add(digital);
             } else {
                 qlInstrument->add(vanillaK);
             }
         } else if (barrierType == Barrier::Type::UpOut || barrierType == Barrier::Type::DownIn) {
-            if (level > strike_.value()) {
+            if (AAD_BRANCH(level > strike_.value())) {
                 qlInstrument->add(vanillaK);
-                qlInstrument->add(vanillaB, -1);
-                qlInstrument->add(digital, -1);
+                qlInstrument->add(vanillaB, -1.0);
+                qlInstrument->add(digital, -1.0);
             } else {
                 // empty
             }
@@ -138,15 +138,15 @@ void EquityEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFa
         }
     } else if (type == Option::Put) {
         if (barrierType == Barrier::Type::UpIn || barrierType == Barrier::Type::DownOut) {
-            if (level > strike_.value()) {
+            if (AAD_BRANCH(level > strike_.value())) {
                 // empty
             } else {
                 qlInstrument->add(vanillaK);
-                qlInstrument->add(vanillaB, -1);
-                qlInstrument->add(digital, -1);
+                qlInstrument->add(vanillaB, -1.0);
+                qlInstrument->add(digital, -1.0);
             }
         } else if (barrierType == Barrier::Type::UpOut || barrierType == Barrier::Type::DownIn) {
-            if (level > strike_.value()) {
+            if (AAD_BRANCH(level > strike_.value())) {
                 qlInstrument->add(vanillaK);
             } else {
                 qlInstrument->add(vanillaB);

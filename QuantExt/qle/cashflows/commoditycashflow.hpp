@@ -32,6 +32,7 @@
 #include <qle/indexes/fxindex.hpp>
 
 #include <set>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

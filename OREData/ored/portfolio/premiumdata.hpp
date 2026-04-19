@@ -26,6 +26,7 @@
 #include <ored/utilities/xmlutils.hpp>
 
 #include <ql/time/date.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -38,9 +39,9 @@ class PremiumData : public XMLSerializable {
 public:
     struct PremiumDatum {
         PremiumDatum() {}
-        PremiumDatum(double amount, const string& ccy, const QuantLib::Date& payDate)
+        PremiumDatum(Real amount, const string& ccy, const QuantLib::Date& payDate)
             : amount(amount), ccy(ccy), payDate(payDate) {}
-        double amount = QuantLib::Null<double>();
+        Real amount = QuantLib::Null<Real>();
         string ccy;
         QuantLib::Date payDate;
         string payCurrency;
@@ -49,7 +50,7 @@ public:
     };
 
     PremiumData() {}
-    PremiumData(double amount, const string& ccy, const QuantLib::Date& payDate)
+    PremiumData(Real amount, const string& ccy, const QuantLib::Date& payDate)
         : premiumData_(1, PremiumDatum(amount, ccy, payDate)) {}
     explicit PremiumData(const std::vector<PremiumDatum>& premiumData) : premiumData_(premiumData) {}
 

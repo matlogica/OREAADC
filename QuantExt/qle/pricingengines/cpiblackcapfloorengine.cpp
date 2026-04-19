@@ -63,7 +63,7 @@ void CPICapFloorEngine::calculate() const {
     Date optionBaseDate = QuantExt::ZeroInflation::fixingDate(arguments_.startDate, arguments_.observationLag,
                                                               index->frequency(), isInterpolated);
     
-    Real optionBaseFixing = arguments_.baseCPI == Null<Real>()
+    Real optionBaseFixing = AAD_BRANCH(arguments_.baseCPI == Null<Real>())
                           ? ZeroInflation::cpiFixing(index, arguments_.startDate,
                                                      arguments_.observationLag, isInterpolated)
                           : arguments_.baseCPI;
@@ -152,8 +152,8 @@ void CPICapFloorEngine::calculate() const {
 
 
 
-double CPIBlackCapFloorEngine::optionPriceImpl(QuantLib::Option::Type type, double strike, double forward,
-                                               double stdDev, double discount) const {
+Real CPIBlackCapFloorEngine::optionPriceImpl(QuantLib::Option::Type type, Real strike, Real forward,
+                                               Real stdDev, Real discount) const {
     return blackFormula(type, strike, forward, stdDev, discount);
 }
 } // namespace QuantExt

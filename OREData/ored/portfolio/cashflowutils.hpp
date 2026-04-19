@@ -46,34 +46,34 @@ struct TradeCashflowReportData {
     QuantLib::Size legNo;
     QuantLib::Date payDate;
     std::string flowType;
-    double amount;
+    Real amount;
     std::string currency;
-    double coupon;
-    double accrual;
+    Real coupon;
+    Real accrual;
     QuantLib::Date accrualStartDate;
     QuantLib::Date accrualEndDate;
-    double accruedAmount;
+    Real accruedAmount;
     QuantLib::Date fixingDate;
-    double fixingValue;
-    double notional;
-    double discountFactor;
-    double presentValue;
-    double fxRateLocalBase;
-    double presentValueBase;
+    Real fixingValue;
+    Real notional;
+    Real discountFactor;
+    Real presentValue;
+    Real fxRateLocalBase;
+    Real presentValueBase;
     std::string baseCurrency;
-    double floorStrike;
-    double capStrike;
-    double floorVolatility;
-    double capVolatility;
-    double effectiveFloorVolatility;
-    double effectiveCapVolatility;
+    Real floorStrike;
+    Real capStrike;
+    Real floorVolatility;
+    Real capVolatility;
+    Real effectiveFloorVolatility;
+    Real effectiveCapVolatility;
 };
 
 // Populate TradeCashflowReportData based on CashFlow. Note: cashfowNo and legNo will _not_ be populated.
 TradeCashflowReportData getCashflowReportData(
-    QuantLib::ext::shared_ptr<QuantLib::CashFlow> ptrFlow, const bool payer, const double multiplier,
+    QuantLib::ext::shared_ptr<QuantLib::CashFlow> ptrFlow, const bool payer, const Real multiplier,
     const std::string& baseCcy, const std::string ccy, const QuantLib::Date asof,
-    const QuantLib::ext::shared_ptr<QuantLib::YieldTermStructure>& discountCurveCcy, const double fxCcyBase,
+    const QuantLib::ext::shared_ptr<QuantLib::YieldTermStructure>& discountCurveCcy, const Real fxCcyBase,
     const std::function<QuantLib::ext::shared_ptr<QuantLib::SwaptionVolatilityStructure>(const std::string& qualifier)>&
         swaptionVol,
     const std::function<
@@ -82,10 +82,10 @@ TradeCashflowReportData getCashflowReportData(
 
 // Populate TradeCashflowReportData based on Leg(s). Note: cashfowNo and legNo will _not_ be populated.
 std::vector<TradeCashflowReportData> getCashflowReportData(
-    const std::vector<QuantLib::Leg>& legs, const std::vector<bool>& payer, const std::vector<double>& multiplier,
+    const std::vector<QuantLib::Leg>& legs, const std::vector<bool>& payer, const std::vector<Real>& multiplier,
     const std::string& baseCcy, const std::vector<std::string>& ccys, const QuantLib::Date asof,
     const std::vector<QuantLib::ext::shared_ptr<QuantLib::YieldTermStructure>>& discountCurvesCcy,
-    const std::vector<double>& fxCcyBase,
+    const std::vector<Real>& fxCcyBase,
     const std::function<QuantLib::ext::shared_ptr<QuantLib::SwaptionVolatilityStructure>(const std::string& qualifier)>&
         swaptionVol,
     const std::function<

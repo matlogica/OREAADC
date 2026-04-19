@@ -94,17 +94,17 @@ using QuantLib::Size;
 Real phi(QuantLib::ext::optional<Real> P, QuantLib::ext::optional<Real> K, QuantLib::ext::optional<Real> T,
          QuantLib::ext::optional<Real> sigma, Real callPut) {
     QL_REQUIRE(P, "phi(): P cannot be null");
-    QL_REQUIRE(!close_enough(*P, 0), "phi(): P cannot be zero");
+    QL_REQUIRE(!close_enough(*P, 0.0), "phi(): P cannot be zero");
     QL_REQUIRE(K, "phi(): K cannot be null");
-    QL_REQUIRE(!close_enough(*K, 0), "phi(): K cannot be zero");
+    QL_REQUIRE(!close_enough(*K, 0.0), "phi(): K cannot be zero");
     QL_REQUIRE(T, "phi(): T cannot be null");
-    QL_REQUIRE(!close_enough(*T, 0), "phi(): cannot divide by zero (T)");
+    QL_REQUIRE(!close_enough(*T, 0.0), "phi(): cannot divide by zero (T)");
     QL_REQUIRE(sigma, "phi(): sigma cannot be null");
-    QL_REQUIRE(!close_enough(*sigma, 0), "phi(): sigma cannot be zero");
+    QL_REQUIRE(!close_enough(*sigma, 0.0), "phi(): sigma cannot be zero");
 
-    if (QuantLib::close_enough(*T, 0)) {
+    if (QuantLib::close_enough(*T, 0.0)) {
         const Real x = callPut * std::log(*P / *K);
-        return x > 0 ? 1 : -1;
+        return AAD_BRANCH(x > 0.0) ? 1 : -1;
     } else {
         const Real x =
             callPut * (std::log(*P / *K) + 0.5 * sigma.value() * sigma.value() * T.value()) / (*sigma * std::sqrt(*T));
@@ -707,7 +707,7 @@ void SaccrTradeData::validate() {
                 defaultVMBalances_.insert(nettingSetDetails);
             } else if (collateralBalances_->has(nettingSetDetails)) {
                 auto& cb = collateralBalances_->get(nettingSetDetails);
-                if (cb->variationMargin() == Null<Real>() &&
+                if (AAD_BRANCH(cb->variationMargin() == Null<Real>()) &&
                     !nettingSetManager_->get(nettingSetDetails)->csaDetails()->calculateVMAmount()) {
                     cb->variationMargin() = saCcrDefaults_.collBalances.vm;
                     defaultVMBalances_.insert(nettingSetDetails);
@@ -771,7 +771,7 @@ void SaccrTradeData::validate() {
             continue;
 
         const auto& c = counterpartyManager_->counterpartyInformation().at(tradeCpty);
-        if (c->saCcrRiskWeight() < 0.0 || c->saCcrRiskWeight() > 1.5) {
+        if (AAD_BRANCH(c->saCcrRiskWeight() < 0.0) || AAD_BRANCH(c->saCcrRiskWeight() > 1.5)) {
             StructuredConfigurationWarningMessage(
                 "Counterparty Information", tradeCpty, "Validating input configurations",
                 "Unexpected SA-CCR risk weight (should be between 0.0 and 1.5, inclusive). The provided amount of " +
@@ -1038,18 +1038,18 @@ vector<Contribution> SaccrTradeData::Impl::calculateContributions() const {
         auto assetClass = c.underlyingData.saccrAssetClass;
         if (assetClass == AssetClass::IR || assetClass == AssetClass::Credit) {
             if (!c.startDate.has_value())
-                c.startDate = startDate > today ? dc().yearFraction(today, startDate) : 0;
+                c.startDate = startDate > today ? dc().yearFraction(today, startDate) : Real(0.0);
 
             // Trade should be matured if this condition is not true, but we include it here just in case
             if (!c.endDate.has_value())
-                c.endDate = endDate > today ? dc().yearFraction(today, endDate) : 0;
+                c.endDate = endDate > today ? dc().yearFraction(today, endDate) : Real(0.0);
         }
 
         c.adjustedNotional *=
             getSupervisoryDuration(c.underlyingData.saccrAssetClass, c.startDate, c.endDate).value_or(1.0);
-        if (c.maturity == Null<Real>())
+        if (AAD_BRANCH(c.maturity == Null<Real>()))
             c.maturity = getMaturity();
-        if (c.maturityFactor == Null<Real>())
+        if (AAD_BRANCH(c.maturityFactor == Null<Real>()))
             c.maturityFactor = getMaturityFactor(c.maturity);
         if (c.bucket.empty())
             c.bucket = getBucket(c);
@@ -1092,13 +1092,13 @@ FxAmounts SaccrTradeData::Impl::getSingleFxAmounts(const shared_ptr<Trade>& trad
     } else if (auto fxDigitalOption = dynamic_pointer_cast<ore::data::FxDigitalOption>(tradePtr)) {
         Real boughtAmount = fxDigitalOption->payoffAmount();
         string boughtCcy = fxDigitalOption->payoffCurrency();
-        Real soldAmount = 0;
+        Real soldAmount = 0.0;
         string soldCcy = tradeData_.lock()->baseCurrency();
         return FxAmounts(boughtAmount, boughtCcy, soldAmount, soldCcy);
     } else if (auto fxDigitalBarOption = dynamic_pointer_cast<ore::data::FxDigitalBarrierOption>(tradePtr)) {
         Real boughtAmount = fxDigitalBarOption->payoffAmount();
         string boughtCcy = fxDigitalBarOption->notionalCurrency();
-        Real soldAmount = 0;
+        Real soldAmount = 0.0;
         string soldCcy = tradeData_.lock()->baseCurrency();
         return FxAmounts(boughtAmount, boughtCcy, soldAmount, soldCcy);
     } else if (auto fxDer = dynamic_pointer_cast<ore::data::FxSingleAssetDerivative>(tradePtr)) {
@@ -1112,10 +1112,10 @@ FxAmounts SaccrTradeData::Impl::getSingleFxAmounts(const shared_ptr<Trade>& trad
             soldAmount = fxKikoBarrierOption->soldAmount();
         } else if (auto fxTouchOption = dynamic_pointer_cast<ore::data::FxTouchOption>(fxDer)) {
             boughtAmount = fxTouchOption->payoffAmount();
-            soldAmount = 0;
+            soldAmount = 0.0;
         } else if (auto fxDTouchOption = dynamic_pointer_cast<ore::data::FxDoubleTouchOption>(fxDer)) {
             boughtAmount = fxDTouchOption->payoffAmount();
-            soldAmount = 0;
+            soldAmount = 0.0;
         } else {
             QL_FAIL(name() << "::getSingleFxAmounts() Could not get bought/sold amount");
         }
@@ -1236,7 +1236,7 @@ void SaccrTradeData::Impl::addHedgingData(vector<Contribution>& contributions) c
         // Different underlyings
         contributions[0].underlyingData != contributions[1].underlyingData &&
         // One is long w.r.t. the underlying, the other is short
-        contributions[0].delta * contributions[1].delta < 0.0;
+        AAD_BRANCH(contributions[0].delta * contributions[1].delta < 0.0);
 
     if (isBasis) {
         auto& c1 = contributions[0];
@@ -1250,7 +1250,7 @@ void SaccrTradeData::Impl::addHedgingData(vector<Contribution>& contributions) c
         vector<string> qualifiers({c1.underlyingData.qualifier, c2.underlyingData.qualifier});
         std::sort(qualifiers.begin(), qualifiers.end());
 
-        if (c1.underlyingData.qualifier == qualifiers[0] && c1.delta < 0) {
+        if (c1.underlyingData.qualifier == qualifiers[0] && AAD_BRANCH(c1.delta < 0.0)) {
             c1.delta *= -1.0;
             c2.delta *= -1.0;
         }
@@ -1266,7 +1266,7 @@ Real SaccrTradeData::Impl::getMaturity(const shared_ptr<Trade>& trade) const {
 
     Date today = QuantLib::Settings::instance().evaluationDate();
     Date matDate = tradePtr->maturity();
-    Real M = matDate <= today ? 0.0 : dc().yearFraction(today, matDate);
+    Real M = matDate <= today ? Real(0.0) : dc().yearFraction(today, matDate);
 
     return M;
 }
@@ -1514,7 +1514,7 @@ vector<Contribution> SaccrTradeData::Impl::calculateSingleOptionContribution(con
     contrib.isOption = true;
     // TODO: longShort and callPut might not necessarily be right here, depending on the trade
     Real volatility = getSupervisoryOptionVolatility(contrib.underlyingData);
-    if (callPut == Null<Real>())
+    if (AAD_BRANCH(callPut == Null<Real>()))
         callPut = parseOptionType(optionData.callPut()) == Option::Call ? 1.0 : -1.0;
 
     Real boughtSold = parsePositionType(optionData.longShort()) == Position::Long ? 1.0 : -1.0;
@@ -1592,7 +1592,7 @@ tuple<Real, string, optional<Real>> SaccrTradeData::Impl::getLegAverageNotional(
                 currentPrice = eqCoupon->initialPrice();
 
             Real quantity = eqCoupon->quantity();
-            if (quantity == Null<Real>())
+            if (AAD_BRANCH(quantity == Null<Real>()))
                 quantity = notional / *currentPrice;
 
             const Date& startDate = eqCoupon->accrualStartDate();
@@ -1620,7 +1620,7 @@ tuple<Real, string, optional<Real>> SaccrTradeData::Impl::getLegAverageNotional(
         countTimes += yearFrac;
     }
 
-    if (countTimes > 0.0) {
+    if (AAD_BRANCH(countTimes > 0.0)) {
         avgNotional /= countTimes;
         avgWeightedQuantity /= avgNotional * countTimes;
     }
@@ -1639,9 +1639,9 @@ string SaccrTradeData::Impl::getBucket(const Contribution& contribution) const {
     auto endDate = contribution.maturity;
 
     if (assetClass == AssetClass::IR) {
-        if (endDate < 1.0)
+        if (AAD_BRANCH(endDate < 1.0))
             bucket = "1";
-        else if (endDate <= 5.0)
+        else if (AAD_BRANCH(endDate <= 5.0))
             bucket = "2";
         else
             bucket = "3";
@@ -1686,7 +1686,7 @@ Real SaccrTradeData::Impl::getMaturityFactor(Real maturity) const {
         Size tradeCount = tradeData_.lock()->tradeCount(nettingSetDetails());
         if (tradeCount > 5000 && !cp->isClearingCP())
             MPORinWeeks = 4.0;
-        maturityFactor = 1.5 * std::sqrt(static_cast<double>(MPORinWeeks) / 52.0);
+        maturityFactor = 1.5 * std::sqrt(static_cast<Real>(MPORinWeeks) / 52.0);
     } else {
         const Real m = std::max(maturity, 2.0 / 52.0);
         maturityFactor = std::sqrt(std::min(m, 1.0));
@@ -1762,7 +1762,7 @@ vector<Contribution> CommodityPositionSaccrImpl::calculateImplContributions() co
     auto commPosition = dynamic_pointer_cast<ore::data::CommodityPosition>(trade_);
 
     Real npv = trade_->instrument()->NPV();
-    Real delta = npv > 0.0 ? 1.0 : -1.0;
+    Real delta = AAD_BRANCH(npv > 0.0) ? 1.0 : -1.0;
 
     vector<Contribution> contributions;
     for (const auto& und : commPosition->data().underlyings()) {
@@ -1795,7 +1795,7 @@ vector<Contribution> EquityPositionSaccrImpl::calculateImplContributions() const
     auto eqPosition = dynamic_pointer_cast<ore::data::EquityPosition>(trade_);
 
     Real npv = trade_->instrument()->NPV();
-    Real delta = npv > 0.0 ? 1.0 : -1.0;
+    Real delta = AAD_BRANCH(npv > 0.0) ? 1.0 : -1.0;
 
     vector<Contribution> contributions;
     for (const auto& und : eqPosition->data().underlyings()) {
@@ -1813,7 +1813,7 @@ vector<Contribution> EquityOptionPositionSaccrImpl::calculateImplContributions()
     auto eqOpPosition = dynamic_pointer_cast<ore::data::EquityOptionPosition>(trade_);
 
     Real npv = trade_->instrument()->NPV();
-    Real delta = npv > 0.0 ? 1.0 : -1.0;
+    Real delta = AAD_BRANCH(npv > 0.0) ? 1.0 : -1.0;
 
     vector<Contribution> contributions;
     for (const auto& und : eqOpPosition->data().underlyings()) {
@@ -1925,7 +1925,7 @@ set<string> CashPositionSaccrImpl::getTradeTypes() const { return {"CashPosition
 vector<Contribution> CashPositionSaccrImpl::calculateImplContributions() const {
     auto cashPosition = dynamic_pointer_cast<ore::data::CashPosition>(trade_);
     Real npv = trade_->instrument()->NPV();
-    Real delta = npv > 0.0 ? 1.0 : -1.0;
+    Real delta = AAD_BRANCH(npv > 0.0) ? 1.0 : -1.0;
 
     vector<Contribution> contributions;
     auto underlyingData =
@@ -2043,6 +2043,8 @@ vector<Contribution> ScriptedTradeSaccrImpl::calculateImplContributions() const 
             if (it->second.type() == typeid(vector<Real>)) {
                 auto arVector = any_cast<vector<Real>>(it->second);
                 values.insert(values.end(), arVector.begin(), arVector.end());
+            } else if (it->second.type() == typeid(double)) {
+                values.push_back(Real(any_cast<double>(it->second)));
             } else if (it->second.type() == typeid(Real)) {
                 values.push_back(any_cast<Real>(it->second));
             } else {
@@ -2074,15 +2076,21 @@ vector<Contribution> ScriptedTradeSaccrImpl::calculateImplContributions() const 
         return values;
     };
 
-    auto getFlag = [this, &ar](const string& key, bool defaultValue = false) {
+    auto getFlag = [this, &ar](const string& key, bool defaultValue = false) -> bool {
         auto it = ar.find(key);
         if (it != ar.end()) {
-            if (it->second.type() == typeid(Real)) {
-                auto flag = any_cast<Real>(it->second);
-                QL_REQUIRE(flag == 0 || flag == 1,
+            if (it->second.type() == typeid(double)) {
+                auto flag = Real(any_cast<double>(it->second));
+                QL_REQUIRE(AAD_BRANCH(flag == 0.0) || AAD_BRANCH(flag == 1.0),
                            name() << "::calculateImplContributions() Could not get additional result '" << key
                                   << "'. Expected 0 or 1.");
-                return flag == 1;
+                return AAD_BRANCH(flag == 1.0);
+            } else if (it->second.type() == typeid(Real)) {
+                auto flag = any_cast<Real>(it->second);
+                QL_REQUIRE(AAD_BRANCH(flag == 0.0) || AAD_BRANCH(flag == 1.0),
+                           name() << "::calculateImplContributions() Could not get additional result '" << key
+                                  << "'. Expected 0 or 1.");
+                return AAD_BRANCH(flag == 1.0);
             } else {
                 QL_FAIL(name() << "::calculateImplContributions() Could not get additional result '" << key
                                << "'. Expected a Real number.");
@@ -2215,7 +2223,7 @@ vector<Contribution> TotalReturnSwapSaccrImpl::calculateImplContributions() cons
     if (auto eqPos = dynamic_pointer_cast<ore::data::EquityPosition>(underlying)) {
         for (const auto& und : eqPos->data().underlyings()) {
             auto underlyingData = getUnderlyingData(und.name(), OREAssetClass::EQ);
-            Real delta = und.weight() > 0 ? 1.0 : -1.0;
+            Real delta = AAD_BRANCH(und.weight() > 0.0) ? 1.0 : -1.0;
             // Notional will be populated later
             Contribution contrib(underlyingData, trsCcy, Null<Real>(), delta);
             Real weight = und.weight();
@@ -2325,7 +2333,7 @@ vector<Contribution> SwapSaccrImpl::calculateImplContributions() const {
         Real legMultiplier = legData.isPayer() ? -1 : 1;
         const auto& [legCurrentNotional, legCcy, currentPrice] = getLegAverageNotional(i, legData.legType());
         Real legNotional = legCurrentNotional * legMultiplier;
-        Real delta = legNotional > 0.0 ? 1.0 : -1.0;
+        Real delta = AAD_BRANCH(legNotional > 0.0) ? 1.0 : -1.0;
         legNotional = std::abs(legNotional);
 
         Contribution contrib(underlyingData, legCcy, legNotional, delta);
@@ -2358,7 +2366,9 @@ vector<Contribution> VarianceSwapSaccrImpl::calculateImplContributions() const {
     auto ar = trade_->instrument()->additionalResults();
     auto it = ar.find("accruedVariance");
     if (it != ar.end()) {
-        if (it->second.type() == typeid(Real))
+        if (it->second.type() == typeid(double))
+            currentPrice = Real(any_cast<double>(it->second));
+        else if (it->second.type() == typeid(Real))
             currentPrice = any_cast<Real>(it->second);
         else if (it->second.type() == typeid(int))
             currentPrice = any_cast<int>(it->second);

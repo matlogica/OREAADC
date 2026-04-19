@@ -25,6 +25,7 @@
 
 #include <ql/patterns/lazyobject.hpp>
 #include <ql/termstructures/defaulttermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -68,20 +69,20 @@ public:
 protected:
     Real survivalProbabilityImpl(Time t) const override {
         Size idx = std::lower_bound(switchTimes_.begin(), switchTimes_.end(), t,
-                                    [](const Real s, const Real t) { return s < t && !QuantLib::close_enough(s, t); }) -
+                                    [](const Real s, const Real t) { return AAD_BRANCH(s < t) && !QuantLib::close_enough(s, t); }) -
                    switchTimes_.begin();
         QL_REQUIRE(idx < sourceCurves_.size(), "internal error: source curve index is "
                                                    << idx << ", number of source curves is " << sourceCurves_.size());
         Real prob = 1.0;
         for (Size i = 0; i < idx; ++i) {
-            Real t0 = i == 0 ? 0.0 : std::max(switchTimes_[i - 1], 0.0);
+            Real t0 = i == 0 ? Real(0.0) : std::max(switchTimes_[i - 1], 0.0);
             Real t1 = switchTimes_[i];
-            if (t1 > 0.0)
+            if (AAD_BRANCH(t1 > 0.0))
                 prob *= std::pow(sourceCurves_[i]->survivalProbability(t1) / sourceCurves_[i]->survivalProbability(t0),
                                  1.0 - recoveryRates_[i]->value());
         }
         // we know that t > 0
-        Real t0 = idx == 0 ? 0.0 : std::max(switchTimes_[idx - 1], 0.0);
+        Real t0 = idx == 0 ? Real(0.0) : std::max(switchTimes_[idx - 1], 0.0);
         prob *= std::pow(sourceCurves_[idx]->survivalProbability(t) / sourceCurves_[idx]->survivalProbability(t0),
                          1.0 - recoveryRates_[idx]->value());
         prob = std::pow(prob, 1.0 / (1.0 - recoveryRate_->value()));

@@ -25,6 +25,7 @@
 #define quantext_constant_irlgm1f_parametrizations_hpp
 
 #include <qle/models/irlgm1fparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -79,7 +80,7 @@ template <class TS> inline Real Lgm1fConstantParametrization<TS>::zeta(const Tim
 }
 
 template <class TS> inline Real Lgm1fConstantParametrization<TS>::H(const Time t) const {
-    if (std::fabs(kappa_->params()[0]) < zeroKappaCutoff_) {
+    if (AAD_BRANCH(std::fabs(kappa_->params()[0]) < zeroKappaCutoff_)) {
         return this->scaling_ * t + this->shift_;
     } else {
         return this->scaling_ * (1.0 - std::exp(-kappa_->params()[0] * t)) / kappa_->params()[0] + this->shift_;

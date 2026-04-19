@@ -62,11 +62,11 @@ public:
     }
 };
 
-double monteCarloPricing(double F1, double F2, double sigma1, double sigma2, double rho, double ttm, double df,
-                         double strike) {
+Real monteCarloPricing(Real F1, Real F2, Real sigma1, Real sigma2, Real rho, Real ttm, Real df,
+                         Real strike) {
     constexpr size_t seed = 42;
     constexpr size_t samples = 100000;
-    Matrix L(2, 2, 0);
+    Matrix L(2, 2, 0.0);
     L[0][0] = sigma1;
     L[1][0] = rho * sigma2;
     L[1][1] = std::sqrt(1.0 - rho * rho) * sigma2;
@@ -78,7 +78,7 @@ double monteCarloPricing(double F1, double F2, double sigma1, double sigma2, dou
     sigma[0] = sigma1;
     sigma[1] = sigma2;
 
-    double payoff = 0;
+    Real payoff = 0.0;
     LowDiscrepancy::rsg_type rsg = LowDiscrepancy::make_sequence_generator(2, seed);
     Array drift = -0.5 * sigma * sigma * ttm;
     for (size_t i = 0; i < samples; i++) {
@@ -88,10 +88,10 @@ double monteCarloPricing(double F1, double F2, double sigma1, double sigma2, dou
         payoff += std::max(std::exp(Ft[0]) - std::exp(Ft[1]) - strike, 0.0);
     }
 
-    return payoff * df / (double)samples;
+    return payoff * df / (Real)samples;
 }
 
-double monteCarloPricingSpotAveraging(const ext::shared_ptr<CommodityIndexedAverageCashFlow>& flow1,
+Real monteCarloPricingSpotAveraging(const ext::shared_ptr<CommodityIndexedAverageCashFlow>& flow1,
                                       const ext::shared_ptr<PriceTermStructure> priceCurve1,
                                       const ext::shared_ptr<BlackVolTermStructure> vol1,
                                       const ext::shared_ptr<CommodityIndexedAverageCashFlow>& flow2,
@@ -104,11 +104,11 @@ double monteCarloPricingSpotAveraging(const ext::shared_ptr<CommodityIndexedAver
 
     Date today = Settings::instance().evaluationDate();
 
-    vector<double> timeGrid;
+    vector<Real> timeGrid;
     timeGrid.push_back(0.0);
 
-    double accrued1 = 0;
-    double accrued2 = 0;
+    Real accrued1 = 0.0;
+    Real accrued2 = 0.0;
     size_t nObs = 0; // future obs
     size_t n = flow1->indices().size();
 
@@ -133,8 +133,8 @@ double monteCarloPricingSpotAveraging(const ext::shared_ptr<CommodityIndexedAver
     Array drifts;
 
     constexpr size_t samples = 100000;
-    Matrix L(2, 2, 0);
-    L[0][0] = 1;
+    Matrix L(2, 2, 0.0);
+    L[0][0] = 1.0;
     L[1][0] = rho;
     L[1][1] = std::sqrt(1.0 - rho * rho);
 
@@ -142,8 +142,8 @@ double monteCarloPricingSpotAveraging(const ext::shared_ptr<CommodityIndexedAver
     Matrix diffusion(2, nObs, 0.0);
     Matrix St(2, nObs + 1, 0.0);
 
-    St[0][0] = std::log(priceCurve1->price(0));
-    St[1][0] = std::log(priceCurve2->price(0));
+    St[0][0] = std::log(priceCurve1->price(Real(0.0)));
+    St[1][0] = std::log(priceCurve2->price(Real(0.0)));
 
     Matrix Z(2, nObs, 0.0);
 
@@ -160,11 +160,11 @@ double monteCarloPricingSpotAveraging(const ext::shared_ptr<CommodityIndexedAver
             std::sqrt(vol2->blackForwardVariance(timeGrid[t], timeGrid[t + 1], priceCurve1->price(timeGrid[t + 1])));
     }
 
-    double payoff = 0;
+    Real payoff = 0.0;
     LowDiscrepancy::rsg_type rsg = LowDiscrepancy::make_sequence_generator(2 * nObs, 42);
     for (size_t i = 0; i < samples; i++) {
-        double avg1 = 0;
-        double avg2 = 0;
+        Real avg1 = 0.0;
+        Real avg2 = 0.0;
         auto sample = rsg.nextSequence().value;
         std::copy(sample.begin(), sample.end(), Z.begin());
         auto Zt = L * Z;
@@ -176,16 +176,16 @@ double monteCarloPricingSpotAveraging(const ext::shared_ptr<CommodityIndexedAver
         }
         avg1 += accrued1;
         avg2 += accrued2;
-        avg1 /= static_cast<double>(n);
-        avg2 /= static_cast<double>(n);
+        avg1 /= static_cast<Real>(n);
+        avg2 /= static_cast<Real>(n);
 
         payoff += std::max(avg1 - avg2 - strike, 0.0);
     }
-    payoff /= static_cast<double>(samples);
+    payoff /= static_cast<Real>(samples);
     return df * payoff;
 }
 
-double monteCarloPricingFutureAveraging(const ext::shared_ptr<CommodityIndexedAverageCashFlow>& flow1,
+Real monteCarloPricingFutureAveraging(const ext::shared_ptr<CommodityIndexedAverageCashFlow>& flow1,
                                         const ext::shared_ptr<PriceTermStructure> priceCurve1,
                                         const ext::shared_ptr<BlackVolTermStructure> vol1,
                                         const ext::shared_ptr<CommodityIndexedAverageCashFlow>& flow2,
@@ -206,7 +206,7 @@ double monteCarloPricingFutureAveraging(const ext::shared_ptr<CommodityIndexedAv
         QL_REQUIRE(ind->expiryDate() == futureExpiryDate, "MC pricer doesn't support future rolls in averaging");
     }
 
-    vector<double> timeGrid;
+    vector<Real> timeGrid;
     timeGrid.push_back(0.0);
     for (const auto& [pricingDate, index] : flow1->indices()) {
         timeGrid.push_back(vol1->timeFromReference(pricingDate));
@@ -215,8 +215,8 @@ double monteCarloPricingFutureAveraging(const ext::shared_ptr<CommodityIndexedAv
     Array drifts;
     size_t nObs = flow1->indices().size();
     constexpr size_t samples = 100000;
-    Matrix L(2, 2, 0);
-    L[0][0] = 1;
+    Matrix L(2, 2, 0.0);
+    L[0][0] = 1.0;
     L[1][0] = rho;
     L[1][1] = std::sqrt(1.0 - rho * rho);
 
@@ -243,12 +243,12 @@ double monteCarloPricingFutureAveraging(const ext::shared_ptr<CommodityIndexedAv
             std::sqrt(vol2->blackForwardVariance(timeGrid[t], timeGrid[t + 1], priceCurve1->price(timeGrid[t + 1])));
     }
 
-    double payoff = 0;
+    Real payoff = 0.0;
 
     LowDiscrepancy::rsg_type rsg = LowDiscrepancy::make_sequence_generator(2 * nObs, 42);
     for (size_t i = 0; i < samples; i++) {
-        double avg1 = 0;
-        double avg2 = 0;
+        Real avg1 = 0.0;
+        Real avg2 = 0.0;
         auto sample = rsg.nextSequence().value;
         std::copy(sample.begin(), sample.end(), Z.begin());
         auto Zt = L * Z;
@@ -258,12 +258,12 @@ double monteCarloPricingFutureAveraging(const ext::shared_ptr<CommodityIndexedAv
             avg1 += std::exp(St[0][t + 1]);
             avg2 += std::exp(St[1][t + 1]);
         }
-        avg1 /= static_cast<double>(nObs);
-        avg2 /= static_cast<double>(nObs);
+        avg1 /= static_cast<Real>(nObs);
+        avg2 /= static_cast<Real>(nObs);
 
         payoff += std::max(avg1 - avg2 - strike, 0.0);
     }
-    payoff /= static_cast<double>(samples);
+    payoff /= static_cast<Real>(samples);
     return df * payoff;
 }
 
@@ -277,16 +277,16 @@ BOOST_AUTO_TEST_CASE(testCrossAssetFutureSpread) {
     Date today(5, Nov, 2022);
     Settings::instance().evaluationDate() = today;
 
-    double strike = 1;
-    double volBrentQuote = 0.3;
-    double volWTIQuote = 0.35;
-    double quantity = 1000.;
-    double WTIspot = 100.;
-    double WTINov = 104.;
-    double WTIDec = 105.;
-    double brentSpot = 101;
-    double brentNov = 103;
-    double brentDec = 106;
+    Real strike = 1.0;
+    Real volBrentQuote = 0.3;
+    Real volWTIQuote = 0.35;
+    Real quantity = 1000.;
+    Real WTIspot = 100.;
+    Real WTINov = 104.;
+    Real WTIDec = 105.;
+    Real brentSpot = 101.0;
+    Real brentNov = 103.0;
+    Real brentDec = 106.0;
 
     Date novExpiry(30, Nov, 2022);
     Date decExpiry(31, Dec, 2022);
@@ -302,7 +302,7 @@ BOOST_AUTO_TEST_CASE(testCrossAssetFutureSpread) {
         today, futureExpiryDates, wtiQuotes, Actual365Fixed(), USDCurrency()));
 
     auto discount = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
 
     auto brentVol = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackConstantVol>(today, NullCalendar(), volBrentQuote, Actual365Fixed()));
@@ -325,12 +325,12 @@ BOOST_AUTO_TEST_CASE(testCrossAssetFutureSpread) {
         Handle<CorrelationTermStructure> corr = Handle<CorrelationTermStructure>(ext::make_shared<FlatCorrelation>(0, NullCalendar(), rho, Actual365Fixed())); 
         auto engine = QuantLib::ext::make_shared<CommoditySpreadOptionAnalyticalEngine>(discount, brentVol, wtiVol, corr);
         spreadOption.setPricingEngine(engine);
-        double npvMC = monteCarloPricing(brentDec, WTIDec, volBrentQuote, volWTIQuote, rho,
+        Real npvMC = monteCarloPricing(brentDec, WTIDec, volBrentQuote, volWTIQuote, rho,
                                          discount->timeFromReference(exercise->lastDate()),
                                          discount->discount(exercise->lastDate()), strike) *
                        quantity;
-        double npvKrik = spreadOption.NPV();
-        BOOST_CHECK_CLOSE(npvKrik, npvMC, 1.);
+        Real npvKrik = spreadOption.NPV();
+        BOOST_CHECK_CLOSE(npvKrik, npvMC, Real(1.));
     }
 }
 
@@ -338,14 +338,14 @@ BOOST_AUTO_TEST_CASE(testCalendarSpread) {
     Date today(5, Nov, 2022);
     Settings::instance().evaluationDate() = today;
 
-    double strike = 1;
-    double volBrent = 0.3;
-    double rho = 0.9;
-    double quantity = 1000.;
-    double spot = 100.;
-    double futureNov = 104.;
+    Real strike = 1.0;
+    Real volBrent = 0.3;
+    Real rho = 0.9;
+    Real quantity = 1000.;
+    Real spot = 100.;
+    Real futureNov = 104.;
     Date futureNovExpiry(30, Nov, 2022);
-    double futureDec = 105.;
+    Real futureDec = 105.;
     Date futureDecExpiry(31, Dec, 2022);
     Date exerciseDate(15, Nov, 2022);
     Date paymentDate(17, Nov, 2022);
@@ -357,7 +357,7 @@ BOOST_AUTO_TEST_CASE(testCalendarSpread) {
         today, futureExpiryDates, brentQuotes, Actual365Fixed(), USDCurrency()));
 
     auto discount = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
 
     auto vol1 = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackConstantVol>(today, NullCalendar(), volBrent, Actual365Fixed()));
@@ -383,8 +383,8 @@ BOOST_AUTO_TEST_CASE(testCalendarSpread) {
 
     spreadOption.setPricingEngine(engine);
 
-    double kirkNpv = spreadOption.NPV();
-    double mcNpv = quantity * monteCarloPricing(futureDec, futureNov, volBrent, volBrent, rho,
+    Real kirkNpv = spreadOption.NPV();
+    Real mcNpv = quantity * monteCarloPricing(futureDec, futureNov, volBrent, volBrent, rho,
                                                 discount->timeFromReference(exercise->lastDate()),
                                                 discount->discount(paymentDate), strike);
 
@@ -395,14 +395,14 @@ BOOST_AUTO_TEST_CASE(testCalendarSpread2) {
     Date today(5, Nov, 2022);
     Settings::instance().evaluationDate() = today;
 
-    double strike = 1;
-    double volBrent = 0.3;
-    double rho = 0.9;
-    double quantity = 1000.;
-    double spot = 100.;
-    double futureNov = 104.;
+    Real strike = 1.0;
+    Real volBrent = 0.3;
+    Real rho = 0.9;
+    Real quantity = 1000.;
+    Real spot = 100.;
+    Real futureNov = 104.;
     Date futureNovExpiry(30, Nov, 2022);
-    double futureDec = 105.;
+    Real futureDec = 105.;
     Date futureDecExpiry(31, Dec, 2022);
     Date exerciseDate(31, Dec, 2022);
     Date paymentDate = exerciseDate;
@@ -413,7 +413,7 @@ BOOST_AUTO_TEST_CASE(testCalendarSpread2) {
         today, futureExpiryDates, brentQuotes, Actual365Fixed(), USDCurrency()));
 
     auto discount = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
 
     auto vol1 = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackConstantVol>(today, NullCalendar(), volBrent, Actual365Fixed()));
@@ -438,13 +438,13 @@ BOOST_AUTO_TEST_CASE(testCalendarSpread2) {
     auto engine = QuantLib::ext::make_shared<CommoditySpreadOptionAnalyticalEngine>(discount, vol1, vol1, corr);
 
     spreadOption.setPricingEngine(engine);
-    double kirkNpv = spreadOption.NPV();
+    Real kirkNpv = spreadOption.NPV();
 
-    double volScalingFactor = std::min(
+    Real volScalingFactor = std::min(
         std::sqrt(discount->timeFromReference(futureNovExpiry) / discount->timeFromReference(exercise->lastDate())),
         1.0);
 
-    double mcNpv = quantity * monteCarloPricing(futureDec, futureNov, volBrent, volBrent * volScalingFactor, rho,
+    Real mcNpv = quantity * monteCarloPricing(futureDec, futureNov, volBrent, volBrent * volScalingFactor, rho,
                                                 discount->timeFromReference(paymentDate),
                                                 discount->discount(exercise->lastDate()), strike);
     BOOST_CHECK_CLOSE(kirkNpv, mcNpv, 1);
@@ -455,14 +455,14 @@ BOOST_AUTO_TEST_CASE(testCalendarSpreadEdgeCase) {
     Date today(5, Dec, 2022);
     Settings::instance().evaluationDate() = today;
 
-    double strike = 1;
-    double volBrent = 0.3;
-    double rho = 0.9;
-    double quantity = 1000.;
-    double spot = 100.;
-    double futureNov = 104.;
+    Real strike = 1.0;
+    Real volBrent = 0.3;
+    Real rho = 0.9;
+    Real quantity = 1000.;
+    Real spot = 100.;
+    Real futureNov = 104.;
     Date futureNovExpiry(30, Nov, 2022);
-    double futureDec = 105.;
+    Real futureDec = 105.;
     Date futureDecExpiry(31, Dec, 2022);
     Date exerciseDate(31, Dec, 2022);
 
@@ -473,7 +473,7 @@ BOOST_AUTO_TEST_CASE(testCalendarSpreadEdgeCase) {
         today, futureExpiryDates, brentQuotes, Actual365Fixed(), USDCurrency()));
 
     auto discount = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
 
     auto vol1 = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackConstantVol>(today, NullCalendar(), volBrent, Actual365Fixed()));
@@ -500,29 +500,29 @@ BOOST_AUTO_TEST_CASE(testCalendarSpreadEdgeCase) {
     auto engine = QuantLib::ext::make_shared<CommoditySpreadOptionAnalyticalEngine>(discount, vol1, vol1, corr);
 
     spreadOption.setPricingEngine(engine);
-    double kirkNpv = spreadOption.NPV();
+    Real kirkNpv = spreadOption.NPV();
 
-    double bsNpv = quantity * blackFormula(QuantLib::Option::Call, strike + futureNov, futureDec,
+    Real bsNpv = quantity * blackFormula(QuantLib::Option::Call, strike + futureNov, futureDec,
                                            std::sqrt(vol1->blackVariance(futureDecExpiry, strike + futureNov)),
                                            discount->discount(exercise->lastDate()));
 
-    BOOST_CHECK_CLOSE(kirkNpv, bsNpv, 1e-8);
+    BOOST_CHECK_CLOSE(kirkNpv, bsNpv, Real(1e-8));
 }
 
 BOOST_AUTO_TEST_CASE(testSpotAveragingSpreadOption) {
     Date today(31, Oct, 2022);
     Settings::instance().evaluationDate() = today;
 
-    double strike = 1;
-    double volBrentQuote = 0.3;
-    double volWTIQuote = 0.35;
-    double quantity = 1000.;
-    double WTIspot = 100.;
-    double WTINov = 104.;
-    double WTIDec = 105.;
-    double brentSpot = 101;
-    double brentNov = 103;
-    double brentDec = 106;
+    Real strike = 1.0;
+    Real volBrentQuote = 0.3;
+    Real volWTIQuote = 0.35;
+    Real quantity = 1000.;
+    Real WTIspot = 100.;
+    Real WTINov = 104.;
+    Real WTIDec = 105.;
+    Real brentSpot = 101.0;
+    Real brentNov = 103.0;
+    Real brentDec = 106.0;
 
     Date novExpiry(30, Nov, 2022);
     Date decExpiry(31, Dec, 2022);
@@ -538,7 +538,7 @@ BOOST_AUTO_TEST_CASE(testSpotAveragingSpreadOption) {
         today, futureExpiryDates, wtiQuotes, Actual365Fixed(), USDCurrency()));
 
     auto discount = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
 
     auto brentVol = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackConstantVol>(today, NullCalendar(), volBrentQuote, Actual365Fixed()));
@@ -567,9 +567,9 @@ BOOST_AUTO_TEST_CASE(testSpotAveragingSpreadOption) {
             ext::make_shared<FlatCorrelation>(0, NullCalendar(), rho, Actual365Fixed())); 
         auto engine = QuantLib::ext::make_shared<CommoditySpreadOptionAnalyticalEngine>(discount, brentVol, wtiVol, corr);
         spreadOption.setPricingEngine(engine);
-        double npvMC = quantity * monteCarloPricingSpotAveraging(flow1, *brentCurve, *brentVol, flow2, *wtiCurve,
+        Real npvMC = quantity * monteCarloPricingSpotAveraging(flow1, *brentCurve, *brentVol, flow2, *wtiCurve,
                                                                  *wtiVol, rho, strike, df);
-        double npvKirk = spreadOption.NPV();
+        Real npvKirk = spreadOption.NPV();
         BOOST_CHECK_CLOSE(npvKirk, npvMC, 1);
     }
 }
@@ -578,16 +578,16 @@ BOOST_AUTO_TEST_CASE(testSeasonedSpotAveragingSpreadOption) {
     Date today(10, Nov, 2022);
     Settings::instance().evaluationDate() = today;
 
-    double strike = 1;
-    double volBrentQuote = 0.3;
-    double volWTIQuote = 0.35;
-    double quantity = 1000.;
-    double WTIspot = 100.;
-    double WTINov = 103.;
-    double WTIDec = 105.;
-    double brentSpot = 100;
-    double brentNov = 104;
-    double brentDec = 106;
+    Real strike = 1.0;
+    Real volBrentQuote = 0.3;
+    Real volWTIQuote = 0.35;
+    Real quantity = 1000.;
+    Real WTIspot = 100.;
+    Real WTINov = 103.;
+    Real WTIDec = 105.;
+    Real brentSpot = 100.0;
+    Real brentNov = 104.0;
+    Real brentDec = 106.0;
 
     Date novExpiry(30, Nov, 2022);
     Date decExpiry(31, Dec, 2022);
@@ -604,8 +604,8 @@ BOOST_AUTO_TEST_CASE(testSeasonedSpotAveragingSpreadOption) {
 
     for (int i = 1; i <= 10; ++i) {
         fixingDates.push_back(Date(i, Nov, 2022));
-        fixingValuesBrent.push_back(100 + i / 10.);
-        fixingValuesWTI.push_back(100 - i / 10.);
+        fixingValuesBrent.push_back(100.0 + i / 10.);
+        fixingValuesWTI.push_back(100.0 - i / 10.);
     }
 
     auto brentCurve = Handle<PriceTermStructure>(QuantLib::ext::make_shared<InterpolatedPriceCurve<Linear>>(
@@ -614,7 +614,7 @@ BOOST_AUTO_TEST_CASE(testSeasonedSpotAveragingSpreadOption) {
         today, futureExpiryDates, wtiQuotes, Actual365Fixed(), USDCurrency()));
 
     auto discount = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
 
     auto brentVol = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackConstantVol>(today, NullCalendar(), volBrentQuote, Actual365Fixed()));
@@ -645,9 +645,9 @@ BOOST_AUTO_TEST_CASE(testSeasonedSpotAveragingSpreadOption) {
             ext::make_shared<FlatCorrelation>(0, NullCalendar(), rho, Actual365Fixed())); 
         auto engine = QuantLib::ext::make_shared<CommoditySpreadOptionAnalyticalEngine>(discount, brentVol, wtiVol, corr);
         spreadOption.setPricingEngine(engine);
-        double npvMC = quantity * monteCarloPricingSpotAveraging(flow1, *brentCurve, *brentVol, flow2, *wtiCurve,
+        Real npvMC = quantity * monteCarloPricingSpotAveraging(flow1, *brentCurve, *brentVol, flow2, *wtiCurve,
                                                                  *wtiVol, rho, strike, df);
-        double npvKirk = spreadOption.NPV();
+        Real npvKirk = spreadOption.NPV();
         BOOST_CHECK_CLOSE(npvKirk, npvMC, 1);
 
     }
@@ -660,9 +660,9 @@ BOOST_AUTO_TEST_CASE(testSeasonedSpotAveragingSpreadOption) {
                 ext::make_shared<FlatCorrelation>(0, NullCalendar(), rho, Actual365Fixed())); 
             auto engine = QuantLib::ext::make_shared<CommoditySpreadOptionAnalyticalEngine>(discount, brentVol, wtiVol, corr);
             spreadOption.setPricingEngine(engine);
-            double npvMC = quantity * monteCarloPricingSpotAveraging(flow1, *brentCurve, *brentVol, flow2, *wtiCurve,
+            Real npvMC = quantity * monteCarloPricingSpotAveraging(flow1, *brentCurve, *brentVol, flow2, *wtiCurve,
                                                                      *wtiVol, rho, strike, df);
-            double npvKirk = spreadOption.NPV();
+            Real npvKirk = spreadOption.NPV();
             BOOST_CHECK_CLOSE(npvKirk, npvMC, 1);
         }
     }
@@ -672,16 +672,16 @@ BOOST_AUTO_TEST_CASE(testFutureAveragingSpreadOption) {
     Date today(31, Oct, 2022);
     Settings::instance().evaluationDate() = today;
 
-    double strike = 1;
-    double volBrentQuote = 0.3;
-    double volWTIQuote = 0.35;
-    double quantity = 1000.;
-    double WTIspot = 100.;
-    double WTINov = 104.;
-    double WTIDec = 105.;
-    double brentSpot = 101;
-    double brentNov = 103;
-    double brentDec = 106;
+    Real strike = 1.0;
+    Real volBrentQuote = 0.3;
+    Real volWTIQuote = 0.35;
+    Real quantity = 1000.;
+    Real WTIspot = 100.;
+    Real WTINov = 104.;
+    Real WTIDec = 105.;
+    Real brentSpot = 101.0;
+    Real brentNov = 103.0;
+    Real brentDec = 106.0;
 
     Date novExpiry(30, Nov, 2022);
     Date decExpiry(31, Dec, 2022);
@@ -699,7 +699,7 @@ BOOST_AUTO_TEST_CASE(testFutureAveragingSpreadOption) {
         today, futureExpiryDates, wtiQuotes, Actual365Fixed(), USDCurrency()));
 
     auto discount = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
 
     auto brentVol = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackConstantVol>(today, NullCalendar(), volBrentQuote, Actual365Fixed()));
@@ -711,12 +711,12 @@ BOOST_AUTO_TEST_CASE(testFutureAveragingSpreadOption) {
     auto index2 = QuantLib::ext::make_shared<CommodityFuturesIndex>("WTI_USD", novExpiry, NullCalendar(), wtiCurve);
 
     auto flow1 = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(quantity, Date(1, Dec, 2022), Date(31, Dec, 2022),
-                                                                     Date(31, Dec, 2022), index1, NullCalendar(), 0.0,
-                                                                     1.0, true, 0, 0, feCalc);
+                                                                     Date(31, Dec, 2022), index1, NullCalendar(), Real(0.0),
+                                                                     Real(1.0), true, 0, 0, feCalc);
 
     auto flow2 = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(quantity, Date(1, Dec, 2022), Date(31, Dec, 2022),
-                                                                     Date(31, Dec, 2022), index2, NullCalendar(), 0.0,
-                                                                     1.0, true, 0, 0, feCalc);
+                                                                     Date(31, Dec, 2022), index2, NullCalendar(), Real(0.0),
+                                                                     Real(1.0), true, 0, 0, feCalc);
 
     QuantLib::ext::shared_ptr<Exercise> exercise = QuantLib::ext::make_shared<EuropeanExercise>(exerciseDate);
 
@@ -730,9 +730,9 @@ BOOST_AUTO_TEST_CASE(testFutureAveragingSpreadOption) {
             ext::make_shared<FlatCorrelation>(0, NullCalendar(), rho, Actual365Fixed())); 
         auto engine = QuantLib::ext::make_shared<CommoditySpreadOptionAnalyticalEngine>(discount, brentVol, wtiVol, corr);
         spreadOption.setPricingEngine(engine);
-        double npvMC = quantity * monteCarloPricingFutureAveraging(flow1, *brentCurve, *brentVol, flow2, *wtiCurve,
+        Real npvMC = quantity * monteCarloPricingFutureAveraging(flow1, *brentCurve, *brentVol, flow2, *wtiCurve,
                                                                    *wtiVol, rho, strike, df);
-        double npvKirk = spreadOption.NPV();
+        Real npvKirk = spreadOption.NPV();
         BOOST_CHECK_CLOSE(npvKirk, npvMC, 1);
     }
 }

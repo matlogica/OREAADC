@@ -26,6 +26,7 @@
 
 #include <ql/instruments/inflationcapfloor.hpp>
 #include <qle/models/crossassetmodel.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

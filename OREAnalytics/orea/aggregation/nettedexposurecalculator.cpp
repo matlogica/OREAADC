@@ -73,10 +73,10 @@ NettedExposureCalculator::NettedExposureCalculator(
 
     if(useDoublePrecisionCubes) {
         // Exposure after collateral
-        nettedCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(market_->asofDate(), nettingSetIds,
+        nettedCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(market_->asofDate(), nettingSetIds,
                                                                           cube->dates(), cube->samples());
         // EPE, ENE
-        exposureCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(
+        exposureCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(
             market_->asofDate(), nettingSetIds, cube->dates(), multiPath ? cube_->samples() : 1, EXPOSURE_CUBE_DEPTH);
     } else {
         nettedCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(market_->asofDate(), nettingSetIds,
@@ -97,7 +97,7 @@ void NettedExposureCalculator::build() {
     vector<Real> timeDeltas(cube_->dates().size(), 0.0); 
     for (Size i = 0; i < cube_->dates().size(); i++) {
         times[i] = dc.yearFraction(today, cube_->dates()[i]);
-        timeDeltas[i] = times[i] - (i > 0 ? times[i - 1] : 0.0);
+        timeDeltas[i] = times[i] - (i > 0 ? times[i - 1] : Real(0.0));
     }
     
     map<string, Real> nettingSetValueToday;
@@ -195,12 +195,12 @@ void NettedExposureCalculator::build() {
         // Retrieve the constant independent amount from the CSA data and the VM balance
         // This is used below to reduce the exposure across all paths and time steps.
         // See below for the conversion to base currency.
-        Real initialVM = 0, initialVMbase = 0;
-        Real initialIM = 0, initialIMbase = 0;
+        Real initialVM = 0.0, initialVMbase = 0.0;
+        Real initialIM = 0.0, initialIMbase = 0.0;
         if (netting->activeCsaFlag() && balance) {
             initialVM = balance->variationMargin();
             initialIM = balance->initialMargin();
-            double fx = 1.0;
+            Real fx = 1.0;
             if (baseCurrency_ != balance->currency())
                 fx = market_->fxSpot(balance->currency() + baseCurrency_)->value();
             initialVMbase = fx * initialVM;
@@ -235,11 +235,11 @@ void NettedExposureCalculator::build() {
         Date endFirstMpor = netting->activeCsaFlag() ? today + netting->csaDetails()->marginPeriodOfRisk() : today;
         if ((fullInitialCollateralisation_) & (netting->activeCsaFlag())) {
             // This assumes that the collateral at t=0 is the same as the npv at t=0.
-            epe[0] = 0;
-            ene[0] = 0;
-            pfe[0] = 0;
+            epe[0] = 0.0;
+            ene[0] = 0.0;
+            pfe[0] = 0.0;
         } else {
-            initalVmCollateralMismatch = firstMporCollateralAdjustment_ ? std::min(0.0, initialVMbase - npv) : 0.0;
+            initalVmCollateralMismatch = firstMporCollateralAdjustment_ ? std::min(0.0, initialVMbase - npv) : Real(0.0);
             epe[0] = std::max(npv - initialVMbase - initialIMbase, 0.0);
             ene[0] = std::max(-npv + initialVMbase, 0.0);
             pfe[0] = std::max(npv - initialVMbase - initialIMbase, 0.0);
@@ -269,21 +269,21 @@ void NettedExposureCalculator::build() {
                     balance = collateral[k]->accountBalance(date);
                     if (csaCurrency != baseCurrency_) {
                         // Convert from CSACurrency to baseCurrency
-                        double fxRate = scenarioData_->get(j, k, AggregationScenarioDataType::FXSpot, csaCurrency);
+                        Real fxRate = scenarioData_->get(j, k, AggregationScenarioDataType::FXSpot, csaCurrency);
                         balance *= fxRate;
                     }
                 }
                 
                 eab[j + 1] += balance / cube_->samples();
                 
-                Real mporCashFlow = 0;
+                Real mporCashFlow = 0.0;
                 // If ActualDate is active, then the cash flows over mpor can be configured.
                 // Otherwise (StickyDate is active), it is assumed that no cash flow over mpor is paid out.
                 if (!withMporStickyDate_) {
                     if (mporCashFlowMode_ == MporCashFlowMode::BothPay) {
                         // in cube generation -actual date- the (+/-) cashflows over mpor are
                         // payed out, i.e. are not part of the exposure .
-                        mporCashFlow = 0;
+                        mporCashFlow = 0.0;
                     } else if (mporCashFlowMode_ == MporCashFlowMode::NonePay) {
                         // +/- cashflows is to be incorporated in the exposure
                         mporCashFlow = (nettingSetMporPositiveFlow[j][k] + nettingSetMporNegativeFlow[j][k]);
@@ -314,11 +314,11 @@ void NettedExposureCalculator::build() {
                     // Size dimIndex = j == 0 ? 0 : j - 1;
                     Size dimIndex = j;
                     dim = dimCalculator_->dynamicIM(nettingSetId)[dimIndex][k];
-                    QL_REQUIRE(dim >= 0, "negative DIM for set " << nettingSetId << ", date " << j << ", sample " << k
+                    QL_REQUIRE(dim >= 0.0, "negative DIM for set " << nettingSetId << ", date " << j << ", sample " << k
                                                                  << ": " << dim);
                 }
-                Real dim_epe = 0;
-                Real dim_ene = 0;
+                Real dim_epe = 0.0;
+                Real dim_ene = 0.0;
                 if (initialMarginType != CSA::Type::PostOnly)
                     dim_epe = dim;
                 if (initialMarginType != CSA::Type::CallOnly)
@@ -355,7 +355,7 @@ void NettedExposureCalculator::build() {
                         dc = csaIndex->dayCounter();
                     }
                     Real dcf = dc.yearFraction(prevDate, date);
-                    Real collateralSpread = (balance >= 0.0 ? netting->csaDetails()->collatSpreadRcv() : netting->csaDetails()->collatSpreadPay());
+                    Real collateralSpread = (AAD_BRANCH(balance >= 0.0) ? netting->csaDetails()->collatSpreadRcv() : netting->csaDetails()->collatSpreadPay());
                     Real numeraire = scenarioData_->get(j, k, AggregationScenarioDataType::Numeraire);
                     Real colvaDelta = -balance * collateralSpread * dcf / numeraire / cube_->samples();
                     // intuitive floorDelta including collateralSpread would be:
@@ -376,21 +376,21 @@ void NettedExposureCalculator::build() {
                         std::size_t i = cube_->getTradeIndex(tradeId);
                         std::size_t i2 = tradeExposureCube_->getTradeIndex(tradeId);
                         Real allocation = 0.0;
-                        if (balance == 0.0)
+                        if (AAD_BRANCH(balance == 0.0))
                             allocation = cubeInterpretation_->getDefaultNpv(cube_, i, j, k);
                         // else if (data[j][k] == 0.0)
-                        else if (fabs(data[j][k]) <= marginalAllocationLimit_)
+                        else if (AAD_BRANCH(fabs(data[j][k]) <= marginalAllocationLimit_))
                             allocation = exposure / nettingSetSize[nid];
                         else
                             allocation = exposure * cubeInterpretation_->getDefaultNpv(cube_, i, j, k) / data[j][k];
 
                         if (multiPath_) {
-                            if (exposure > 0.0)
+                            if (AAD_BRANCH(exposure > 0.0))
                                 tradeExposureCube_->set(allocation, i2, j, k, allocatedEpeIndex_);
                             else
                                 tradeExposureCube_->set(-allocation, i2, j, k, allocatedEneIndex_);
                         } else {
-                            if (exposure > 0.0)
+                            if (AAD_BRANCH(exposure > 0.0))
                                 averagePositiveAllocation[i2][j] += allocation / cube_->samples();
                             else
                                 averageNegativeAllocation[i2][j] -= allocation / cube_->samples();

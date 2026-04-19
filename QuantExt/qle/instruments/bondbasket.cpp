@@ -25,8 +25,8 @@ using namespace QuantLib;
 
 namespace QuantExt {
 
-    const double BondBasket::getScalar(const std::string&  name, const QuantLib::Date& currentDate) const{
-        double result = -1.0;
+    const Real BondBasket::getScalar(const std::string&  name, const QuantLib::Date& currentDate) const{
+        Real result = -1.0;
         for(auto& bond : qlBonds_){
             if(bond.first == name){
                 const QuantLib::Leg& leg = bond.second->cashflows();
@@ -50,8 +50,8 @@ namespace QuantExt {
         for(auto bond : qlBonds_){
 
             std::string name = bond.first;
-            double multi = multiplier(name);
-            vector<double> scalar = reinvestmentScalar(name);
+            Real multi = multiplier(name);
+            vector<Real> scalar = reinvestmentScalar(name);
             Leg leg = bond.second->cashflows();
 
             std::vector<ext::shared_ptr<QuantLib::CashFlow> > cashflows;
@@ -75,7 +75,7 @@ namespace QuantExt {
 
                 } else if(flowType(name,j) == "xnl"){
 
-                    double amort = 1.0;
+                    Real amort = 1.0;
                     if(reinvestmentEndDate_ > ptrFlow->date())
                         amort = 0.0;
 
@@ -121,22 +121,22 @@ namespace QuantExt {
             return amount;
         else {
             std::string code = ccy.code();
-            double fxRate = fxIndex(code)->fixing(date, false);
-            double inBase = fxRate * amount;
+            Real fxRate = fxIndex(code)->fixing(date, false);
+            Real inBase = fxRate * amount;
             return inBase;
         }
     }
 
     BondBasket::BondBasket(const std::map<std::string, QuantLib::ext::shared_ptr<QuantLib::Bond>>& qlBonds,
-                            const std::map<std::string, double>& recoveries,
-                            const std::map<std::string, double>& multipliers,
+                            const std::map<std::string, Real>& recoveries,
+                            const std::map<std::string, Real>& multipliers,
                             const std::map<std::string, QuantLib::Handle<QuantLib::YieldTermStructure>>& yieldTermStructures,
                             const std::map<std::string, Currency>& currencies,
                             const QuantLib::ext::shared_ptr<Pool> pool,
                             Currency baseCcy,
                             const std::map <string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndexMap,
                             const QuantLib::Date & reinvestmentEndDate,
-                            const std::map<std::string, std::vector<double>>& reinvestmentScalar,
+                            const std::map<std::string, std::vector<Real>>& reinvestmentScalar,
                             const std::map<std::string, std::vector<std::string>>& flowType)
         :   qlBonds_(qlBonds),
             recoveries_(recoveries),
@@ -168,14 +168,14 @@ namespace QuantExt {
         return pool_;
     }
 
-    const double BondBasket::recoveryRate (const std::string& name) const {
+    const Real BondBasket::recoveryRate (const std::string& name) const {
         auto it = recoveries_.find(name);
         if(it != recoveries_.end())
             return it->second;
         QL_FAIL("no recovery value for bond " << name);
     };
 
-    const double BondBasket::multiplier (const std::string& name) const {
+    const Real BondBasket::multiplier (const std::string& name) const {
         auto it = multipliers_.find(name);
         if(it != multipliers_.end())
             return it->second;
@@ -196,7 +196,7 @@ namespace QuantExt {
         QL_FAIL("no currency for bond " << name);
     }
 
-    const vector<double> BondBasket::reinvestmentScalar(const std::string& name) const{
+    const vector<Real> BondBasket::reinvestmentScalar(const std::string& name) const{
         auto it = reinvestmentScalar_.find(name);
         if(it != reinvestmentScalar_.end())
             return it->second;
@@ -281,7 +281,7 @@ namespace QuantExt {
                 Date d = cashflows_[name][j]->date();
                 Real t = dc.yearFraction(today, d);
 
-                if (t < defaultTime) {
+                if (AAD_BRANCH(t < defaultTime)) {
                     Size k = cashflow2grid_[name][j];
                     //QL_REQUIRE(k >= 0 && k < grid_.size(), "k out of range");
                     if (k < grid_.size()) {
@@ -293,11 +293,11 @@ namespace QuantExt {
                 }
                 else break;
             }
-            if (defaultTime < maturityTime) {
+            if (AAD_BRANCH(defaultTime < maturityTime)) {
                 for (Size k = 1; k < dates.size(); k++) {
                     Real t1 = dc.yearFraction(today, dates[k-1]);
                     Real t2 = dc.yearFraction(today, dates[k]);
-                    if (defaultTime >= t1 && defaultTime < t2) {
+                    if (AAD_BRANCH(defaultTime >= t1) && AAD_BRANCH(defaultTime < t2)) {
                         cf[ccy][k].flow_
                             += recoveryRate(name) * bond.second->notional(dates[k-1]) * multiplier(name);
                         cf[ccy][k].discountedFlow_
@@ -325,7 +325,7 @@ namespace QuantExt {
             for (Size j = 0; j < interestFlows_[name].size(); j++) {
                 Date d = interestFlows_[name][j]->date();
                 Real t = dc.yearFraction(today, d);
-                if (t < defaultTime) {
+                if (AAD_BRANCH(t < defaultTime)) {
                     Size k = interestflow2grid_[name][j];
                     //QL_REQUIRE(k >= 0 && k < grid_.size(), "k out of range");
                     if (k < grid_.size()) {
@@ -357,7 +357,7 @@ namespace QuantExt {
             for (Size j = 0; j < notionalFlows_[name].size(); j++) {
                 Date d = notionalFlows_[name][j]->date();
                 Real t = dc.yearFraction(today, d);
-                if (t < defaultTime) {
+                if (AAD_BRANCH(t < defaultTime)) {
                     Size k = notionalflow2grid_[name][j];
                     //QL_REQUIRE(k >= 0 && k < grid_.size(), "k out of range");
                     if (k < grid_.size()) {
@@ -369,12 +369,12 @@ namespace QuantExt {
                 }
                 else break;
             }
-            if (defaultTime < maturityTime) {
+            if (AAD_BRANCH(defaultTime < maturityTime)) {
                 for (Size k = 1; k < dates.size(); k++) {
                     Real t1 = dc.yearFraction(today, dates[k-1]);
                     Real t2 = dc.yearFraction(today, dates[k]);
-                    if (defaultTime >= t1 &&
-                        defaultTime < t2) {
+                    if (AAD_BRANCH(defaultTime >= t1) &&
+                        AAD_BRANCH(defaultTime < t2)) {
                         cf[ccy][k].flow_
                             += recoveryRate(name) * bond.second->notional(dates[k-1]) * multiplier(name);
                         cf[ccy][k].discountedFlow_
@@ -401,7 +401,7 @@ namespace QuantExt {
             for (Size j = 0; j < feeFlows_[name].size(); j++) {
                 Date d = feeFlows_[name][j]->date();
                 Real t = dc.yearFraction(today, d);
-                if (t < defaultTime) {
+                if (AAD_BRANCH(t < defaultTime)) {
                     Size k = feeflow2grid_[name][j];
                     if (k < dates.size()) {
                         cf[ccy][k].flow_ += feeFlows_[name][j]->amount();
@@ -429,12 +429,12 @@ namespace QuantExt {
             Currency ccy = currency(name);
             Real defaultTime = pool_->getTime(name);
             Real maturityTime = dc.yearFraction(today, bond.second->maturityDate());
-            if (defaultTime < maturityTime) {
+            if (AAD_BRANCH(defaultTime < maturityTime)) {
                 for (Size k = 1; k < dates.size(); k++) {
                     Real t1 = dc.yearFraction(today, dates[k-1]);
                     Real t2 = dc.yearFraction(today, dates[k]);
-                    if (defaultTime >= t1 &&
-                        defaultTime < t2) {
+                    if (AAD_BRANCH(defaultTime >= t1) &&
+                        AAD_BRANCH(defaultTime < t2)) {
                         cf[ccy][k].flow_
                         += (1.0 - recoveryRate(name)) * bond.second->notional(dates[k-1]) * multiplier(name);
                         cf[ccy][k].discountedFlow_
@@ -453,7 +453,7 @@ namespace QuantExt {
         Date today = Settings::instance().evaluationDate();
         map<Currency,vector<Real> > cf;
         for (const auto & ccy : unique_currencies_)
-            cf[ccy].resize(dates.size(), 0.0);
+            cf[ccy].resize(dates.size(), Real(0.0));
         for (const auto & bond : qlBonds_) {
             string name = bond.first;
             DayCounter dc = yts(name)->dayCounter();
@@ -461,7 +461,7 @@ namespace QuantExt {
             Real defaultTime = pool_->getTime(name);
             for (Size k = 1; k < dates.size(); k++) {
                 Real t1 = dc.yearFraction(today, dates[k]);
-                if (defaultTime >= t1) {
+                if (AAD_BRANCH(defaultTime >= t1)) {
                     cf[ccy][k] +=  bond.second->notional(dates[k]) * multiplier(name) * getScalar(name, dates[k]);
                 }
             }

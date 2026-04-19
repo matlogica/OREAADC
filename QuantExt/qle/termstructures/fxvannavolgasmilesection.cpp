@@ -78,7 +78,7 @@ Real VannaVolgaSmileSection::d2(Real x) const {
 }
 
 Volatility VannaVolgaSmileSection::volatility(Real k) const {
-    QL_REQUIRE(k >= 0, "Non-positive strike (" << k << ")");
+    QL_REQUIRE(k >= 0.0, "Non-positive strike (" << k << ")");
 
     // eq(14). Note sigma = sigma_ATM here.
     Real k1 = k_p_;
@@ -103,8 +103,8 @@ Volatility VannaVolgaSmileSection::volatility(Real k) const {
 
     Real d1d2k = d1(k) * d2(k);
 
-    Real tmp = atmVol_ * atmVol_ + d1d2k * (2 * atmVol_ * D1 + D2);
-    QL_REQUIRE(tmp >= 0, "VannaVolga attempting to take square root of negative number in second approximation. "
+    Real tmp = atmVol_ * atmVol_ + d1d2k * (2.0 * atmVol_ * D1 + D2);
+    QL_REQUIRE(tmp >= 0.0, "VannaVolga attempting to take square root of negative number in second approximation. "
                          "Consider using first approximation in fxvol config.");
 
     return atmVol_ + (-atmVol_ + sqrt(tmp)) / d1d2k;

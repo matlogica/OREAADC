@@ -85,7 +85,7 @@ Real AnalyticCcLgmFxOptionEngine::value(const Time t0, const Time t,
                             Real H0t = lgm0->H(t);
                             Real Hi1t = lgmi1->H(t);
                             // apply shift if specified
-                            if (applySigmaShift_ && t >= sigmaShiftT0_ && t <= sigmaShiftT1_)
+                            if (applySigmaShift_ && AAD_BRANCH(t >= sigmaShiftT0_) && AAD_BRANCH(t <= sigmaShiftT1_))
                                 si += sigmaShift_;
                             return
                                 // forth term
@@ -98,7 +98,7 @@ Real AnalyticCcLgmFxOptionEngine::value(const Time t0, const Time t,
     if (applySigmaShift_) {
         Real lowerBound = std::max(t0, sigmaShiftT0_);
         Real higherBound = std::min(t, sigmaShiftT1_);
-        if (lowerBound + 42.0 * QL_EPSILON < higherBound) {
+        if (AAD_BRANCH(lowerBound + 42.0 * QL_EPSILON < higherBound)) {
             // int (s+h)^2 du = int s^2 du + int 2sh du + int h^2 du, we add the two latter terms here:
             variance += model_->underlyingIntegrator()->operator()(
                 [&fxi, this](const Real t) { return 2.0 * fxi->sigma(t) * sigmaShift_ + sigmaShift_ * sigmaShift_; },
@@ -122,7 +122,7 @@ void AnalyticCcLgmFxOptionEngine::calculate() const {
     Date expiry = arguments_.exercise->lastDate();
     Time t = model_->irlgm1f(0)->termStructure()->timeFromReference(expiry);
 
-    if (t <= 0.0) {
+    if (AAD_BRANCH(t <= 0.0)) {
         // option is expired, we do not value any possibly non settled
         // flows, i.e. set the npv to zero in this case
         results_.value = 0.0;

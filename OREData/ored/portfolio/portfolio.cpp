@@ -163,8 +163,8 @@ void Portfolio::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
     LOG("Build stats:");
     for (auto const& [type, timing] : buildTimes) {
         LOG(std::left << std::setw(25) << type << std::right << std::setw(10) << timing.first << std::setprecision(3)
-                      << std::setw(15) << static_cast<double>(timing.second) / 1.0E6 << " ms (avg = "
-                      << static_cast<double>(timing.second) / static_cast<double>(timing.first) / 1.0E6 << ")");
+                      << std::setw(15) << static_cast<Real>(timing.second) / 1.0E6 << " ms (avg = "
+                      << static_cast<Real>(timing.second) / static_cast<Real>(timing.first) / 1.0E6 << ")");
     }
     if (emitStructuredError && initialSize == failedTrades && initialSize > 0) {
         map<string, string> subfields;

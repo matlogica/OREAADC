@@ -44,7 +44,7 @@ SyntheticCDO::SyntheticCDO(const QuantLib::ext::shared_ptr<QuantExt::Basket>& ba
                            Date upfrontDate, QuantLib::ext::optional<Real> notional, Real recoveryRate,
                            const DayCounter& lastPeriodDayCounter)
     : basket_(basket), side_(side), upfrontRate_(upfrontRate), runningRate_(runningRate),
-      leverageFactor_(notional ? notional.value() / basket->trancheNotional() : 1.), dayCounter_(dayCounter),
+      leverageFactor_(notional ? notional.value() / basket->trancheNotional() : Real(1.)), dayCounter_(dayCounter),
       paymentConvention_(paymentConvention), settlesAccrual_(settlesAccrual),
       protectionPaymentTime_(protectionPaymentTime),
       protectionStart_(protectionStart == Null<Date>() ? schedule[0] : protectionStart),
@@ -300,7 +300,7 @@ Real SyntheticCDO::implicitCorrelation(const std::vector<Real>& recoveries,
     //  Rate step = guess*0.1;
 
     // wrap/catch to be able to unfreeze the basket:
-    Real solution = Brent().solve(f, accuracy, guess, QL_EPSILON, 1. - QL_EPSILON);
+    Real solution = Brent().solve(f, accuracy, guess, Real(QL_EPSILON), Real(1. - QL_EPSILON));
     basket_->unfreeze();
     return solution;
 }

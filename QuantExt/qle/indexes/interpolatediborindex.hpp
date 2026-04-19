@@ -25,6 +25,7 @@
 
 #include <ql/indexes/iborindex.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
+#include <ql/types.hpp>
 
 using QuantLib::Date;
 using QuantLib::Real;

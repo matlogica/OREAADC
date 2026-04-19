@@ -50,6 +50,7 @@
 
 #include <qle/quotes/exceptionquote.hpp>
 #include <qle/termstructures/correlationtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class CmsSpreadCoupon;
@@ -70,7 +71,7 @@ public:
         registerWith(correlationCurve_);
     }
 
-    Real correlation(Time t, Real strike = 1) const { return correlationCurve_->correlation(t, strike); }
+    Real correlation(Time t, Real strike = 1.0) const { return correlationCurve_->correlation(t, strike); }
 
     void setCorrelationCurve(const Handle<CorrelationTermStructure>& correlation = Handle<CorrelationTermStructure>()) {
         unregisterWith(correlationCurve_);

@@ -53,7 +53,7 @@ void YoYInflationCoupon::accept(AcyclicVisitor& v) {
 Rate YoYInflationCoupon::rate() const {
     Real RateYoY = QuantLib::YoYInflationCoupon::rate();
     if (addInflationNotional_) {
-        RateYoY = gearing_ * ((RateYoY - spread_) / gearing_ + 1) + spread_;
+        RateYoY = gearing_ * ((RateYoY - spread_) / gearing_ + 1.0) + spread_;
     }
     return RateYoY;
 }
@@ -63,10 +63,10 @@ CappedFlooredYoYInflationCoupon::CappedFlooredYoYInflationCoupon(
     : QuantLib::CappedFlooredYoYInflationCoupon(underlying, cap, floor), addInflationNotional_(addInflationNotional) {
     if (addInflationNotional_) {
         if (isCapped_) {
-            cap_ = cap_ - 1;
+            cap_ = cap_ - 1.0;
         }
         if (isFloored_) {
-            floor_ = floor_ - 1;
+            floor_ = floor_ - 1.0;
         }
     }
 }
@@ -82,10 +82,10 @@ CappedFlooredYoYInflationCoupon::CappedFlooredYoYInflationCoupon(
       addInflationNotional_(addInflationNotional) {
     if (addInflationNotional_) {
         if (isCapped_) {
-            cap_ = cap_ - 1;
+            cap_ = cap_ - 1.0;
         }
         if (isFloored_) {
-            floor_ = floor_ - 1;
+            floor_ = floor_ - 1.0;
         }
     }
 }
@@ -110,7 +110,7 @@ void CappedFlooredYoYInflationCoupon::accept(AcyclicVisitor& v) {
 Rate CappedFlooredYoYInflationCoupon::rate() const {
     Real RateYoY = QuantLib::CappedFlooredYoYInflationCoupon::rate();
     if (addInflationNotional_) {
-        RateYoY = gearing_ * ((RateYoY - spread_) / gearing_ + 1) + spread_;
+        RateYoY = gearing_ * ((RateYoY - spread_) / gearing_ + 1.0) + spread_;
     }
     return RateYoY;
 }
@@ -239,15 +239,15 @@ yoyInflationLeg::operator Leg() const {
             BusinessDayConvention bdc = schedule_.businessDayConvention();
             refEnd = schedule_.calendar().adjust(start + schedule_.tenor(), bdc);
         }
-        if (detail::get(gearings_, i, 1.0) == 0.0) { // fixed coupon
+        if (AAD_BRANCH(detail::get(gearings_, i, Real(1.0)) == 0.0)) { // fixed coupon
             leg.push_back(ext::shared_ptr<CashFlow>(new FixedRateCoupon(
-                paymentDate, detail::get(notionals_, i, 1.0), detail::effectiveFixedRate(spreads_, caps_, floors_, i),
+                paymentDate, detail::get(notionals_, i, Real(1.0)), detail::effectiveFixedRate(spreads_, caps_, floors_, i),
                 paymentDayCounter_, start, end, refStart, refEnd)));
         } else {                                       // yoy inflation coupon
             if (detail::noOption(caps_, floors_, i)) { // just swaplet
                 ext::shared_ptr<YoYInflationCoupon> coup(new YoYInflationCoupon(
-                    paymentDate, detail::get(notionals_, i, 1.0), start, end, detail::get(fixingDays_, i, 0), index_,
-                    observationLag_, interpolation_, paymentDayCounter_, detail::get(gearings_, i, 1.0), detail::get(spreads_, i, 0.0),
+                    paymentDate, detail::get(notionals_, i, Real(1.0)), start, end, detail::get(fixingDays_, i, 0), index_,
+                    observationLag_, interpolation_, paymentDayCounter_, detail::get(gearings_, i, Real(1.0)), detail::get(spreads_, i, Real(0.0)),
                     refStart, refEnd, addInflationNotional_));
 
                 // in this case you can set a pricer
@@ -259,8 +259,8 @@ yoyInflationLeg::operator Leg() const {
 
             } else { // cap/floorlet
                 leg.push_back(ext::shared_ptr<CashFlow>(new CappedFlooredYoYInflationCoupon(
-                    paymentDate, detail::get(notionals_, i, 1.0), start, end, detail::get(fixingDays_, i, 0), index_,
-                    observationLag_, interpolation_, paymentDayCounter_, detail::get(gearings_, i, 1.0), detail::get(spreads_, i, 0.0),
+                    paymentDate, detail::get(notionals_, i, Real(1.0)), start, end, detail::get(fixingDays_, i, 0), index_,
+                    observationLag_, interpolation_, paymentDayCounter_, detail::get(gearings_, i, Real(1.0)), detail::get(spreads_, i, Real(0.0)),
                     detail::get(caps_, i, Null<Rate>()), detail::get(floors_, i, Null<Rate>()), refStart, refEnd,
                     addInflationNotional_)));
             }

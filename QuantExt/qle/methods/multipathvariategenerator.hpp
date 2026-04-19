@@ -25,6 +25,7 @@
 #pragma once
 
 #include <qle/methods/multipathgeneratorbase.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

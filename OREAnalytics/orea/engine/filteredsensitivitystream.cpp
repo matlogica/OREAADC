@@ -31,7 +31,7 @@ FilteredSensitivityStream::FilteredSensitivityStream(const QuantLib::ext::shared
     // Reset the underlying stream in case
     ss_->reset();
     while (SensitivityRecord sr = ss_->next()) {
-        if (sr.isCrossGamma() && fabs(sr.gamma) > gammaThreshold_) {
+        if (sr.isCrossGamma() && AAD_BRANCH(fabs(sr.gamma) > gammaThreshold_)) {
             deltaKeys_.insert(sr.key_1);
             deltaKeys_.insert(sr.key_2);
         }
@@ -47,7 +47,7 @@ SensitivityRecord FilteredSensitivityStream::next() {
     // Return the next sensitivity record in the underlying stream that satisfies
     // the threshold conditions
     while (SensitivityRecord sr = ss_->next()) {
-        if (fabs(sr.delta) > deltaThreshold_ || fabs(sr.gamma) > gammaThreshold_ ||
+        if (AAD_BRANCH(fabs(sr.delta) > deltaThreshold_) || AAD_BRANCH(fabs(sr.gamma) > gammaThreshold_) ||
             (!sr.isCrossGamma() && deltaKeys_.find(sr.key_1) != deltaKeys_.end())) {
             return sr;
         }

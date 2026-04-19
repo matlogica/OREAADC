@@ -63,12 +63,12 @@ CrLgmBuilder::CrLgmBuilder(const QuantLib::ext::shared_ptr<ore::data::Market>& m
     QL_REQUIRE(data_->shiftHorizon() >= 0.0, "shift horizon must be non negative");
     QL_REQUIRE(data_->scaling() > 0.0, "scaling must be positive");
 
-    if (data_->shiftHorizon() > 0.0) {
+    if (AAD_BRANCH(data_->shiftHorizon() > 0.0)) {
         LOG("Apply shift horizon " << data_->shiftHorizon() << " to the " << data_->qualifier() << " CR-LGM model");
         parametrization_->shift() = data_->shiftHorizon();
     }
 
-    if (data_->scaling() != 1.0) {
+    if (AAD_BRANCH(data_->scaling() != 1.0)) {
         LOG("Apply scaling " << data_->scaling() << " to the " << data_->qualifier() << " CR-LGM model");
         parametrization_->scaling() = data_->scaling();
     }

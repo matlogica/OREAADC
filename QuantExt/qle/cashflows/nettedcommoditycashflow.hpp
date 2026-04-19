@@ -25,6 +25,7 @@ FITNESS FOR A PARTICULAR PURPOSE. See the license for more details.
 #include <ql/patterns/visitor.hpp>
 #include <qle/cashflows/commoditycashflow.hpp>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

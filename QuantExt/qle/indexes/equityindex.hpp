@@ -32,6 +32,7 @@
 #include <qle/indexes/eqfxindexbase.hpp>
 #include <qle/indexes/dividendmanager.hpp>
 #include <qle/termstructures/equityannounceddividendcurve.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

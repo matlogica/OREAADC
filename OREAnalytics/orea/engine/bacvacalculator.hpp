@@ -20,6 +20,7 @@
 #include <orea/engine/saccrcalculator.hpp>
 #include <orea/engine/saccrtradedata.hpp>
 #include <ored/utilities/timer.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

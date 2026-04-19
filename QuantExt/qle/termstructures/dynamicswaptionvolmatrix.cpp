@@ -48,7 +48,7 @@ Volatility DynamicSwaptionVolatilityMatrix::volatilityImpl(Time optionTime, Time
         }
         Real realisedVariance =
             source_->blackVariance(tf + optionTime, swapLength, strike) -
-            (tf > 0.0 && !close_enough(tf, 0.0) ? source_->blackVariance(tf, swapLength, strike) : 0.0);
+            (AAD_BRANCH(tf > 0.0) && !close_enough(tf, 0.0) ? source_->blackVariance(tf, swapLength, strike) : Real(0.0));
         return std::sqrt(std::max(realisedVariance / optionTime, 1E-6));
     }
     if (decayMode_ == ConstantVariance) {

@@ -25,6 +25,7 @@
 #include <orea/simm/crifmarket.hpp>
 #include <ored/portfolio/portfolio.hpp>
 #include <ored/portfolio/additionalfieldgetter.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -83,7 +84,7 @@ public:
                 const QuantLib::ext::shared_ptr<SensitivityStream>& sensiStream,
                 const QuantLib::ext::shared_ptr<InputParameters>& inputs, 
                 const QuantLib::ext::shared_ptr<CrifMarket>& crifMarket,
-                double usdSpot);
+                Real usdSpot);
     
 private:
     std::string baseCurrency_;

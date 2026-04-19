@@ -20,6 +20,7 @@
 
 #include <ored/marketdata/inmemoryloader.hpp>
 #include <ored/marketdata/adjustmentfactors.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

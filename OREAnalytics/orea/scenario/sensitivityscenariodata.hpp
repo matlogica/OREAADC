@@ -30,6 +30,7 @@
 
 #include <set>
 #include <optional>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -88,8 +89,8 @@ public:
     };
 
     struct VolShiftData : ShiftData {
-        VolShiftData() : shiftStrikes({0.0}), isRelative(false) {}
-        VolShiftData(const ShiftData& d) : ShiftData(d), shiftStrikes({0.0}), isRelative(false) {}
+        VolShiftData() : shiftStrikes({Real(0.0)}), isRelative(false) {}
+        VolShiftData(const ShiftData& d) : ShiftData(d), shiftStrikes({Real(0.0)}), isRelative(false) {}
         vector<Period> shiftExpiries;
         vector<QuantLib::Real> shiftStrikes;
         bool isRelative;

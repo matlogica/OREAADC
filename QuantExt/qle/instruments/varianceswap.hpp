@@ -24,6 +24,7 @@
 
 #include <ql/instruments/varianceswap.hpp>
 #include <ql/time/calendars/nullcalendar.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

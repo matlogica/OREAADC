@@ -104,7 +104,7 @@ void CDSVolCurve::buildVolatility(const Date& asof, const CDSVolatilityCurveConf
     DLOG("Creating CreditVolCurve structure");
 
     std::map<std::tuple<QuantLib::Date, QuantLib::Period, QuantLib::Real>, QuantLib::Handle<QuantLib::Quote>> quotes;
-    quotes[std::make_tuple(asof + 1 * Years, 5 * Years, strikeType_ == CreditVolCurve::Type::Price ? 1.0 : 0.0)] =
+    quotes[std::make_tuple(asof + 1 * Years, 5 * Years, Real(strikeType_ == CreditVolCurve::Type::Price ? 1.0 : 0.0))] =
         quote;
     vol_ = QuantLib::ext::make_shared<QuantExt::InterpolatingCreditVolCurve>(
         asof, calendar_, Following, dayCounter_, std::vector<QuantLib::Period>{},
@@ -163,7 +163,7 @@ void CDSVolCurve::buildVolatility(const QuantLib::Date& asof, const CDSVolatilit
             Date expiryDate = getExpiry(asof, q->expiry());
             if (expiryDate > asof) {
                 quotes[std::make_tuple(expiryDate, quoteTerm,
-                                       strikeType_ == CreditVolCurve::Type::Price ? 1.0 : 0.0)] = q->quote();
+                                       Real(strikeType_ == CreditVolCurve::Type::Price ? 1.0 : 0.0))] = q->quote();
                 TLOG("Added quote " << q->name() << ": (" << io::iso_date(expiryDate) << "," << fixed
                                     << setprecision(9) << q->quote()->value() << ")");
             }
@@ -203,7 +203,7 @@ void CDSVolCurve::buildVolatility(const QuantLib::Date& asof, const CDSVolatilit
                     quoteTerm = parsePeriod(q->indexTerm());
                 }
                 quotes[std::make_tuple(expiryDate, quoteTerm,
-                                       strikeType_ == CreditVolCurve::Type::Price ? 1.0 : 0.0)] = q->quote();
+                                       Real(strikeType_ == CreditVolCurve::Type::Price ? 1.0 : 0.0))] = q->quote();
                 TLOG("Added quote " << q->name() << ": (" << io::iso_date(expiryDate) << "," << fixed
                                     << setprecision(9) << q->quote()->value() << ")");
             }
@@ -255,7 +255,7 @@ void CDSVolCurve::buildVolatility(const Date& asof, CDSVolatilityCurveConfig& vc
     if (!strkWc) {
         // Parse the list of absolute strikes
         configuredStrikes = parseVectorOfValues<Real>(vssc.strikes(), &parseReal);
-        sort(configuredStrikes.begin(), configuredStrikes.end(), [](Real x, Real y) { return !close(x, y) && x < y; });
+        sort(configuredStrikes.begin(), configuredStrikes.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x < y); });
         QL_REQUIRE(adjacent_find(configuredStrikes.begin(), configuredStrikes.end(),
                                  [](Real x, Real y) { return close(x, y); }) == configuredStrikes.end(),
                    "The configured strikes contain duplicates");

@@ -23,6 +23,7 @@
 
 #pragma once
 #include <orea/engine/parsensitivityinstrumentbuilder.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -41,15 +42,15 @@ public:
     ZeroToParShiftConverter(const ParSensitivityInstrumentBuilder::Instruments& instruments_,
                             const QuantLib::ext::shared_ptr<ScenarioSimMarket>& simMarket);
 
-    std::unordered_map<RiskFactorKey, double> parShifts(QuantLib::ext::shared_ptr<Scenario> scenario) const;
-    std::unordered_map<RiskFactorKey, double> baseValues() const { return baseValues_; }
+    std::unordered_map<RiskFactorKey, Real> parShifts(QuantLib::ext::shared_ptr<Scenario> scenario) const;
+    std::unordered_map<RiskFactorKey, Real> baseValues() const { return baseValues_; }
 
 private:
-    std::unordered_map<RiskFactorKey, double> parRates() const;
+    std::unordered_map<RiskFactorKey, Real> parRates() const;
 
     ParSensitivityInstrumentBuilder::Instruments instruments_;
     ext::shared_ptr<ScenarioSimMarket> simMarket_;
-    std::unordered_map<RiskFactorKey, double> baseValues_;
+    std::unordered_map<RiskFactorKey, Real> baseValues_;
 };
 
 } // namespace analytics

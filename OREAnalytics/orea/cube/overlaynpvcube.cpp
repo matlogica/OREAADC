@@ -27,7 +27,7 @@ namespace ore {
 namespace analytics {
 
 OverlayNPVCube::OverlayNPVCube(const QuantLib::ext::shared_ptr<NPVCube>& cube,
-                               const std::map<std::string, double>& pricingNpvs)
+                               const std::map<std::string, Real>& pricingNpvs)
     : cube_(cube) {
     pricingNpvs_.resize(cube_->numIds());
     for (auto const& [id, index] : cube_->idsAndIndexes()) {
@@ -70,8 +70,8 @@ void OverlayNPVCube::set(Real value, Size id, Size date, Size sample, Size depth
 
 bool OverlayNPVCube::usesDoublePrecision() const { return cube_->usesDoublePrecision(); }
 
-double OverlayNPVCube::correction(Size id, Size depth) const {
-    return depth == 0 ? pricingNpvs_[id] - cube_->getT0(id, depth) : 0.0;
+Real OverlayNPVCube::correction(Size id, Size depth) const {
+    return depth == 0 ? pricingNpvs_[id] - cube_->getT0(id, depth) : Real(0.0);
 }
 
 } // namespace analytics

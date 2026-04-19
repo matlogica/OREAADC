@@ -113,11 +113,11 @@ template <class I> Real CompiledFormula::operator()(I begin, I end) const {
         return std::pow(args_[0](begin, end), args_[1](begin, end));
     case gtZero: {
         Real tmp = args_[0](begin, end);
-        return tmp > 0.0 && !QuantLib::close_enough(tmp, 0.0) ? 1.0 : 0.0;
+        return AAD_BRANCH(tmp > 0.0) && !QuantLib::close_enough(tmp, 0.0) ? 1.0 : 0.0;
     }
     case geqZero: {
         Real tmp = args_[0](begin, end);
-        return tmp > 0.0 || QuantLib::close_enough(tmp, 0.0) ? 1.0 : 0.0;
+        return AAD_BRANCH(tmp > 0.0) || QuantLib::close_enough(tmp, 0.0) ? 1.0 : 0.0;
     }
     case abs:
         return std::abs(args_[0](begin, end));

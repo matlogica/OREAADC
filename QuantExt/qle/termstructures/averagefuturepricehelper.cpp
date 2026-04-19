@@ -79,7 +79,7 @@ void AverageFuturePriceHelper::init(const QuantLib::ext::shared_ptr<CommodityInd
 
     // Create the averaging cashflow referencing the commodity index.
     averageCashflow_ = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(
-        1.0, start, end, end, indexClone, calendar, 0.0, 1.0, true, deliveryDateRoll, futureMonthOffset, calc, true,
+        Real(1.0), start, end, end, indexClone, calendar, Real(0.0), Real(1.0), true, deliveryDateRoll, futureMonthOffset, calc, true,
         false, useBusinessDays, CommodityQuantityFrequency::PerCalculationPeriod, Null<Natural>(), dailyExpiryOffset,
         false, offPeakPowerData);
 

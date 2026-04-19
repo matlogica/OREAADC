@@ -579,21 +579,21 @@ BOOST_AUTO_TEST_CASE(testRandomRoundTrip) {
                            << std::get<0>(t) << ", "
                            << "dep=" << std::get<1>(t) << ", n=" << std::get<2>(t) << ")");
         Size maxLen = 0;
-        double avgLen = 0.0, avgTiming = 0.0, maxTiming = 0.0;
+        Real avgLen = 0.0, avgTiming = 0.0, maxTiming = 0.0;
         for (Size i = 0; i < std::get<2>(t); ++i) {
             auto ast = generateRandomAST(std::get<0>(t), std::get<1>(t), 42 + i);
             std::string script = to_script(ast);
             maxLen = std::max(script.length(), maxLen);
-            avgLen += static_cast<double>(script.length()) / static_cast<double>(std::get<2>(t));
+            avgLen += static_cast<Real>(script.length()) / static_cast<Real>(std::get<2>(t));
             boost::timer::cpu_timer timer;
             ScriptParser parser(script);
             if (!parser.success()) {
                 BOOST_TEST_MESSAGE("Error while parsing script: " << parser.error());
             }
             BOOST_REQUIRE(parser.success());
-            double timing = timer.elapsed().wall * 1e-9;
+            Real timing = timer.elapsed().wall * 1e-9;
             maxTiming = std::max(timing, maxTiming);
-            avgTiming += timing / static_cast<double>(std::get<2>(t));
+            avgTiming += timing / static_cast<Real>(std::get<2>(t));
             BOOST_CHECK_EQUAL(to_string(ast, false), to_string(parser.ast(), false));
         }
         BOOST_TEST_MESSAGE("Finished, script size avg = " << avgLen << ", max = " << maxLen

@@ -25,6 +25,7 @@
 #define quantext_basis_two_swap_helper_hpp
 
 #include <ql/termstructures/yield/ratehelpers.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

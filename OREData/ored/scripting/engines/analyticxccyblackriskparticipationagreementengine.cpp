@@ -109,9 +109,9 @@ Real AnalyticXCcyBlackRiskParticipationAgreementEngine::protectionLegNpv() const
             bool instrumentSet = false;
             if (!close_enough(matcher.amount1(), 0.0) && forCcy != domCcy) {
                 Real strike = -matcher.amount2() / matcher.amount1();
-                if (strike > 0.0 && !close_enough(strike, 0.0)) {
+                if (AAD_BRANCH(strike > 0.0) && !close_enough(strike, 0.0)) {
                     // the amounts correspond to an actual FX Option
-                    Option::Type type = matcher.amount1() > 0.0 ? Option::Call : Option::Put;
+                    Option::Type type = AAD_BRANCH(matcher.amount1() > 0.0) ? Option::Call : Option::Put;
                     results_.optionRepresentation.push_back(QuantLib::ext::make_shared<VanillaOption>(
                         QuantLib::ext::make_shared<PlainVanillaPayoff>(type, strike), QuantLib::ext::make_shared<EuropeanExercise>(d)));
                     results_.optionMultiplier.push_back(std::abs(matcher.amount1()));

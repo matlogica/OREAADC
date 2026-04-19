@@ -152,12 +152,12 @@ InfDkBuilder::InfDkBuilder(const QuantLib::ext::shared_ptr<ore::data::Market>& m
     QL_REQUIRE(horizon >= 0.0, "shift horizon must be non negative");
     QL_REQUIRE(scaling > 0.0, "scaling must be positive");
 
-    if (horizon > 0.0) {
+    if (AAD_BRANCH(horizon > 0.0)) {
         DLOG("Apply shift horizon " << horizon << " to the " << data_->index() << " DK model");
         parametrization_->shift() = horizon;
     }
 
-    if (scaling != 1.0) {
+    if (AAD_BRANCH(scaling != 1.0)) {
         DLOG("Apply scaling " << scaling << " to the " << data_->index() << " DK model");
         parametrization_->scaling() = scaling;
     }
@@ -301,7 +301,7 @@ void InfDkBuilder::buildCapFloorBasket() const {
        
     Calendar fixCalendar = inflationIndex_->fixingCalendar();
     Date baseDate = inflationIndex_->zeroInflationTermStructure()->baseDate();
-    Real baseCPI = dontCalibrate_ ? 100. : inflationIndex_->fixing(baseDate);
+    Real baseCPI = dontCalibrate_ ? Real(100.) : inflationIndex_->fixing(baseDate);
     BusinessDayConvention bdc = infVol_->businessDayConvention();
     Period lag = infVol_->observationLag();
     Handle<ZeroInflationIndex> hIndex(inflationIndex_);
@@ -336,7 +336,7 @@ void InfDkBuilder::buildCapFloorBasket() const {
             Real marketPrem;
             if (dontCalibrate_)
                 marketPrem = 0.1;
-            else if (tte <= 0 || tteFromBase <= 0)
+            else if (AAD_BRANCH(tte <= 0.0) || AAD_BRANCH(tteFromBase <= 0.0))
                 marketPrem = 0.00;
             else
                 marketPrem = cf->NPV();
@@ -347,7 +347,7 @@ void InfDkBuilder::buildCapFloorBasket() const {
                                                                         marketPrem);
 
             // we might produce duplicate expiry times even if the fixing dates are all different
-            if (marketPrem > 0.0 && tte > 0 && tteFromBase > 0 &&
+            if (AAD_BRANCH(marketPrem > 0.0) && AAD_BRANCH(tte > 0.0) && AAD_BRANCH(tteFromBase > 0.0) &&
                 std::find_if(expiryTimes.begin(), expiryTimes.end(),
                              [tte](Real x) { return QuantLib::close_enough(x, tte); }) == expiryTimes.end()) {
                 optionBasket_.push_back(helper);

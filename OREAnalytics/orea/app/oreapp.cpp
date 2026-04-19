@@ -168,7 +168,7 @@ std::vector<std::string> OREApp::getErrors() { return errorMessages_; }
 
 Real OREApp::getRunTime() {
     boost::chrono::duration<double> seconds = boost::chrono::nanoseconds(runTimer_.elapsed().wall);
-    return seconds.count();
+    return Real(seconds.count());
 }
 
 QuantLib::ext::shared_ptr<BufferLogger> OREApp::getLogger(const std::string& name) {
@@ -1800,13 +1800,13 @@ void OREAppInputParameters::loadParameters() {
                     if (tmp.empty())
                         tmp = "1.0";
                     Real tmpReal = parseReal(tmp);
-                    QL_REQUIRE(tmpReal > 0.0 && tmpReal <= 1.0, "Lambda must be 0 < lambda <= 1");
+                    QL_REQUIRE(AAD_BRANCH(tmpReal > 0.0) && AAD_BRANCH(tmpReal <= 1.0), "Lambda must be 0 < lambda <= 1");
                     setLambda(tmpReal);
 
                     tmp = params_->get("calibration", "varianceRetained", false);
                     QL_REQUIRE(!tmp.empty(), "Variance retained must be provided for Calibration Analytics");
                     tmpReal = parseReal(tmp);
-                    QL_REQUIRE(tmpReal > 0.0 && tmpReal <= 1.0, "Variance retained must be 0 < lambda <= 1");
+                    QL_REQUIRE(AAD_BRANCH(tmpReal > 0.0) && AAD_BRANCH(tmpReal <= 1.0), "Variance retained must be 0 < lambda <= 1");
                     setVarianceRetained(tmpReal);
 
                     tmp = params_->get("calibration", "pcaOutputFileName", false);
@@ -2430,7 +2430,7 @@ void OREAppInputParameters::loadParameters() {
 
     tmp = params_->get("pfe", "dimDistributionCoveredStdDevs", false);
     if (tmp != "")
-        setDimDistributionCoveredStdDevs(tmp == "inf" ? Null<Real>() : parseReal(tmp));
+        setDimDistributionCoveredStdDevs(tmp == "inf" ? Real(Null<Real>()) : parseReal(tmp));
 
     tmp = params_->get("pfe", "dimDistributionGridSize", false);
     if (tmp != "")
@@ -2796,7 +2796,7 @@ void OREAppInputParameters::loadParameters() {
 
     tmp = params_->get("xva", "dimDistributionCoveredStdDevs", false);
     if (tmp != "")
-        setDimDistributionCoveredStdDevs(tmp == "inf" ? Null<Real>() : parseReal(tmp));
+        setDimDistributionCoveredStdDevs(tmp == "inf" ? Real(Null<Real>()) : parseReal(tmp));
 
     tmp = params_->get("xva", "dimDistributionGridSize", false);
     if (tmp != "")

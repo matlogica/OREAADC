@@ -26,6 +26,7 @@
 #include <ql/quotes/deltavolquote.hpp>
 #include <ql/option.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

@@ -29,6 +29,7 @@
 #include <ored/utilities/parsers.hpp>
 #include <ored/utilities/xmlutils.hpp>
 #include <qle/termstructures/dynamicstype.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -50,7 +51,7 @@ public:
     ScenarioSimMarketParameters()
         : swapVolIsCube_({{"", false}}), swapVolStrikeSpreads_({{"", {0.0}}}),
           capFloorVolAdjustOptionletPillars_(false), capFloorVolUseCapAtm_(false), cprSimulate_(false),
-          correlationIsSurface_(false), correlationStrikes_({0.0}) {
+          correlationIsSurface_(false), correlationStrikes_({Real(0.0)}) {
         setDefaults();
     }
 

@@ -33,6 +33,7 @@
 #include <ql/quote.hpp>
 #include <ql/termstructures/interpolatedcurve.hpp>
 #include <ql/time/calendars/nullcalendar.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -99,7 +100,7 @@ public:
     //@}
 
     void makeThisCurveSpreaded(const std::vector<QuantLib::Handle<PriceTermStructure>>& bases,
-                               const std::vector<double>& multiplier);
+                               const std::vector<Real>& multiplier);
 protected:
     //! Used by PiecewisePriceCurve
     InterpolatedPriceCurve(const QuantLib::Date& referenceDate,
@@ -123,7 +124,7 @@ private:
     std::vector<QuantLib::Handle<QuantLib::Quote> > quotes_;
     std::vector<QuantLib::Period> tenors_;
     std::vector<QuantLib::Handle<PriceTermStructure>> bases_;
-    std::vector<double> multiplier_;
+    std::vector<Real> multiplier_;
     std::vector<std::vector<QuantLib::Real>> basesOffset_;
     
     void initialise();
@@ -309,7 +310,7 @@ template <class Interpolator> void InterpolatedPriceCurve<Interpolator>::getPric
 
 template <class Interpolator>
 void InterpolatedPriceCurve<Interpolator>::makeThisCurveSpreaded(const std::vector<QuantLib::Handle<PriceTermStructure>>& bases,
-                                                                 const std::vector<double>& multiplier) {
+                                                                 const std::vector<Real>& multiplier) {
     for (auto const& b : bases_)
         unregisterWith(b);
 
@@ -326,7 +327,7 @@ void InterpolatedPriceCurve<Interpolator>::makeThisCurveSpreaded(const std::vect
     for (QuantLib::Size i = 0; i < bases_.size(); ++i) {
         basesOffset_[i].resize(this->times_.size());
         for (QuantLib::Size j = 0; j < this->times_.size(); ++j) {
-            basesOffset_[i][j] = bases_[i].empty() ? 0.0 : bases_[i]->price(this->times_[j]);
+            basesOffset_[i][j] = bases_[i].empty() ? Real(0.0) : bases_[i]->price(this->times_[j]);
         }
     }
 

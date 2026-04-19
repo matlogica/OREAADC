@@ -137,8 +137,8 @@ void CashflowCalculator::calculate(const QuantLib::ext::shared_ptr<Trade>& trade
     if (isCloseOut)
         return;
 
-    Real netPositiveFlow = 0;
-    Real netNegativeFlow = 0;
+    Real netPositiveFlow = 0.0;
+    Real netNegativeFlow = 0.0;
 
     QL_REQUIRE(dateGrid_->valuationDates()[dateIndex] == date, "Date mixup, date is " << date << " but grid index is "
                                                                              << dateIndex << ", grid(dateIndex) is "
@@ -163,18 +163,18 @@ void CashflowCalculator::calculate(const QuantLib::ext::shared_ptr<Trade>& trade
         if (!isOption || (isExercised && isPhysical)) {
             for (Size i = 0; i < trade->legs().size(); i++) {
                 const Leg& leg = trade->legs()[i];
-                Real legFlow = 0;
+                Real legFlow = 0.0;
                 for (auto flow : leg) {
                     // Take flows in (t, t+1]
                     if (startDate < flow->date() && flow->date() <= endDate)
                         legFlow += flow->amount();
                 }
-                if (legFlow != 0) {
+                if (AAD_BRANCH(legFlow != 0.0)) {
                     // Do FX conversion and add to netFlow
                     Real fx = fxRates_[tradeAndLegCcyIndex_[tradeIndex][i]];
                     Real direction = trade->legPayers()[i] ? -1.0 : 1.0;
                     legFlow *= direction * longShort * fx;
-                    if (legFlow > 0)
+                    if (AAD_BRANCH(legFlow > 0.0))
                         netPositiveFlow += legFlow;
                     else
                         netNegativeFlow += legFlow;
@@ -183,12 +183,12 @@ void CashflowCalculator::calculate(const QuantLib::ext::shared_ptr<Trade>& trade
         }
     } catch (std::exception& e) {
         ALOG("Failed to calculate cashflows for trade " << trade->id() << " : " << e.what());
-        netPositiveFlow = 0;
-        netNegativeFlow = 0;
+        netPositiveFlow = 0.0;
+        netNegativeFlow = 0.0;
     } catch (...) {
         ALOG("Failed to calculate cashflows for trade " << trade->id() << " : Unhandled Exception");
-        netPositiveFlow = 0;
-        netNegativeFlow = 0;
+        netPositiveFlow = 0.0;
+        netNegativeFlow = 0.0;
     }
 
     Real numeraire = simMarket->numeraire();

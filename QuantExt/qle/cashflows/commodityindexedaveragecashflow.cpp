@@ -89,14 +89,14 @@ void CommodityIndexedAverageCashFlow::performCalculations() const {
     Real fxRate = 0.0;
     if (weights_.empty()) {
         for (const auto& kv : indices_) {
-            fxRate = (fxIndex_)? this->fxIndex()->fixing(kv.first):1.0;
+            fxRate = (fxIndex_)? this->fxIndex()->fixing(kv.first):Real(1.0);
             averagePrice_ += fxRate * kv.second->fixing(kv.first);
         }
         averagePrice_ /= indices_.size();
     } else {
         // weights_ will be populated when offPeakPowerData_ is provided.
         for (const auto& kv : indices_) {
-            fxRate = (fxIndex_)? this->fxIndex()->fixing(kv.first):1.0;
+            fxRate = (fxIndex_)? this->fxIndex()->fixing(kv.first):Real(1.0);
             averagePrice_ += fxRate * kv.second->fixing(kv.first) * weights_.at(kv.first);
         }
     }
@@ -233,10 +233,10 @@ void CommodityIndexedAverageCashFlow::init(const ext::shared_ptr<FutureExpiryCal
     if (offPeakPowerData_) {
         Calendar peakCalendar = offPeakPowerData_->first;
         Real offPeakHours = offPeakPowerData_->second;
-        Real total = 0;
+        Real total = 0.0;
         for (const auto& kv : indices_) {
             if (peakCalendar.isHoliday(kv.first))
-                total += weights_[kv.first] = 24;
+                total += weights_[kv.first] = 24.0;
             else
                 total += weights_[kv.first] = offPeakHours;
         }
@@ -262,10 +262,10 @@ void CommodityIndexedAverageCashFlow::updateQuantity() {
                 // In both cases, unrealised equal to 0 should probably be an error but leave quantity unaltered.
                 if (offPeakPowerData_) {
                     QL_REQUIRE(!weights_.empty(), "Expected to have weights when we have off-peak power data.");
-                    auto unrealised = accumulate(weights_.begin(), weights_.end(), 0.0,
+                    auto unrealised = accumulate(weights_.begin(), weights_.end(), Real(0.0),
                         [&today](Real sum, const pair<Date, Real>& p) {
                             return p.first > today ? sum + p.second : sum; });
-                    if (unrealised > 0) {
+                    if (AAD_BRANCH(unrealised > 0.0)) {
                         periodQuantity_ /= unrealised;
                     }
                 } else {
@@ -496,9 +496,9 @@ CommodityIndexedAverageLeg::operator Leg() const {
         Date end = singleDateSchedule ? start : schedule_.date(i + 1);
         bool excludeStart = i == 0 ? false : excludeStartDate_;
         bool includeEnd = i == numberCashflows - 1 ? true : includeEndDate_;
-        Real quantity = detail::get(quantities_, i, 1.0);
-        Real spread = detail::get(spreads_, i, 0.0);
-        Real gearing = detail::get(gearings_, i, 1.0);
+        Real quantity = detail::get(quantities_, i, Real(1.0));
+        Real spread = detail::get(spreads_, i, Real(0.0));
+        Real gearing = detail::get(gearings_, i, Real(1.0));
 
         // If explicit payment dates provided, use them.
         if (!paymentDates_.empty()) {

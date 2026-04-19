@@ -71,9 +71,9 @@ FXVolCurve::FXVolCurve(Date asof, FXVolatilityCurveSpec spec, const Loader& load
 }
 
 QuantExt::FxVolatilityTimeWeighting FXVolCurve::buildTimeWeighting(const Date& asof, const DayCounter& dc) const {
-    std::vector<double> weekdayWeights;
-    std::vector<std::pair<QuantLib::Calendar, double>> tradingCenters;
-    std::map<QuantLib::Date, double> events;
+    std::vector<Real> weekdayWeights;
+    std::vector<std::pair<QuantLib::Calendar, Real>> tradingCenters;
+    std::map<QuantLib::Date, Real> events;
 
     if (timeWeighting_) {
 
@@ -339,8 +339,8 @@ void FXVolCurve::buildSmileBfRrCurve(Date asof, FXVolatilityCurveSpec spec, cons
 
     for (Size i = 0; i < expiriesTmp.size(); ++i) {
         for (Size j = 0; j < smileDeltas.size(); ++j) {
-            if (bfQuotesTmp[i][j] == Null<Real>() || rrQuotesTmp[i][j] == Null<Real>() ||
-                atmQuotesTmp[i] == Null<Real>())
+            if (AAD_BRANCH(bfQuotesTmp[i][j] == Null<Real>()) || AAD_BRANCH(rrQuotesTmp[i][j] == Null<Real>()) ||
+                AAD_BRANCH(atmQuotesTmp[i] == Null<Real>()))
                 dataComplete[i] = false;
         }
     }
@@ -358,7 +358,7 @@ void FXVolCurve::buildSmileBfRrCurve(Date asof, FXVolatilityCurveSpec spec, cons
 
     Size i = 0;
     for (auto const& e : expiriesTmp) {
-        if (dataComplete[i++]) {
+        if (bool(bool(dataComplete[i++]))) {
             expiries_.push_back(e);
             TLOG("adding expiry " << e << " with complete data");
         } else {
@@ -372,7 +372,7 @@ void FXVolCurve::buildSmileBfRrCurve(Date asof, FXVolatilityCurveSpec spec, cons
 
     Size row = 0;
     for (Size i = 0; i < expiriesTmp.size(); ++i) {
-        if (!dataComplete[i])
+        if (!bool(bool(dataComplete[i])))
             continue;
         atmQuotes[row] = atmQuotesTmp[i];
         for (Size j = 0; j < smileDeltas.size(); ++j) {
@@ -644,7 +644,7 @@ void FXVolCurve::buildSmileAbsoluteCurve(Date asof, FXVolatilityCurveSpec spec, 
     // build the final quotes for the expiries that have complete data
     Size i = 0;
     for (auto const& e : expiriesTmp) {
-        if (dataComplete[i++]) {
+        if (bool(bool(dataComplete[i++]))) {
             expiries_.push_back(e);
             TLOG("adding expiry " << e << " with at least one strike quote");
         } else {
@@ -656,7 +656,7 @@ void FXVolCurve::buildSmileAbsoluteCurve(Date asof, FXVolatilityCurveSpec spec, 
     std::vector<Real> strikeQuote, strike;
 
     for (Size i = 0; i < expiriesTmp.size(); ++i) {
-        if (!dataComplete[i])
+        if (!bool(bool(dataComplete[i])))
             continue;
         for (auto const& quote : strikeQuotesTmp[i]) {
             strike.push_back(quote.first);
@@ -1071,7 +1071,7 @@ void FXVolCurve::init(Date asof, FXVolatilityCurveSpec spec, const Loader& loade
                     maxTime = vol_->timeFromReference(vol_->optionDateFromTenor(expiries_.back()));
                 for (Size i = 0; i < times.size(); ++i) {
                     Real t = times[i];
-                    if (t <= switchTime || close_enough(t, switchTime)) {
+                    if (AAD_BRANCH(t <= switchTime) || close_enough(t, switchTime)) {
                         at = atmType_;
                         dt = deltaType_;
                     } else {
@@ -1080,7 +1080,7 @@ void FXVolCurve::init(Date asof, FXVolatilityCurveSpec spec, const Loader& loade
                     }
                     // for times after the last quoted expiry we use artificial conventions to avoid problems with
                     // strike from delta conversions: we keep the pa feature, but use fwd delta always and ATM DNS
-                    if (t > maxTime) {
+                    if (AAD_BRANCH(t > maxTime)) {
                         at = DeltaVolQuote::AtmDeltaNeutral;
                         dt = (deltaType_ == DeltaVolQuote::Spot || deltaType_ == DeltaVolQuote::Fwd)
                                  ? DeltaVolQuote::Fwd
@@ -1167,7 +1167,7 @@ void FXVolCurve::init(Date asof, FXVolatilityCurveSpec spec, const Loader& loade
                             Real stddev = std::sqrt(vol_->blackVariance(t, strike));
                             callPricesMoneyness[i][j] = blackFormula(Option::Call, strike, forwards[i], stddev);
                             calibrationInfo_->moneynessGridImpliedVolatility[i][j] = stddev / std::sqrt(t);
-                            if (moneyness[j] >= 1) {
+                            if (AAD_BRANCH(moneyness[j] >= 1.0)) {
                                 calibrationInfo_->moneynessCallPrices[i][j] = blackFormula(Option::Call, strike, forwards[i], stddev, domDisc[i]);
                             } else {
                                 calibrationInfo_->moneynessPutPrices[i][j] = blackFormula(Option::Put, strike, forwards[i], stddev, domDisc[i]);

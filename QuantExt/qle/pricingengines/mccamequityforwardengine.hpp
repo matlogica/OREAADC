@@ -30,6 +30,7 @@
 #include <qle/models/crossassetmodel.hpp>
 
 #include <qle/instruments/equityforward.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

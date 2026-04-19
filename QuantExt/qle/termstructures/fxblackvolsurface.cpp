@@ -71,19 +71,19 @@ FxBlackVolatilitySurface::FxBlackVolatilitySurface(
 
 QuantLib::ext::shared_ptr<FxSmileSection> FxBlackVolatilitySurface::blackVolSmile(Time t) const {
     // we interpolate on the 3 curves independently
-    Volatility atm = atmCurve_.blackVol(t, 0); // blackVol returns atm vol when strike is 0
+    Volatility atm = atmCurve_.blackVol(t, 0.0); // blackVol returns atm vol when strike is 0
 
     // Flat extrapolation for RR + BF.
     Volatility rr, bf;
-    if (t < times_.front()) {
+    if (AAD_BRANCH(t < times_.front())) {
         // flat RR + BF
         rr = rrCurve_(times_.front());
         bf = bfCurve_(times_.front());
 
         // we account cases where the FxSmileSection requires t > 0 by using the first pillar point
-        QL_REQUIRE(t >= 0, "FxBlackVolatilitySurface::blackVolSmileImpl(): non-negative expiry time expected");
+        QL_REQUIRE(t >= 0.0, "FxBlackVolatilitySurface::blackVolSmileImpl(): non-negative expiry time expected");
         t = times_.front();
-    } else if (t < times_.back()) {
+    } else if (AAD_BRANCH(t < times_.back())) {
         rr = rrCurve_(t, true);
         bf = bfCurve_(t, true);
     } else {
@@ -100,8 +100,8 @@ QuantLib::ext::shared_ptr<FxSmileSection> FxBlackVolatilitySurface::blackVolSmil
 
 Volatility FxBlackVolatilitySurface::blackVolImpl(Time t, Real strike) const {
     // If asked for strike == 0, just return the ATM value.
-    if (strike == 0 || strike == Null<Real>())
-        return atmCurve_.blackVol(t, 0);
+    if (AAD_BRANCH(strike == 0.0) || AAD_BRANCH(strike == Null<Real>()))
+        return atmCurve_.blackVol(t, 0.0);
     else
         return blackVolSmile(t)->volatility(strike);
 }
@@ -110,11 +110,11 @@ QuantLib::ext::shared_ptr<FxSmileSection> FxBlackVannaVolgaVolatilitySurface::bl
                                                                                         Time t, Volatility atm,
                                                                                         Volatility rr,
                                                                                         Volatility bf) const {
-    QL_REQUIRE(t > 0, "FxBlackVannaVolgaVolatilitySurface::blackVolSmileImpl(): positive expiry time expected");
-    Real switchTime = switchTenor_ == 0 * Days ? QL_MAX_REAL : timeFromReference(optionDateFromTenor(switchTenor_));
+    QL_REQUIRE(t > 0.0, "FxBlackVannaVolgaVolatilitySurface::blackVolSmileImpl(): positive expiry time expected");
+    Real switchTime = switchTenor_ == 0 * Days ? Real(QL_MAX_REAL) : timeFromReference(optionDateFromTenor(switchTenor_));
     DeltaVolQuote::AtmType at;
     DeltaVolQuote::DeltaType dt;
-    if (t < switchTime && !close_enough(t, switchTime)) {
+    if (AAD_BRANCH(t < switchTime) && !close_enough(t, switchTime)) {
         at = atmType_;
         dt = deltaType_;
     } else {

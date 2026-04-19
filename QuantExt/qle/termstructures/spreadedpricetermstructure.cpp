@@ -77,7 +77,7 @@ QuantLib::Real SpreadedPriceTermStructure::priceImpl(QuantLib::Time t) const {
 }
 
 void SpreadedPriceTermStructure::makeThisCurveSpreaded(const std::vector<QuantLib::Handle<PriceTermStructure>>& bases,
-                                                       const std::vector<double>& multiplier) {
+                                                       const std::vector<Real>& multiplier) {
 
     for (auto const& b : bases_)
         unregisterWith(b);
@@ -95,7 +95,7 @@ void SpreadedPriceTermStructure::makeThisCurveSpreaded(const std::vector<QuantLi
     for (Size i = 0; i < bases_.size(); ++i) {
         basesOffset_[i].resize(times_.size());
         for (Size j = 0; j < times_.size(); ++j) {
-            basesOffset_[i][j] = bases_[i].empty() ? 0.0 : bases_[i]->price(times_[j]);
+            basesOffset_[i][j] = bases_[i].empty() ? Real(0.0) : bases_[i]->price(times_[j]);
         }
     }
 

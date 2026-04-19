@@ -26,6 +26,7 @@
 
 #include <ql/math/matrix.hpp>
 #include <ql/math/matrixutilities/sparsematrix.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

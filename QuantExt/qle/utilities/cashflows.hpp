@@ -26,6 +26,7 @@
 #include <qle/utilities/time.hpp>
 
 #include <ql/cashflows/averagebmacoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

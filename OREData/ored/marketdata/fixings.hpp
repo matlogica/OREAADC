@@ -34,6 +34,7 @@
 #include <ql/shared_ptr.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -53,7 +54,7 @@ struct Fixing {
     //! Constructor
     Fixing() {}
     Fixing(const QuantLib::Date& d, const std::string& s, const QuantLib::Real f) : date(d), name(s), fixing(f) {}
-    bool empty() { return name.empty() && date == QuantLib::Date() && fixing == QuantLib::Null<QuantLib::Real>(); }
+    bool empty() { return name.empty() && date == QuantLib::Date() && AAD_BRANCH(fixing == QuantLib::Null<QuantLib::Real>()); }
 
 private:
     //! Serialization

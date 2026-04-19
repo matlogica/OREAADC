@@ -48,7 +48,7 @@ ProxyOptionletVolatility::ProxyOptionletVolatility(const Handle<OptionletVolatil
                                                    const QuantLib::ext::shared_ptr<IborIndex>& targetIndex,
                                                    const Period& baseRateComputationPeriod,
                                                    const Period& targetRateComputationPeriod,
-                                                   double scalingFactor)
+                                                   Real scalingFactor)
     : OptionletVolatilityStructure(baseVol->businessDayConvention(), baseVol->dayCounter()), baseVol_(baseVol),
       baseIndex_(baseIndex), targetIndex_(targetIndex), baseRateComputationPeriod_(baseRateComputationPeriod),
       targetRateComputationPeriod_(targetRateComputationPeriod), scalingFactor_(scalingFactor) {

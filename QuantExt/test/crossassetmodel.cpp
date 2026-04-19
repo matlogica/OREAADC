@@ -131,7 +131,7 @@ namespace {
 
 struct BermudanTestData {
     BermudanTestData()
-        : evalDate(12, January, 2015), yts(QuantLib::ext::make_shared<FlatForward>(evalDate, 0.02, Actual365Fixed())),
+        : evalDate(12, January, 2015), yts(QuantLib::ext::make_shared<FlatForward>(evalDate, Real(0.02), Actual365Fixed())),
           euribor6m(QuantLib::ext::make_shared<Euribor>(6 * Months, yts)), effectiveDate(TARGET().advance(evalDate, 2 * Days)),
           startDate(TARGET().advance(effectiveDate, 1 * Years)), maturityDate(TARGET().advance(startDate, 9 * Years)),
           fixedSchedule(startDate, maturityDate, 1 * Years, TARGET(), ModifiedFollowing, ModifiedFollowing,
@@ -152,7 +152,7 @@ struct BermudanTestData {
         stepDates = std::vector<Date>(exerciseDates.begin(), exerciseDates.end() - 1);
         sigmas = std::vector<Real>(stepDates.size() + 1);
         for (Size i = 0; i < sigmas.size(); ++i) {
-            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<double>(i));
+            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i));
         }
         stepTimes_a = Array(stepDates.size());
         for (Size i = 0; i < stepDates.size(); ++i) {
@@ -195,20 +195,20 @@ BOOST_AUTO_TEST_CASE(testBermudanLgm1fGsr) {
         EURCurrency(), d.yts, d.stepTimes_a, d.sigmas_a, d.stepTimes_a, d.kappas_a);
 
     // fix any T forward measure
-    QuantLib::ext::shared_ptr<Gsr> gsr = QuantLib::ext::make_shared<Gsr>(d.yts, d.stepDates, d.sigmas, d.reversion, 50.0);
+    QuantLib::ext::shared_ptr<Gsr> gsr = QuantLib::ext::make_shared<Gsr>(d.yts, d.stepDates, d.sigmas, d.reversion, Real(50.0));
 
     QuantLib::ext::shared_ptr<LinearGaussMarkovModel> lgm = QuantLib::ext::make_shared<LinearGaussMarkovModel>(lgm_p);
 
     QuantLib::ext::shared_ptr<Gaussian1dModel> lgm_g1d = QuantLib::ext::make_shared<Gaussian1dCrossAssetAdaptor>(lgm);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineGsr =
-        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 64, 7.0, true, false);
+        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 64, Real(7.0), true, false);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineLgm =
-        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(lgm_g1d, 64, 7.0, true, false);
+        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(lgm_g1d, 64, Real(7.0), true, false);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineLgm2 =
-        QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, 7.0, 16, 7.0, 32);
+        QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, Real(7.0), 16, Real(7.0), 32);
 
     d.swaption->setPricingEngine(swaptionEngineGsr);
     Real npvGsr = d.swaption->NPV();
@@ -219,12 +219,12 @@ BOOST_AUTO_TEST_CASE(testBermudanLgm1fGsr) {
 
     Real tol = 0.2E-4; // basis point tolerance
 
-    if (std::fabs(npvGsr - npvLgm) > tol)
+    if (AAD_BRANCH(std::fabs(npvGsr - npvLgm) > tol))
         BOOST_ERROR("Failed to verify consistency of Bermudan swaption price "
                     "in IrLgm1f / Gaussian1d adaptor engine ("
                     << npvLgm << ") and Gsr (" << npvGsr << ") models, tolerance is " << tol);
 
-    if (std::fabs(npvGsr - npvLgm2) > tol)
+    if (AAD_BRANCH(std::fabs(npvGsr - npvLgm2) > tol))
         BOOST_ERROR("Failed to verify consistency of Bermudan swaption price "
                     "in IrLgm1f / Numeric LGM engine ("
                     << npvLgm2 << ") and Gsr (" << npvGsr << ") models, tolerance is " << tol);
@@ -245,7 +245,7 @@ BOOST_AUTO_TEST_CASE(testBermudanLgmInvariances) {
     QuantLib::ext::shared_ptr<Gaussian1dModel> lgm_g1d2 = QuantLib::ext::make_shared<Gaussian1dCrossAssetAdaptor>(lgm2);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineLgm2 =
-        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(lgm_g1d2, 64, 7.0, true, false);
+        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(lgm_g1d2, 64, Real(7.0), true, false);
 
     d.swaption->setPricingEngine(swaptionEngineLgm2);
     Real npvLgm = d.swaption->NPV();
@@ -260,7 +260,7 @@ BOOST_AUTO_TEST_CASE(testBermudanLgmInvariances) {
 
     Real tol = 1.0E-5;
 
-    if (std::fabs(npvLgm - npvLgm2) > tol)
+    if (AAD_BRANCH(std::fabs(npvLgm - npvLgm2) > tol))
         BOOST_ERROR("Failed to verify consistency of Bermudan swaption price "
                     "under LGM model invariances, difference is "
                     << (npvLgm - npvLgm2));
@@ -280,9 +280,9 @@ BOOST_AUTO_TEST_CASE(testNonstandardBermudanSwaption) {
 
     QuantLib::ext::shared_ptr<LinearGaussMarkovModel> lgm = QuantLib::ext::make_shared<LinearGaussMarkovModel>(lgm_p);
 
-    QuantLib::ext::shared_ptr<PricingEngine> engine = QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, 7.0, 16, 7.0, 32);
+    QuantLib::ext::shared_ptr<PricingEngine> engine = QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, Real(7.0), 16, Real(7.0), 32);
     QuantLib::ext::shared_ptr<PricingEngine> ns_engine =
-        QuantLib::ext::make_shared<NumericLgmNonstandardSwaptionEngine>(lgm, 7.0, 16, 7.0, 32);
+        QuantLib::ext::make_shared<NumericLgmNonstandardSwaptionEngine>(lgm, Real(7.0), 16, Real(7.0), 32);
 
     d.swaption->setPricingEngine(engine);
     ns_swaption->setPricingEngine(ns_engine);
@@ -291,7 +291,7 @@ BOOST_AUTO_TEST_CASE(testNonstandardBermudanSwaption) {
     Real ns_npv = d.swaption->NPV();
 
     Real tol = 1.0E-12;
-    if (std::fabs(npv - ns_npv) >= tol)
+    if (AAD_BRANCH(std::fabs(npv - ns_npv) >= tol))
         BOOST_ERROR("Failed to verify consistency of Bermudan swaption price ("
                     << npv << ") and Bermudan nonstandard swaption price (" << ns_npv << "), difference is "
                     << (npv - ns_npv) << ", tolerance is " << tol);
@@ -309,7 +309,7 @@ BOOST_AUTO_TEST_CASE(testLgm1fCalibration) {
 
     Date evalDate(12, January, 2015);
     Settings::instance().evaluationDate() = evalDate;
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(evalDate, 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(evalDate, Real(0.02), Actual365Fixed()));
     QuantLib::ext::shared_ptr<IborIndex> euribor6m = QuantLib::ext::make_shared<Euribor>(6 * Months, yts);
 
     // coterminal basket 1y-9y, 2y-8y, ... 9y-1y
@@ -346,12 +346,12 @@ BOOST_AUTO_TEST_CASE(testLgm1fCalibration) {
         EURCurrency(), yts, stepTimes_a, lgmInitialSigmas2_a, stepTimes_a, kappas_a);
 
     // fix any T forward measure
-    QuantLib::ext::shared_ptr<Gsr> gsr = QuantLib::ext::make_shared<Gsr>(yts, stepDates, gsrInitialSigmas, kappa, 50.0);
+    QuantLib::ext::shared_ptr<Gsr> gsr = QuantLib::ext::make_shared<Gsr>(yts, stepDates, gsrInitialSigmas, kappa, Real(50.0));
 
     QuantLib::ext::shared_ptr<LinearGaussMarkovModel> lgm = QuantLib::ext::make_shared<LinearGaussMarkovModel>(lgm_p);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineGsr =
-        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 64, 7.0, true, false);
+        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 64, Real(7.0), true, false);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineLgm = QuantLib::ext::make_shared<AnalyticLgmSwaptionEngine>(lgm);
 
@@ -385,12 +385,12 @@ BOOST_AUTO_TEST_CASE(testLgm1fCalibration) {
         // check calibration itself, we should match the market prices
         // rather exactly (note that this tests the lgm calibration,
         // not the gsr calibration)
-        if (std::fabs(basket[i]->modelValue() - basket[i]->marketValue()) > tol0)
+        if (AAD_BRANCH(std::fabs(basket[i]->modelValue() - basket[i]->marketValue()) > tol0))
             BOOST_ERROR("Failed to calibrate to market swaption #"
                         << i << ", market price is " << basket[i]->marketValue() << " while model price is "
                         << basket[i]->modelValue());
         // compare calibrated model parameters
-        if (std::fabs(gsrSigmas[i] - lgmSigmas[i]) > tol)
+        if (AAD_BRANCH(std::fabs(gsrSigmas[i] - lgmSigmas[i]) > tol))
             BOOST_ERROR("Failed to verify LGM's sigma from Hull White adaptor (#"
                         << i << "), which is " << lgmSigmas[i] << " while GSR's sigma is " << gsrSigmas[i] << ")");
     }
@@ -407,7 +407,7 @@ BOOST_AUTO_TEST_CASE(testLgm1fCalibration) {
     Array notimes_a(0);
     Array sigma_a(1, 0.10);
     QuantLib::ext::shared_ptr<FxBsParametrization> fx_p = QuantLib::ext::make_shared<FxBsPiecewiseConstantParametrization>(
-        EURCurrency(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.00)), notimes_a, sigma_a);
+        EURCurrency(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00))), notimes_a, sigma_a);
 
     // ... and set up an crossasset model with USD as domestic currency ...
     std::vector<QuantLib::ext::shared_ptr<Parametrization> > parametrizations;
@@ -463,9 +463,9 @@ BOOST_AUTO_TEST_CASE(testCcyLgm3fForeignPayouts) {
 
     Settings::instance().evaluationDate() = referenceDate;
 
-    Handle<YieldTermStructure> eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed()));
 
-    Handle<YieldTermStructure> usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, Actual365Fixed()));
+    Handle<YieldTermStructure> usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), Actual365Fixed()));
 
     // use different grids for the EUR and USD  models and the FX volatility
     // process to test the piecewise numerical integration ...
@@ -496,13 +496,13 @@ BOOST_AUTO_TEST_CASE(testCcyLgm3fForeignPayouts) {
     std::vector<Real> eurVols, usdVols, fxVols;
 
     for (Size i = 0; i < volstepdatesEur.size() + 1; ++i) {
-        eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<double>(i)));
+        eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<Real>(i)));
     }
     for (Size i = 0; i < volstepdatesUsd.size() + 1; ++i) {
-        usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<double>(i)));
+        usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<Real>(i)));
     }
     for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-        fxVols.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<double>(i)));
+        fxVols.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<Real>(i)));
     }
 
     Array alphaTimesEur(volstepdatesEur.size()), alphaEur(eurVols.begin(), eurVols.end()), kappaTimesEur(0),
@@ -528,7 +528,7 @@ BOOST_AUTO_TEST_CASE(testCcyLgm3fForeignPayouts) {
         USDCurrency(), usdYts, alphaTimesUsd, alphaUsd, kappaTimesUsd, kappaUsd);
 
     // USD per EUR (foreign per domestic)
-    Handle<Quote> usdEurSpotToday(QuantLib::ext::make_shared<SimpleQuote>(0.90));
+    Handle<Quote> usdEurSpotToday(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90)));
 
     QuantLib::ext::shared_ptr<FxBsParametrization> fxUsdEurBsParam =
         QuantLib::ext::make_shared<FxBsPiecewiseConstantParametrization>(USDCurrency(), usdEurSpotToday, fxTimes, fxSigmas);
@@ -579,7 +579,7 @@ BOOST_AUTO_TEST_CASE(testCcyLgm3fForeignPayouts) {
     // 2 zero bond option USD under EUR numeraire vs. USD numeraire
     // 3 fx option USD-EUR under EUR numeraire vs. analytical price
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > stat1, stat2a, stat2b, stat3;
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > stat1, stat2a, stat2b, stat3;
 
     // same for paths2 since shared time grid
     for (Size j = 0; j < n; ++j) {
@@ -607,7 +607,7 @@ BOOST_AUTO_TEST_CASE(testCcyLgm3fForeignPayouts) {
     }
 
     QuantLib::ext::shared_ptr<VanillaOption> fxOption =
-        QuantLib::ext::make_shared<VanillaOption>(QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Call, 0.9),
+        QuantLib::ext::make_shared<VanillaOption>(QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Call, Real(0.9)),
                                           QuantLib::ext::make_shared<EuropeanExercise>(referenceDate + 5 * 365));
 
     QuantLib::ext::shared_ptr<AnalyticCcLgmFxOptionEngine> ccLgmFxOptionEngine =
@@ -619,7 +619,7 @@ BOOST_AUTO_TEST_CASE(testCcyLgm3fForeignPayouts) {
 
     Real npv1 = mean(stat1);
     Real error1 = error_of<tag::mean>(stat1);
-    Real expected1 = usdYts->discount(5.0) * usdEurSpotToday->value();
+    Real expected1 = usdYts->discount(Real(5.0)) * usdEurSpotToday->value();
     Real npv2a = mean(stat2a);
     Real error2a = error_of<tag::mean>(stat2a);
     Real npv2b = mean(stat2b) * usdEurSpotToday->value();
@@ -633,36 +633,36 @@ BOOST_AUTO_TEST_CASE(testCcyLgm3fForeignPayouts) {
     // accept tolErrEst*errorEstimate as absolute difference
     Real tolErrEst = 1.0;
 
-    if (std::fabs((error1 - 4E-4) / 4E-4) > tolError)
+    if (AAD_BRANCH(std::fabs((error1 - 4E-4) / 4E-4) > tolError))
         BOOST_ERROR("error estimate deterministic "
                     "cashflow pricing can not be "
                     "reproduced, is "
                     << error1 << ", expected 4E-4, relative tolerance " << tolError);
-    if (std::fabs((error2a - 1E-4) / 1E-4) > tolError)
+    if (AAD_BRANCH(std::fabs((error2a - 1E-4) / 1E-4) > tolError))
         BOOST_ERROR("error estimate zero bond "
                     "option pricing (foreign measure) can "
                     "not be reproduced, is "
                     << error2a << ", expected 1E-4, relative tolerance " << tolError);
-    if (std::fabs((error2b - 7E-5) / 7E-5) > tolError)
+    if (AAD_BRANCH(std::fabs((error2b - 7E-5) / 7E-5) > tolError))
         BOOST_ERROR("error estimate zero bond "
                     "option pricing (domestic measure) can "
                     "not be reproduced, is "
                     << error2b << ", expected 7E-5, relative tolerance " << tolError);
-    if (std::fabs((error3 - 2.7E-4) / 2.7E-4) > tolError)
+    if (AAD_BRANCH(std::fabs((error3 - 2.7E-4) / 2.7E-4) > tolError))
         BOOST_ERROR("error estimate fx option pricing can not be reproduced, is "
                     << error3 << ", expected 2.7E-4, relative tolerance " << tolError);
 
-    if (std::fabs(npv1 - expected1) > tolErrEst * error1)
+    if (AAD_BRANCH(std::fabs(npv1 - expected1) > tolErrEst * error1))
         BOOST_ERROR("can no reproduce deterministic cashflow pricing, is "
                     << npv1 << ", expected " << expected1 << ", tolerance " << tolErrEst << "*" << error1);
 
-    if (std::fabs(npv2a - npv2b) > tolErrEst * std::sqrt(error2a * error2a + error2b * error2b))
+    if (AAD_BRANCH(std::fabs(npv2a - npv2b) > tolErrEst * std::sqrt(error2a * error2a + error2b * error2b)))
         BOOST_ERROR("can no reproduce zero bond option pricing, domestic "
                     "measure result is "
                     << npv2a << ", foreign measure result is " << npv2b << ", tolerance " << tolErrEst << "*"
                     << std::sqrt(error2a * error2a + error2b * error2b));
 
-    if (std::fabs(npv3 - fxOption->NPV()) > tolErrEst * error3)
+    if (AAD_BRANCH(std::fabs(npv3 - fxOption->NPV()) > tolErrEst * error3))
         BOOST_ERROR("can no reproduce fx option pricing, monte carlo result is "
                     << npv3 << ", analytical pricing result is " << fxOption->NPV() << ", tolerance is " << tolErrEst
                     << "*" << error3);
@@ -673,10 +673,10 @@ namespace {
 
 struct Lgm5fTestData {
     Lgm5fTestData()
-        : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed())),
-          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, Actual365Fixed())),
-          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.04, Actual365Fixed())),
-          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(0.90)), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(1.35)), c(5, 5) {
+        : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed())),
+          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), Actual365Fixed())),
+          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.04), Actual365Fixed())),
+          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90))), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(Real(1.35))), c(5, 5) {
 
         Settings::instance().evaluationDate() = referenceDate;
         volstepdates.push_back(Date(15, July, 2016));
@@ -701,19 +701,19 @@ struct Lgm5fTestData {
         }
 
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<double>(i)));
+            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<double>(i)));
+            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<double>(i)));
+            gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<double>(i)));
+            fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<double>(i)));
+            fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         eurVols_a = Array(eurVols.begin(), eurVols.end());
         usdVols_a = Array(usdVols.begin(), usdVols.end());
@@ -778,15 +778,15 @@ struct Lgm5fTestData {
 struct IrFxCrModelTestData {
     IrFxCrModelTestData(bool includeCirr = false)
         : referenceDate(30, July, 2015), N(includeCirr ? 11 : 8),
-          eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed())),
-          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, Actual365Fixed())),
-          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.04, Actual365Fixed())),
-          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(0.90)), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(1.35)),
-          n1Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, 0.01, Actual365Fixed())),
-          n2Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, 0.05, Actual365Fixed())),
-          n3Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, 0.10, Actual365Fixed())), n1Alpha(0.01), n1Kappa(0.01),
+          eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed())),
+          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), Actual365Fixed())),
+          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.04), Actual365Fixed())),
+          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90))), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(Real(1.35))),
+          n1Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, Real(0.01), Actual365Fixed())),
+          n2Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, Real(0.05), Actual365Fixed())),
+          n3Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, Real(0.10), Actual365Fixed())), n1Alpha(0.01), n1Kappa(0.01),
           n2Alpha(0.015), n2Kappa(0.015), n3Alpha(0.0050), n3Kappa(0.0050),
-          cirppKappa(0.206), cirppTheta(0.04), cirppSigma(sqrt(2 * cirppKappa * cirppTheta) - 1E-10),
+          cirppKappa(0.206), cirppTheta(0.04), cirppSigma(sqrt(2.0 * cirppKappa * cirppTheta) - 1E-10),
           cirppY0(cirppTheta), c(N, N, 0.0) {
 
         Settings::instance().evaluationDate() = referenceDate;
@@ -812,19 +812,19 @@ struct IrFxCrModelTestData {
         }
 
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<double>(i)));
+            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<double>(i)));
+            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<double>(i)));
+            gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<double>(i)));
+            fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<double>(i)));
+            fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         eurVols_a = Array(eurVols.begin(), eurVols.end());
         usdVols_a = Array(usdVols.begin(), usdVols.end());
@@ -1007,12 +1007,12 @@ BOOST_AUTO_TEST_CASE(testLgm5fFxCalibration) {
     std::vector<QuantLib::ext::shared_ptr<BlackCalibrationHelper> > helpersUsd, helpersGbp;
     for (Size i = 0; i <= d.volstepdatesFx.size(); ++i) {
         QuantLib::ext::shared_ptr<BlackCalibrationHelper> tmpUsd = QuantLib::ext::make_shared<FxEqOptionHelper>(
-            i < d.volstepdatesFx.size() ? d.volstepdatesFx[i] : d.volstepdatesFx.back() + 365, 0.90, d.fxEurUsd,
-            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.15)), d.ccLgmExact->irlgm1f(0)->termStructure(),
+            i < d.volstepdatesFx.size() ? d.volstepdatesFx[i] : d.volstepdatesFx.back() + 365, Real(0.90), d.fxEurUsd,
+            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.15))), d.ccLgmExact->irlgm1f(0)->termStructure(),
             d.ccLgmExact->irlgm1f(1)->termStructure());
         QuantLib::ext::shared_ptr<BlackCalibrationHelper> tmpGbp = QuantLib::ext::make_shared<FxEqOptionHelper>(
-            i < d.volstepdatesFx.size() ? d.volstepdatesFx[i] : d.volstepdatesFx.back() + 365, 1.35, d.fxEurGbp,
-            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.20)), d.ccLgmExact->irlgm1f(0)->termStructure(),
+            i < d.volstepdatesFx.size() ? d.volstepdatesFx[i] : d.volstepdatesFx.back() + 365, Real(1.35), d.fxEurGbp,
+            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.20))), d.ccLgmExact->irlgm1f(0)->termStructure(),
             d.ccLgmExact->irlgm1f(2)->termStructure());
         tmpUsd->setPricingEngine(ccLgmFxOptionEngineUsd);
         tmpGbp->setPricingEngine(ccLgmFxOptionEngineGbp);
@@ -1033,7 +1033,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fFxCalibration) {
         Real market = helpersUsd[i]->marketValue();
         Real model = helpersUsd[i]->modelValue();
         Real calibratedVol = d.ccLgmExact->fxbs(0)->parameterValues(0)[i];
-        if (std::fabs(market - model) > tol) {
+        if (AAD_BRANCH(std::fabs(market - model) > tol)) {
             BOOST_ERROR("calibration for fx option helper #" << i << " (USD) failed, market premium is " << market
                                                              << " while model premium is " << model);
         }
@@ -1041,7 +1041,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fFxCalibration) {
         // impact on the effective volatility, so we check that they are
         // in line with a cached example (note that the analytic fx option
         // pricing engine was checked against MC in another test case)
-        if (std::fabs(calibratedVol - 0.143) > 0.01) {
+        if (AAD_BRANCH(std::fabs(calibratedVol - 0.143) > 0.01)) {
             BOOST_ERROR("calibrated fx volatility #" << i << " (USD) seems off, expected to be 0.143 +- 0.01, but is "
                                                      << calibratedVol);
         }
@@ -1050,11 +1050,11 @@ BOOST_AUTO_TEST_CASE(testLgm5fFxCalibration) {
         Real market = helpersGbp[i]->marketValue();
         Real model = helpersGbp[i]->modelValue();
         Real calibratedVol = d.ccLgmExact->fxbs(1)->parameterValues(0)[i];
-        if (std::fabs(market - model) > tol)
+        if (AAD_BRANCH(std::fabs(market - model) > tol))
             BOOST_ERROR("calibration for fx option helper #" << i << " (GBP) failed, market premium is " << market
                                                              << " while model premium is " << model);
         // see above
-        if (std::fabs(calibratedVol - 0.193) > 0.01)
+        if (AAD_BRANCH(std::fabs(calibratedVol - 0.193) > 0.01))
             BOOST_ERROR("calibrated fx volatility #" << i << " (USD) seems off, expected to be 0.193 +- 0.01, but is "
                                                      << calibratedVol);
     }
@@ -1070,7 +1070,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fFxCalibration) {
     for (Size i = 0; i < helpersGbp.size(); ++i) {
         Real fullModelVol = d.ccLgmExact->fxbs(1)->parameterValues(0)[i];
         Real projectedModelVol = ccLgmProjected->fxbs(0)->parameterValues(0)[i];
-        if (std::fabs(fullModelVol - projectedModelVol) > tol)
+        if (AAD_BRANCH(std::fabs(fullModelVol - projectedModelVol) > tol))
             BOOST_ERROR("calibrated fx volatility of full model @"
                         << i << " (" << fullModelVol << ") is inconsistent with that of the projected model ("
                         << projectedModelVol << ")");
@@ -1096,16 +1096,16 @@ BOOST_AUTO_TEST_CASE(testLgm5fFullCalibration) {
         Date tmp = i < d.volstepdates.size() ? d.volstepdates[i] : d.volstepdates.back() + 365;
         // EUR: atm+200bp, 150bp normal vol
         basketEur.push_back(QuantLib::ext::shared_ptr<SwaptionHelper>(new SwaptionHelper(
-            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.015)), euribor6m, 1 * Years, Thirty360(Thirty360::BondBasis),
+            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.015))), euribor6m, 1 * Years, Thirty360(Thirty360::BondBasis),
             Actual360(), d.eurYts, BlackCalibrationHelper::RelativePriceError, 0.04, 1.0, Normal)));
         // USD: atm, 20%, lognormal vol
         basketUsd.push_back(QuantLib::ext::shared_ptr<SwaptionHelper>(
-            new SwaptionHelper(tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.30)), usdLibor3m,
+            new SwaptionHelper(tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.30))), usdLibor3m,
                                1 * Years, Thirty360(Thirty360::BondBasis), Actual360(), d.usdYts,
                                BlackCalibrationHelper::RelativePriceError, Null<Real>(), 1.0, ShiftedLognormal, 0.0)));
         // GBP: atm-200bp, 10%, shifted lognormal vol with shift = 2%
         basketGbp.push_back(QuantLib::ext::shared_ptr<SwaptionHelper>(new SwaptionHelper(
-            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.30)), gbpLibor3m, 1 * Years, Thirty360(Thirty360::BondBasis),
+            tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.30))), gbpLibor3m, 1 * Years, Thirty360(Thirty360::BondBasis),
             Actual360(), d.usdYts, BlackCalibrationHelper::RelativePriceError, 0.02, 1.0, ShiftedLognormal, 0.02)));
     }
 
@@ -1113,11 +1113,11 @@ BOOST_AUTO_TEST_CASE(testLgm5fFullCalibration) {
         Date tmp = i < d.volstepdatesFx.size() ? d.volstepdatesFx[i] : d.volstepdatesFx.back() + 365;
         // EUR-USD: atm, 30% (lognormal) vol
         basketEurUsd.push_back(QuantLib::ext::make_shared<FxEqOptionHelper>(
-            tmp, Null<Real>(), d.fxEurUsd, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.20)), d.eurYts, d.usdYts,
+            tmp, Null<Real>(), d.fxEurUsd, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.20))), d.eurYts, d.usdYts,
             BlackCalibrationHelper::RelativePriceError));
         // EUR-GBP: atm, 10% (lognormal) vol
         basketEurGbp.push_back(QuantLib::ext::make_shared<FxEqOptionHelper>(
-            tmp, Null<Real>(), d.fxEurGbp, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.20)), d.eurYts, d.gbpYts,
+            tmp, Null<Real>(), d.fxEurGbp, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.20))), d.eurYts, d.gbpYts,
             BlackCalibrationHelper::RelativePriceError));
     }
 
@@ -1171,7 +1171,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fFullCalibration) {
     for (Size i = 0; i < basketEur.size(); ++i) {
         Real model = basketEur[i]->modelValue();
         Real market = basketEur[i]->marketValue();
-        if (std::abs((model - market) / market) > tol)
+        if (AAD_BRANCH(std::abs((model - market) / market) > tol))
             BOOST_ERROR("calibration failed for instrument #"
                         << i << " in EUR basket, model value is " << model << " market value is " << market
                         << " relative error " << std::abs((model - market) / market) << " tolerance " << tol);
@@ -1179,7 +1179,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fFullCalibration) {
     for (Size i = 0; i < basketUsd.size(); ++i) {
         Real model = basketUsd[i]->modelValue();
         Real market = basketUsd[i]->marketValue();
-        if (std::abs((model - market) / market) > tol)
+        if (AAD_BRANCH(std::abs((model - market) / market) > tol))
             BOOST_ERROR("calibration failed for instrument #"
                         << i << " in USD basket, model value is " << model << " market value is " << market
                         << " relative error " << std::abs((model - market) / market) << " tolerance " << tol);
@@ -1187,7 +1187,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fFullCalibration) {
     for (Size i = 0; i < basketGbp.size(); ++i) {
         Real model = basketGbp[i]->modelValue();
         Real market = basketGbp[i]->marketValue();
-        if (std::abs((model - market) / market) > tol)
+        if (AAD_BRANCH(std::abs((model - market) / market) > tol))
             BOOST_ERROR("calibration failed for instrument #"
                         << i << " in GBP basket, model value is " << model << " market value is " << market
                         << " relative error " << std::abs((model - market) / market) << " tolerance " << tol);
@@ -1195,7 +1195,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fFullCalibration) {
     for (Size i = 0; i < basketEurUsd.size(); ++i) {
         Real model = basketEurUsd[i]->modelValue();
         Real market = basketEurUsd[i]->marketValue();
-        if (std::abs((model - market) / market) > tol)
+        if (AAD_BRANCH(std::abs((model - market) / market) > tol))
             BOOST_ERROR("calibration failed for instrument #"
                         << i << " in EUR-USD basket, model value is " << model << " market value is " << market
                         << " relative error " << std::abs((model - market) / market) << " tolerance " << tol);
@@ -1203,7 +1203,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fFullCalibration) {
     for (Size i = 0; i < basketEurUsd.size(); ++i) {
         Real model = basketEurGbp[i]->modelValue();
         Real market = basketEurGbp[i]->marketValue();
-        if (std::abs((model - market) / market) > tol)
+        if (AAD_BRANCH(std::abs((model - market) / market) > tol))
             BOOST_ERROR("calibration failed for instrument #"
                         << i << " in EUR-GBP basket, model value is " << model << " market value is " << market
                         << " relative error " << std::abs((model - market) / market) << " tolerance " << tol);
@@ -1238,8 +1238,8 @@ BOOST_AUTO_TEST_CASE(testLgm5fMoments) {
     MultiPathGeneratorSobolBrownianBridge pgen(p_euler, grid);
     MultiPathGeneratorSobolBrownianBridge pgen2(p_exact, grid);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[5], e_eu2[5];
-    accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > v_eu[5][5], v_eu2[5][5];
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[5], e_eu2[5];
+    accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > v_eu[5][5], v_eu2[5][5];
 
     for (Size i = 0; i < paths; ++i) {
         Sample<MultiPath> path = pgen.next();
@@ -1262,7 +1262,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fMoments) {
 
     for (Size i = 0; i < 5; ++i) {
         // check expectation against analytical calculation (Euler)
-        if (std::fabs(mean(e_eu[i]) - e_an[i]) > errTolLd[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu[i]) - e_an[i]) > errTolLd[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (Euler "
                                                                     "discretization, "
@@ -1271,7 +1271,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fMoments) {
                                                                  << errTolLd[i]);
         }
         // check expectation against analytical calculation (exact disc)
-        if (std::fabs(mean(e_eu2[i]) - e_an[i]) > errTolLd[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu2[i]) - e_an[i]) > errTolLd[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (Exact "
                                                                     "discretization, "
@@ -1300,7 +1300,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fMoments) {
                     tol = tolLn;
                 }
             }
-            if (std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -1308,7 +1308,7 @@ BOOST_AUTO_TEST_CASE(testLgm5fMoments) {
                             << boost::accumulators::covariance(v_eu[i][j]) << "), error is "
                             << v_an[i][j] - boost::accumulators::covariance(v_eu[i][j]) << " tolerance is " << tol);
             }
-            if (std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -1329,7 +1329,7 @@ BOOST_AUTO_TEST_CASE(testLgmGsrEquivalence) {
 
     Date evalDate(12, January, 2015);
     Settings::instance().evaluationDate() = evalDate;
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(evalDate, 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(evalDate, Real(0.02), Actual365Fixed()));
 
     Real T[] = { 10.0, 20.0, 50.0, 100.0 };
     Real sigma[] = { 0.0050, 0.01, 0.02 };
@@ -1373,14 +1373,14 @@ BOOST_AUTO_TEST_CASE(testLgmGsrEquivalence) {
                 PathGenerator<PseudoRandom::rsg_type> pgen_gsr(gsr_process, grid, sg, false);
                 PathGenerator<PseudoRandom::rsg_type> pgen_lgm(lgm_process, grid, sg, false);
 
-                accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean>, tag::variance> > stat_lgm, stat_gsr;
+                accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean>, tag::variance> > stat_lgm, stat_gsr;
 
                 Real tol = 1.0E-12;
                 for (Size ii = 0; ii < N; ++ii) {
                     Sample<Path> path_lgm = pgen_lgm.next();
                     Sample<Path> path_gsr = pgen_gsr.next();
-                    Real yGsr = (path_gsr.value.back() - gsr_process->expectation(0.0, 0.0, T2)) /
-                                gsr_process->stdDeviation(0.0, 0.0, T2);
+                    Real yGsr = (path_gsr.value.back() - gsr_process->expectation(0.0, Real(0.0), T2)) /
+                                gsr_process->stdDeviation(0.0, Real(0.0), T2);
                     Real xLgm = path_lgm.value.back();
                     Real gsrRate = -std::log(gsr->zerobond(T2 + 1.0, T2, yGsr));
                     // it's nice to have uniform interfaces in all models ...
@@ -1388,7 +1388,7 @@ BOOST_AUTO_TEST_CASE(testLgmGsrEquivalence) {
                     stat_gsr(gsrRate);
                     stat_lgm(lgmRate);
                     // check pathwise identity
-                    if (std::fabs(gsrRate - lgmRate) >= tol) {
+                    if (AAD_BRANCH(std::fabs(gsrRate - lgmRate) >= tol)) {
                         BOOST_ERROR("lgm rate (" << lgmRate << ") deviates from gsr rate (" << gsrRate << ") on path #"
                                                  << i);
                     }
@@ -1398,9 +1398,9 @@ BOOST_AUTO_TEST_CASE(testLgmGsrEquivalence) {
                 // here as well, but the statistics seems to better
                 // summarize a possible problem, so we output differences
                 // in the mean as well
-                if (std::fabs(mean(stat_gsr) - mean(stat_lgm)) > tol ||
-                    std::fabs(boost::accumulators::variance(stat_gsr) - boost::accumulators::variance(stat_lgm)) >
-                        tol) {
+                if (AAD_BRANCH(std::fabs(mean(stat_gsr) - mean(stat_lgm)) > tol) ||
+                    AAD_BRANCH(std::fabs(boost::accumulators::variance(stat_gsr) - boost::accumulators::variance(stat_lgm)) >
+                        tol)) {
                     BOOST_ERROR("failed to verify LGM-GSR equivalence, "
                                 "(mean,variance) of zero rate is ("
                                 << mean(stat_gsr) << "," << boost::accumulators::variance(stat_gsr) << ") for GSR, ("
@@ -1426,10 +1426,10 @@ BOOST_AUTO_TEST_CASE(testLgmMcWithShift) {
     // tolerances for error of mean
     Real eom_tol[] = { 0.17, 0.05, 0.02, 0.01, 0.005, 1.0E-12 };
 
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
 
     QuantLib::ext::shared_ptr<IrLgm1fParametrization> lgm =
-        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), yts, 0.01, 0.01);
+        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), yts, Real(0.01), Real(0.01));
     QuantLib::ext::shared_ptr<StochasticProcess> p = QuantLib::ext::make_shared<IrLgm1fStateProcess>(lgm);
 
     QuantLib::ext::shared_ptr<LinearGaussMarkovModel> model = QuantLib::ext::make_shared<LinearGaussMarkovModel>(lgm);
@@ -1445,7 +1445,7 @@ BOOST_AUTO_TEST_CASE(testLgmMcWithShift) {
 
         lgm->shift() = -(1.0 - exp(-0.01 * T_shift[ii])) / 0.01;
 
-        accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > e_eu;
+        accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > e_eu;
 
         for (Size i = 0; i < paths; ++i) {
             Sample<MultiPath> path = pgen.next();
@@ -1456,13 +1456,13 @@ BOOST_AUTO_TEST_CASE(testLgmMcWithShift) {
 
         Real discount = yts->discount(T);
 
-        if (error_of<tag::mean>(e_eu) / discount > eom_tol[ii]) {
+        if (AAD_BRANCH(error_of<tag::mean>(e_eu) / discount > eom_tol[ii])) {
             BOOST_ERROR("estimated error of mean for shifted mc simulation with shift "
                         << T_shift[ii] << " can not be verified (" << error_of<tag::mean>(e_eu) / discount
                         << "), tolerance is 1E-8");
         }
 
-        if (std::fabs(mean(e_eu) / discount - 1.0) > eom_tol[ii]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu) / discount - 1.0) > eom_tol[ii])) {
             BOOST_ERROR("estimated error for shifted mc simulation with shift " << T_shift[ii]
                                                                                 << " can not "
                                                                                    "be verified ("
@@ -1488,7 +1488,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCirppMartingaleProperty) {
     Size seed = 18;                         // rng seed
     Time T = 2.0;                          // maturity of payoff
     Time T2 = 20.0;                         // zerobond maturity
-    Size steps = static_cast<Size>(T * 24); // number of steps taken (euler / Brigo-Alfonsi)
+    Size steps = static_cast<Size>(T * 24.0); // number of steps taken (euler / Brigo-Alfonsi)
 
     LowDiscrepancy::rsg_type sg1 = LowDiscrepancy::make_sequence_generator(process1->factors() * 1, seed);
     LowDiscrepancy::rsg_type sg2 = LowDiscrepancy::make_sequence_generator(process2->factors() * steps, seed);
@@ -1504,9 +1504,9 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCirppMartingaleProperty) {
     }
     MultiPathGenerator<LowDiscrepancy::rsg_type> pg2(process2, grid2, sg2, false);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > eurzb1, usdzb1, gbpzb1, n1eur1, n2usd1,
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > eurzb1, usdzb1, gbpzb1, n1eur1, n2usd1,
         n3gbp1;
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > eurzb2, usdzb2, gbpzb2, n1eur2, n2usd2,
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > eurzb2, usdzb2, gbpzb2, n1eur2, n2usd2,
         n3gbp2, n1cir2, n2cir2, n3cir2;
 
     for (Size j = 0; j < n; ++j) {
@@ -1635,68 +1635,68 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCirppMartingaleProperty) {
     Real tol2 = 12.0E-4; // EULER
 
     Real ev = d.eurYts->discount(T2);
-    if (std::abs(mean(eurzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(eurzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (exact discr.), expected " << ev << ", got " << mean(eurzb1)
                                                                                  << ", tolerance " << tol1);
     ev = d.usdYts->discount(T2) * d.fxEurUsd->value();
-    if (std::abs(mean(usdzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(usdzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for usdzb (exact discr.), expected " << ev << ", got " << mean(usdzb1)
                                                                                  << ", tolerance " << tol1);
     ev = d.gbpYts->discount(T2) * d.fxEurGbp->value();
-    if (std::abs(mean(gbpzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(gbpzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for gbpzb (exact discr.), expected " << ev << ", got " << mean(gbpzb1)
                                                                                  << ", tolerance " << tol1);
     ev = d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2);
-    if (std::abs(mean(n1eur1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(n1eur1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for n1eur (exact discr.), expected " << ev << ", got " << mean(n1eur1)
                                                                                  << ", tolerance " << tol1);
     ev = d.fxEurUsd->value() * d.usdYts->discount(T2) * d.n2Ts->survivalProbability(T2);
-    if (std::abs(mean(n2usd1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(n2usd1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for n2usd (exact discr.), expected " << ev << ", got " << mean(n2usd1)
                                                                                  << ", tolerance " << tol1);
     ev = d.fxEurGbp->value() * d.gbpYts->discount(T2) * d.n3Ts->survivalProbability(T2);
-    if (std::abs(mean(n3gbp1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(n3gbp1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for n3gbp (exact discr.), expected " << ev << ", got " << mean(n3gbp1)
                                                                                  << ", tolerance " << tol1);
 
     ev = d_cirpp.eurYts->discount(T2);
-    if (std::abs(mean(eurzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(eurzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (Euler discr.), expected " << ev << ", got " << mean(eurzb2)
                                                                                  << ", tolerance " << tol2);
     ev = d_cirpp.usdYts->discount(T2) * d_cirpp.fxEurUsd->value();
-    if (std::abs(mean(usdzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(usdzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for usdzb (Euler discr.), expected "
                    << ev << ", got " << mean(usdzb2) << ", tolerance " << tol2 * error_of<tag::mean>(usdzb2));
     ev = d_cirpp.gbpYts->discount(T2) * d_cirpp.fxEurGbp->value();
-    if (std::abs(mean(gbpzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(gbpzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for gbpzb (Euler discr.), expected " << ev << ", got " << mean(gbpzb2)
                                                                                  << ", tolerance " << tol2);
 
     // CR LGM
     ev = d_cirpp.eurYts->discount(T2) * d_cirpp.n1Ts->survivalProbability(T2);
-    if (std::abs(mean(n1eur2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(n1eur2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for n1eur (Euler discr.), expected " << ev << ", got " << mean(n1eur2)
                                                                                  << ", tolerance " << tol2);
     ev = d_cirpp.fxEurUsd->value() * d_cirpp.usdYts->discount(T2) * d_cirpp.n2Ts->survivalProbability(T2);
-    if (std::abs(mean(n2usd2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(n2usd2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for n2usd (Euler discr.), expected " << ev << ", got " << mean(n2usd2)
                                                                                  << ", tolerance " << tol2);
     ev = d_cirpp.fxEurGbp->value() * d_cirpp.gbpYts->discount(T2) * d_cirpp.n3Ts->survivalProbability(T2);
-    if (std::abs(mean(n3gbp2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(n3gbp2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for n3gbp (Euler discr.), expected " << ev << ", got " << mean(n3gbp2)
                                                                                  << ", tolerance " << tol2);
 
     // CR CIR
     ev = d_cirpp.eurYts->discount(T2) * d_cirpp.n1Ts->survivalProbability(T2);
-    if (std::abs(mean(n1cir2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(n1cir2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for n1cir (Euler discr.), expected " << ev << ", got " << mean(n1cir2)
                                                                                  << ", tolerance " << tol2);
     ev = d_cirpp.fxEurUsd->value() * d_cirpp.usdYts->discount(T2) * d_cirpp.n2Ts->survivalProbability(T2);
-    if (std::abs(mean(n2cir2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(n2cir2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for n2cir2 (Euler discr.), expected " << ev << ", got " << mean(n2cir2)
                                                                                  << ", tolerance " << tol2);
     ev = d_cirpp.fxEurGbp->value() * d_cirpp.gbpYts->discount(T2) * d_cirpp.n3Ts->survivalProbability(T2);
-    if (std::abs(mean(n3cir2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(n3cir2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for n3cir2 (Euler discr.), expected " << ev << ", got " << mean(n3cir2)
                                                                                  << ", tolerance " << tol2);
 
@@ -1713,7 +1713,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrMoments) {
     QuantLib::ext::shared_ptr<StochasticProcess> p_euler = d.modelEuler->stateProcess();
 
     Real T = 2.0;                           // horizon at which we compare the moments
-    Size steps = static_cast<Size>(T * 10); // number of simulation steps (Euler and exact)
+    Size steps = static_cast<Size>(T * 10.0); // number of simulation steps (Euler and exact)
     Size paths = 50000;                     // number of paths
 
     Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), T);
@@ -1733,8 +1733,8 @@ BOOST_AUTO_TEST_CASE(testIrFxCrMoments) {
     MultiPathGeneratorSobolBrownianBridge pgen2(p_exact, grid, SobolBrownianGenerator::Diagonal, seed,
                                                 SobolRsg::JoeKuoD7);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[11], e_eu2[11];
-    accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > v_eu[11][11], v_eu2[11][11];
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[11], e_eu2[11];
+    accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > v_eu[11][11], v_eu2[11][11];
 
     for (Size i = 0; i < paths; ++i) {
         Sample<MultiPath> path = pgen.next();
@@ -1792,7 +1792,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrMoments) {
 
     for (Size i = 0; i < 11; ++i) {
         // check expectation against analytical calculation (Euler)
-        if (std::fabs(mean(e_eu[i]) - e_an[i]) > errTolLd[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu[i]) - e_an[i]) > errTolLd[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (Euler "
                                                                     "discretization, "
@@ -1801,7 +1801,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrMoments) {
                                                                  << errTolLd[i]);
         }
         // check expectation against analytical calculation (exact disc)
-        if (std::fabs(mean(e_eu2[i]) - e_an[i]) > errTolLd[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu2[i]) - e_an[i]) > errTolLd[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (exact "
                                                                     "discretization, "
@@ -1817,7 +1817,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrMoments) {
 
     for (Size i = 0; i < 11; ++i) {
         for (Size j = 0; j <= i; ++j) {
-            if (std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -1825,7 +1825,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrMoments) {
                             << boost::accumulators::covariance(v_eu[i][j]) << "), error is "
                             << v_an[i][j] - boost::accumulators::covariance(v_eu[i][j]) << " tolerance is " << tol);
             }
-            if (std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -1863,12 +1863,12 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCorrelationRecovery) {
 
     MersenneTwisterUniformRng mt(42);
 
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
     Handle<DefaultProbabilityTermStructure> hts(
-        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), 0.01, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
-    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(1.00));
+    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00)));
 
     Array notimes(0);
     Array fxsigma(1, 0.10);
@@ -1897,7 +1897,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCorrelationRecovery) {
                 }
                 b = a * transpose(a);
                 for (Size i = 0; i < dim; ++i) {
-                    if (b[i][i] < 1E-5)
+                    if (AAD_BRANCH(b[i][i] < 1E-5))
                         valid = false;
                 }
             } while (!valid && --maxTries > 0);
@@ -1921,7 +1921,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCorrelationRecovery) {
             // IR
             for (Size i = 0; i < currencies[ii]; ++i) {
                 parametrizations.push_back(
-                    QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(pseudoCcy[i], yts, 0.01, 0.01));
+                    QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(pseudoCcy[i], yts, Real(0.01), Real(0.01)));
             }
             // FX
             for (Size i = 0; i < currencies[ii] - 1; ++i) {
@@ -1931,7 +1931,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCorrelationRecovery) {
             // CR
             for (Size i = 0; i < creditnames[jj]; ++i) {
                 parametrizations.push_back(
-                    QuantLib::ext::make_shared<CrLgm1fConstantParametrization>(pseudoCcy[0], hts, 0.01, 0.01));
+                    QuantLib::ext::make_shared<CrLgm1fConstantParametrization>(pseudoCcy[0], hts, Real(0.01), Real(0.01)));
             }
 
             // get QuantLib::Error: negative eigenvalue(s) (-3.649315e-16) with SalvagingAlgorithm::None
@@ -1965,7 +1965,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCorrelationRecovery) {
                                           : 2 * currencies[ii] - 1 + 2 * (j - (2 * currencies[ii] - 1)) + k2;
                             r1[i][j] = r1[j][i] = c1[i0][j0] / std::sqrt(c1[i0][i0] * c1[j0][j0]);
                             r2[i][j] = r2[j][i] = c2[i0][j0] / std::sqrt(c2[i0][i0] * c2[j0][j0]);
-                            if (std::fabs(r1[i][j] - c[i][j]) > tol) {
+                            if (AAD_BRANCH(std::fabs(r1[i][j] - c[i][j]) > tol)) {
                                 BOOST_ERROR("failed to recover correlation matrix from "
                                             "Euler state process (i,j)=("
                                             << i << "," << j << "), (i0,j0)=(" << i0 << "," << j0
@@ -1975,7 +1975,7 @@ BOOST_AUTO_TEST_CASE(testIrFxCrCorrelationRecovery) {
                                             << creditnames[jj] << " credit names");
                             }
                             if (k1 == k2) {
-                                if (std::fabs(r2[i][j] - c[i][j]) > tol) {
+                                if (AAD_BRANCH(std::fabs(r2[i][j] - c[i][j]) > tol)) {
                                     BOOST_ERROR("failed to recover correlation matrix "
                                                 "from "
                                                 "exact state process (i,j)=("
@@ -1999,19 +1999,19 @@ namespace {
 
 // arbitrary commodity price curve
 std::vector<Period> comTerms = { 1*Days, 1*Years, 2*Years, 3*Years, 5*Years, 10*Years, 15*Years, 20*Years, 30*Years };
-std::vector<Real> comPrices { 100, 101, 102, 103, 105, 110, 115, 120, 130 };
+std::vector<Real> comPrices { 100.0, 101.0, 102.0, 103.0, 105.0, 110.0, 115.0, 120.0, 130.0 };
 
 struct IrFxInfCrComModelTestData {
     
     IrFxInfCrComModelTestData(bool infEurIsDK = true, bool infGbpIsDK = true, bool flatVols = false, bool driftFreeState = false)
         : referenceDate(30, July, 2015),
           dc(Actual365Fixed()),
-          eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, dc)),
-          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, dc)),
-          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.04, dc)),
-          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(0.90)),
-          fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(1.35)),
-          n1Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, 0.01, dc)),
+          eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), dc)),
+          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), dc)),
+          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.04), dc)),
+          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90))),
+          fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(Real(1.35))),
+          n1Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, Real(0.01), dc)),
           comTS(QuantLib::ext::make_shared<InterpolatedPriceCurve<Linear>>(comTerms, comPrices, dc, USDCurrency())) {
         
         Settings::instance().evaluationDate() = referenceDate;
@@ -2047,7 +2047,7 @@ struct IrFxInfCrComModelTestData {
                 EURCurrency(), infEurTs, infEurAlpha, infEurKappa));
         } else {
             Real infEurSigma = 0.15;
-            Handle<Quote> baseCpiQuote(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+            Handle<Quote> baseCpiQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
             auto index = QuantLib::ext::make_shared<EUHICP>();
             auto realRateParam = QuantLib::ext::make_shared<Lgm1fConstantParametrization<ZeroInflationTermStructure>>(
                 EURCurrency(), infEurTs, infEurAlpha, infEurKappa);
@@ -2066,7 +2066,7 @@ struct IrFxInfCrComModelTestData {
                 GBPCurrency(), infGbpTs, infGbpAlpha, infGbpKappa));
         } else {
             Real infGbpSigma = 0.10;
-            Handle<Quote> baseCpiQuote(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+            Handle<Quote> baseCpiQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
             auto index = QuantLib::ext::make_shared<UKRPI>();
             auto realRateParam = QuantLib::ext::make_shared<Lgm1fConstantParametrization<ZeroInflationTermStructure>>(
                 GBPCurrency(), infGbpTs, infGbpAlpha, infGbpKappa);
@@ -2077,12 +2077,12 @@ struct IrFxInfCrComModelTestData {
 
         // Add the credit parameterisation.
         singleModels.push_back(QuantLib::ext::make_shared<CrLgm1fConstantParametrization>(
-            EURCurrency(), n1Ts, 0.01, 0.01));
+            EURCurrency(), n1Ts, Real(0.01), Real(0.01)));
 
         // Add commodity parameterisations
         bool df = driftFreeState;
-        comParametrizationA = QuantLib::ext::make_shared<CommoditySchwartzConstantParametrization>(EURCurrency(), "WTI", comTS, fxEurUsd, 0.1, 0.05, 0.0, df);
-        comParametrizationB = QuantLib::ext::make_shared<CommoditySchwartzConstantParametrization>(USDCurrency(), "NG", comTS, fxEurUsd, 0.15, 0.05, 0.0, df);
+        comParametrizationA = QuantLib::ext::make_shared<CommoditySchwartzConstantParametrization>(EURCurrency(), "WTI", comTS, fxEurUsd, Real(0.1), Real(0.05), Real(0.0), df);
+        comParametrizationB = QuantLib::ext::make_shared<CommoditySchwartzConstantParametrization>(USDCurrency(), "NG", comTS, fxEurUsd, Real(0.15), Real(0.05), Real(0.0), df);
         comModelA = QuantLib::ext::make_shared<CommoditySchwartzModel>(comParametrizationA);
         comModelB = QuantLib::ext::make_shared<CommoditySchwartzModel>(comParametrizationB);
         singleModels.push_back(comParametrizationA);
@@ -2303,7 +2303,7 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMartingaleProperty,
     Size seed = 18;                         // rng seed
     Time T = 2.0;                          // maturity of payoff
     Time T2 = 20.0;                         // zerobond maturity
-    Size steps = static_cast<Size>(T * 40); // number of steps taken (euler)
+    Size steps = static_cast<Size>(T * 40.0); // number of steps taken (euler)
 
     BOOST_TEST_MESSAGE("build sequence generators");
     LowDiscrepancy::rsg_type sg1 = LowDiscrepancy::make_sequence_generator(process1->factors() * 1, seed);
@@ -2321,9 +2321,9 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMartingaleProperty,
     }
     MultiPathGenerator<LowDiscrepancy::rsg_type> pg2(process2, grid2, sg2, false);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > eurzb1, usdzb1, gbpzb1, infeur1, infgbp1,
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > eurzb1, usdzb1, gbpzb1, infeur1, infgbp1,
         n1eur1, commodityA_1, commodityB_1;
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > eurzb2, usdzb2, gbpzb2, infeur2, infgbp2,
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > eurzb2, usdzb2, gbpzb2, infeur2, infgbp2,
         n1eur2, commodityA_2, commodityB_2;
 
     for (Size j = 0; j < n; ++j) {
@@ -2472,63 +2472,63 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMartingaleProperty,
     Real tol2 = 14.0E-4; // EULER
 
     Real ev = d.eurYts->discount(T2);
-    if (std::abs(mean(eurzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(eurzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(eurzb1) << ", tolerance " << tol1);
     ev = d.usdYts->discount(T2) * d.fxEurUsd->value();
-    if (std::abs(mean(usdzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(usdzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(usdzb1) << ", tolerance " << tol1);
     ev = d.gbpYts->discount(T2) * d.fxEurGbp->value();
-    if (std::abs(mean(gbpzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(gbpzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(gbpzb1) << ", tolerance " << tol1);
     ev = d.eurYts->discount(T2) * std::pow(1.0 + d.infEurTs->zeroRate(T2 - d.infLag), T2);
-    if (std::abs(mean(infeur1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(infeur1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for idx eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(infeur1) << ", tolerance " << tol1);
     ev = d.gbpYts->discount(T2) * std::pow(1.0 + d.infGbpTs->zeroRate(T2 - d.infLag), T2) * d.fxEurGbp->value();
-    if (std::abs(mean(infgbp1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(infgbp1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for idx gbpzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(infgbp1) << ", tolerance " << tol1);
     ev = d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2);
-    if (std::abs(mean(n1eur1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(n1eur1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for def eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(n1eur1) << ", tolerance " << tol1);
 
     ev = d.eurYts->discount(T2);
-    if (std::abs(mean(eurzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(eurzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(eurzb2) << ", tolerance " << tol2);
     ev = d.usdYts->discount(T2) * d.fxEurUsd->value();
-    if (std::abs(mean(usdzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(usdzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for usdzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(usdzb2) << ", tolerance " << tol2 * error_of<tag::mean>(usdzb2));
     ev = d.gbpYts->discount(T2) * d.fxEurGbp->value();
-    if (std::abs(mean(gbpzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(gbpzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for gbpzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(gbpzb2) << ", tolerance " << tol2);
     ev = d.eurYts->discount(T2) * std::pow(1.0 + d.infEurTs->zeroRate(T2 - d.infLag), T2);
-    if (std::abs(mean(infeur2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(infeur2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for idx eurzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(infeur2) << ", tolerance " << tol1);
     ev = d.gbpYts->discount(T2) * std::pow(1.0 + d.infGbpTs->zeroRate(T2 - d.infLag), T2) * d.fxEurGbp->value();
-    if (std::abs(mean(infgbp2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(infgbp2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for idx gbpzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(infgbp2) << ", tolerance " << tol1);
     ev = d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2);
-    if (std::abs(mean(n1eur2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(n1eur2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for def eurzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(n1eur1) << ", tolerance " << tol1);
@@ -2537,22 +2537,22 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMartingaleProperty,
     Real tol;
     ev = d.comParametrizationA->priceCurve()->price(T2) * d.eurYts->discount(T);
     tol = error_of<tag::mean>(commodityA_1);
-    if (std::abs(mean(commodityA_1) - ev) > tol)
+    if (AAD_BRANCH(std::abs(mean(commodityA_1) - ev) > tol))
         BOOST_TEST_ERROR("Martingale test failed for commodity A (exact discr.),"
                          "expected " << ev << ", got " << mean(commodityA_1) << " +- " << tol);
     tol = error_of<tag::mean>(commodityA_2);
-    if (std::abs(mean(commodityA_2) - ev) > tol)
+    if (AAD_BRANCH(std::abs(mean(commodityA_2) - ev) > tol))
         BOOST_TEST_ERROR("Martingale test failed for commodity A (Euler discr.),"
                          "expected " << ev << ", got " << mean(commodityA_2) << " +- " << tol);
 
     // commodity B forward prices
     ev = d.comParametrizationB->priceCurve()->price(T2) * d.fxEurUsd->value() * d.usdYts->discount(T); 
     tol = error_of<tag::mean>(commodityB_1);
-    if (std::abs(mean(commodityB_1) - ev) > tol)
+    if (AAD_BRANCH(std::abs(mean(commodityB_1) - ev) > tol))
         BOOST_TEST_ERROR("Martingale test failed for commodity B (exact discr.),"
                          "expected " << ev << ", got " << mean(commodityB_1) << " +- " << tol);
     tol = error_of<tag::mean>(commodityB_2);
-    if (std::abs(mean(commodityB_2) - ev) > tol)
+    if (AAD_BRANCH(std::abs(mean(commodityB_2) - ev) > tol))
         BOOST_TEST_ERROR("Martingale test failed for commodity B (Euler discr.),"
                          "expected " << ev << ", got " << mean(commodityB_2) << " +- " << tol);
 
@@ -2576,7 +2576,7 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMoments,
     QuantLib::ext::shared_ptr<StochasticProcess> p_euler = d.modelEuler->stateProcess();
 
     Real T = 2.0;                            // horizon at which we compare the moments
-    Size steps = static_cast<Size>(T * 10); // number of simulation steps (Euler and exact)
+    Size steps = static_cast<Size>(T * 10.0); // number of simulation steps (Euler and exact)
     Size paths = 10000;                     // number of paths
 
     Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), T);
@@ -2596,13 +2596,13 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMoments,
     MultiPathGeneratorSobolBrownianBridge pgen2(p_exact, grid, SobolBrownianGenerator::Diagonal, seed,
                                                 SobolRsg::JoeKuoD7);
 
-    vector<accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > > e_eu(n);
-    vector<accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > > e_eu2(n);
-    vector<vector<accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > > > v_eu(n);
-    vector<vector<accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > > > v_eu2(n);
+    vector<accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > > e_eu(n);
+    vector<accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > > e_eu2(n);
+    vector<vector<accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > > > v_eu(n);
+    vector<vector<accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > > > v_eu2(n);
     for (Size i = 0; i < n; ++i) {
-        v_eu[i] = vector<accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > >(n);
-        v_eu2[i] = vector<accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > >(n);
+        v_eu[i] = vector<accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > >(n);
+        v_eu2[i] = vector<accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > >(n);
     }
 
     for (Size i = 0; i < paths; ++i) {
@@ -2662,7 +2662,7 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMoments,
 
     for (Size i = 0; i < n; ++i) {
         // check expectation against analytical calculation (Euler)
-        if (std::fabs(mean(e_eu[i]) - e_an[i]) > errTolLd[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu[i]) - e_an[i]) > errTolLd[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (Euler "
                                                                     "discretization, "
@@ -2671,7 +2671,7 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMoments,
                                                                  << errTolLd[i]);
         }
         // check expectation against analytical calculation (exact disc)
-        if (std::fabs(mean(e_eu2[i]) - e_an[i]) > errTolLd[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu2[i]) - e_an[i]) > errTolLd[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (exact "
                                                                     "discretization, "
@@ -2687,7 +2687,7 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMoments,
 
     for (Size i = 0; i < n; ++i) {
         for (Size j = 0; j <= i; ++j) {
-            if (std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -2695,7 +2695,7 @@ BOOST_DATA_TEST_CASE(testIrFxInfCrComMoments,
                             << boost::accumulators::covariance(v_eu[i][j]) << "), error is "
                             << v_an[i][j] - boost::accumulators::covariance(v_eu[i][j]) << " tolerance is " << tol);
             }
-            if (std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -2712,16 +2712,16 @@ namespace {
 
 struct IrFxInfCrEqModelTestData {
     IrFxInfCrEqModelTestData()
-        : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed())),
-          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, Actual365Fixed())),
-          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.04, Actual365Fixed())),
-          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(0.90)), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(1.35)),
-          fxEurEur(QuantLib::ext::make_shared<SimpleQuote>(1.00)), infEurAlpha(0.01), infEurKappa(0.01), infGbpAlpha(0.01),
-          infGbpKappa(0.01), n1Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, 0.01, Actual365Fixed())),
+        : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed())),
+          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), Actual365Fixed())),
+          gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.04), Actual365Fixed())),
+          fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90))), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(Real(1.35))),
+          fxEurEur(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00))), infEurAlpha(0.01), infEurKappa(0.01), infGbpAlpha(0.01),
+          infGbpKappa(0.01), n1Ts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, Real(0.01), Actual365Fixed())),
           n1Alpha(0.01), n1Kappa(0.01), spSpotToday(QuantLib::ext::make_shared<SimpleQuote>(2100)),
-          lhSpotToday(QuantLib::ext::make_shared<SimpleQuote>(12.50)),
-          eqDivSp(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.01, Actual365Fixed())),
-          eqDivLh(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.0075, Actual365Fixed())), c(10, 10, 0.0) {
+          lhSpotToday(QuantLib::ext::make_shared<SimpleQuote>(Real(12.50))),
+          eqDivSp(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.01), Actual365Fixed())),
+          eqDivLh(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.0075), Actual365Fixed())), c(10, 10, 0.0) {
 
         std::vector<Date> infDates;
         std::vector<Real> infRates;
@@ -2789,25 +2789,25 @@ struct IrFxInfCrEqModelTestData {
         }
 
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<double>(i)));
+            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<double>(i)));
+            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-            gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<double>(i)));
+            gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<double>(i)));
+            fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<double>(i)));
+            fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesEqSp.size() + 1; ++i) {
-            eqSpVols.push_back(0.20 + (0.35 - 0.20) * std::exp(-0.3 * static_cast<double>(i)));
+            eqSpVols.push_back(0.20 + (0.35 - 0.20) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesEqLh.size() + 1; ++i) {
-            eqLhVols.push_back(0.25 + (0.45 - 0.25) * std::exp(-0.3 * static_cast<double>(i)));
+            eqLhVols.push_back(0.25 + (0.45 - 0.25) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         eurVols_a = Array(eurVols.begin(), eurVols.end());
         usdVols_a = Array(usdVols.begin(), usdVols.end());
@@ -2936,7 +2936,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMartingaleProperty) {
     Size seed = 18;                         // rng seed
     Time T = 2.0;                          // maturity of payoff
     Time T2 = 20.0;                         // zerobond maturity
-    Size steps = static_cast<Size>(T * 24); // number of steps taken (euler)
+    Size steps = static_cast<Size>(T * 24.0); // number of steps taken (euler)
 
     // this can be made more accurate by using LowDiscrepancy instead
     // of PseudoRandom, but we use an error estimator for the check
@@ -2954,9 +2954,9 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMartingaleProperty) {
     }
     MultiPathGenerator<LowDiscrepancy::rsg_type> pg2(process2, grid2, sg2, false);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > eurzb1, usdzb1, gbpzb1, infeur1, infgbp1,
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > eurzb1, usdzb1, gbpzb1, infeur1, infgbp1,
         n1eur1, eqsp1, eqlh1;
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > eurzb2, usdzb2, gbpzb2, infeur2, infgbp2,
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > eurzb2, usdzb2, gbpzb2, infeur2, infgbp2,
         n1eur2, eqsp2, eqlh2;
 
     for (Size j = 0; j < n; ++j) {
@@ -3082,83 +3082,83 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMartingaleProperty) {
     Real tol2 = 14.0E-4, tol2r = 0.01; // EULER
 
     Real ev = d.eurYts->discount(T2);
-    if (std::abs(mean(eurzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(eurzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(eurzb1) << ", tolerance " << tol1);
     ev = d.usdYts->discount(T2) * d.fxEurUsd->value();
-    if (std::abs(mean(usdzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(usdzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(usdzb1) << ", tolerance " << tol1);
     ev = d.gbpYts->discount(T2) * d.fxEurGbp->value();
-    if (std::abs(mean(gbpzb1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(gbpzb1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(gbpzb1) << ", tolerance " << tol1);
     ev = d.eurYts->discount(T2) * std::pow(1.0 + d.infEurTs->zeroRate(T2 - d.infLag), T2);
-    if (std::abs(mean(infeur1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(infeur1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for idx eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(infeur1) << ", tolerance " << tol1);
     ev = d.gbpYts->discount(T2) * std::pow(1.0 + d.infGbpTs->zeroRate(T2 - d.infLag), T2) * d.fxEurGbp->value();
-    if (std::abs(mean(infgbp1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(infgbp1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for idx gbpzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(infgbp1) << ", tolerance " << tol1);
     ev = d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2);
-    if (std::abs(mean(n1eur1) - ev) > tol1)
+    if (AAD_BRANCH(std::abs(mean(n1eur1) - ev) > tol1))
         BOOST_TEST_ERROR("Martingale test failed for def eurzb (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(n1eur1) << ", tolerance " << tol1);
     ev = d.spSpotToday->value() * d.eqDivSp->discount(T) * d.fxEurUsd->value();
-    if (std::abs(mean(eqsp1) - ev) / ev > tol1r)
+    if (AAD_BRANCH(std::abs(mean(eqsp1) - ev) / ev > tol1r))
         BOOST_TEST_ERROR("Martingale test failed for eq sp (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(eqsp1) << ", rel tolerance " << tol1r);
     ev = d.lhSpotToday->value() * d.eqDivLh->discount(T);
-    if (std::abs(mean(eqlh1) - ev) / ev > tol1r)
+    if (AAD_BRANCH(std::abs(mean(eqlh1) - ev) / ev > tol1r))
         BOOST_TEST_ERROR("Martingale test failed for eq lh (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(eqlh1) << ", rel tolerance " << tol1r);
 
     ev = d.eurYts->discount(T2);
-    if (std::abs(mean(eurzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(eurzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for eurzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(eurzb2) << ", tolerance " << tol2);
     ev = d.usdYts->discount(T2) * d.fxEurUsd->value();
-    if (std::abs(mean(usdzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(usdzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for usdzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(usdzb2) << ", tolerance " << tol2 * error_of<tag::mean>(usdzb2));
     ev = d.gbpYts->discount(T2) * d.fxEurGbp->value();
-    if (std::abs(mean(gbpzb2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(gbpzb2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for gbpzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(gbpzb2) << ", tolerance " << tol2);
     ev = d.eurYts->discount(T2) * std::pow(1.0 + d.infEurTs->zeroRate(T2 - d.infLag), T2);
-    if (std::abs(mean(infeur2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(infeur2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for idx eurzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(infeur2) << ", tolerance " << tol2);
     ev = d.gbpYts->discount(T2) * std::pow(1.0 + d.infGbpTs->zeroRate(T2 - d.infLag), T2) * d.fxEurGbp->value();
-    if (std::abs(mean(infgbp2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(infgbp2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for idx gbpzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(infgbp2) << ", tolerance " << tol2);
     ev = d.eurYts->discount(T2) * d.n1Ts->survivalProbability(T2);
-    if (std::abs(mean(n1eur2) - ev) > tol2)
+    if (AAD_BRANCH(std::abs(mean(n1eur2) - ev) > tol2))
         BOOST_TEST_ERROR("Martingale test failed for def eurzb (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(n1eur1) << ", tolerance " << tol2);
     ev = d.spSpotToday->value() * d.eqDivSp->discount(T) * d.fxEurUsd->value();
-    if (std::abs(mean(eqsp2) - ev) / ev > tol2r)
+    if (AAD_BRANCH(std::abs(mean(eqsp2) - ev) / ev > tol2r))
         BOOST_TEST_ERROR("Martingale test failed for eq sp (Euler discr.),"
                    "expected "
                    << ev << ", got " << mean(eqsp2) << ", rel tolerance " << tol2r);
     ev = d.lhSpotToday->value() * d.eqDivLh->discount(T);
-    if (std::abs(mean(eqlh2) - ev) / ev > tol2r)
+    if (AAD_BRANCH(std::abs(mean(eqlh2) - ev) / ev > tol2r))
         BOOST_TEST_ERROR("Martingale test failed for eq lh (exact discr.),"
                    "expected "
                    << ev << ", got " << mean(eqlh2) << ", rel tolerance " << tol2r);
@@ -3178,7 +3178,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMoments) {
     QuantLib::ext::shared_ptr<StochasticProcess> p_euler = d.modelExact->stateProcess();
 
     Real T = 2.0;                           // horizon at which we compare the moments
-    Size steps = static_cast<Size>(T * 10); // number of simulation steps (Euler and exact)
+    Size steps = static_cast<Size>(T * 10.0); // number of simulation steps (Euler and exact)
     Size paths = 60000;                     // number of paths
 
     Array e_an = p_exact->expectation(0.0, p_exact->initialValues(), T);
@@ -3198,8 +3198,8 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMoments) {
     MultiPathGeneratorSobolBrownianBridge pgen2(p_exact, grid, SobolBrownianGenerator::Diagonal, seed,
                                                 SobolRsg::JoeKuoD7);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[n], e_eu2[n];
-    accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > v_eu[n][n], v_eu2[n][n];
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[n], e_eu2[n];
+    accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > v_eu[n][n], v_eu2[n][n];
 
     for (Size i = 0; i < paths; ++i) {
         Sample<MultiPath> path = pgen.next();
@@ -3260,7 +3260,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMoments) {
 
     for (Size i = 0; i < n; ++i) {
         // check expectation against analytical calculation (Euler)
-        if (std::fabs(mean(e_eu[i]) - e_an[i]) > errTolLdEuler[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu[i]) - e_an[i]) > errTolLdEuler[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (Euler "
                                                                     "discretization, "
@@ -3269,7 +3269,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMoments) {
                                                                  << errTolLdEuler[i]);
         }
         // check expectation against analytical calculation (exact disc)
-        if (std::fabs(mean(e_eu2[i]) - e_an[i]) > errTolLd[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu2[i]) - e_an[i]) > errTolLd[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (exact "
                                                                     "discretization, "
@@ -3285,7 +3285,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMoments) {
 
     for (Size i = 0; i < n; ++i) {
         for (Size j = 0; j <= i; ++j) {
-            if (std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tolEuler) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tolEuler)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -3294,7 +3294,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqMoments) {
                             << v_an[i][j] - boost::accumulators::covariance(v_eu[i][j]) << " tolerance is "
                             << tolEuler);
             }
-            if (std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -3311,12 +3311,12 @@ namespace {
 
 struct IrFxEqModelTestData {
     IrFxEqModelTestData()
-        : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed())),
-          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, Actual365Fixed())),
-          eqDivSp(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.01, Actual365Fixed())),
-          eqDivLh(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.0075, Actual365Fixed())),
-          usdEurSpotToday(QuantLib::ext::make_shared<SimpleQuote>(0.90)), eurEurSpotToday(QuantLib::ext::make_shared<SimpleQuote>(1.0)),
-          spSpotToday(QuantLib::ext::make_shared<SimpleQuote>(2100)), lhSpotToday(QuantLib::ext::make_shared<SimpleQuote>(12.50)), 
+        : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed())),
+          usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), Actual365Fixed())),
+          eqDivSp(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.01), Actual365Fixed())),
+          eqDivLh(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.0075), Actual365Fixed())),
+          usdEurSpotToday(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90))), eurEurSpotToday(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0))),
+          spSpotToday(QuantLib::ext::make_shared<SimpleQuote>(2100)), lhSpotToday(QuantLib::ext::make_shared<SimpleQuote>(Real(12.50))), 
           eqIndSp(QuantLib::ext::make_shared<EquityIndex2>("SP", UnitedStates(UnitedStates::Settlement), USDCurrency(), spSpotToday, usdYts, eqDivSp)),
           eqIndLh(QuantLib::ext::make_shared<EquityIndex2>("LH", TARGET(), EURCurrency(), lhSpotToday, eurYts, eqDivLh)) {
 
@@ -3369,19 +3369,19 @@ struct IrFxEqModelTestData {
         std::vector<Real> eurVols, usdVols, fxVols, eqSpVols, eqLhVols;
 
         for (Size i = 0; i < volstepdatesEur.size() + 1; ++i) {
-            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<double>(i)));
+            eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesUsd.size() + 1; ++i) {
-            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<double>(i)));
+            usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-            fxVols.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<double>(i)));
+            fxVols.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesEqSp.size() + 1; ++i) {
-            eqSpVols.push_back(0.20 + (0.35 - 0.20) * std::exp(-0.3 * static_cast<double>(i)));
+            eqSpVols.push_back(0.20 + (0.35 - 0.20) * std::exp(-0.3 * static_cast<Real>(i)));
         }
         for (Size i = 0; i < volstepdatesEqLh.size() + 1; ++i) {
-            eqLhVols.push_back(0.25 + (0.45 - 0.25) * std::exp(-0.3 * static_cast<double>(i)));
+            eqLhVols.push_back(0.25 + (0.45 - 0.25) * std::exp(-0.3 * static_cast<Real>(i)));
         }
 
         Array alphaTimesEur(volstepdatesEur.size()), alphaEur(eurVols.begin(), eurVols.end()), kappaTimesEur(0),
@@ -3513,7 +3513,7 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fPayouts) {
     // 3 LH (EUR) EQ option under CrossAsset numeraire vs. analytic pricing engine
     // 4 SP (USD) EQ option under CrossAsset numeraire vs. analytic pricing engine
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > stat1, stat2, stat3a, stat3b, stat4a, stat4b;
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > stat1, stat2, stat3a, stat3b, stat4a, stat4b;
 
     Real strikeLh = 12.7;
     Real strikeSp = 2150.0;
@@ -3636,13 +3636,13 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fCalibration) {
     for (Size i = 0; i < d.volstepdatesEqSp.size(); ++i) {
         Date tmp = i < d.volstepdatesEqSp.size() ? d.volstepdatesEqSp[i] : d.volstepdatesEqSp.back() + 365;
         basketSp.push_back(QuantLib::ext::make_shared<FxEqOptionHelper>(
-            tmp, Null<Real>(), d.spSpotToday, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.20)), d.usdYts, d.eqDivSp,
+            tmp, Null<Real>(), d.spSpotToday, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.20))), d.usdYts, d.eqDivSp,
             BlackCalibrationHelper::RelativePriceError));
     }
     for (Size i = 0; i < d.volstepdatesEqLh.size(); ++i) {
         Date tmp = i < d.volstepdatesEqLh.size() ? d.volstepdatesEqLh[i] : d.volstepdatesEqLh.back() + 365;
         basketLh.push_back(QuantLib::ext::make_shared<FxEqOptionHelper>(
-            tmp, Null<Real>(), d.lhSpotToday, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.20)), d.eurYts, d.eqDivLh,
+            tmp, Null<Real>(), d.lhSpotToday, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.20))), d.eurYts, d.eqDivLh,
             BlackCalibrationHelper::RelativePriceError));
     }
 
@@ -3675,7 +3675,7 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fCalibration) {
     for (Size i = 0; i < basketSp.size(); ++i) {
         Real model = basketSp[i]->modelValue();
         Real market = basketSp[i]->marketValue();
-        if (std::abs((model - market) / market) > tol)
+        if (AAD_BRANCH(std::abs((model - market) / market) > tol))
             BOOST_ERROR("calibration failed for instrument #"
                         << i << " in SP basket, model value is " << model << " market value is " << market
                         << " relative error " << std::abs((model - market) / market) << " tolerance " << tol);
@@ -3683,7 +3683,7 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fCalibration) {
     for (Size i = 0; i < basketLh.size(); ++i) {
         Real model = basketLh[i]->modelValue();
         Real market = basketLh[i]->marketValue();
-        if (std::abs((model - market) / market) > tol)
+        if (AAD_BRANCH(std::abs((model - market) / market) > tol))
             BOOST_ERROR("calibration failed for instrument #"
                         << i << " in LH basket, model value is " << model << " market value is " << market
                         << " relative error " << std::abs((model - market) / market) << " tolerance " << tol);
@@ -3724,8 +3724,8 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fMoments) {
     }
     MultiPathGeneratorSobolBrownianBridge pgen2(p_exact, grid_exact);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[5], e_eu2[5];
-    accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > v_eu[5][5], v_eu2[5][5];
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[5], e_eu2[5];
+    accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > v_eu[5][5], v_eu2[5][5];
 
     for (Size i = 0; i < paths; ++i) {
         Sample<MultiPath> path = pgen.next();
@@ -3748,7 +3748,7 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fMoments) {
 
     for (Size i = 0; i < 5; ++i) {
         // check expectation against analytical calculation (Euler)
-        if (std::fabs(mean(e_eu[i]) - e_an[i]) > errTol[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu[i]) - e_an[i]) > errTol[i])) {
             BOOST_ERROR("analytical expectation for component #"
                         << i << " (" << e_an[i]
                         << ") is inconsistent with numerical value (Euler "
@@ -3756,7 +3756,7 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fMoments) {
                         << mean(e_eu[i]) << "), error is " << e_an[i] - mean(e_eu[i]) << " tolerance is " << errTol[i]);
         }
         // check expectation against analytical calculation (exact disc)
-        if (std::fabs(mean(e_eu2[i]) - e_an[i]) > errTol[i]) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu2[i]) - e_an[i]) > errTol[i])) {
             BOOST_ERROR("analytical expectation for component #" << i << " (" << e_an[i]
                                                                  << ") is inconsistent with numerical value (Exact "
                                                                     "discretization, "
@@ -3788,7 +3788,7 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fMoments) {
                     tol = tolLn;
                 }
             }
-            if (std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -3796,7 +3796,7 @@ BOOST_AUTO_TEST_CASE(testEqLgm5fMoments) {
                             << boost::accumulators::covariance(v_eu[i][j]) << "), error is "
                             << v_an[i][j] - boost::accumulators::covariance(v_eu[i][j]) << " tolerance is " << tol);
             }
-            if (std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu2[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -3895,9 +3895,9 @@ BOOST_AUTO_TEST_CASE(testCorrelationRecovery) {
 
     MersenneTwisterUniformRng mt(42);
 
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
-    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(1.00));
+    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00)));
 
     Array notimes(0);
     Array fxsigma(1, 0.10);
@@ -3925,7 +3925,7 @@ BOOST_AUTO_TEST_CASE(testCorrelationRecovery) {
             }
             b = a * transpose(a);
             for (Size i = 0; i < dim; ++i) {
-                if (b[i][i] < 1E-5)
+                if (AAD_BRANCH(b[i][i] < 1E-5))
                     valid = false;
             }
         } while (!valid && --maxTries > 0);
@@ -3949,7 +3949,7 @@ BOOST_AUTO_TEST_CASE(testCorrelationRecovery) {
         // IR
         for (Size i = 0; i < currencies[ii]; ++i) {
             parametrizations.push_back(
-                QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(pseudoCcy[i], yts, 0.01, 0.01));
+                QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(pseudoCcy[i], yts, Real(0.01), Real(0.01)));
         }
         // FX
         for (Size i = 0; i < currencies[ii] - 1; ++i) {
@@ -3976,13 +3976,13 @@ BOOST_AUTO_TEST_CASE(testCorrelationRecovery) {
             for (Size j = 0; j <= i; ++j) {
                 r1[i][j] = r1[j][i] = c1[i][j] / std::sqrt(c1[i][i] * c1[j][j]);
                 r2[i][j] = r2[j][i] = c2[i][j] / std::sqrt(c2[i][i] * c2[j][j]);
-                if (std::fabs(r1[i][j] - c[i][j]) > tol) {
+                if (AAD_BRANCH(std::fabs(r1[i][j] - c[i][j]) > tol)) {
                     BOOST_ERROR("failed to recover correlation matrix from "
                                 "Euler state process (i,j)=("
                                 << i << "," << j << "), input correlation is " << c[i][j] << ", output is " << r1[i][j]
                                 << ", difference " << (c[i][j] - r1[i][j]) << ", tolerance " << tol);
                 }
-                if (std::fabs(r2[i][j] - c[i][j]) > tol) {
+                if (AAD_BRANCH(std::fabs(r2[i][j] - c[i][j]) > tol)) {
                     BOOST_ERROR("failed to recover correlation matrix from "
                                 "exact state process (i,j)=("
                                 << i << "," << j << "), input correlation is " << c[i][j] << ", output is " << r2[i][j]
@@ -4024,7 +4024,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrCorrelationRecovery) {
 
     MersenneTwisterUniformRng mt(42);
 
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
     std::vector<Date> infDates;
     std::vector<Real> infRates;
@@ -4040,9 +4040,9 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrCorrelationRecovery) {
         refDate, infDates, infRates, 3 * Months, Monthly, Actual365Fixed()));
 
     Handle<DefaultProbabilityTermStructure> hts(
-        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), 0.01, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
-    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(1.00));
+    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00)));
 
     Array notimes(0);
     Array fxsigma(1, 0.10);
@@ -4072,7 +4072,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrCorrelationRecovery) {
                     }
                     b = a * transpose(a);
                     for (Size i = 0; i < dim; ++i) {
-                        if (b[i][i] < 1E-5)
+                        if (AAD_BRANCH(b[i][i] < 1E-5))
                             valid = false;
                     }
                 } while (!valid && --maxTries > 0);
@@ -4096,7 +4096,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrCorrelationRecovery) {
                 // IR
                 for (Size i = 0; i < currencies[ii]; ++i) {
                     parametrizations.push_back(
-                        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(pseudoCcy[i], yts, 0.01, 0.01));
+                        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(pseudoCcy[i], yts, Real(0.01), Real(0.01)));
                 }
                 // FX
                 for (Size i = 0; i < currencies[ii] - 1; ++i) {
@@ -4106,12 +4106,12 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrCorrelationRecovery) {
                 // INF
                 for (Size i = 0; i < cpiindexes[kk]; ++i) {
                     parametrizations.push_back(
-                        QuantLib::ext::make_shared<InfDkConstantParametrization>(pseudoCcy[0], its, 0.01, 0.01));
+                        QuantLib::ext::make_shared<InfDkConstantParametrization>(pseudoCcy[0], its, Real(0.01), Real(0.01)));
                 }
                 // CR
                 for (Size i = 0; i < creditnames[jj]; ++i) {
                     parametrizations.push_back(
-                        QuantLib::ext::make_shared<CrLgm1fConstantParametrization>(pseudoCcy[0], hts, 0.01, 0.01));
+                        QuantLib::ext::make_shared<CrLgm1fConstantParametrization>(pseudoCcy[0], hts, Real(0.01), Real(0.01)));
                 }
 
                 // get QuantLib::Error: negative eigenvalue(s) (-3.649315e-16) with SalvagingAlgorithm::None
@@ -4146,7 +4146,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrCorrelationRecovery) {
                                               : 2 * currencies[ii] - 1 + 2 * (j - (2 * currencies[ii] - 1)) + k2;
                                 r1[i][j] = r1[j][i] = c1[i0][j0] / std::sqrt(c1[i0][i0] * c1[j0][j0]);
                                 r2[i][j] = r2[j][i] = c2[i0][j0] / std::sqrt(c2[i0][i0] * c2[j0][j0]);
-                                if (std::fabs(r1[i][j] - c[i][j]) > tol) {
+                                if (AAD_BRANCH(std::fabs(r1[i][j] - c[i][j]) > tol)) {
                                     BOOST_ERROR("failed to recover correlation matrix "
                                                 "from "
                                                 "Euler state process (i,j)=("
@@ -4158,7 +4158,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrCorrelationRecovery) {
                                                 << " credit names");
                                 }
                                 if (k1 == k2) {
-                                    if (std::fabs(r2[i][j] - c[i][j]) > tol) {
+                                    if (AAD_BRANCH(std::fabs(r2[i][j] - c[i][j]) > tol)) {
                                         BOOST_ERROR("failed to recover correlation "
                                                     "matrix "
                                                     "from "
@@ -4210,7 +4210,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqCorrelationRecovery) {
 
     MersenneTwisterUniformRng mt(42);
 
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
     std::vector<Date> infDates;
     std::vector<Real> infRates;
@@ -4226,9 +4226,9 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqCorrelationRecovery) {
         refDate, infDates, infRates, 3 * Months, Monthly, Actual365Fixed()));
 
     Handle<DefaultProbabilityTermStructure> hts(
-        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), 0.01, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
-    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(1.00)), eqspot(QuantLib::ext::make_shared<SimpleQuote>(1.00));
+    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00))), eqspot(QuantLib::ext::make_shared<SimpleQuote>(Real(1.00)));
 
     Array notimes(0);
     Array fxsigma(1, 0.10), eqsigma(1, 0.10);
@@ -4259,7 +4259,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqCorrelationRecovery) {
                         }
                         b = a * transpose(a);
                         for (Size i = 0; i < dim; ++i) {
-                            if (b[i][i] < 1E-5)
+                            if (AAD_BRANCH(b[i][i] < 1E-5))
                                 valid = false;
                         }
                     } while (!valid && --maxTries > 0);
@@ -4283,7 +4283,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqCorrelationRecovery) {
                     // IR
                     for (Size i = 0; i < currencies[ii]; ++i) {
                         parametrizations.push_back(
-                            QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(pseudoCcy[i], yts, 0.01, 0.01));
+                            QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(pseudoCcy[i], yts, Real(0.01), Real(0.01)));
                     }
                     // FX
                     for (Size i = 0; i < currencies[ii] - 1; ++i) {
@@ -4293,12 +4293,12 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqCorrelationRecovery) {
                     // INF
                     for (Size i = 0; i < cpiindexes[kk]; ++i) {
                         parametrizations.push_back(
-                            QuantLib::ext::make_shared<InfDkConstantParametrization>(pseudoCcy[0], its, 0.01, 0.01));
+                            QuantLib::ext::make_shared<InfDkConstantParametrization>(pseudoCcy[0], its, Real(0.01), Real(0.01)));
                     }
                     // CR
                     for (Size i = 0; i < creditnames[jj]; ++i) {
                         parametrizations.push_back(
-                            QuantLib::ext::make_shared<CrLgm1fConstantParametrization>(pseudoCcy[0], hts, 0.01, 0.01));
+                            QuantLib::ext::make_shared<CrLgm1fConstantParametrization>(pseudoCcy[0], hts, Real(0.01), Real(0.01)));
                     }
                     // EQ
                     for (Size i = 0; i < eqs[ee]; ++i) {
@@ -4346,7 +4346,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqCorrelationRecovery) {
                                                                (j - sizeIrFx - cpiindexes[kk] - creditnames[jj]));
                                     r1[i][j] = r1[j][i] = c1[i0][j0] / std::sqrt(c1[i0][i0] * c1[j0][j0]);
                                     r2[i][j] = r2[j][i] = c2[i0][j0] / std::sqrt(c2[i0][i0] * c2[j0][j0]);
-                                    if (std::fabs(r1[i][j] - c[i][j]) > tol) {
+                                    if (AAD_BRANCH(std::fabs(r1[i][j] - c[i][j]) > tol)) {
                                         BOOST_ERROR("failed to recover correlation matrix "
                                                     "from "
                                                     "Euler state process (i,j)=("
@@ -4359,7 +4359,7 @@ BOOST_AUTO_TEST_CASE(testIrFxInfCrEqCorrelationRecovery) {
                                                     << " and " << eqs[ee] << " equities");
                                     }
                                     if (k1 == k2) {
-                                        if (std::fabs(r2[i][j] - c[i][j]) > tol) {
+                                        if (AAD_BRANCH(std::fabs(r2[i][j] - c[i][j]) > tol)) {
                                             BOOST_ERROR("failed to recover correlation "
                                                         "matrix "
                                                         "from "
@@ -4395,9 +4395,9 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByAlpha) {
     Settings::instance().evaluationDate() = Date(30, July, 2015);
 
     // IR
-    Handle<YieldTermStructure> eurYts(QuantLib::ext::make_shared<FlatForward>(refDate, 0.01, Actual365Fixed()));
+    Handle<YieldTermStructure> eurYts(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.01), Actual365Fixed()));
     QuantLib::ext::shared_ptr<Parametrization> ireur_p =
-        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), eurYts, 0.01, 0.01);
+        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), eurYts, Real(0.01), Real(0.01));
 
     // INF
     Real baseCPI = 100.0;
@@ -4415,7 +4415,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByAlpha) {
     infEurTs->enableExtrapolation();
     Handle<ZeroInflationIndex> infIndex(QuantLib::ext::make_shared<EUHICPXT>(infEurTs));
     
-    infIndex->addFixing(Date(1, April, 2015), 100);
+    infIndex->addFixing(Date(1, April, 2015), 100.0);
 
     Real premium[] = { 0.0044, 0.0085, 0.0127, 0.0160, 0.0186 };
 
@@ -4482,7 +4482,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByAlpha) {
     }
     MultiPathGenerator<LowDiscrepancy::rsg_type> pg(process, grid, sg, false);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > floor;
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > floor;
 
     Real K = std::pow(1.0 + 0.01, T);
 
@@ -4501,7 +4501,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByAlpha) {
     // check model calibration
     Real tol = 1.0E-12;
     for (Size i = 0; i < cpiHelpers.size(); ++i) {
-        if (std::abs(cpiHelpers[i]->modelValue() - cpiHelpers[i]->marketValue()) > tol) {
+        if (AAD_BRANCH(std::abs(cpiHelpers[i]->modelValue() - cpiHelpers[i]->marketValue()) > tol)) {
             BOOST_ERROR("Model calibration for ZC CPI Floor #"
                         << i << " failed, market premium is " << cpiHelpers[i]->marketValue() << ", model value is "
                         << cpiHelpers[i]->modelValue() << ", difference is "
@@ -4511,7 +4511,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByAlpha) {
     // check repricing with MC
     tol = 1.0E-5;
     Real mcPrice = mean(floor);
-    if (std::abs(mcPrice - cpiHelpers[4]->modelValue()) > tol) {
+    if (AAD_BRANCH(std::abs(mcPrice - cpiHelpers[4]->modelValue()) > tol)) {
         BOOST_ERROR("Failed to reprice 5y ZC CPI Floor with MC ("
                     << mcPrice << "), analytical model price is " << cpiHelpers[4]->modelValue() << ", difference is "
                     << mcPrice - cpiHelpers[4]->modelValue() << ", tolerance is " << tol);
@@ -4530,9 +4530,9 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByH) {
     Settings::instance().evaluationDate() = Date(30, July, 2015);
 
     // IR
-    Handle<YieldTermStructure> eurYts(QuantLib::ext::make_shared<FlatForward>(refDate, 0.01, Actual365Fixed()));
+    Handle<YieldTermStructure> eurYts(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.01), Actual365Fixed()));
     QuantLib::ext::shared_ptr<Parametrization> ireur_p =
-        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), eurYts, 0.01, 0.01);
+        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), eurYts, Real(0.01), Real(0.01));
 
     // INF
     Real baseCPI = 100.0;
@@ -4549,7 +4549,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByH) {
         refDate, infDates, infRates, 3 * Months, Monthly, Actual365Fixed()));
     infEurTs->enableExtrapolation();
     Handle<ZeroInflationIndex> infIndex(QuantLib::ext::make_shared<EUHICPXT>(infEurTs));
-    infIndex->addFixing(Date(1, April, 2015), 100);
+    infIndex->addFixing(Date(1, April, 2015), 100.0);
     Size nMat = 14;
     Real premium[] = { 0.000555, 0.000813, 0.000928, 0.00127, 0.001616, 0.0019, 0.0023,
                        0.0026,   0.0029,   0.0032,   0.0032,  0.0033,   0.0038, 0.0067 };
@@ -4622,7 +4622,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByH) {
     }
     MultiPathGenerator<LowDiscrepancy::rsg_type> pg(process, grid, sg, false);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > floor;
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > floor;
 
     Real K = std::pow(1.0 + strike, T);
 
@@ -4641,7 +4641,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByH) {
     // check model calibration
     Real tol = 1.0E-12;
     for (Size i = 0; i < cpiHelpers.size(); ++i) {
-        if (std::abs(cpiHelpers[i]->modelValue() - cpiHelpers[i]->marketValue()) > tol) {
+        if (AAD_BRANCH(std::abs(cpiHelpers[i]->modelValue() - cpiHelpers[i]->marketValue()) > tol)) {
             BOOST_ERROR("Model calibration for ZC CPI Floor #"
                         << i << " failed, market premium is " << cpiHelpers[i]->marketValue() << ", model value is "
                         << cpiHelpers[i]->modelValue() << ", difference is "
@@ -4651,7 +4651,7 @@ BOOST_AUTO_TEST_CASE(testCpiCalibrationByH) {
     // check repricing with MC
     tol = 2.0E-4;
     Real mcPrice = mean(floor);
-    if (std::abs(mcPrice - cpiHelpers[nMat - 1]->modelValue()) > tol) {
+    if (AAD_BRANCH(std::abs(mcPrice - cpiHelpers[nMat - 1]->modelValue()) > tol)) {
         BOOST_ERROR("Failed to reprice last ZC CPI Floor with MC ("
                     << mcPrice << "), analytical model price is " << cpiHelpers[nMat - 1]->modelValue()
                     << ", difference is " << mcPrice - cpiHelpers[nMat - 1]->modelValue() << ", tolerance is " << tol);
@@ -4670,12 +4670,12 @@ BOOST_AUTO_TEST_CASE(testCrCalibration) {
     Settings::instance().evaluationDate() = Date(30, July, 2015);
 
     // IR (zero vol)
-    Handle<YieldTermStructure> eurYts(QuantLib::ext::make_shared<FlatForward>(refDate, 0.01, Actual365Fixed()));
+    Handle<YieldTermStructure> eurYts(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.01), Actual365Fixed()));
     QuantLib::ext::shared_ptr<Parametrization> ireur_p =
-        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), eurYts, 0.00, 0.01);
+        QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), eurYts, Real(0.00), Real(0.01));
 
     // CR
-    Handle<DefaultProbabilityTermStructure> prob(QuantLib::ext::make_shared<FlatHazardRate>(refDate, 0.01, Actual365Fixed()));
+    Handle<DefaultProbabilityTermStructure> prob(QuantLib::ext::make_shared<FlatHazardRate>(refDate, Real(0.01), Actual365Fixed()));
 
     Size nMat = 10;
     Real impliedVols[] = { 0.10, 0.12, 0.14, 0.16, 0.18, 0.2, 0.21, 0.215, 0.22, 0.225 };
@@ -4724,7 +4724,7 @@ BOOST_AUTO_TEST_CASE(testCrCalibration) {
 
     // pricing engine
     QuantLib::ext::shared_ptr<AnalyticLgmCdsOptionEngine> engine =
-        QuantLib::ext::make_shared<AnalyticLgmCdsOptionEngine>(model, 0, 0, 0.4);
+        QuantLib::ext::make_shared<AnalyticLgmCdsOptionEngine>(model, 0, 0, Real(0.4));
 
     for (Size i = 0; i < cdsoHelpers.size(); ++i) {
         cdsoHelpers[i]->setPricingEngine(engine);
@@ -4745,7 +4745,7 @@ BOOST_AUTO_TEST_CASE(testCrCalibration) {
     // check model calibration
     Real tol = 1.0E-12;
     for (Size i = 0; i < cdsoHelpers.size(); ++i) {
-        if (std::abs(cdsoHelpers[i]->modelValue() - cdsoHelpers[i]->marketValue()) > tol) {
+        if (AAD_BRANCH(std::abs(cdsoHelpers[i]->modelValue() - cdsoHelpers[i]->marketValue()) > tol)) {
             BOOST_ERROR("Model calibration for CDSO #"
                         << i << " failed, market premium is " << cdsoHelpers[i]->marketValue() << ", model value is "
                         << cdsoHelpers[i]->modelValue() << ", difference is "
@@ -4769,7 +4769,7 @@ BOOST_AUTO_TEST_CASE(testCrCalibration) {
     }
     MultiPathGenerator<LowDiscrepancy::rsg_type> pg(process, grid, sg, false);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > cdso;
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > cdso;
 
     QuantLib::ext::shared_ptr<CreditDefaultSwap> underlying =
         QuantLib::ext::static_pointer_cast<CdsOptionHelper>(cdsoHelpers.back())->underlying();
@@ -4782,7 +4782,7 @@ BOOST_AUTO_TEST_CASE(testCrCalibration) {
     QuantLib::ext::shared_ptr<LgmImpliedYieldTermStructure> ytsMc =
         QuantLib::ext::make_shared<LgmImpliedYieldTermStructure>(model->lgm(0));
     QuantLib::ext::shared_ptr<QuantExt::MidPointCdsEngine> dynamicEngine = QuantLib::ext::make_shared<QuantExt::MidPointCdsEngine>(
-        Handle<DefaultProbabilityTermStructure>(probMc), 0.4, Handle<YieldTermStructure>(ytsMc));
+        Handle<DefaultProbabilityTermStructure>(probMc), Real(0.4), Handle<YieldTermStructure>(ytsMc));
     underlying->setPricingEngine(dynamicEngine);
 
     for (Size i = 0; i < n; ++i) {
@@ -4803,7 +4803,7 @@ BOOST_AUTO_TEST_CASE(testCrCalibration) {
     // check repricing with MC
     tol = 3.0E-4;
     Real mcPrice = mean(cdso);
-    if (std::abs(mcPrice - lastModelValue) > tol) {
+    if (AAD_BRANCH(std::abs(mcPrice - lastModelValue) > tol)) {
         BOOST_ERROR("Failed to reprice last CDSO with MC (" << mcPrice << "), analytical model price is "
                                                             << lastModelValue << ", difference is "
                                                             << mcPrice - lastModelValue << ", tolerance is " << tol);

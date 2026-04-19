@@ -127,7 +127,7 @@ Handle<Quote> FXTriangulation::getQuote(const std::string& pair) const {
     // handle trivial case
 
     if (ccy1 == ccy2)
-        return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 
     // get the path from ccy1 to ccy2
 
@@ -154,7 +154,7 @@ Handle<Quote> FXTriangulation::getQuote(const std::string& pair) const {
         // build the composite quote
 
         auto f = [](const std::vector<Real>& quotes) {
-            return std::accumulate(quotes.begin(), quotes.end(), 1.0, std::multiplies());
+            return std::accumulate(quotes.begin(), quotes.end(), Real(1.0), std::multiplies());
         };
         result = Handle<Quote>(QuantLib::ext::make_shared<CompositeVectorQuote<decltype(f)>>(quotes, f));
     }
@@ -237,7 +237,7 @@ Handle<FxIndex> FXTriangulation::getIndex(const std::string& indexOrPair, const 
         // build the composite quote "as of today"
 
         auto f = [](const std::vector<Real>& quotes) {
-            return std::accumulate(quotes.begin(), quotes.end(), 1.0, std::multiplies());
+            return std::accumulate(quotes.begin(), quotes.end(), Real(1.0), std::multiplies());
         };
         Handle<Quote> compQuote(QuantLib::ext::make_shared<CompositeVectorQuote<decltype(f)>>(quotes, f));
 
@@ -296,7 +296,7 @@ std::vector<std::string> FXTriangulation::getPath(const std::string& forCcy, con
     while (noVisited < nodeToCcy_.size()) {
         Size u = Null<Size>(), min = std::numeric_limits<Size>::max();
         for (Size i = 0; i < dist.size(); ++i) {
-            if (!visited[i] && dist[i] < min) {
+            if (!bool(bool(visited[i])) && dist[i] < min) {
                 u = i;
                 min = dist[i];
             }
@@ -308,7 +308,7 @@ std::vector<std::string> FXTriangulation::getPath(const std::string& forCcy, con
         visited[u] = true;
         ++noVisited;
         for (auto const& n : neighbours_[u]) {
-            if (visited[n])
+            if (bool(bool(visited[n])))
                 continue;
             Size alt = dist[u] + 1;
             if (alt < dist[n]) {

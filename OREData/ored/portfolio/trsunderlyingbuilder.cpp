@@ -81,7 +81,7 @@ void BondTrsUnderlyingBuilder::build(
     const std::string& parentId, const QuantLib::ext::shared_ptr<Trade>& underlying, const std::vector<Date>& valuationDates, 
     const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory, QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex,
-    Real& underlyingMultiplier, std::map<std::string, double>& indexQuantities,
+    Real& underlyingMultiplier, std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -128,7 +128,7 @@ void BondFutureTrsUnderlyingBuilder::build(
     const std::string& parentId, const QuantLib::ext::shared_ptr<Trade>& underlying, const std::vector<Date>& valuationDates, 
     const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory, QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex,
-    Real& underlyingMultiplier, std::map<std::string, double>& indexQuantities,
+    Real& underlyingMultiplier, std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -171,7 +171,7 @@ void ForwardBondTrsUnderlyingBuilder::build(
     const std::string& parentId, const QuantLib::ext::shared_ptr<Trade>& underlying, const std::vector<Date>& valuationDates, 
     const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory, QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex,
-    Real& underlyingMultiplier, std::map<std::string, double>& indexQuantities,
+    Real& underlyingMultiplier, std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -187,7 +187,7 @@ void ForwardBondTrsUnderlyingBuilder::build(
     QL_REQUIRE(qlBond, "expected QuantExt::ForwardBond, could not cast");
 
     auto futuresIndex = QuantLib::ext::make_shared<QuantExt::BondFuturesIndex>("dummy", parseDate(t->fwdMaturityDate()),
-                                                                               qlBond->underlying(), 1.0, false);
+                                                                               qlBond->underlying(), Real(1.0), false);
 
     underlyingIndex = futuresIndex;
     underlyingMultiplier = t->bondData().bondNotional();
@@ -202,7 +202,7 @@ void ForwardBondTrsUnderlyingBuilder::build(
 
     Real adj = t->bondData().priceQuoteMethod() == QuantExt::BondIndex::PriceQuoteMethod::CurrencyPerUnit
                    ? 1.0 / t->bondData().priceQuoteBaseValue()
-                   : 1.0;
+                   : Real(1.0);
     if (initialPrice != Null<Real>())
         initialPrice = initialPrice * qlBond->underlying()->notional(valuationDates.front()) * adj;
     assetCurrency = t->bondData().currency();
@@ -226,7 +226,7 @@ void AssetPositionTrsUnderlyingBuilder<T>::build(
     const std::string& parentId, const QuantLib::ext::shared_ptr<Trade>& underlying, const std::vector<Date>& valuationDates, 
     const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory, QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex,
-    Real& underlyingMultiplier, std::map<std::string, double>& indexQuantities,
+    Real& underlyingMultiplier, std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -292,19 +292,19 @@ std::string AssetPositionTrsUnderlyingBuilder<T>::getIndexCurrencyFromPosition(
 }
 
 template<>
-void AssetPositionTrsUnderlyingBuilder<ore::data::EquityPosition>::updateQuantities(std::map<std::string, double>& indexQuantities, const std::string& indexName, const double qty) const {
+void AssetPositionTrsUnderlyingBuilder<ore::data::EquityPosition>::updateQuantities(std::map<std::string, Real>& indexQuantities, const std::string& indexName, const Real qty) const {
     indexQuantities["EQ-" + indexName] = qty;
 }
 
 template <>
 void AssetPositionTrsUnderlyingBuilder<ore::data::CommodityPosition>::updateQuantities(
-    std::map<std::string, double>& indexQuantities, const std::string& indexName, const double qty) const {
+    std::map<std::string, Real>& indexQuantities, const std::string& indexName, const Real qty) const {
     indexQuantities["COMM-" + indexName] = qty;
 }
 
 template <class T>
-void AssetPositionTrsUnderlyingBuilder<T>::updateQuantities(std::map<std::string, double>& indexQuantities,
-                                                            const std::string& indexName, const double qty) const {
+void AssetPositionTrsUnderlyingBuilder<T>::updateQuantities(std::map<std::string, Real>& indexQuantities,
+                                                            const std::string& indexName, const Real qty) const {
     QL_FAIL("internal error AssetPositionTrsUnderlyingBuilder only support Equity and Commodity positions");
 }
 
@@ -312,7 +312,7 @@ void EquityOptionPositionTrsUnderlyingBuilder::build(
     const std::string& parentId, const QuantLib::ext::shared_ptr<Trade>& underlying, const std::vector<Date>& valuationDates, 
     const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory, QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex,
-    Real& underlyingMultiplier, std::map<std::string, double>& indexQuantities,
+    Real& underlyingMultiplier, std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -370,7 +370,7 @@ void BondPositionTrsUnderlyingBuilder::build(
     const std::string& parentId, const QuantLib::ext::shared_ptr<Trade>& underlying, const std::vector<Date>& valuationDates, 
     const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory, QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex,
-    Real& underlyingMultiplier, std::map<std::string, double>& indexQuantities,
+    Real& underlyingMultiplier, std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -442,7 +442,7 @@ void DerivativeTrsUnderlyingBuilder::build(
     const std::string& parentId, const QuantLib::ext::shared_ptr<Trade>& underlying, const std::vector<Date>& valuationDates, 
     const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory, QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex,
-    Real& underlyingMultiplier, std::map<std::string, double>& indexQuantities,
+    Real& underlyingMultiplier, std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,

@@ -58,11 +58,11 @@ BOOST_FIXTURE_TEST_SUITE(QuantExtTestSuite, qle::test::TopLevelFixture)
 BOOST_AUTO_TEST_SUITE(BlackMultilegOptionEngine)
 
 // This formulation comes without discounting and thus suitable for swaption pricing
-double black76_swaption_price(double F, double K, double r, double T, double sigma, bool is_call) { 
-    double d1 = (std::log(F / K) + 0.5 * sigma * sigma * T) / (sigma * std::sqrt(T));
-    double d2 = d1 - sigma * std::sqrt(T);
-    return (is_call ? (F * 0.5 * erfc(-d1 / std::sqrt(2.0)) - K * 0.5 * erfc(-d2 / std::sqrt(2.0))) :
-                                    (K * 0.5 * erfc(d2 / std::sqrt(2.0)) - F * 0.5 * erfc(d1 / std::sqrt(2.0))));
+Real black76_swaption_price(Real F, Real K, Real r, Real T, Real sigma, bool is_call) { 
+    Real d1 = (std::log(F / K) + 0.5 * sigma * sigma * T) / (sigma * std::sqrt(T));
+    Real d2 = d1 - sigma * std::sqrt(T);
+    return (is_call ? (F * 0.5 * std::erfc(-d1 / std::sqrt(2.0)) - K * 0.5 * std::erfc(-d2 / std::sqrt(2.0))) :
+                                    (K * 0.5 * std::erfc(d2 / std::sqrt(2.0)) - F * 0.5 * std::erfc(d1 / std::sqrt(2.0))));
 }
 
 BOOST_AUTO_TEST_CASE(testSwapCase) {
@@ -78,7 +78,7 @@ BOOST_AUTO_TEST_CASE(testSwapCase) {
     Date settlementDate(15, July, 2015);
     Date expiryDate(10, July, 2017);
     ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(expiryDate); // T=2
-    double vol = 0.000000001;  // No volatility
+    Real vol = 0.000000001;  // No volatility
     Date startDate(15, July, 2017);
     Settings::instance().evaluationDate() = settlementDate;
     Date maturityDate = calendar.advance(settlementDate, 5, Years);
@@ -90,14 +90,14 @@ BOOST_AUTO_TEST_CASE(testSwapCase) {
     Handle<YieldTermStructure> eurYtsHandle(eurYts);
 
     BOOST_TEST_MESSAGE("Checking Receiver Swaptions ...");
-    for (double strike = 0.04; strike < 0.10; strike += 0.01) // Only in-the-money cases
+    for (Real strike = 0.04; AAD_BRANCH(strike < 0.10); strike += 0.01) // Only in-the-money cases
     {
         // Get Lgm Price
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, 
                           DateGeneration::Backward, false);
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional, 
-                          schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual365Fixed());
+                          schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());
                 
         QuantLib::ext::shared_ptr<PricingEngine> swapEng = QuantLib::ext::make_shared<DiscountingSwapEngine>(
                           eurYtsHandle, false, settlementDate, settlementDate);
@@ -130,20 +130,20 @@ BOOST_AUTO_TEST_CASE(testSwapCase) {
         BOOST_TEST_MESSAGE("    Multileg Model: " << multiPrice * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
         
-        if (std::fabs(swapPrice - multiPrice) < 10e-4)
+        if (AAD_BRANCH(std::fabs(swapPrice - multiPrice) < 10e-4))
           BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(swapPrice, multiPrice, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(swapPrice, multiPrice, Real(0.1)); // Tolerance of 0.1%
     }
 
     BOOST_TEST_MESSAGE("Checking Payer Swaptions ...");
-    for (double strike = 0.001; strike < 0.015; strike += 0.005) // Only in-the-money cases
+    for (Real strike = 0.001; AAD_BRANCH(strike < 0.015); strike += 0.005) // Only in-the-money cases
     {
         // Get Lgm Price
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional, schedule, strike, Actual365Fixed(), 
-            schedule, EURIBOR6m,  0.0, Actual365Fixed());  
+            schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());  
 
         QuantLib::ext::shared_ptr<PricingEngine> swapEng = QuantLib::ext::make_shared<DiscountingSwapEngine>(eurYtsHandle, 
                                                                                                              false, settlementDate, settlementDate);
@@ -176,10 +176,10 @@ BOOST_AUTO_TEST_CASE(testSwapCase) {
         BOOST_TEST_MESSAGE("    Multileg Model: " << multiPrice * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
         
-        if (std::fabs(swapPrice - multiPrice) < 10e-4)
+        if (AAD_BRANCH(std::fabs(swapPrice - multiPrice) < 10e-4))
           BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(swapPrice, multiPrice, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(swapPrice, multiPrice, Real(0.1)); // Tolerance of 0.1%
     }
 }
 
@@ -195,8 +195,8 @@ BOOST_AUTO_TEST_CASE(testBlack76Displacement) {
     Date settlementDate(15, July, 2015);
     Date expiryDate(10, July, 2017);
     ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(expiryDate); // T=2
-    double T = 2.0;
-    double vol = 0.02; 
+    Real T = 2.0;
+    Real vol = 0.02; 
     Date startDate(15, July, 2017);
     Settings::instance().evaluationDate() = settlementDate;
     Date maturityDate = calendar.advance(settlementDate, 5, Years);
@@ -229,24 +229,24 @@ BOOST_AUTO_TEST_CASE(testBlack76Displacement) {
     notimes_a = Array(0);
     eurKappa_a = Array(1, 0.000000); // No mean reversion
     
-    double Annuity=0.0;
+    Real Annuity=0.0;
 
         for (int i=4;i<10;++i)
-            Annuity += 0.5 * exp(-(double) (i+1) * 0.5 * fixedRate);
+            Annuity += 0.5 * exp(-(Real) (i+1) * 0.5 * fixedRate);
 
-    double shift = 0.015;
+    Real shift = 0.015;
 
     Handle<YieldTermStructure> eurYtsHandle(eurYts);
     auto model = QuantLib::ext::make_shared<IrLgm1fPiecewiseConstantParametrization>(EURCurrency(), eurYtsHandle,
                                                                                      volsteptimes_a, eurVols_a, notimes_a, eurKappa_a);
 
     BOOST_TEST_MESSAGE("Checking Receiver Swaptions ...");
-    for (double strike = -0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = -0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional, schedule, strike, Actual365Fixed(), 
-            schedule, EURIBOR6m,  0.0, Actual365Fixed());        
+            schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());        
 
         // Get Black Multileg Price
         Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
@@ -270,26 +270,26 @@ BOOST_AUTO_TEST_CASE(testBlack76Displacement) {
         swaptionMulti -> setPricingEngine(engineMulti);
         Real multiPrice = swaptionMulti->NPV();
         
-        double blackFormula= Annuity * black76_swaption_price(fixedRate+shift, strike+shift, fixedRate, T, vol, false);
+        Real blackFormula= Annuity * black76_swaption_price(fixedRate+shift, strike+shift, fixedRate, T, vol, false);
 
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike * 100.0 << "%): ");
         BOOST_TEST_MESSAGE("    Black76: " << blackFormula * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("    Multileg Model: " << multiPrice * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
         
-        if (std::fabs(blackFormula - multiPrice) < 10e-4)
+        if (AAD_BRANCH(std::fabs(blackFormula - multiPrice) < 10e-4))
             BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(blackFormula, multiPrice, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(blackFormula, multiPrice, Real(0.1)); // Tolerance of 0.1%
     }
 
     BOOST_TEST_MESSAGE("Checking Payer Swaptions ...");
-    for (double strike = -0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = -0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {       
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional, schedule, strike, Actual365Fixed(), 
-            schedule, EURIBOR6m,  0.0, Actual365Fixed());     
+            schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());     
 
         // Get Black Multileg Price
         Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
@@ -313,16 +313,16 @@ BOOST_AUTO_TEST_CASE(testBlack76Displacement) {
         swaptionMulti -> setPricingEngine(engineMulti);
         Real multiPrice = swaptionMulti->NPV();
         
-        double blackFormula= Annuity* black76_swaption_price(fixedRate+shift, strike+shift, fixedRate, T, vol, true);
+        Real blackFormula= Annuity* black76_swaption_price(fixedRate+shift, strike+shift, fixedRate, T, vol, true);
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike * 100.0 << "%): ");
         BOOST_TEST_MESSAGE("    Black76: " << blackFormula * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("    Multileg Model: " << multiPrice * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
         
-        if (std::fabs(blackFormula - multiPrice) < 10e-4)
+        if (AAD_BRANCH(std::fabs(blackFormula - multiPrice) < 10e-4))
             BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(blackFormula, multiPrice, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(blackFormula, multiPrice, Real(0.1)); // Tolerance of 0.1%
     }
 }
 
@@ -340,8 +340,8 @@ BOOST_AUTO_TEST_CASE(testBlack76DisplacementLongTerm) {
     ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(expiryDate); // T=2
 
     auto dc= Actual365Fixed();
-    double T = dc.yearFraction(settlementDate, expiryDate);
-    double vol = 0.02; // No volatility
+    Real T = dc.yearFraction(settlementDate, expiryDate);
+    Real vol = 0.02; // No volatility
     Date startDate(15, July, 2017);
     Settings::instance().evaluationDate() = settlementDate;
     Date maturityDate = calendar.advance(settlementDate, 102, Years);
@@ -374,25 +374,25 @@ BOOST_AUTO_TEST_CASE(testBlack76DisplacementLongTerm) {
     notimes_a = Array(0);
     eurKappa_a = Array(1, 0.000000); // No mean reversion
     
-    double shift = 0.015;
+    Real shift = 0.015;
 
     Handle<YieldTermStructure> eurYtsHandle(eurYts);
     auto model = QuantLib::ext::make_shared<IrLgm1fPiecewiseConstantParametrization>(EURCurrency(), eurYtsHandle, 
                                                                                      volsteptimes_a, eurVols_a, notimes_a, eurKappa_a);
 
     BOOST_TEST_MESSAGE("Checking Receiver Swaptions ...");
-    for (double strike = -0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = -0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional, schedule, strike, Actual365Fixed(), 
-            schedule, EURIBOR6m,  0.0, Actual365Fixed());    
+            schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());    
                 
         // Get Black Multileg Price
         Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
 
-        double Annuity=0.0;
+        Real Annuity=0.0;
 
         for (int i=0;i<fixedLeg.size();++i){
             auto cpn = ext::dynamic_pointer_cast<Coupon>(fixedLeg[i]);
@@ -418,32 +418,32 @@ BOOST_AUTO_TEST_CASE(testBlack76DisplacementLongTerm) {
         swaptionMulti -> setPricingEngine(engineMulti);
         Real multiPrice = swaptionMulti->NPV();
         
-        double blackFormula = Annuity * black76_swaption_price(fixedRate+shift, strike+shift, fixedRate, T, vol, false);
+        Real blackFormula = Annuity * black76_swaption_price(fixedRate+shift, strike+shift, fixedRate, T, vol, false);
 
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike * 100.0 << "%): "<< "T: "<<T);
         BOOST_TEST_MESSAGE("    Black76: " << blackFormula * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("    Multileg Model: " << multiPrice * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
         
-        if (std::fabs(blackFormula - multiPrice) < 10e-4)
+        if (AAD_BRANCH(std::fabs(blackFormula - multiPrice) < 10e-4))
             BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(blackFormula, multiPrice, 0.5); // Tolerance of 0.5%
+            BOOST_CHECK_CLOSE(blackFormula, multiPrice, Real(0.5)); // Tolerance of 0.5%
     }
 
     BOOST_TEST_MESSAGE("Checking Payer Swaptions ...");
-    for (double strike = -0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = -0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {       
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional, schedule, strike, Actual365Fixed(), 
-            schedule, EURIBOR6m,  0.0, Actual365Fixed());     
+            schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());     
 
         // Get Black Multileg Price
         Leg fixedLeg = FixedRateLeg(schedule).withNotionals(1.0).withCouponRates(strike, Actual365Fixed())
             .withPaymentAdjustment(ModifiedFollowing).withPaymentLag(2).withPaymentCalendar(TARGET());
 
-        double Annuity=0.0;
+        Real Annuity=0.0;
 
         for (int i=0;i<fixedLeg.size();++i){
             auto cpn = ext::dynamic_pointer_cast<Coupon>(fixedLeg[i]);
@@ -469,16 +469,16 @@ BOOST_AUTO_TEST_CASE(testBlack76DisplacementLongTerm) {
         swaptionMulti -> setPricingEngine(engineMulti);
         Real multiPrice = swaptionMulti->NPV();
         
-        double blackFormula= Annuity* black76_swaption_price(fixedRate+shift, strike+shift, fixedRate, T, vol, true);
+        Real blackFormula= Annuity* black76_swaption_price(fixedRate+shift, strike+shift, fixedRate, T, vol, true);
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike * 100.0 << "%): ");
         BOOST_TEST_MESSAGE("    Black76: " << blackFormula * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("    Multileg Model: " << multiPrice * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
         
-        if (std::fabs(blackFormula - multiPrice) < 10e-4)
+        if (AAD_BRANCH(std::fabs(blackFormula - multiPrice) < 10e-4))
             BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(blackFormula, multiPrice, 0.5); // Tolerance of 0.5%
+            BOOST_CHECK_CLOSE(blackFormula, multiPrice, Real(0.5)); // Tolerance of 0.5%
     }
 }
 

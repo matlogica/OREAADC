@@ -27,6 +27,7 @@
 #include <ql/stochasticprocess.hpp>
 #include <qle/models/linkablecalibratedmodel.hpp>
 #include <qle/models/parametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

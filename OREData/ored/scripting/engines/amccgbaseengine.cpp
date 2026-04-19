@@ -179,14 +179,14 @@ AmcCgBaseEngine::CashflowInfo AmcCgBaseEngine::createCashflowInfo(QuantLib::ext:
             if (effCap != Null<Real>())
                 capletRate = cg_mult(g, cg_const(g, ibor->gearing()),
                                      cg_max(g, cg_subtract(g, fixing, cg_const(g, effCap)), cg_const(g, 0.0)));
-            if (isNakedOption && effFloor == Null<Real>()) {
+            if (isNakedOption && AAD_BRANCH(effFloor == Null<Real>())) {
                 capletRate = cg_mult(g, capletRate, cg_const(g, -1.0));
             }
             effectiveRate = swapletRate;
             if (floorletRate != ComputationGraph::nan)
                 effectiveRate = cg_add(g, effectiveRate, floorletRate);
             if (capletRate != ComputationGraph::nan) {
-                if (isNakedOption && effFloor == Null<Real>()) {
+                if (isNakedOption && AAD_BRANCH(effFloor == Null<Real>())) {
                     effectiveRate = cg_subtract(g, effectiveRate, capletRate);
                 } else {
                     effectiveRate = cg_add(g, effectiveRate, capletRate);
@@ -234,14 +234,14 @@ AmcCgBaseEngine::CashflowInfo AmcCgBaseEngine::createCashflowInfo(QuantLib::ext:
             if (effCap != Null<Real>())
                 capletRate = cg_mult(g, cg_const(g, ibor->gearing()),
                                      cg_max(g, cg_subtract(g, fixing, cg_const(g, effCap)), cg_const(g, 0.0)));
-            if (isNakedOption && effFloor == Null<Real>()) {
+            if (isNakedOption && AAD_BRANCH(effFloor == Null<Real>())) {
                 capletRate = cg_mult(g, capletRate, cg_const(g, -1.0));
             }
             effectiveRate = swapletRate;
             if (floorletRate != ComputationGraph::nan)
                 effectiveRate = cg_add(g, effectiveRate, floorletRate);
             if (capletRate != ComputationGraph::nan) {
-                if (isNakedOption && effFloor == Null<Real>()) {
+                if (isNakedOption && AAD_BRANCH(effFloor == Null<Real>())) {
                     effectiveRate = cg_subtract(g, effectiveRate, capletRate);
                 } else {
                     effectiveRate = cg_add(g, effectiveRate, capletRate);
@@ -282,14 +282,14 @@ AmcCgBaseEngine::CashflowInfo AmcCgBaseEngine::createCashflowInfo(QuantLib::ext:
             if (effCap != Null<Real>())
                 capletRate = cg_mult(g, cg_const(g, cms->gearing()),
                                      cg_max(g, cg_subtract(g, fixing, cg_const(g, effCap)), cg_const(g, 0.0)));
-            if (isNakedOption && effFloor == Null<Real>()) {
+            if (isNakedOption && AAD_BRANCH(effFloor == Null<Real>())) {
                 capletRate = cg_mult(g, capletRate, cg_const(g, -1.0));
             }
             effectiveRate = swapletRate;
             if (floorletRate != ComputationGraph::nan)
                 effectiveRate = cg_add(g, effectiveRate, floorletRate);
             if (capletRate != ComputationGraph::nan) {
-                if (isNakedOption && effFloor == Null<Real>()) {
+                if (isNakedOption && AAD_BRANCH(effFloor == Null<Real>())) {
                     effectiveRate = cg_subtract(g, effectiveRate, capletRate);
                 } else {
                     effectiveRate = cg_add(g, effectiveRate, capletRate);
@@ -446,14 +446,14 @@ AmcCgBaseEngine::CashflowInfo AmcCgBaseEngine::createCashflowInfo(QuantLib::ext:
         if (effCap != Null<Real>())
             capletRate = cg_mult(g, cg_const(g, bma->gearing()),
                                  cg_max(g, cg_subtract(g, fixing, cg_const(g, effCap)), cg_const(g, 0.0)));
-        if (isNakedOption && effFloor == Null<Real>()) {
+        if (isNakedOption && AAD_BRANCH(effFloor == Null<Real>())) {
             capletRate = cg_mult(g, capletRate, cg_const(g, -1.0));
         }
         effectiveRate = swapletRate;
         if (floorletRate != ComputationGraph::nan)
             effectiveRate = cg_add(g, effectiveRate, floorletRate);
         if (capletRate != ComputationGraph::nan) {
-            if (isNakedOption && effFloor == Null<Real>()) {
+            if (isNakedOption && AAD_BRANCH(effFloor == Null<Real>())) {
                 effectiveRate = cg_subtract(g, effectiveRate, capletRate);
             } else {
                 effectiveRate = cg_add(g, effectiveRate, capletRate);
@@ -679,7 +679,7 @@ void AmcCgBaseEngine::buildComputationGraph(const bool stickyCloseOutDateRun,
 
             if (rebatedExercise) {
                 Size exerciseTimes_idx = std::distance(exerciseDates.begin(), exerciseDates.find(*d));
-                if (rebatedExercise->rebate(exerciseTimes_idx) != 0.0) {
+                if (AAD_BRANCH(rebatedExercise->rebate(exerciseTimes_idx) != 0.0)) {
                     // note: the silent assumption is that the rebate is paid in the first leg's currency!
                     pathValueRebate[counter] =
                         modelCg_->pay(cg_const(g, rebatedExercise->rebate(exerciseTimes_idx)), *d,

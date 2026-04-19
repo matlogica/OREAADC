@@ -266,7 +266,7 @@ QuantLib::ext::shared_ptr<Scenario> HistoricalScenarioGeneratorTransform::next(c
 
             endDate = asof + tenors[keys[k].index];
 
-            auto toZero = [&dc, &asof, &endDate](double compound) {
+            auto toZero = [&dc, &asof, &endDate](Real compound) {
                 return InterestRate::impliedRate(compound, dc, QuantLib::Compounding::Continuous,
                                                  QuantLib::Frequency::Annual, asof, endDate)
                     .rate();
@@ -411,9 +411,9 @@ QuantLib::ext::shared_ptr<Scenario> HistoricalScenarioGenerator::nextKey(const D
         calculationDetails_[calcDetailsCounter_].returnValue = returnVal;
         calculationDetails_[calcDetailsCounter_].scenarioValue = value;
         calculationDetails_[calcDetailsCounter_].adjustmentFactor1 =
-            adjFactors_ ? adjFactors_->getFactor(key.name, s1->asof()) : 1.0;
+            adjFactors_ ? adjFactors_->getFactor(key.name, s1->asof()) : Real(1.0);
         calculationDetails_[calcDetailsCounter_].adjustmentFactor2 =
-            adjFactors_ ? adjFactors_->getFactor(key.name, s2->asof()) : 1.0;
+            adjFactors_ ? adjFactors_->getFactor(key.name, s2->asof()) : Real(1.0);
     }
     // Populate calculation details
     calculationDetails_[calcDetailsCounter_].scenarioDate1 = s1->asof();

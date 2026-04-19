@@ -25,6 +25,7 @@
 #include <qle/termstructures/credit/basecorrelationstructure.hpp>
 #include <ql/math/interpolation.hpp>
 #include <ql/patterns/lazyobject.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -33,7 +34,7 @@ using namespace QuantLib;
 class SpreadedBaseCorrelationCurve : public BaseCorrelationTermStructure, public LazyObject {
 public:
     SpreadedBaseCorrelationCurve(const Handle<BaseCorrelationTermStructure>& baseCurve,
-                                 const std::vector<Period>& tenors, const std::vector<double>& detachmentPoints,
+                                 const std::vector<Period>& tenors, const std::vector<Real>& detachmentPoints,
                                  const std::vector<std::vector<Handle<Quote>>>& corrSpreads,
                                  const Date& startDate = Date(),
                                  QuantLib::ext::optional<DateGeneration::Rule> rule = QuantLib::ext::nullopt);
@@ -46,8 +47,8 @@ public:
     virtual Time maxTime() const override { return baseCurve_->maxTime(); }
     virtual Time minTime() const override { return baseCurve_->minTime(); }
 
-    virtual double minDetachmentPoint() const override { return baseCurve_->minDetachmentPoint(); }
-    virtual double maxDetachmentPoint() const override { return baseCurve_->maxDetachmentPoint(); }
+    virtual Real minDetachmentPoint() const override { return baseCurve_->minDetachmentPoint(); }
+    virtual Real maxDetachmentPoint() const override { return baseCurve_->maxDetachmentPoint(); }
 
 private:
     Real correlationImpl(Time t, Real strike) const override;

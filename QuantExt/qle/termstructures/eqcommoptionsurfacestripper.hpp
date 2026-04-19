@@ -35,6 +35,7 @@
 #include <ql/processes/blackscholesprocess.hpp>
 #include <ql/quotes/simplequote.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

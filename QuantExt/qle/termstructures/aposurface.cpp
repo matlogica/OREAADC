@@ -95,7 +95,7 @@ ApoFutureSurface::ApoFutureSurface(const Date& referenceDate, const vector<Real>
     vector<vector<Handle<Quote> > > vols(moneynessLevels.size());
     for (Size i = 0; i < moneynessLevels.size(); i++) {
         for (Size j = 0; j < apoTimes.size(); j++) {
-            vols_[i].push_back(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+            vols_[i].push_back(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
             vols[i].push_back(Handle<Quote>(vols_[i].back()));
         }
     }
@@ -139,7 +139,7 @@ void ApoFutureSurface::performCalculations() const {
         // Set up the APO cashflow with from apoDates_[j-1] to apoDates_[j]
         auto cf =
             QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(quantity, apoDates_[j - 1], apoDates_[j], apoDates_[j],
-                                                                index_, Calendar(), 0.0, 1.0, true, 0, 0, baseExpCalc_);
+                                                                index_, Calendar(), Real(0.0), Real(1.0), true, 0, 0, baseExpCalc_);
 
         // The APO cashflow forward rate is the amount
         Real forward = cf->amount();
@@ -173,7 +173,7 @@ void ApoFutureSurface::performCalculations() const {
         for (Size i = vts_->moneyness().size(); i > 0; i--) {
 
             // Know already that the last sigma is not null.
-            if (sigmas[i - 1] == Null<Real>())
+            if (AAD_BRANCH(sigmas[i - 1] == Null<Real>()))
                 sigmas[i - 1] = sigmas[i];
 
             // Update the quote

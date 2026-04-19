@@ -44,7 +44,7 @@ BOOST_AUTO_TEST_CASE(testRepricing) {
     Settings::instance().evaluationDate() = refDate;
 
     std::vector<QuantLib::ext::shared_ptr<RateHelper> > helper;
-    helper.push_back(QuantLib::ext::make_shared<DepositRateHelper>(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)),
+    helper.push_back(QuantLib::ext::make_shared<DepositRateHelper>(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))),
                                                            7 * Months, 2, TARGET(), ModifiedFollowing, false,
                                                            Actual360()));
 

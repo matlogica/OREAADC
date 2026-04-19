@@ -25,6 +25,7 @@
 #define quantext_trace_hpp
 
 #include <ql/math/matrix.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using QuantLib::Matrix;

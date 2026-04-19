@@ -102,7 +102,7 @@ Real CreditVolCurve::minStrike() const { return -QL_MAX_REAL; }
 Real CreditVolCurve::maxStrike() const { return QL_MAX_REAL; }
 
 Real CreditVolCurve::moneyness(const Real strike, const Real atmStrike) const {
-    if (strike == Null<Real>())
+    if (AAD_BRANCH(strike == Null<Real>()))
         return 0.0;
     if (type() == Type::Spread) {
         return strike - atmStrike;
@@ -140,7 +140,7 @@ Real CreditVolCurve::atmStrike(const Date& expiry, const Real underlyingLength) 
        we don't have a term, so that we can build strike-independent curves without curves. It is the user's
        responsibility to provide terms for strike-dependent curves. */
     if (terms().empty())
-        return type() == Type::Price ? 1.0 : 0.0;
+        return Real(type() == Type::Price ? 1.0 : 0.0);
 
     // interpolate in term length
 
@@ -175,7 +175,7 @@ Real CreditVolCurve::atmStrike(const Date& expiry, const Real underlyingLength) 
                                           ? Actual360(true)
                                           : refData.lastPeriodDayCounter;
     underlyings[terms_[termIndex_m]] = QuantLib::ext::make_shared<CreditDefaultSwap>(
-        Protection::Buyer, 1.0, refData.runningSpread, schedule, refData.payConvention, refData.dayCounter, true,
+        Protection::Buyer, Real(1.0), refData.runningSpread, schedule, refData.payConvention, refData.dayCounter, true,
         CreditDefaultSwap::atDefault, protectionStartDate, QuantLib::ext::shared_ptr<Claim>(), lastPeriodDayCounter, true,
         effExp, refData.cashSettlementDays);
 
@@ -226,7 +226,7 @@ Real CreditVolCurve::atmStrike(const Date& expiry, const Real underlyingLength) 
                                        ? effExp
                                        : schedule.dates().front();
         underlyings[terms_[termIndex_p]] = QuantLib::ext::make_shared<CreditDefaultSwap>(
-            Protection::Buyer, 1.0, refData.runningSpread, schedule, refData.payConvention, refData.dayCounter, true,
+            Protection::Buyer, Real(1.0), refData.runningSpread, schedule, refData.payConvention, refData.dayCounter, true,
             CreditDefaultSwap::atDefault, protectionStartDate, QuantLib::ext::shared_ptr<Claim>(), lastPeriodDayCounter, true,
             effExp, refData.cashSettlementDays);
         auto engine = QuantLib::ext::make_shared<MidPointCdsEngine>(termCurves_[termIndex_p]->curve(),
@@ -290,7 +290,7 @@ Real InterpolatingCreditVolCurve::volatility(const Date& expiry, const Real unde
                                      "and 'Spread' is not supported. The vol "
                                      "surface used to price an option must have the same strike type as the option.");
 
-    Real effStrike = strike == Null<Real>() ? atmStrike(expiry, underlyingLength) : strike;
+    Real effStrike = AAD_BRANCH(strike == Null<Real>()) ? atmStrike(expiry, underlyingLength) : strike;
 
     // term interpolation
 
@@ -463,7 +463,7 @@ void InterpolatingCreditVolCurve::performCalculations() const {
 
 namespace {
 struct CompClose {
-    bool operator()(Real x, Real y) const { return x < y && !close_enough(x, y); }
+    bool operator()(Real x, Real y) const { return AAD_BRANCH(x < y) && !close_enough(x, y); }
 };
 } // namespace
 

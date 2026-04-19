@@ -215,7 +215,7 @@ void Trade::setLegBasedAdditionalData(const Size i, Size resultLegId) const {
             additionalData_["paymentDate[" + legID + "]"] = ore::data::to_string(flow->date());
             //QuantLib::ext::shared_ptr<Coupon> coupon = QuantLib::ext::dynamic_pointer_cast<Coupon>(flow);
             if (coupon) {
-                Real currentNotional = 0;
+                Real currentNotional = 0.0;
                 try {
                     currentNotional = coupon->nominal();
                 } catch (std::exception& e) {
@@ -224,7 +224,7 @@ void Trade::setLegBasedAdditionalData(const Size i, Size resultLegId) const {
                 }
                 additionalData_["currentNotional[" + legID + "]"] = currentNotional;
 
-                Real rate = 0;
+                Real rate = 0.0;
                 try {
                     rate = coupon->rate();
                 } catch (std::exception& e) {
@@ -263,7 +263,7 @@ void Trade::setLegBasedAdditionalData(const Size i, Size resultLegId) const {
                 if (auto cpic = QuantLib::ext::dynamic_pointer_cast<QuantExt::CPICoupon>(flow)) {
                     Real baseCPI;
                     baseCPI = cpic->baseCPI();
-                    if (baseCPI == Null<Real>()) {
+                    if (AAD_BRANCH(baseCPI == Null<Real>())) {
                         try {
                             baseCPI =
                                 QuantLib::CPI::laggedFixing(cpic->cpiIndex(), cpic->baseDate() + cpic->observationLag(),
@@ -278,7 +278,7 @@ void Trade::setLegBasedAdditionalData(const Size i, Size resultLegId) const {
                 } else if (auto cpicf = QuantLib::ext::dynamic_pointer_cast<QuantLib::CPICashFlow>(flow)) {
                     Real baseCPI;
                     baseCPI = cpicf->baseFixing();
-                    if (baseCPI == Null<Real>()) {
+                    if (AAD_BRANCH(baseCPI == Null<Real>())) {
                         try {
                             baseCPI = QuantLib::CPI::laggedFixing(cpicf->cpiIndex(),
                                                                   cpicf->baseDate() + cpicf->observationLag(),
@@ -307,7 +307,7 @@ void Trade::setLegBasedAdditionalData(const Size i, Size resultLegId) const {
             additionalData_["originalNotional[" + legID + "]"] = originalNotional;
             if (auto eqc = QuantLib::ext::dynamic_pointer_cast<QuantExt::EquityCoupon>(coupon)) {
                 Real quantity = eqc->quantity();
-                if (quantity == Null<Real>()) {
+                if (AAD_BRANCH(quantity == Null<Real>())) {
                     if (eqc->legInitialNotional() != Null<Real>() && eqc->initialPrice() != Null<Real>()) {
                         quantity = eqc->legInitialNotional() / eqc->initialPrice();
                     }

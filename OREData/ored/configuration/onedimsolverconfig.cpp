@@ -153,10 +153,10 @@ OneDimSolverConfig::operator QuantExt::Solver1DOptions() const {
 void OneDimSolverConfig::check() const {
 
     QL_REQUIRE(maxEvaluations_ > 0, "MaxEvaluations (" << maxEvaluations_ << ") should be positive.");
-    QL_REQUIRE(accuracy_ > 0, "Accuracy (" << accuracy_ << ") should be positive.");
+    QL_REQUIRE(accuracy_ > 0.0, "Accuracy (" << accuracy_ << ") should be positive.");
 
     if (step_ != Null<Real>()) {
-        QL_REQUIRE(step_ > 0, "Step (" << step_ << ") should be positive when given.");
+        QL_REQUIRE(step_ > 0.0, "Step (" << step_ << ") should be positive when given.");
     } else {
         const Real& min = minMax_.first;
         const Real& max = minMax_.second;

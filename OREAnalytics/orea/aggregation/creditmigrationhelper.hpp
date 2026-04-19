@@ -35,6 +35,7 @@
 
 #include <ql/math/matrix.hpp>
 #include <ql/math/randomnumbers/mt19937uniformrng.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

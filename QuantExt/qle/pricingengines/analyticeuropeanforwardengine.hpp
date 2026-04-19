@@ -46,6 +46,7 @@
 #include <ql/pricingengines/vanilla/analyticeuropeanengine.hpp>
 #include <ql/processes/blackscholesprocess.hpp>
 #include <qle/instruments/vanillaforwardoption.hpp>
+#include <ql/types.hpp>
 namespace QuantExt {
 
     //! Pricing engine for European vanilla forward options using analytical formulae

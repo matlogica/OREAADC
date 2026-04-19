@@ -122,35 +122,35 @@ void IndexCreditDefaultSwapOption::build(const QuantLib::ext::shared_ptr<EngineF
     // empty values and populate Strike, StrikeType from the underlying upfront and coupon.
     QL_REQUIRE(strikeType_ == "" || strikeType_ == "Spread" || strikeType_ == "Price",
                "invalid StrikeType (" << strikeType_ << "), expected 'Spread' or 'Price' or empty value");
-    if (strike_ == Null<Real>() && strikeType_ == "" && upfrontFee == Null<Real>()) {
+    if (AAD_BRANCH(strike_ == Null<Real>()) && strikeType_ == "" && AAD_BRANCH(upfrontFee == Null<Real>())) {
         effectiveStrike_ = runningCoupon;
         effectiveStrikeType_ = "Spread";
-    } else if (strike_ == Null<Real>() && strikeType_ == "Spread" && upfrontFee == Null<Real>()) {
+    } else if (AAD_BRANCH(strike_ == Null<Real>()) && strikeType_ == "Spread" && AAD_BRANCH(upfrontFee == Null<Real>())) {
         effectiveStrike_ = runningCoupon;
         effectiveStrikeType_ = "Spread";
-    } else if (strike_ == Null<Real>() && strikeType_ == "Price" && upfrontFee == Null<Real>()) {
+    } else if (AAD_BRANCH(strike_ == Null<Real>()) && strikeType_ == "Price" && AAD_BRANCH(upfrontFee == Null<Real>())) {
         effectiveStrike_ = 1.0;
         effectiveStrikeType_ = "Price";
-    } else if (strike_ != Null<Real>() && strikeType_ == "" && upfrontFee == Null<Real>()) {
+    } else if (strike_ != Null<Real>() && strikeType_ == "" && AAD_BRANCH(upfrontFee == Null<Real>())) {
         effectiveStrike_ = strike_;
         effectiveStrikeType_ = "Spread";
-    } else if (strike_ != Null<Real>() && strikeType_ == "Spread" && upfrontFee == Null<Real>()) {
+    } else if (strike_ != Null<Real>() && strikeType_ == "Spread" && AAD_BRANCH(upfrontFee == Null<Real>())) {
         effectiveStrike_ = strike_;
         effectiveStrikeType_ = "Spread";
-    } else if (strike_ != Null<Real>() && strikeType_ == "Price" && upfrontFee == Null<Real>()) {
+    } else if (strike_ != Null<Real>() && strikeType_ == "Price" && AAD_BRANCH(upfrontFee == Null<Real>())) {
         effectiveStrike_ = strike_;
         effectiveStrikeType_ = "Price";
-    } else if (strike_ == Null<Real>() && strikeType_ == "" && upfrontFee != Null<Real>()) {
+    } else if (AAD_BRANCH(strike_ == Null<Real>()) && strikeType_ == "" && upfrontFee != Null<Real>()) {
         effectiveStrike_ = 1.0 - upfrontFee;
         effectiveStrikeType_ = "Price";
-    } else if (strike_ == Null<Real>() && strikeType_ == "Spread" && upfrontFee != Null<Real>()) {
+    } else if (AAD_BRANCH(strike_ == Null<Real>()) && strikeType_ == "Spread" && upfrontFee != Null<Real>()) {
         if (close_enough(upfrontFee, 0.0)) {
             effectiveStrike_ = runningCoupon;
             effectiveStrikeType_ = "Spread";
         } else {
             QL_FAIL("StrikeType 'Spread' and non-zero upfront fee can not be combined.");
         }
-    } else if (strike_ == Null<Real>() && strikeType_ == "Price" && upfrontFee != Null<Real>()) {
+    } else if (AAD_BRANCH(strike_ == Null<Real>()) && strikeType_ == "Price" && upfrontFee != Null<Real>()) {
         effectiveStrike_ = 1.0 - upfrontFee;
         effectiveStrikeType_ = "Price";
     } else if (strike_ != Null<Real>() && strikeType_ == "" && upfrontFee != Null<Real>()) {
@@ -370,7 +370,7 @@ void IndexCreditDefaultSwapOption::build(const QuantLib::ext::shared_ptr<EngineF
     } else {
         bool isLong = positionType == Position::Long;
         bool isPhysical = settleType == Settlement::Physical;
-        instrument_ = QuantLib::ext::make_shared<EuropeanOptionWrapper>(option, isLong, exerciseDate, exerciseDate, isPhysical, cds, 1.0, 1.0,
+        instrument_ = QuantLib::ext::make_shared<EuropeanOptionWrapper>(option, isLong, exerciseDate, exerciseDate, isPhysical, cds, Real(1.0), Real(1.0),
                                                                 additionalInstruments, additionalMultipliers);
     }
 
@@ -379,7 +379,7 @@ void IndexCreditDefaultSwapOption::build(const QuantLib::ext::shared_ptr<EngineF
 
 Real IndexCreditDefaultSwapOption::notional() const {
 
-    if (notionals_.valuationDate == Null<Real>()) {
+    if (AAD_BRANCH(notionals_.valuationDate == Null<Real>())) {
         ALOG("Error retrieving current notional for index credit default swap option "
              << id() << " as of " << Settings::instance().evaluationDate());
     }
@@ -481,7 +481,7 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
             ntl = c.notional();
         }
 
-        if (ntl == 0.0 || close(0.0, ntl)) {
+        if (AAD_BRANCH(ntl == 0.0) || close(0.0, ntl)) {
             if (c.weightInsteadOfNotional()) {
                 priorNotional = c.priorWeight();
                 if (priorNotional != Null<Real>()) {
@@ -517,7 +517,7 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
 
             if (fepStartDate_ < c.auctionDate()) {
                 Real recovery = swap_.recoveryRate() != Null<Real>() ? swap_.recoveryRate() : c.recovery();
-                Real fepAmount = (1 - recovery) * priorNotional;
+                Real fepAmount = (1.0 - recovery) * priorNotional;
                 TLOG("FEP start date (" << io::iso_date(fepStartDate_) << ") is before auction date ("
                                         << io::iso_date(c.auctionDate()) << ") of " << creditCurve
                                         << " so updating realised "
@@ -527,7 +527,7 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
 
             defaultHasOccured_ = true;
 
-        } else if (ntl > 0.0) {
+        } else if (AAD_BRANCH(ntl > 0.0)) {
 
             // Entity is still in the index.
             // Note that it may have defaulted but its auction date is still in the future.
@@ -553,7 +553,7 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
 
     Real correctionFactor = fullNtl / totalNtl;
     // Scaling to Notional if relative error is close less than 10^-4
-    if (!close(fullNtl, totalNtl) && (std::abs(correctionFactor - 1.0) <= 1e-4)) {
+    if (!close(fullNtl, totalNtl) && AAD_BRANCH((std::abs(correctionFactor - 1.0) <= 1e-4))) {
         DLOG("Trade " << id() << ", sum of notionals (" << totalNtl << ") is very close to " << fullNtl
                       << ",will scale it by " << correctionFactor << ". Check the basket data for possible errors.");
 
@@ -570,10 +570,10 @@ void IndexCreditDefaultSwapOption::fromBasket(const Date& asof, map<string, Real
     }
 
     DLOG("All underlyings added, total notional = " << totalNtl);
-    if (!close(fullNtl, totalNtl) && totalNtl > fullNtl) {
+    if (!close(fullNtl, totalNtl) && AAD_BRANCH(totalNtl > fullNtl)) {
         StructuredTradeErrorMessage(id(), "IndexCDSOption", "Error building trade",
-                                         ("Sum of basket notionals (" + std::to_string(totalNtl) +
-                                          ") is greater than trade notional (" + std::to_string(fullNtl) +
+                                         ("Sum of basket notionals (" + std::to_string(AAD_PASSIVE(totalNtl)) +
+                                          ") is greater than trade notional (" + std::to_string(AAD_PASSIVE(fullNtl)) +
                                           "). Check the basket data for possible errors.")
                                         .c_str())
             .log();
@@ -602,7 +602,7 @@ void IndexCreditDefaultSwapOption::fromReferenceData(const Date& asof, map<strin
         const auto& name = c.name();
         auto weight = c.weight();
 
-        if (weight == 0.0 || close(0.0, weight)) {
+        if (AAD_BRANCH(weight == 0.0) || close(0.0, weight)) {
 
             // Entity is not in the index. Its auction date is in the past.
             QL_REQUIRE(c.priorWeight() != Null<Real>(), "Constituent "
@@ -630,7 +630,7 @@ void IndexCreditDefaultSwapOption::fromReferenceData(const Date& asof, map<strin
 
             if (fepStartDate_ < c.auctionDate()) {
                 Real recovery = swap_.recoveryRate() != Null<Real>() ? swap_.recoveryRate() : c.recovery();
-                Real fepAmount = (1 - recovery) * c.priorWeight() * fullNtl;
+                Real fepAmount = (1.0 - recovery) * c.priorWeight() * fullNtl;
                 TLOG("FEP start date (" << io::iso_date(fepStartDate_) << ") is before auction date ("
                                         << io::iso_date(c.auctionDate()) << ") of " << name << " so updating realised "
                                         << "FEP by amount " << fepAmount);
@@ -639,7 +639,7 @@ void IndexCreditDefaultSwapOption::fromReferenceData(const Date& asof, map<strin
 
             defaultHasOccured_ = true;
 
-        } else if (weight > 0.0) {
+        } else if (AAD_BRANCH(weight > 0.0)) {
 
             // Entity is still in the index.
             // Note that it may have defaulted but its auction date is still in the future.
@@ -665,7 +665,7 @@ void IndexCreditDefaultSwapOption::fromReferenceData(const Date& asof, map<strin
     }
 
     DLOG("All underlyings added, total weight = " << totalWeight);
-    if (!close(1.0, totalWeight) && totalWeight > 1.0) {
+    if (!close(1.0, totalWeight) && AAD_BRANCH(totalWeight > 1.0)) {
         ALOG("Total weight is greater than 1, possible error in CreditIndexReferenceDatum for "
              << iCdsId << " while building constituents for trade " << id() << ".");
     }

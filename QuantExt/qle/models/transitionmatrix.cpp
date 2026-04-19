@@ -37,7 +37,7 @@ void sanitiseTransitionMatrix(Matrix& m) {
             if (i != j)
                 sum += m[i][j];
         }
-        if (sum <= 1.0) {
+        if (AAD_BRANCH(sum <= 1.0)) {
             m(i, i) = 1.0 - sum;
         } else {
             sum += m[i][i];
@@ -54,7 +54,7 @@ void checkTransitionMatrix(const Matrix& t) {
         Real sum = 0.0;
         for (Size j = 0; j < t.columns(); ++j) {
             sum += t[i][j];
-            QL_REQUIRE(t[i][j] > 0.0 || close_enough(t[i][j], 0.0),
+            QL_REQUIRE(AAD_BRANCH(t[i][j] > 0.0) || close_enough(t[i][j], 0.0),
                        "transition matrix entry (" << i << "," << j << ") is negative: " << t[i][j]);
         }
         QL_REQUIRE(close_enough(sum, 1.0), "row " << i << " sum (" << sum << ") not equal to 1");
@@ -69,7 +69,7 @@ void checkGeneratorMatrix(const Matrix& g) {
         for (Size j = 0; j < g.columns(); ++j) {
             sum += g[i][j];
             if (i != j) {
-                QL_REQUIRE(g[i][j] > 0.0 || close_enough(g[i][j], 0.0),
+                QL_REQUIRE(AAD_BRANCH(g[i][j] > 0.0) || close_enough(g[i][j], 0.0),
                            "generator matrix entry (" << i << "," << j << ") is negative: " << g[i][j]);
             }
         }
@@ -81,7 +81,7 @@ void checkGeneratorMatrix(const Matrix& g) {
 namespace {
 struct PiCompare {
     PiCompare(const std::vector<Real> a) : a_(a) {}
-    bool operator()(const Size i, const Size j) { return a_[i] < a_[j]; }
+    bool operator()(const Size i, const Size j) { return AAD_BRANCH(a_[i] < a_[j]); }
     std::vector<Real> a_;
 };
 } // anonymous namespace
@@ -118,7 +118,7 @@ Matrix generator(const Matrix& t, const Real horizon) {
             Real sum = 0.0;
             for (Size i = 0; i <= n - (l + 1); ++i)
                 sum += ahat[n - i - 1];
-            if (static_cast<Real>(n - l + 1) * ahat[l + 1 - 1] >= ahat[0] + sum)
+            if (AAD_BRANCH(static_cast<Real>(n - l + 1) * ahat[l + 1 - 1] >= ahat[0] + sum))
                 break;
         }
         QL_REQUIRE(l <= n - 1, "regularisedGenerator: expected 2 <= l <= n-1");
@@ -150,7 +150,7 @@ template <class I> std::vector<Real> creditStateBoundaries(const I& begin, const
         Real p = *(begin + i);
         QL_REQUIRE(p >= 0.0, "transistion probability " << i << " is negative: " << p);
         sum += p;
-        QL_REQUIRE(sum < 1.0 || close_enough(sum, 1.0), "sum of transition probabilities is greater than 1: " << sum);
+        QL_REQUIRE(AAD_BRANCH(sum < 1.0) || close_enough(sum, 1.0), "sum of transition probabilities is greater than 1: " << sum);
         bounds[i] = icn(sum);
     }
     QL_REQUIRE(close_enough(sum, 1.0), "sum of transition probabilities is not 1: " << sum);

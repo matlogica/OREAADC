@@ -135,10 +135,10 @@ namespace {
 
     struct Lgm5fTestDataV {
         Lgm5fTestDataV()
-            : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed())),
-            usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, Actual365Fixed())),
-            gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.04, Actual365Fixed())),
-            fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(0.90)), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(1.35)), c(5, 5) {
+            : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed())),
+            usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), Actual365Fixed())),
+            gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.04), Actual365Fixed())),
+            fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90))), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(Real(1.35))), c(5, 5) {
 
             Settings::instance().evaluationDate() = referenceDate;
             volstepdates.push_back(Date(15, July, 2016));
@@ -163,19 +163,19 @@ namespace {
             }
 
             for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-                eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<double>(i)));
+                eurVols.push_back(0.0050 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-                usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<double>(i)));
+                usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-                gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<double>(i)));
+                gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-                fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<double>(i)));
+                fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-                fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<double>(i)));
+                fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             eurVols_a = Array(eurVols.begin(), eurVols.end());
             usdVols_a = Array(usdVols.begin(), usdVols.end());
@@ -241,10 +241,10 @@ namespace {
 
     struct Lgm5fTestDataW {
         Lgm5fTestDataW()
-            : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed())),
-            usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.05, Actual365Fixed())),
-            gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.04, Actual365Fixed())),
-            fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(0.90)), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(1.35)), c(5, 5) {
+            : referenceDate(30, July, 2015), eurYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed())),
+            usdYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.05), Actual365Fixed())),
+            gbpYts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.04), Actual365Fixed())),
+            fxEurUsd(QuantLib::ext::make_shared<SimpleQuote>(Real(0.90))), fxEurGbp(QuantLib::ext::make_shared<SimpleQuote>(Real(1.35))), c(5, 5) {
 
             Settings::instance().evaluationDate() = referenceDate;
             volstepdates.push_back(Date(15, July, 2016));
@@ -269,19 +269,19 @@ namespace {
             }
 
             for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-                eurVols.push_back(0.0060 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<double>(i)));
+                eurVols.push_back(0.0060 + (0.0080 - 0.0050) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-                usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<double>(i)));
+                usdVols.push_back(0.0030 + (0.0110 - 0.0030) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             for (Size i = 0; i < volstepdates.size() + 1; ++i) {
-                gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<double>(i)));
+                gbpVols.push_back(0.0070 + (0.0095 - 0.0070) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-                fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<double>(i)));
+                fxSigmasUsd.push_back(0.15 + (0.20 - 0.15) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             for (Size i = 0; i < volstepdatesFx.size() + 1; ++i) {
-                fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<double>(i)));
+                fxSigmasGbp.push_back(0.10 + (0.15 - 0.10) * std::exp(-0.3 * static_cast<Real>(i)));
             }
             eurVols_a = Array(eurVols.begin(), eurVols.end());
             usdVols_a = Array(usdVols.begin(), usdVols.end());
@@ -360,7 +360,7 @@ BOOST_AUTO_TEST_CASE(testLgmCalibrationPricing) {
     QuantLib::ext::shared_ptr<PricingEngine> eurSwEng1 = QuantLib::ext::make_shared<AnalyticLgmSwaptionEngine>(d1.ccLgmExact, 0);
     QuantLib::ext::shared_ptr<PricingEngine> eurSwEng2 = QuantLib::ext::make_shared<AnalyticLgmSwaptionEngine>(d2.ccLgmExact, 0);
 
-    for (double strike = 0.00; strike <=0.06;strike+=0.02)
+    for (Real strike = 0.00; AAD_BRANCH(strike <=0.06);strike+=0.02)
     {
         BOOST_TEST_MESSAGE("Strike: "<< strike);
 
@@ -369,7 +369,7 @@ BOOST_AUTO_TEST_CASE(testLgmCalibrationPricing) {
             Date tmp = i < d1.volstepdates.size() ? d1.volstepdates[i] : d1.volstepdates.back() + 365;
 
             auto sw=QuantLib::ext::shared_ptr<SwaptionHelper>(new SwaptionHelper(
-                tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.35)), 
+                tmp, 10 * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.35))), 
                 euribor6m, 1 * Years, Thirty360(Thirty360::BondBasis),
                 Actual360(), d1.eurYts, BlackCalibrationHelper::RelativePriceError, 
                 strike, 1.0, Normal));

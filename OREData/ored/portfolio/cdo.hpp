@@ -28,6 +28,7 @@
 
 #include <ored/portfolio/legdata.hpp>
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -43,7 +44,7 @@ public:
           upfrontFee_(Null<Real>()), rebatesAccrual_(true), recoveryRate_(Null<Real>()),
           useSensitivitySimplification_(false) {}
     SyntheticCDO(const Envelope& env, const LegData& leg, const string& qualifier, const BasketData& basketData,
-                 double attachmentPoint, double detachmentPoint, const bool settlesAccrual = true,
+                 Real attachmentPoint, Real detachmentPoint, const bool settlesAccrual = true,
                  const QuantExt::CreditDefaultSwap::ProtectionPaymentTime protectionPaymentTime =
                      QuantExt::CreditDefaultSwap::ProtectionPaymentTime::atDefault,
                  const string& protectionStart = string(), const string& upfrontDate = string(),
@@ -62,12 +63,12 @@ public:
     const string& qualifier() const { return qualifier_; }
     const LegData& leg() const { return legData_; }
     const BasketData& basketData() const { return basketData_; }
-    const double& attachmentPoint() const { return attachmentPoint_; }
-    const double& detachmentPoint() const { return detachmentPoint_; }
+    const Real& attachmentPoint() const { return attachmentPoint_; }
+    const Real& detachmentPoint() const { return detachmentPoint_; }
     QuantExt::CreditDefaultSwap::ProtectionPaymentTime protectionPaymentTime() const { return protectionPaymentTime_; }
     const string& protectionStart() const { return protectionStart_; }
     const string& upfrontDate() const { return upfrontDate_; }
-    const double& upfrontFee() const { return upfrontFee_; }
+    const Real& upfrontFee() const { return upfrontFee_; }
     bool settlesAccrual() const { return settlesAccrual_; }
     bool rebatesAccrual() const { return rebatesAccrual_; }
     const Real& recoveryRate() const { return recoveryRate_; }
@@ -93,19 +94,19 @@ public:
     /*! Get the index start date hint, or null if it was never set */
     const QuantLib::Date& indexStartDateHint() const { return indexStartDateHint_; }
 
-    double currentTrancheNotional() const {
+    Real currentTrancheNotional() const {
         auto additionalResults = instrument_->additionalResults();
         auto it = additionalResults.find("CurrentNotional");
         if (it != additionalResults.end()) {
-            return QuantLib::ext::any_cast<double>(it->second);
+            return QuantLib::ext::any_cast<Real>(it->second);
         } else {
-            return Null<double>();
+            return Null<Real>();
         }
     }
 
-    double fairUpfront() const {
+    Real fairUpfront() const {
         auto additionalResults = instrument_->additionalResults();
-        double npv = instrument_->NPV();
+        Real npv = instrument_->NPV();
         return npv / currentTrancheNotional();
     }
 
@@ -113,19 +114,19 @@ private:
     string qualifier_;
     LegData legData_;
     BasketData basketData_;
-    double attachmentPoint_;
-    double detachmentPoint_;
+    Real attachmentPoint_;
+    Real detachmentPoint_;
     bool settlesAccrual_;
     QuantExt::CreditDefaultSwap::ProtectionPaymentTime protectionPaymentTime_;
     string protectionStart_;
     string upfrontDate_;
-    double upfrontFee_;
+    Real upfrontFee_;
     bool rebatesAccrual_;
     Real recoveryRate_;
 
     // Need these stored in case we use the simplification and need to recontribute the total sensitivities
     // to the underlyings in the basket.
-    std::map<std::string, double> basketConstituents_;
+    std::map<std::string, Real> basketConstituents_;
     bool useSensitivitySimplification_;
     mutable QuantLib::Date indexStartDateHint_;
 };

@@ -27,6 +27,7 @@
 
 #include <ql/qldefines.hpp>
 #include <ql/time/date.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

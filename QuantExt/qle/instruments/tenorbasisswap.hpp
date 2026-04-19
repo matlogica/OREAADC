@@ -29,6 +29,7 @@
 #include <ql/instruments/swap.hpp>
 
 #include <qle/cashflows/subperiodscoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

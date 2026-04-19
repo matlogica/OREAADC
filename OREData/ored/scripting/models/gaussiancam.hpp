@@ -31,6 +31,7 @@
 #include <qle/processes/crossassetstateprocess.hpp>
 
 #include <ql/termstructures/volatility/swaption/swaptionvolstructure.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

@@ -113,13 +113,13 @@ BOOST_AUTO_TEST_CASE(testCompositeInstrumentWrapperPrice) {
     portfolio->build(factory);
     BOOST_TEST_MESSAGE("number trades " << portfolio->size());
 
-    Handle<Quote> fx = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    Handle<Quote> fx = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
     vector<QuantLib::ext::shared_ptr<InstrumentWrapper>> iw;
     std::vector<Handle<Quote>> fxRates;
 
-    Real totalNPV = 0;
+    Real totalNPV = 0.0;
     for (const auto& [tradeId, trade] : portfolio->trades()) {
-        Handle<Quote> fx = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        Handle<Quote> fx = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
         if (trade->npvCurrency() != "USD")
             fx = factory->market()->fxRate(trade->npvCurrency() + "USD");
         fxRates.push_back(fx);
@@ -134,7 +134,7 @@ BOOST_AUTO_TEST_CASE(testCompositeInstrumentWrapperPrice) {
 
     BOOST_TEST_MESSAGE(instrument->NPV());
 
-    BOOST_CHECK_CLOSE(instrument->NPV(), totalNPV, 0.01);
+    BOOST_CHECK_CLOSE(instrument->NPV(), totalNPV, Real(0.01));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

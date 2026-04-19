@@ -43,12 +43,12 @@ BOOST_AUTO_TEST_CASE(testCorrectedYts) {
     Date refDate(18, Feb, 2016);
     Settings::instance().evaluationDate() = refDate;
 
-    QuantLib::ext::shared_ptr<SimpleQuote> q = QuantLib::ext::make_shared<SimpleQuote>(0.02);
+    QuantLib::ext::shared_ptr<SimpleQuote> q = QuantLib::ext::make_shared<SimpleQuote>(Real(0.02));
     Handle<Quote> hq(q);
     Handle<YieldTermStructure> floating(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), hq, Actual365Fixed()));
 
-    Handle<YieldTermStructure> source(QuantLib::ext::make_shared<FlatForward>(refDate, 0.02, Actual365Fixed()));
-    Handle<YieldTermStructure> target(QuantLib::ext::make_shared<FlatForward>(refDate, 0.03, Actual365Fixed()));
+    Handle<YieldTermStructure> source(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.02), Actual365Fixed()));
+    Handle<YieldTermStructure> target(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.03), Actual365Fixed()));
 
     // we can not test the flavours of roll down with flat
     // termstructures, todo add tests with non-flat ts for this
@@ -60,63 +60,63 @@ BOOST_AUTO_TEST_CASE(testCorrectedYts) {
 
     Real tol = 1.0E-12;
 
-    BOOST_CHECK_MESSAGE(std::fabs(target->discount(1.0) - corrected1->discount(1.0)) < tol,
+    BOOST_CHECK_MESSAGE(std::fabs(target->discount(Real(1.0)) - corrected1->discount(Real(1.0))) < tol,
                         "can not verify corrected1 df ("
-                            << corrected1->discount(1.0) << ") against target df (" << target->discount(1.0)
+                            << corrected1->discount(Real(1.0)) << ") against target df (" << target->discount(Real(1.0))
                             << ") on eval date " << Settings::instance().evaluationDate() << ", difference is "
-                            << (corrected1->discount(1.0) - target->discount(1.0)) << ", tolerance is " << tol);
-    BOOST_CHECK_MESSAGE(std::fabs(target->discount(1.0) - corrected2->discount(1.0)) < tol,
+                            << (corrected1->discount(Real(1.0)) - target->discount(Real(1.0))) << ", tolerance is " << tol);
+    BOOST_CHECK_MESSAGE(std::fabs(target->discount(Real(1.0)) - corrected2->discount(Real(1.0))) < tol,
                         "can not verify corrected2 df ("
-                            << corrected2->discount(1.0) << ") against target df (" << target->discount(1.0)
+                            << corrected2->discount(Real(1.0)) << ") against target df (" << target->discount(Real(1.0))
                             << ") on eval date " << Settings::instance().evaluationDate() << ", difference is "
-                            << (corrected2->discount(1.0) - target->discount(1.0)) << ", tolerance is " << tol);
+                            << (corrected2->discount(Real(1.0)) - target->discount(Real(1.0))) << ", tolerance is " << tol);
 
     // move market data
     q->setValue(0.03);
 
-    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(1.0) * target->discount(1.0) / source->discount(1.0) -
-                                  corrected1->discount(1.0)) < tol,
+    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0)) -
+                                  corrected1->discount(Real(1.0))) < tol,
                         "can not verify corrected1 df ("
-                            << corrected1->discount(1.0) << ") against expected df ("
-                            << floating->discount(1.0) * target->discount(1.0) / source->discount(1.0)
+                            << corrected1->discount(Real(1.0)) << ") against expected df ("
+                            << floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0))
                             << ") on eval date " << Settings::instance().evaluationDate() << ", difference is "
-                            << (corrected1->discount(1.0) -
-                                floating->discount(1.0) * target->discount(1.0) / source->discount(1.0))
+                            << (corrected1->discount(Real(1.0)) -
+                                floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0)))
                             << ", tolerance is " << tol);
-    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(1.0) * target->discount(1.0) / source->discount(1.0) -
-                                  corrected2->discount(1.0)) < tol,
+    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0)) -
+                                  corrected2->discount(Real(1.0))) < tol,
                         "can not verify corrected2 df ("
-                            << corrected2->discount(1.0) << ") against expected df ("
-                            << floating->discount(1.0) * target->discount(1.0) / source->discount(1.0)
+                            << corrected2->discount(Real(1.0)) << ") against expected df ("
+                            << floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0))
                             << ") on eval date " << Settings::instance().evaluationDate() << ", difference is "
-                            << (corrected2->discount(1.0) -
-                                floating->discount(1.0) * target->discount(1.0) / source->discount(1.0))
+                            << (corrected2->discount(Real(1.0)) -
+                                floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0)))
                             << ", tolerance is " << tol);
 
     // move forward in time
     Settings::instance().evaluationDate() = Date(18, Feb, 2022);
     Real t = Actual365Fixed().yearFraction(refDate, Settings::instance().evaluationDate());
 
-    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(1.0) * target->discount(1.0) / source->discount(1.0) -
-                                  corrected1->discount(1.0)) < tol,
+    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0)) -
+                                  corrected1->discount(Real(1.0))) < tol,
                         "can not verify corrected1 df ("
-                            << corrected1->discount(1.0) << ") against expected df ("
-                            << floating->discount(1.0) * target->discount(1.0) / source->discount(1.0)
+                            << corrected1->discount(Real(1.0)) << ") against expected df ("
+                            << floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0))
                             << ") on eval date " << Settings::instance().evaluationDate() << ", difference is "
-                            << (corrected1->discount(1.0) -
-                                floating->discount(1.0) * target->discount(1.0) / source->discount(1.0))
+                            << (corrected1->discount(Real(1.0)) -
+                                floating->discount(Real(1.0)) * target->discount(Real(1.0)) / source->discount(Real(1.0)))
                             << ", tolerance is " << tol);
-    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(1.0) * target->discount(t + 1.0) * source->discount(t) /
+    BOOST_CHECK_MESSAGE(std::fabs(floating->discount(Real(1.0)) * target->discount(t + 1.0) * source->discount(t) /
                                       (target->discount(t) * source->discount(t + 1.0)) -
-                                  corrected2->discount(1.0)) < tol,
+                                  corrected2->discount(Real(1.0))) < tol,
                         "can not verify corrected2 df ("
-                            << corrected2->discount(1.0) << ") against expected df ("
-                            << floating->discount(1.0) * target->discount(t + 1.0) * source->discount(t) /
+                            << corrected2->discount(Real(1.0)) << ") against expected df ("
+                            << floating->discount(Real(1.0)) * target->discount(t + 1.0) * source->discount(t) /
                                    (target->discount(t) * source->discount(t + 1.0))
                             << ") on eval date " << Settings::instance().evaluationDate() << ", difference is "
-                            << floating->discount(1.0) * target->discount(t + 1.0) * source->discount(t) /
+                            << floating->discount(Real(1.0)) * target->discount(t + 1.0) * source->discount(t) /
                                        (target->discount(t) * source->discount(t + 1.0)) -
-                                   corrected2->discount(1.0)
+                                   corrected2->discount(Real(1.0))
                             << ", tolerance is " << tol);
 }
 

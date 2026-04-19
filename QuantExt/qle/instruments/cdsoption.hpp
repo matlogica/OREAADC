@@ -46,6 +46,7 @@
 #include <ql/instruments/creditdefaultswap.hpp>
 
 #include <ql/option.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class Quote;

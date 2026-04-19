@@ -27,6 +27,7 @@
 #include <ql/currency.hpp>
 #include <ql/math/array.hpp>
 #include <qle/models/pseudoparameter.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -107,13 +108,13 @@ private:
 
 inline void Parametrization::update() const {}
 
-inline Time Parametrization::tr(const Time t) const { return t > 0.5 * h_ ? t + 0.5 * h_ : h_; }
+inline Time Parametrization::tr(const Time t) const { return AAD_BRANCH(t > 0.5 * h_) ? t + 0.5 * h_ : h_; }
 
 inline Time Parametrization::tl(const Time t) const { return std::max(t - 0.5 * h_, 0.0); }
 
-inline Time Parametrization::tr2(const Time t) const { return t > h2_ ? t + h2_ : 2.0 * h2_; }
+inline Time Parametrization::tr2(const Time t) const { return AAD_BRANCH(t > h2_) ? t + h2_ : 2.0 * h2_; }
 
-inline Time Parametrization::tm2(const Time t) const { return t > h2_ ? t : h2_; }
+inline Time Parametrization::tm2(const Time t) const { return AAD_BRANCH(t > h2_) ? t : h2_; }
 
 inline Time Parametrization::tl2(const Time t) const { return std::max(t - h2_, 0.0); }
 

@@ -54,7 +54,7 @@ void EquityMarginLegData::fromXML(XMLNode* node) {
     rates_ = XMLUtils::getChildrenValuesWithAttributes<Real>(node, "Rates", "Rate", "startDate", rateDates_, parseReal,
                                                              true);
     initialMarginFactor_ = XMLUtils::getChildValueAsDouble(node, "InitialMarginFactor", true);
-    multiplier_ = 1;
+    multiplier_ = 1.0;
     if (XMLUtils::getChildNode(node, "Multiplier"))
         multiplier_ = XMLUtils::getChildValueAsDouble(node, "Multiplier");
     XMLNode* equityNode = XMLUtils::getChildNode(node, "EquityLegData");
@@ -119,8 +119,8 @@ QuantExt::Leg makeEquityMarginLeg(const LegData& data, const QuantLib::ext::shar
     Schedule valuationSchedule;
     if (valuationData.hasData())
         valuationSchedule = makeSchedule(valuationData, openEndDateReplacement);
-    vector<double> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
-    vector<double> rates = buildScheduledVector(eqMarginLegData->rates(), eqMarginLegData->rateDates(), schedule);
+    vector<Real> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
+    vector<Real> rates = buildScheduledVector(eqMarginLegData->rates(), eqMarginLegData->rateDates(), schedule);
 
     applyAmortization(notionals, data, schedule, false);
     Leg leg = EquityMarginLeg(schedule, equityCurve, fxIndex)

@@ -25,6 +25,7 @@
 #include <ql/experimental/credit/pool.hpp>
 #include <qle/indexes/fxindex.hpp>
 #include <ql/instruments/bond.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 
@@ -75,9 +76,9 @@ public:
         //! map of QuantLib bonds
         const std::map<std::string, QuantLib::ext::shared_ptr<QuantLib::Bond>>& qlBonds,
         //! recoveries per bonds
-        const std::map<std::string, double>& recoveries,
+        const std::map<std::string, Real>& recoveries,
         //! multipliers per bonds
-        const std::map<std::string, double>& multipliers,
+        const std::map<std::string, Real>& multipliers,
         //! discount curves per bonds
         const std::map<std::string, QuantLib::Handle<QuantLib::YieldTermStructure>>& yieldTermStructures,
         //! currencies per bonds
@@ -91,7 +92,7 @@ public:
         //! end of reinvestment period
         const QuantLib::Date & reinvestmentEndDate,
         //! scalar for reinvestment period per bonds
-        const std::map<std::string, std::vector<double>>& reinvestmentScalar,
+        const std::map<std::string, std::vector<Real>>& reinvestmentScalar,
         //! flow types of cashflows per bonds
         const std::map<std::string, std::vector<std::string>>& flowType);
     //! Inspectors
@@ -105,9 +106,9 @@ public:
     /*! Unique currencies involved */
     const std::set<QuantLib::Currency> unique_currencies() const { return unique_currencies_; }
     /*! Recovery rate for given name */
-    const double recoveryRate (const std::string& name) const;
+    const Real recoveryRate (const std::string& name) const;
     /*! Multiplier for given name */
-    const double multiplier (const std::string& name) const ;
+    const Real multiplier (const std::string& name) const ;
 
     /*! FX conversion */
     Real convert(Real amount, Currency ccy, Date date = Date());
@@ -128,24 +129,24 @@ public:
 
 private:
 
-    const double getScalar(const std::string& name, const QuantLib::Date& currentDate) const;
+    const Real getScalar(const std::string& name, const QuantLib::Date& currentDate) const;
     const QuantLib::Handle<QuantLib::YieldTermStructure> yts(const std::string& name) const;
     const Currency currency(const std::string& name) const;
-    const std::vector<double> reinvestmentScalar(const std::string& name) const;
+    const std::vector<Real> reinvestmentScalar(const std::string& name) const;
     const std::string flowType(const std::string& name, int idx) const;
     const QuantLib::ext::shared_ptr<QuantExt::FxIndex> fxIndex(const std::string& name) const;
 
     //members filled by input arguments
     const std::map<std::string, QuantLib::ext::shared_ptr<QuantLib::Bond>> qlBonds_;
-    const std::map<std::string, double> recoveries_;
-    const std::map<std::string, double> multipliers_;
+    const std::map<std::string, Real> recoveries_;
+    const std::map<std::string, Real> multipliers_;
     const std::map<std::string, QuantLib::Handle<QuantLib::YieldTermStructure>> yieldTermStructures_;
     const std::map<std::string, QuantLib::Currency> currencies_;
     const QuantLib::ext::shared_ptr<QuantLib::Pool> pool_;
     const Currency baseCcy_;
     const std::map <std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>> fxIndexMap_;
     const Date reinvestmentEndDate_;
-    const std::map<std::string, std::vector<double>> reinvestmentScalar_;
+    const std::map<std::string, std::vector<Real>> reinvestmentScalar_;
     const std::map<std::string, std::vector<std::string>> flowType_;
 
     std::set<QuantLib::Currency> unique_currencies_;

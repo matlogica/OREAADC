@@ -50,7 +50,7 @@ BOOST_AUTO_TEST_CASE(testInterpolatedYoyCapFloorTermPriceSurface) {
     Settings::instance().evaluationDate() = asof_;
 
     Handle<YieldTermStructure> nominalTs =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, TARGET(), 0.005, Actual365Fixed()));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, TARGET(), Real(0.005), Actual365Fixed()));
 
     std::vector<Rate> capStrikes;
     capStrikes.push_back(0.01);
@@ -147,7 +147,7 @@ BOOST_AUTO_TEST_CASE(testInterpolatedYoyCapFloorTermPriceSurface) {
     // build EUHICPXT fixing history
     Schedule fixingDatesEUHICPXT =
         MakeSchedule().from(Date(1, May, 2015)).to(Date(1, July, 2016)).withTenor(1 * Months);
-    std::vector<Real> fixingRatesEUHICPXT(15, 100);
+    std::vector<Real> fixingRatesEUHICPXT(15, 100.0);
 
     Handle<ZeroInflationIndex> hEUHICPXT;
     QuantLib::ext::shared_ptr<EUHICPXT> ii = QuantLib::ext::shared_ptr<EUHICPXT>(new EUHICPXT());

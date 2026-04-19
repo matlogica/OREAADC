@@ -51,14 +51,14 @@ LgmSwaptionVegaParConverter::LgmSwaptionVegaParConverter(const QuantLib::ext::sh
 
     for (std::size_t i = 0; i < optionTerms_.size(); ++i) {
         helpers.push_back(QuantLib::ext::make_shared<QuantLib::SwaptionHelper>(
-            optionTerms_[i], underlyingTerms_[i], Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0050)),
+            optionTerms_[i], underlyingTerms_[i], Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0050))),
             index_->iborIndex(), index_->fixedLegTenor(), index_->dayCounter(), index_->iborIndex()->dayCounter(),
-            model->termStructure(), BlackCalibrationHelper::CalibrationErrorType::RelativePriceError, Null<Real>(), 1.0,
-            VolatilityType::Normal, 0.0));
+            model->termStructure(), BlackCalibrationHelper::CalibrationErrorType::RelativePriceError, Null<Real>(), Real(1.0),
+            VolatilityType::Normal, Real(0.0)));
         helpers.back()->setPricingEngine(engine);
     }
 
-    constexpr Real shift = 1E-7;
+    constexpr double shift = 1E-7;
 
     for (std::size_t i = 0; i < optionTerms_.size(); ++i) {
         Real baseVol = helpers[i]->impliedVolatility(helpers[i]->modelValue(), 1E-6, 100, 0.0, 0.03);

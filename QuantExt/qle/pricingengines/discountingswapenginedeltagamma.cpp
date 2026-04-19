@@ -121,7 +121,7 @@ void NpvDeltaGammaCalculator::processIborCoupon(FloatingRateCoupon& c) {
 
     // is it actually a floating rate coupon?
     if (fixing > discountCurve_->referenceDate() ||
-        (fixing == discountCurve_->referenceDate() && c.index()->pastFixing(fixing) == Null<Real>())) {
+        (fixing == discountCurve_->referenceDate() && AAD_BRANCH(c.index()->pastFixing(fixing) == Null<Real>()))) {
         Date d1 = c.index()->valueDate(fixing);
         Date d2;
         if (IborCoupon::Settings::instance().usingAtParCoupons() && fixing <= c.accrualStartDate()) {
@@ -167,8 +167,8 @@ void NpvDeltaGammaCalculator::visit(FloatingRateFXLinkedNotionalCoupon& c) {
     
      if (c.fxFixingDate() > discountCurve_->referenceDate() ||
         (c.fxFixingDate() == discountCurve_->referenceDate() &&
-         c.fxIndex()->pastFixing(c.fxFixingDate()) == Null<Real>())) {
-        Real tmp = c.fxIndex()->forecastFixing(0.0);
+         AAD_BRANCH(c.fxIndex()->pastFixing(c.fxFixingDate()) == Null<Real>()))) {
+        Real tmp = c.fxIndex()->forecastFixing(Real(0.0));
         fxLinkedForeignNpv_ += payer_ * c.amount() * discountCurve_->discount(c.date()) / tmp;
     }
     processIborCoupon(c);
@@ -188,8 +188,8 @@ void NpvDeltaGammaCalculator::visit(FXLinkedCashFlow& c) {
     // only add to the foreign npv (and hence effectively to the fx spot delta) if the fx rate is not yet fixed
     if (c.fxFixingDate() > discountCurve_->referenceDate() ||
         (c.fxFixingDate() == discountCurve_->referenceDate() &&
-         c.fxIndex()->pastFixing(c.fxFixingDate()) == Null<Real>())) {
-        Real tmp = c.fxIndex()->forecastFixing(0.0);
+         AAD_BRANCH(c.fxIndex()->pastFixing(c.fxFixingDate()) == Null<Real>()))) {
+        Real tmp = c.fxIndex()->forecastFixing(Real(0.0));
         Real b = a / tmp;
         fxLinkedForeignNpv_ += b;
     }
@@ -289,19 +289,19 @@ Matrix rebucketGammas(const std::vector<Time>& gammaTimes, const std::map<Date, 
             if (i1 >= 0) {
                 if (i2 < n - 1)
                     gammadf[i1][i2 + 1] += w1 * (1.0 - w2) * i->second *
-                                           (linearInZero ? 1.0 : gammaTimes[b1 - 1] * gammaTimes[b2] / (t1 * t2));
+                                           (linearInZero ? Real(1.0) : gammaTimes[b1 - 1] * gammaTimes[b2] / (t1 * t2));
                 if (i2 >= 0) {
                     gammadf[i1][i2] += w1 * w2 * i->second *
-                                       (linearInZero ? 1.0 : gammaTimes[b1 - 1] * gammaTimes[b2 - 1] / (t1 * t2));
+                                       (linearInZero ? Real(1.0) : gammaTimes[b1 - 1] * gammaTimes[b2 - 1] / (t1 * t2));
                 }
             }
             if (i2 >= 0 && i1 < n - 1) {
                 gammadf[i1 + 1][i2] += (1.0 - w1) * w2 * i->second *
-                                       (linearInZero ? 1.0 : gammaTimes[b1] * gammaTimes[b2 - 1] / (t1 * t2));
+                                       (linearInZero ? Real(1.0) : gammaTimes[b1] * gammaTimes[b2 - 1] / (t1 * t2));
             }
             if (i1 < n - 1 && i2 < n - 1) {
                 gammadf[i1 + 1][i2 + 1] += (1.0 - w1) * (1.0 - w2) * i->second *
-                                           (linearInZero ? 1.0 : gammaTimes[b1] * gammaTimes[b2] / (t1 * t2));
+                                           (linearInZero ? Real(1.0) : gammaTimes[b1] * gammaTimes[b2] / (t1 * t2));
             }
         }
         for (int i = 0; i < n; ++i) {
@@ -342,28 +342,28 @@ Matrix rebucketGammas(const std::vector<Time>& gammaTimes, const std::map<Date, 
         if (i1 >= 0) {
             if (i2 < n - 1) {
                 gamma[n + i1][n + i2 + 1] +=
-                    w1 * (1.0 - w2) * tmp * (linearInZero ? 1.0 : gammaTimes[b1 - 1] * gammaTimes[b2] / (t1 * t2));
+                    w1 * (1.0 - w2) * tmp * (linearInZero ? Real(1.0) : gammaTimes[b1 - 1] * gammaTimes[b2] / (t1 * t2));
                 gamma[n + i2 + 1][n + i1] +=
-                    w1 * (1.0 - w2) * tmp * (linearInZero ? 1.0 : gammaTimes[b1 - 1] * gammaTimes[b2] / (t1 * t2));
+                    w1 * (1.0 - w2) * tmp * (linearInZero ? Real(1.0) : gammaTimes[b1 - 1] * gammaTimes[b2] / (t1 * t2));
             }
             if (i2 >= 0) {
                 gamma[n + i1][n + i2] +=
-                    w1 * w2 * tmp * (linearInZero ? 1.0 : gammaTimes[b1 - 1] * gammaTimes[b2 - 1] / (t1 * t2));
+                    w1 * w2 * tmp * (linearInZero ? Real(1.0) : gammaTimes[b1 - 1] * gammaTimes[b2 - 1] / (t1 * t2));
                 gamma[n + i2][n + i1] +=
-                    w1 * w2 * tmp * (linearInZero ? 1.0 : gammaTimes[b1 - 1] * gammaTimes[b2 - 1] / (t1 * t2));
+                    w1 * w2 * tmp * (linearInZero ? Real(1.0) : gammaTimes[b1 - 1] * gammaTimes[b2 - 1] / (t1 * t2));
             }
         }
         if (i2 >= 0 && i1 < n - 1) {
             gamma[n + i1 + 1][n + i2] +=
-                (1.0 - w1) * w2 * tmp * (linearInZero ? 1.0 : gammaTimes[b1] * gammaTimes[b2 - 1] / (t1 * t2));
+                (1.0 - w1) * w2 * tmp * (linearInZero ? Real(1.0) : gammaTimes[b1] * gammaTimes[b2 - 1] / (t1 * t2));
             gamma[n + i2][n + i1 + 1] +=
-                (1.0 - w1) * w2 * tmp * (linearInZero ? 1.0 : gammaTimes[b1] * gammaTimes[b2 - 1] / (t1 * t2));
+                (1.0 - w1) * w2 * tmp * (linearInZero ? Real(1.0) : gammaTimes[b1] * gammaTimes[b2 - 1] / (t1 * t2));
         }
         if (i1 < n - 1 && i2 < n - 1) {
             gamma[n + i1 + 1][n + i2 + 1] +=
-                (1.0 - w1) * (1.0 - w2) * tmp * (linearInZero ? 1.0 : gammaTimes[b1] * gammaTimes[b2] / (t1 * t2));
+                (1.0 - w1) * (1.0 - w2) * tmp * (linearInZero ? Real(1.0) : gammaTimes[b1] * gammaTimes[b2] / (t1 * t2));
             gamma[n + i2 + 1][n + i1 + 1] +=
-                (1.0 - w1) * (1.0 - w2) * tmp * (linearInZero ? 1.0 : gammaTimes[b1] * gammaTimes[b2] / (t1 * t2));
+                (1.0 - w1) * (1.0 - w2) * tmp * (linearInZero ? Real(1.0) : gammaTimes[b1] * gammaTimes[b2] / (t1 * t2));
         }
     }
 

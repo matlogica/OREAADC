@@ -104,14 +104,14 @@ BOOST_AUTO_TEST_CASE(testNPV) {
     BOOST_TEST_MESSAGE(p.get("FX_FORWARD_1")->instrument()->NPV());
 
     BOOST_CHECK_CLOSE(p.get("FX_ACCUMULATOR_1")->instrument()->NPV() * 1.1469,
-                      p.get("FX_FORWARD_1")->instrument()->NPV(), 0.01);
+                      p.get("FX_FORWARD_1")->instrument()->NPV(), Real(0.01));
 
     // Test case 2: An FxAccumulator with no KnockOutBarrier,several fixing dates and one leverage range should be
     // equivalent to the sum of FxForwards
     BOOST_CHECK_CLOSE(p.get("FX_ACCUMULATOR_2")->instrument()->NPV() * 1.1469,
                       p.get("FX_FORWARD_2A")->instrument()->NPV() + p.get("FX_FORWARD_2B")->instrument()->NPV() +
                           p.get("FX_FORWARD_2C")->instrument()->NPV(),
-                      0.01);
+                      Real(0.01));
 
     // Test case 3: The Value of an accumulator with varying leverage ranges should be sum of accumulators with those
     // individual leverages (and zero for the other ranges)
@@ -120,7 +120,7 @@ BOOST_AUTO_TEST_CASE(testNPV) {
                        p.get("FX_ACCUMULATOR_3B")->instrument()->NPV() +
                        p.get("FX_ACCUMULATOR_3C")->instrument()->NPV()) *
                           1.1469,
-                      0.01);
+                      Real(0.01));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

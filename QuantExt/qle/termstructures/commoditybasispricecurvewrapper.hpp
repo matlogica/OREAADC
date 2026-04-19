@@ -27,6 +27,7 @@
 #include <qle/termstructures/commoditybasispricetermstructure.hpp>
 #include <qle/termstructures/pricecurve.hpp>
 #include <qle/termstructures/spreadedpricetermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -71,7 +72,7 @@ public:
     std::vector<QuantLib::Date> pillarDates() const override { return priceCurve_->pillarDates(); }
 
     void makeThisCurveSpreaded(const std::vector<QuantLib::Handle<PriceTermStructure>>& bases,
-                               const std::vector<double>& multiplier) {
+                               const std::vector<Real>& multiplier) {
         if (auto c = QuantLib::ext::dynamic_pointer_cast<InterpolatedPriceCurve<Linear>>(priceCurve_)) {
             c->makeThisCurveSpreaded(bases, multiplier);
         } else if (auto c = QuantLib::ext::dynamic_pointer_cast<SpreadedPriceTermStructure>(priceCurve_)) {

@@ -615,7 +615,7 @@ struct TestData {
             { Date(28, September, 2022), { 2.98, 2.42328, 2.09925, 1.40081 } },
             { Date(29, September, 2022), { 2.96, 2.44666, 2.11578, 1.4158 } },
             { Date(30, September, 2022), { 2.98, 2.46903, 2.13187, 1.43069 } },
-            { Date(3, October, 2022), { 3, 2.53816, 2.18079, 1.47567 } },
+            { Date(3, October, 2022), { 3.0, 2.53816, 2.18079, 1.47567 } },
             { Date(4, October, 2022), { 3.04, 2.56189, 2.1971, 1.49078 } },
             { Date(5, October, 2022), { 3.04, 2.58695, 2.21386, 1.50612 } },
             { Date(6, October, 2022), { 3.05, 2.612, 2.23061, 1.52145 } },
@@ -1137,7 +1137,7 @@ void runTest(QuantLib::Schedule schedule,
              const std::string& testLabel, const Real tol) {
 
     Leg leg = QuantExt::OvernightLeg(schedule, index)
-        .withNotionals(1)
+        .withNotionals(1.0)
         .withGearings(1.0)
         .withSpreads(0.0)
         .withInArrears(true)
@@ -1148,7 +1148,7 @@ void runTest(QuantLib::Schedule schedule,
 
     for (i = leg.begin(); i != leg.end(); ++i) {
         auto oi = QuantLib::ext::dynamic_pointer_cast<OvernightIndexedCoupon>(*i);
-        Rate r = oi->rate() * 100;
+        Rate r = oi->rate() * 100.0;
         Rate refr = ref[oi->date()];
         BOOST_TEST_MESSAGE(testLabel << ": rate = " << r << ", reference rate = " << refr);
         BOOST_CHECK_SMALL(std::abs(r - refr), tol);

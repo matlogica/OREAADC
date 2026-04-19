@@ -157,7 +157,7 @@ void HwBuilder::calibrate() const {
     }
 
     calibrationInfo.rmse = error_;
-    if (fabs(error_) < bootstrapTolerance_) {
+    if (AAD_BRANCH(fabs(error_) < bootstrapTolerance_)) {
         // we check the log level here to avoid unnecessary computations
         if (Log::instance().filter(ORE_DEBUG) || setCalibrationInfo_) {
             DLOGGERSTREAM("Basket details:");
@@ -181,8 +181,8 @@ void HwBuilder::calibrate() const {
         }
     } else {
         std::string exceptionMessage = "HullWhite (" + hwData->qualifier() + ") calibration target function value (" +
-                                       std::to_string(error_) + ") exceeds notification threshold (" +
-                                       std::to_string(bootstrapTolerance_) + ").";
+                                       std::to_string(AAD_PASSIVE(error_)) + ") exceeds notification threshold (" +
+                                       std::to_string(AAD_PASSIVE(bootstrapTolerance_)) + ").";
         StructuredModelWarningMessage(errorTemplate, exceptionMessage, id_).log();
         WLOGGERSTREAM("Basket details:");
         try {

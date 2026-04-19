@@ -37,6 +37,7 @@
 #include <ql/math/interpolations/loginterpolation.hpp>
 #include <qle/math/flatextrapolation.hpp>
 #include <qle/termstructures/pricecurve.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

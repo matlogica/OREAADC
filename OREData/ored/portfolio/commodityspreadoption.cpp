@@ -230,7 +230,7 @@ void CommoditySpreadOption::build(const QuantLib::ext::shared_ptr<ore::data::Eng
     Real bsInd = (positionType == QuantLib::Position::Long ? 1.0 : -1.0);
 
     QuantLib::ext::shared_ptr<QuantLib::Instrument> firstInstrument;
-    double firstMultiplier = 0.0;
+    Real firstMultiplier = 0.0;
     vector<QuantLib::ext::shared_ptr<Instrument>> additionalInstruments;
     vector<Real> additionalMultipliers;
 

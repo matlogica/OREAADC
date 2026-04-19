@@ -72,7 +72,7 @@ public:
                          const Period& lag, const Frequency& frequency, const Real baseRate, const Real tolerance,
                          const bool useLastAvailableFixingAsBaseDate, const Date& seasonalityBaseDate,
                          const Frequency& seasonalityFrequency, const vector<string>& seasonalityFactors,
-                         const vector<double>& overrideSeasonalityFactors = std::vector<double>(),
+                         const vector<Real>& overrideSeasonalityFactors = std::vector<Real>(),
                          const InterpolationVariable& interpolationVariable = InterpolationVariable::ZeroRate);
 
     InflationCurveConfig(const string& curveID, const string& curveDescription, const string& nominalTermStructure,
@@ -81,7 +81,7 @@ public:
                          const Frequency& frequency, const Real baseRate, const Real tolerance,
                          const bool useLastAvailableFixingAsBaseDate, const Date& seasonalityBaseDate,
                          const Frequency& seasonalityFrequency, const vector<string>& seasonalityFactors,
-                         const vector<double>& overrideSeasonalityFactors = std::vector<double>(),
+                         const vector<Real>& overrideSeasonalityFactors = std::vector<Real>(),
                          const InterpolationVariable& interpolationVariable = InterpolationVariable::ZeroRate);
 
     void fromXML(XMLNode* node) override;
@@ -107,7 +107,7 @@ public:
     const Date& seasonalityBaseDate() const { return seasonalityBaseDate_; }
     const Frequency& seasonalityFrequency() const { return seasonalityFrequency_; }
     const vector<string>& seasonalityFactors() const { return seasonalityFactors_; }
-    const vector<double>& overrideSeasonalityFactors() const { return overrideSeasonalityFactors_; }
+    const vector<Real>& overrideSeasonalityFactors() const { return overrideSeasonalityFactors_; }
 
     // Setters
     string& nominalTermStructure() { return nominalTermStructure_; }
@@ -124,7 +124,7 @@ public:
     Date& seasonalityBaseDate() { return seasonalityBaseDate_; }
     Frequency& seasonalityFrequency() { return seasonalityFrequency_; }
     vector<string>& seasonalityFactors() { return seasonalityFactors_; }
-    vector<double>& overrideSeasonalityFactors() { return overrideSeasonalityFactors_; }
+    vector<Real>& overrideSeasonalityFactors() { return overrideSeasonalityFactors_; }
 
 private:
     void populateRequiredIds() const override;
@@ -145,7 +145,7 @@ private:
     Date seasonalityBaseDate_;
     Frequency seasonalityFrequency_;
     vector<string> seasonalityFactors_;
-    vector<double> overrideSeasonalityFactors_;
+    vector<Real> overrideSeasonalityFactors_;
     InterpolationVariable interpolationVariable_ = InterpolationVariable::ZeroRate;
 };
 

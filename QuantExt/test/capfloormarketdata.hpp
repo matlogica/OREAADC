@@ -31,6 +31,7 @@
 #include <ql/time/period.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 using namespace QuantLib;
 using std::vector;

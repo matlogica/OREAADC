@@ -25,6 +25,7 @@
 
 #include <ql/index.hpp>
 #include <ql/time/calendars/nullcalendar.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

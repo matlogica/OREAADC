@@ -29,6 +29,7 @@
 #include <ql/cashflows/floatingratecoupon.hpp>
 #include <ql/indexes/swapindex.hpp>
 #include <ql/instruments/swaption.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

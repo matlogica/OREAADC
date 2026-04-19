@@ -28,6 +28,7 @@
 #include <ql/patterns/lazyobject.hpp>
 #include <ql/termstructures/credit/survivalprobabilitystructure.hpp>
 #include <ql/termstructures/interpolatedcurve.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -105,7 +106,7 @@ template <class T> inline std::vector<std::pair<Date, Real>> SurvivalProbability
 
 template <class T> Probability SurvivalProbabilityCurve<T>::survivalProbabilityImpl(Time t) const {
     calculate();
-    if (t <= this->times_.back())
+    if (AAD_BRANCH(t <= this->times_.back()))
         return this->interpolation_(t, true);
 
     // flat hazard rate extrapolation
@@ -121,7 +122,7 @@ template <class T> Probability SurvivalProbabilityCurve<T>::survivalProbabilityI
 
 template <class T> Real SurvivalProbabilityCurve<T>::defaultDensityImpl(Time t) const {
     calculate();
-    if (t <= this->times_.back())
+    if (AAD_BRANCH(t <= this->times_.back()))
         return -this->interpolation_.derivative(t, true);
 
     // flat hazard rate extrapolation

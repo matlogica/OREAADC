@@ -31,6 +31,7 @@
 #include <qle/currencies/currencycomparator.hpp>
 
 #include <ql/any.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

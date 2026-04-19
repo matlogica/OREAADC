@@ -29,6 +29,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 
 #include <boost/unordered_map.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -73,8 +74,8 @@ private:
     // FIXME: remove cache
     // cache for source and target forwards
     struct cache_key {
-        double t0, t;
-        bool operator==(const cache_key& o) const { return (t0 == o.t0) && (t == o.t); }
+        Real t0, t;
+        bool operator==(const cache_key& o) const { return AAD_BRANCH((t0 == o.t0)) && AAD_BRANCH((t == o.t)); }
     };
     struct cache_hasher {
         std::size_t operator()(cache_key const& x) const {

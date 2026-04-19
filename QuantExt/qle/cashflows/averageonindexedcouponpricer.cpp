@@ -38,7 +38,7 @@ Rate AverageONIndexedCouponPricer::swapletRate() const {
     std::vector<Date> fixingDates = coupon_->fixingDates();
     std::vector<Time> accrualFractions = coupon_->dt();
     Size numPeriods = accrualFractions.size();
-    Real accumulatedRate = 0;
+    Real accumulatedRate = 0.0;
     QL_REQUIRE(coupon_->rateCutoff() < numPeriods,
                "rate cutoff (" << coupon_->rateCutoff() << ") must be less than number of fixings in period ("
                                << numPeriods << ")");

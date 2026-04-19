@@ -39,7 +39,7 @@ namespace data {
 
 EquityDoubleTouchOption::EquityDoubleTouchOption(Envelope& env, OptionData option, BarrierData barrier,
                                                  const EquityUnderlying& equityUnderlying, string payoffCurrency,
-                                                 double payoffAmount, string startDate, string calendar)
+                                                 Real payoffAmount, string startDate, string calendar)
     : ore::data::Trade("EquityDoubleTouchOption", env),
       EquitySingleAssetDerivative("", env, equityUnderlying),
       option_(option),
@@ -82,11 +82,11 @@ void EquityDoubleTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactor
     Date expiryDate = parseDate(option_.exerciseDates().front());
     DoubleBarrier::Type barrierType = parseDoubleBarrierType(barrier_.type());
     bool payoffAtExpiry = option_.payoffAtExpiry();
-    double rebate = barrier_.rebate();
+    Real rebate = barrier_.rebate();
     int strictBarrier = barrier_.strictComparison() ? boost::lexical_cast<int>(barrier_.strictComparison().value()) : 0;
     Position::Type positionType = parsePositionType(option_.longShort());
 
-    QL_REQUIRE(rebate == 0, "Rebates not supported for EquityDoubleTouchOptions");
+    QL_REQUIRE(rebate == 0.0, "Rebates not supported for EquityDoubleTouchOptions");
     if (payoffAtExpiry == false) {
         payoffAtExpiry = true;
         DLOG("Payoff at hit not yet supported for EquityDoubleTouchOptions, setting to payoff at expiry");
@@ -98,7 +98,7 @@ void EquityDoubleTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactor
 
 
     // create payoff and exercise, as well as leg of underlying instrument
-    QuantLib::ext::shared_ptr<StrikedTypePayoff> payoff(new CashOrNothingPayoff(Option::Call, (levelLow + levelHigh) / 2, 1.0));
+    QuantLib::ext::shared_ptr<StrikedTypePayoff> payoff(new CashOrNothingPayoff(Option::Call, (levelLow + levelHigh) / 2.0, 1.0));
     Leg leg;
 
     leg.push_back(QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(1.0, expiryDate)));
@@ -106,7 +106,7 @@ void EquityDoubleTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactor
     QuantLib::ext::shared_ptr<Exercise> exercise = QuantLib::ext::make_shared<EuropeanExercise>(expiryDate);
 
     QuantLib::ext::shared_ptr<Instrument> doubleTouch =
-        QuantLib::ext::make_shared<DoubleBarrierOption>(barrierType, levelLow, levelHigh, 0.0, payoff, exercise);
+        QuantLib::ext::make_shared<DoubleBarrierOption>(barrierType, levelLow, levelHigh, Real(0.0), payoff, exercise);
     QuantLib::ext::shared_ptr<Instrument> underlying = QuantLib::ext::make_shared<Swap>(Leg(), leg);
 
     

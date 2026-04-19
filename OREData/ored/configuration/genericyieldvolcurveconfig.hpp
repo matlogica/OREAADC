@@ -179,8 +179,8 @@ private:
     Dimension dimension_ = Dimension::Smile;
     VolatilityType volatilityType_ = VolatilityType::Normal;
     VolatilityType outputVolatilityType_ = VolatilityType::Normal;
-    vector<double> modelShift_;
-    vector<double> outputShift_;
+    vector<Real> modelShift_;
+    vector<Real> outputShift_;
     Interpolation interpolation_ = Interpolation::Linear;
     Extrapolation extrapolation_ = Extrapolation::Flat;
     vector<string> optionTenors_, underlyingTenors_;

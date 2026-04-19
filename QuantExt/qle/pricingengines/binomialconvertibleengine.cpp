@@ -62,7 +62,7 @@ template <class T> void BinomialConvertibleEngine<T>::calculate() const {
     }
     QL_REQUIRE(s0 > 0.0, "negative value after subtracting dividends");
 
-    results_.additionalResults["securitySpread"] = creditSpread_.empty() ? 0.0 : creditSpread_->value();
+    results_.additionalResults["securitySpread"] = creditSpread_.empty() ? Real(0.0) : creditSpread_->value();
     results_.additionalResults["maturityTime"] = process_->riskFreeRate()->timeFromReference(maturityDate);
     results_.additionalResults["riskFreeRate"] = riskFreeRate;
     results_.additionalResults["dividendYield"] = q;
@@ -71,7 +71,7 @@ template <class T> void BinomialConvertibleEngine<T>::calculate() const {
     if (maturityDate > referenceCurve_->referenceDate()) {
         results_.additionalResults["maturityDiscountFactor"] = referenceCurve_->discount(maturityDate);
         results_.additionalResults["maturitySurvivalProbability"] =
-            defaultCurve_.empty() ? 1.0 : defaultCurve_->survivalProbability(maturityDate);
+            defaultCurve_.empty() ? Real(1.0) : defaultCurve_->survivalProbability(maturityDate);
     }
 
     // binomial trees with constant coefficient

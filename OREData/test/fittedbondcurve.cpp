@@ -63,14 +63,14 @@ BOOST_AUTO_TEST_CASE(testCurveFromFixedRateBonds) {
             QuantLib::ext::dynamic_pointer_cast<Bond>(trade->instrument()->qlInstrument());
         BOOST_REQUIRE(bond);
         bonds.push_back(bond);
-        helpers.push_back(QuantLib::ext::make_shared<BondHelper>(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(100.0)), bond));
+        helpers.push_back(QuantLib::ext::make_shared<BondHelper>(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(100.0))), bond));
     }
 
     BOOST_TEST_MESSAGE("build fitted bond curve");
     Array guess({0.03, 0.03, 0.03, 0.5});
     NelsonSiegelFitting method((Array(), QuantLib::ext::shared_ptr<OptimizationMethod>(), Array()));
     auto curve =
-        QuantLib::ext::make_shared<FittedBondDiscountCurve>(asof, helpers, Actual365Fixed(), method, 1E-10, 10000, guess);
+        QuantLib::ext::make_shared<FittedBondDiscountCurve>(asof, helpers, Actual365Fixed(), method, Real(1E-10), 10000, guess);
 
     BOOST_TEST_MESSAGE("cost = " << curve->fitResults().minimumCostValue());
 
@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(testCurveFromFixedRateBonds) {
         b->setPricingEngine(engine);
         BOOST_TEST_MESSAGE("bond helper maturity " << b->maturityDate() << " has clean price " << b->cleanPrice()
                                                    << " discount factor is " << curve->discount(b->maturityDate()));
-        BOOST_CHECK_CLOSE(b->cleanPrice(), 100.0, 0.01); // 1bp tolerance in absolute price
+        BOOST_CHECK_CLOSE(b->cleanPrice(), Real(100.0), Real(0.01)); // 1bp tolerance in absolute price
     }
 }
 

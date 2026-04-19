@@ -42,18 +42,18 @@ BOOST_AUTO_TEST_SUITE(LgmPricingCases)
 // discounting they are ready for swaption pricing.
 
 // Bachelier model for European Call option
-double bachelierCallPrice(double spot, double strike, double volatility, double timeToMaturity, double riskFreeRate) {
-    double d1 = (spot - strike) / (volatility * std::sqrt(timeToMaturity));
-    double callPrice = ((spot - strike) * 0.5 * erfc(-d1 / std::sqrt(2.0)) + 
+Real bachelierCallPrice(Real spot, Real strike, Real volatility, Real timeToMaturity, Real riskFreeRate) {
+    Real d1 = (spot - strike) / (volatility * std::sqrt(timeToMaturity));
+    Real callPrice = ((spot - strike) * 0.5 * std::erfc(-d1 / std::sqrt(2.0)) + 
         volatility * std::sqrt(timeToMaturity) * std::exp(-0.5 * d1 * d1) / std::sqrt(2.0 * M_PI));
     return callPrice;
 }
 
 // Bachelier model for European Put option
-double bachelierPutPrice(double spot, double strike, double volatility, double timeToMaturity, double riskFreeRate) {
-    double d1 = (spot - strike) / (volatility * std::sqrt(timeToMaturity));
-    double putPrice = ((strike - spot) * 0.5 * 
-        erfc(d1 / std::sqrt(2.0)) + volatility * std::sqrt(timeToMaturity) * std::exp(-0.5 * d1 * d1) / std::sqrt(2.0 * M_PI));
+Real bachelierPutPrice(Real spot, Real strike, Real volatility, Real timeToMaturity, Real riskFreeRate) {
+    Real d1 = (spot - strike) / (volatility * std::sqrt(timeToMaturity));
+    Real putPrice = ((strike - spot) * 0.5 * 
+        std::erfc(d1 / std::sqrt(2.0)) + volatility * std::sqrt(timeToMaturity) * std::exp(-0.5 * d1 * d1) / std::sqrt(2.0 * M_PI));
     return putPrice;
 }
 
@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE(testBachelier) {
     Date settlementDate(15, July, 2015);
     ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(Date(10, July, 2017)); // T=2
     //double T = 2.0;
-    double vol = 0.02; 
+    Real vol = 0.02; 
     Date startDate(15, July, 2017);
     Settings::instance().evaluationDate() = settlementDate;    
     Date maturityDate = calendar.advance(settlementDate, 5, Years);
@@ -112,10 +112,10 @@ BOOST_AUTO_TEST_CASE(testBachelier) {
     Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
 
     BOOST_TEST_MESSAGE("Checking Receiver Swaptions ...");
-    for (double strike = -0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = -0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional, 
-            schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());        
+            schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise); 
 
         swaption->setPricingEngine(engineLgm);
@@ -128,17 +128,17 @@ BOOST_AUTO_TEST_CASE(testBachelier) {
         BOOST_TEST_MESSAGE("    Bachelier Model: " << bach * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
 
-        if (std::fabs(npv - bach) < 10e-4)
+        if (AAD_BRANCH(std::fabs(npv - bach) < 10e-4))
             BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(npv, bach, 0.1); // Tolerance of 1%
+            BOOST_CHECK_CLOSE(npv, bach, Real(0.1)); // Tolerance of 1%
     }
 
     BOOST_TEST_MESSAGE("Checking Payer Swaptions ...");
-    for (double strike = -0.01; strike < 0.05; strike += 0.01) 
+    for (Real strike = -0.01; AAD_BRANCH(strike < 0.05); strike += 0.01) 
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-             schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());
+             schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise); 
 
         swaption->setPricingEngine(engineLgm);
@@ -151,10 +151,10 @@ BOOST_AUTO_TEST_CASE(testBachelier) {
         BOOST_TEST_MESSAGE("    Bachelier Model: " << bach * 10000.0 << " bp.");        
         BOOST_TEST_MESSAGE("------------");
         
-        if (std::fabs(npv - bach) < 10e-4)
+        if (AAD_BRANCH(std::fabs(npv - bach) < 10e-4))
             BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(npv, bach, 0.1); // Tolerance of 1%
+            BOOST_CHECK_CLOSE(npv, bach, Real(0.1)); // Tolerance of 1%
     }
 }
 
@@ -169,8 +169,8 @@ BOOST_AUTO_TEST_CASE(testBachelierManual) {
     Calendar calendar = TARGET();
     Date settlementDate(15, July, 2015);
     ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(Date(10, July, 2017));
-    double T = 2.0;
-    double vol = 0.0100; 
+    Real T = 2.0;
+    Real vol = 0.0100; 
     Date startDate(15, July, 2017);
     Settings::instance().evaluationDate() = settlementDate;    
     Date maturityDate = calendar.advance(settlementDate, 5, Years);
@@ -209,53 +209,53 @@ BOOST_AUTO_TEST_CASE(testBachelierManual) {
     ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
     Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
 
-    double Annuity=0.0;
+    Real Annuity=0.0;
 
     for (int i=4;i<10;++i)
-        Annuity += 0.5 * exp(-(double) (i) * 0.5 *  fixedRate);
+        Annuity += 0.5 * exp(-(Real) (i) * 0.5 *  fixedRate);
 
     BOOST_TEST_MESSAGE("Checking Receiver Swaptions ...");
-    for (double strike = -0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = -0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-             schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());        
+             schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise); 
 
         swaption->setPricingEngine(engineLgm);
         Real npv = swaption->NPV(); 
 
-        double limitValue = Annuity * bachelierPutPrice(fixedRate, strike, vol, T, fixedRate);
+        Real limitValue = Annuity * bachelierPutPrice(fixedRate, strike, vol, T, fixedRate);
         
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike * 100.0 << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("    Limit Value: " << limitValue * 10000.0 << " bp., " << "Annuity: " << Annuity);
         BOOST_TEST_MESSAGE("------------");
 
-        if (std::fabs(npv - limitValue) < 10e-4)
+        if (AAD_BRANCH(std::fabs(npv - limitValue) < 10e-4))
             BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(npv, limitValue, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(npv, limitValue, Real(0.1)); // Tolerance of 0.1%
     }
 
     BOOST_TEST_MESSAGE("Checking Payer Swaptionss ...");
-    for (double strike = -0.01; strike < 0.05; strike += 0.01) 
+    for (Real strike = -0.01; AAD_BRANCH(strike < 0.05); strike += 0.01) 
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-             schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());
+             schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise); 
 
         swaption->setPricingEngine(engineLgm);
         Real npv = swaption->NPV();
 
-        double limitValue = Annuity * bachelierCallPrice(fixedRate, strike, vol, T, fixedRate);
+        Real limitValue = Annuity * bachelierCallPrice(fixedRate, strike, vol, T, fixedRate);
 
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike * 100.0 << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("    Limit Value: " << limitValue * 10000.0 << " bp., " << "Annuity: " << Annuity);
         BOOST_TEST_MESSAGE("------------");
         
-        if (std::fabs(npv - limitValue) < 10e-4)
+        if (AAD_BRANCH(std::fabs(npv - limitValue) < 10e-4))
             BOOST_CHECK(true);
         else
-            BOOST_CHECK_CLOSE(npv, limitValue, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(npv, limitValue, Real(0.1)); // Tolerance of 0.1%
     }
 }
 
@@ -271,7 +271,7 @@ BOOST_AUTO_TEST_CASE(testBermudanEngines) {
     Date settlementDate(15, July, 2015);
     Date expiryDate(10, July, 2017);
     ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(expiryDate); // T=2
-    double vol = 0.02; 
+    Real vol = 0.02; 
     Date startDate(15, July, 2017);
     Settings::instance().evaluationDate() = settlementDate;
     Date maturityDate = calendar.advance(settlementDate, 5, Years);
@@ -315,14 +315,14 @@ BOOST_AUTO_TEST_CASE(testBermudanEngines) {
     bool payoffAtExpiry = false;
 
     BOOST_TEST_MESSAGE("Checking Receiver Swaptions ...");
-    for (double strike = 0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = 0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {
         // Get Lgm Price
         QuantLib::ext::shared_ptr<PricingEngine> lgmEngine = QuantLib::ext::make_shared<AnalyticLgmSwaptionEngine>(model);
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-            schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual365Fixed());        
+            schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise); 
         swaption->setPricingEngine(lgmEngine);
         Real lgmPrice = swaption->NPV(); 
@@ -342,12 +342,12 @@ BOOST_AUTO_TEST_CASE(testBermudanEngines) {
         QuantLib::ext::shared_ptr<Exercise> exercise =QuantLib::ext::make_shared<BermudanExercise>(exe);
         ext::shared_ptr<MultiLegOption> swaptionMulti= ext::make_shared<MultiLegOption> (legs, payer, currency, exercise);
 
-        QuantLib::ext::shared_ptr<Integrator> inte=QuantLib::ext::make_shared<SimpsonIntegral>(1.0E-8, 100);
+        QuantLib::ext::shared_ptr<Integrator> inte=QuantLib::ext::make_shared<SimpsonIntegral>(Real(1.0E-8), 100);
         QuantLib::ext::shared_ptr<LinearGaussMarkovModel> lgm = QuantLib::ext::make_shared<LinearGaussMarkovModel>(model, QuantExt::HwModel::Measure::LGM, 
             LinearGaussMarkovModel::Discretization::Euler, true, inte);
 
         QuantLib::ext::shared_ptr<PricingEngine> engineBermudanFD =             
-             QuantLib::ext::make_shared<NumericLgmMultiLegOptionEngine>(lgm, 50, QuantLib::FdmSchemeDesc::Douglas(), 64, 24, 1e-4, eurYtsHandle, 10);
+             QuantLib::ext::make_shared<NumericLgmMultiLegOptionEngine>(lgm, 50, QuantLib::FdmSchemeDesc::Douglas(), 64, 24, Real(1e-4), eurYtsHandle, 10);
 
          swaptionMulti->setPricingEngine(engineBermudanFD);
          Real bermPriceFD = swaptionMulti->NPV();  
@@ -364,23 +364,23 @@ BOOST_AUTO_TEST_CASE(testBermudanEngines) {
         BOOST_TEST_MESSAGE("    Berm Model MC: " << bermPriceMC * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
 
-        if (std::fabs(bermPriceMC - bermPriceFD) < 10e-4) // Threshold of 10 basis points for "zero" cases
+        if (AAD_BRANCH(std::fabs(bermPriceMC - bermPriceFD) < 10e-4)) // Threshold of 10 basis points for "zero" cases
           BOOST_CHECK(true);
         else
-          BOOST_CHECK_CLOSE(bermPriceMC, bermPriceFD, 0.1); // Tolerance of 0.1%
+          BOOST_CHECK_CLOSE(bermPriceMC, bermPriceFD, Real(0.1)); // Tolerance of 0.1%
 
         BOOST_CHECK(bermPriceMC > lgmPrice); // The Bermudan price must be higher than the European price
         BOOST_CHECK(bermPriceFD > lgmPrice); // The Bermudan price must be higher than the European price
     }
 
     BOOST_TEST_MESSAGE("Checking Payer Swaptions ...");
-    for (double strike = 0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = 0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {
         // Get Lgm Price
         QuantLib::ext::shared_ptr<PricingEngine> lgmEngine = QuantLib::ext::make_shared<AnalyticLgmSwaptionEngine>(model);
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional, schedule, strike, Actual365Fixed(), 
-            schedule, EURIBOR6m,  0.0, Actual365Fixed());        
+            schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise); 
         swaption->setPricingEngine(lgmEngine);
         Real lgmPrice = swaption->NPV(); 
@@ -400,12 +400,12 @@ BOOST_AUTO_TEST_CASE(testBermudanEngines) {
         QuantLib::ext::shared_ptr<Exercise> exercise =QuantLib::ext::make_shared<BermudanExercise>(exe);
         ext::shared_ptr<MultiLegOption> swaptionMulti= ext::make_shared<MultiLegOption> (legs, payer, currency, exercise);
 
-        QuantLib::ext::shared_ptr<Integrator> inte=QuantLib::ext::make_shared<SimpsonIntegral>(1.0E-8, 100);
+        QuantLib::ext::shared_ptr<Integrator> inte=QuantLib::ext::make_shared<SimpsonIntegral>(Real(1.0E-8), 100);
         QuantLib::ext::shared_ptr<LinearGaussMarkovModel> lgm = QuantLib::ext::make_shared<LinearGaussMarkovModel>(model, QuantExt::HwModel::Measure::LGM, 
             LinearGaussMarkovModel::Discretization::Euler, true, inte);
 
         QuantLib::ext::shared_ptr<PricingEngine> engineBermudanFD = 
-             QuantLib::ext::make_shared<NumericLgmMultiLegOptionEngine>(lgm, 50, QuantLib::FdmSchemeDesc::Douglas(), 64, 24, 1e-4, eurYtsHandle, 10);
+             QuantLib::ext::make_shared<NumericLgmMultiLegOptionEngine>(lgm, 50, QuantLib::FdmSchemeDesc::Douglas(), 64, 24, Real(1e-4), eurYtsHandle, 10);
 
         swaptionMulti->setPricingEngine(engineBermudanFD);
         Real bermPriceFD = swaptionMulti->NPV();
@@ -422,10 +422,10 @@ BOOST_AUTO_TEST_CASE(testBermudanEngines) {
         BOOST_TEST_MESSAGE("    Berm Model MC: " << bermPriceMC * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
 
-        if (std::fabs(bermPriceMC - bermPriceFD) < 10e-4) // Threshold of 10 basis points for "zero" cases
+        if (AAD_BRANCH(std::fabs(bermPriceMC - bermPriceFD) < 10e-4)) // Threshold of 10 basis points for "zero" cases
           BOOST_CHECK(true);
         else
-          BOOST_CHECK_CLOSE(bermPriceMC, bermPriceFD, 0.1); // Tolerance of 0.1%
+          BOOST_CHECK_CLOSE(bermPriceMC, bermPriceFD, Real(0.1)); // Tolerance of 0.1%
 
         BOOST_CHECK(bermPriceMC > lgmPrice); // The Bermudan price must be higher than the European price
         BOOST_CHECK(bermPriceFD > lgmPrice); // The Bermudan price must be higher than the European price
@@ -445,7 +445,7 @@ BOOST_AUTO_TEST_CASE(testBermudanEnginesEdgeCase) {
     Date settlementDate(15, July, 2015);
     Date expiryDate(10, July, 2017);
     ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(expiryDate); // T=2
-    double vol = 0.02; 
+    Real vol = 0.02; 
     Date startDate(15, July, 2017);
     Settings::instance().evaluationDate() = settlementDate;
     Date maturityDate = calendar.advance(settlementDate, 5, Years);
@@ -487,14 +487,14 @@ BOOST_AUTO_TEST_CASE(testBermudanEnginesEdgeCase) {
     bool payoffAtExpiry = false;
 
     BOOST_TEST_MESSAGE("Checking Receiver Swaptions ...");
-    for (double strike = 0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = 0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {
         // Get Lgm Price
         QuantLib::ext::shared_ptr<PricingEngine> lgmEngine = QuantLib::ext::make_shared<AnalyticLgmSwaptionEngine>(model);
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-            schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual365Fixed());        
+            schedule, strike, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise); 
         swaption->setPricingEngine(lgmEngine);
         Real lgmPrice = swaption->NPV(); 
@@ -514,12 +514,12 @@ BOOST_AUTO_TEST_CASE(testBermudanEnginesEdgeCase) {
         QuantLib::ext::shared_ptr<Exercise> exercise =QuantLib::ext::make_shared<BermudanExercise>(exe);
         ext::shared_ptr<MultiLegOption> swaptionMulti= ext::make_shared<MultiLegOption> (legs, payer, currency, exercise);
 
-        QuantLib::ext::shared_ptr<Integrator> inte=QuantLib::ext::make_shared<SimpsonIntegral>(1.0E-8, 100);
+        QuantLib::ext::shared_ptr<Integrator> inte=QuantLib::ext::make_shared<SimpsonIntegral>(Real(1.0E-8), 100);
         QuantLib::ext::shared_ptr<LinearGaussMarkovModel> lgm = QuantLib::ext::make_shared<LinearGaussMarkovModel>(model, QuantExt::HwModel::Measure::LGM, 
             LinearGaussMarkovModel::Discretization::Euler, true, inte);
 
         QuantLib::ext::shared_ptr<PricingEngine> engineBermudanFD =             
-             QuantLib::ext::make_shared<NumericLgmMultiLegOptionEngine>(lgm, 50, QuantLib::FdmSchemeDesc::Douglas(), 64, 24, 1e-4, eurYtsHandle, 10);
+             QuantLib::ext::make_shared<NumericLgmMultiLegOptionEngine>(lgm, 50, QuantLib::FdmSchemeDesc::Douglas(), 64, 24, Real(1e-4), eurYtsHandle, 10);
 
          swaptionMulti->setPricingEngine(engineBermudanFD);
          Real bermPriceFD = swaptionMulti->NPV();  
@@ -536,26 +536,26 @@ BOOST_AUTO_TEST_CASE(testBermudanEnginesEdgeCase) {
         BOOST_TEST_MESSAGE("    Berm Model MC: " << bermPriceMC * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
 
-        if (std::fabs(bermPriceMC - lgmPrice) < 10e-4) // Threshold of 10 basis points for "zero" cases
+        if (AAD_BRANCH(std::fabs(bermPriceMC - lgmPrice) < 10e-4)) // Threshold of 10 basis points for "zero" cases
           BOOST_CHECK(true);
         else
-          BOOST_CHECK_CLOSE(bermPriceMC, lgmPrice, 0.1); // Tolerance of 0.1%
+          BOOST_CHECK_CLOSE(bermPriceMC, lgmPrice, Real(0.1)); // Tolerance of 0.1%
 
-        if (std::fabs(bermPriceFD - lgmPrice) < 10e-4) // Threshold of 10 basis points for "zero" cases
+        if (AAD_BRANCH(std::fabs(bermPriceFD - lgmPrice) < 10e-4)) // Threshold of 10 basis points for "zero" cases
           BOOST_CHECK(true);
         else
-          BOOST_CHECK_CLOSE(bermPriceFD, lgmPrice, 0.1); // Tolerance of 0.1%
+          BOOST_CHECK_CLOSE(bermPriceFD, lgmPrice, Real(0.1)); // Tolerance of 0.1%
 
     }
 
     BOOST_TEST_MESSAGE("Checking Payer Swaptions ...");
-    for (double strike = 0.01; strike < 0.05; strike += 0.01)
+    for (Real strike = 0.01; AAD_BRANCH(strike < 0.05); strike += 0.01)
     {
         // Get Lgm Price
         QuantLib::ext::shared_ptr<PricingEngine> lgmEngine = QuantLib::ext::make_shared<AnalyticLgmSwaptionEngine>(model);
         ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional, schedule, strike, Actual365Fixed(), 
-            schedule, EURIBOR6m,  0.0, Actual365Fixed());        
+            schedule, EURIBOR6m,  Real(0.0), Actual365Fixed());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise); 
         swaption->setPricingEngine(lgmEngine);
         Real lgmPrice = swaption->NPV(); 
@@ -575,12 +575,12 @@ BOOST_AUTO_TEST_CASE(testBermudanEnginesEdgeCase) {
         QuantLib::ext::shared_ptr<Exercise> exercise =QuantLib::ext::make_shared<BermudanExercise>(exe);
         ext::shared_ptr<MultiLegOption> swaptionMulti= ext::make_shared<MultiLegOption> (legs, payer, currency, exercise);
 
-        QuantLib::ext::shared_ptr<Integrator> inte=QuantLib::ext::make_shared<SimpsonIntegral>(1.0E-8, 100);
+        QuantLib::ext::shared_ptr<Integrator> inte=QuantLib::ext::make_shared<SimpsonIntegral>(Real(1.0E-8), 100);
         QuantLib::ext::shared_ptr<LinearGaussMarkovModel> lgm = QuantLib::ext::make_shared<LinearGaussMarkovModel>(model, QuantExt::HwModel::Measure::LGM, 
             LinearGaussMarkovModel::Discretization::Euler, true, inte);
 
         QuantLib::ext::shared_ptr<PricingEngine> engineBermudanFD = 
-             QuantLib::ext::make_shared<NumericLgmMultiLegOptionEngine>(lgm, 50, QuantLib::FdmSchemeDesc::Douglas(), 64, 24, 1e-4, eurYtsHandle, 10);
+             QuantLib::ext::make_shared<NumericLgmMultiLegOptionEngine>(lgm, 50, QuantLib::FdmSchemeDesc::Douglas(), 64, 24, Real(1e-4), eurYtsHandle, 10);
 
         swaptionMulti->setPricingEngine(engineBermudanFD);
         Real bermPriceFD = swaptionMulti->NPV();
@@ -597,15 +597,15 @@ BOOST_AUTO_TEST_CASE(testBermudanEnginesEdgeCase) {
         BOOST_TEST_MESSAGE("    Berm Model MC: " << bermPriceMC * 10000.0 << " bp.");
         BOOST_TEST_MESSAGE("------------");
 
-        if (std::fabs(bermPriceMC - lgmPrice) < 10e-4) // Threshold of 10 basis points for "zero" cases
+        if (AAD_BRANCH(std::fabs(bermPriceMC - lgmPrice) < 10e-4)) // Threshold of 10 basis points for "zero" cases
           BOOST_CHECK(true);
         else
-          BOOST_CHECK_CLOSE(bermPriceMC, lgmPrice, 0.1); // Tolerance of 0.1%
+          BOOST_CHECK_CLOSE(bermPriceMC, lgmPrice, Real(0.1)); // Tolerance of 0.1%
 
-        if (std::fabs(bermPriceFD - lgmPrice) < 10e-4) // Threshold of 10 basis points for "zero" cases
+        if (AAD_BRANCH(std::fabs(bermPriceFD - lgmPrice) < 10e-4)) // Threshold of 10 basis points for "zero" cases
           BOOST_CHECK(true);
         else
-          BOOST_CHECK_CLOSE(bermPriceFD, lgmPrice, 0.1); // Tolerance of 0.1%
+          BOOST_CHECK_CLOSE(bermPriceFD, lgmPrice, Real(0.1)); // Tolerance of 0.1%
     }
 }
 

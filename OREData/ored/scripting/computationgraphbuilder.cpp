@@ -505,7 +505,7 @@ public:
             else
                 QL_FAIL("SIZE can only be applied to array, " << n.name << " is a scalar");
         }
-        auto dbl = static_cast<double>(array->second.size());
+        auto dbl = static_cast<Real>(array->second.size());
         value.push(RandomVariable(size_, dbl));
         std::size_t node = cg_const(g_, dbl);
         value_node.push(node);
@@ -531,7 +531,7 @@ public:
                 node = cg_const(g_, 0.0);
                 value_node.push(node);
             } else {
-                auto dbl = static_cast<double>(std::distance(array->second.begin(), pos) + 1);
+                auto dbl = static_cast<Real>(std::distance(array->second.begin(), pos) + 1);
                 value.push(RandomVariable(size_, dbl));
                 node = cg_const(g_, dbl);
                 value_node.push(node);
@@ -542,7 +542,7 @@ public:
                                             return boost::get<EventVec>(l).value < boost::get<EventVec>(r).value;
                                         }) -
                        array->second.begin() + 1;
-            auto dbl = static_cast<double>(pos);
+            auto dbl = static_cast<Real>(pos);
             value.push(RandomVariable(size_, dbl));
             node = cg_const(g_, dbl);
             value_node.push(node);
@@ -552,7 +552,7 @@ public:
                                             return boost::get<EventVec>(l).value < boost::get<EventVec>(r).value;
                                         }) -
                        array->second.begin() + 1;
-            auto dbl = static_cast<double>(pos);
+            auto dbl = static_cast<Real>(pos);
             value.push(RandomVariable(size_, dbl));
             node = cg_const(g_, dbl);
             value_node.push(node);
@@ -738,12 +738,12 @@ public:
         long cl = al;
         while ((sl > 0 && cl <= bl) || (sl < 0 && cl >= bl)) {
             TRACE("for( " << n.name << " : " << cl << " (" << al << "," << bl << "))", n);
-            var->second = RandomVariable(size_, static_cast<double>(cl));
+            var->second = RandomVariable(size_, static_cast<Real>(cl));
             n.args[3]->accept(*this);
             checkpoint(n);
             QL_REQUIRE(var->second.which() == ValueTypeWhich::Number &&
                            close_enough_all(boost::get<RandomVariable>(var->second),
-                                            RandomVariable(size_, static_cast<double>(cl))),
+                                            RandomVariable(size_, static_cast<Real>(cl))),
                        "loop variable was modified in body from " << cl << " to " << var->second
                                                                   << ", this is illegal.");
             cl += sl;
@@ -780,7 +780,7 @@ public:
         DayCounter daycounter;
         dayCounterFunctionHelper(n, daycounter, date1, date2);
         QL_REQUIRE(model_, "model is null");
-        double dbl = daycounter.yearFraction(date1, date2);
+        Real dbl = daycounter.yearFraction(date1, date2);
         value.push(RandomVariable(model_->size(), dbl));
         value_node.push(cg_const(g_, dbl));
         TRACE("dcf( " << date1 << " , " << date2 << " )", n);
@@ -791,7 +791,7 @@ public:
         DayCounter daycounter;
         dayCounterFunctionHelper(n, daycounter, date1, date2);
         QL_REQUIRE(model_, "model is null");
-        double dbl = static_cast<double>(daycounter.dayCount(date1, date2));
+        Real dbl = static_cast<Real>(daycounter.dayCount(date1, date2));
         value.push(RandomVariable(model_->size(), dbl));
         value_node.push(cg_const(g_, dbl));
         TRACE("days( " << date1 << " , " << date2 << " )", n);
@@ -1226,7 +1226,7 @@ public:
             QL_DEPRECATED_DISABLE_WARNING
             TimeSeries<Real> series = IndexManager::instance().getHistory(IndexInfo(und).index()->name());
             QL_DEPRECATED_ENABLE_WARNING
-            if (series[obs] == Null<Real>()) {
+            if (AAD_BRANCH(series[obs] == Null<Real>())) {
                 value.push(RandomVariable(model_->size(), 0.0));
                 node = cg_const(g_, 0.0);
             } else {

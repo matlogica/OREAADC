@@ -39,7 +39,7 @@ namespace ore {
 namespace data {
 
 FxDoubleTouchOption::FxDoubleTouchOption(Envelope& env, OptionData option, BarrierData barrier, string foreignCurrency,
-                                         string domesticCurrency, string payoffCurrency, double payoffAmount,
+                                         string domesticCurrency, string payoffCurrency, Real payoffAmount,
                                          string startDate, string calendar, string fxIndex)
     : ore::data::Trade("FxDoubleTouchOption", env),
       FxSingleAssetDerivative("", env, foreignCurrency, domesticCurrency), option_(option),
@@ -88,12 +88,12 @@ void FxDoubleTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& 
     Date expiryDate = parseDate(option_.exerciseDates().front());
     DoubleBarrier::Type barrierType = parseDoubleBarrierType(barrier_.type());
     bool payoffAtExpiry = option_.payoffAtExpiry();
-    double rebate = barrier_.rebate();
+    Real rebate = barrier_.rebate();
     int barrierStrict = barrier_.strictComparison() ? boost::lexical_cast<int>(barrier_.strictComparison().value()) : 0;
 
     Position::Type positionType = parsePositionType(option_.longShort());
 
-    QL_REQUIRE(rebate == 0, "Rebates not supported for FxDoubleTouchOptions");
+    QL_REQUIRE(rebate == 0.0, "Rebates not supported for FxDoubleTouchOptions");
     if (payoffAtExpiry == false) {
         payoffAtExpiry = true;
         DLOG("Payoff at hit not yet supported for FxDoubleTouchOptions, setting to payoff at expiry");
@@ -139,7 +139,7 @@ void FxDoubleTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& 
     // rather the local variables (fgnCcy, domCcy, level, etc) should be used as they may have been flipped.
 
     // create payoff and exercise, as well as leg of underlying instrument
-    QuantLib::ext::shared_ptr<StrikedTypePayoff> payoff(new CashOrNothingPayoff(Option::Call, (levelLow + levelHigh) / 2, 1.0));
+    QuantLib::ext::shared_ptr<StrikedTypePayoff> payoff(new CashOrNothingPayoff(Option::Call, (levelLow + levelHigh) / 2.0, 1.0));
     Leg leg;
 
     leg.push_back(QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(1.0, payDate)));
@@ -147,7 +147,7 @@ void FxDoubleTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& 
     QuantLib::ext::shared_ptr<Exercise> exercise = QuantLib::ext::make_shared<EuropeanExercise>(expiryDate);
 
     QuantLib::ext::shared_ptr<Instrument> doubleTouch =
-        QuantLib::ext::make_shared<DoubleBarrierOption>(barrierType, levelLow, levelHigh, 0.0, payoff, exercise);
+        QuantLib::ext::make_shared<DoubleBarrierOption>(barrierType, levelLow, levelHigh, Real(0.0), payoff, exercise);
     QuantLib::ext::shared_ptr<Instrument> underlying = QuantLib::ext::make_shared<Swap>(Leg(), leg);
 
     QuantLib::ext::shared_ptr<QuantExt::FxIndex> fxIndex;

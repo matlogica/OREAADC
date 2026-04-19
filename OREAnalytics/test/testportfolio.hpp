@@ -20,6 +20,7 @@
 
 #include <boost/make_shared.hpp>
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 using namespace QuantLib;
 using namespace ore::data;

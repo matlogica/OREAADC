@@ -31,6 +31,7 @@
 #include <map>
 #include <ostream>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

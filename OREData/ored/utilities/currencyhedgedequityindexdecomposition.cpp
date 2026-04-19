@@ -17,7 +17,7 @@ loadCurrencyHedgedIndexDecomposition(const std::string& name, const QuantLib::ex
                                      const QuantLib::ext::shared_ptr<CurveConfigurations>& curveConfigs) {
     QuantLib::ext::shared_ptr<CurrencyHedgedEquityIndexReferenceDatum> indexRefData;
     QuantLib::ext::shared_ptr<EquityIndexReferenceDatum> underlyingRefData;
-    std::map<std::string, std::pair<double, std::string>> currencyWeightsAndFxIndexNames;
+    std::map<std::string, std::pair<Real, std::string>> currencyWeightsAndFxIndexNames;
     
     if (refDataMgr) {
         if (refDataMgr->hasData("CurrencyHedgedEquityIndex", name))
@@ -34,7 +34,7 @@ loadCurrencyHedgedIndexDecomposition(const std::string& name, const QuantLib::ex
     }
 
     // Load currency Weights
-    std::map<std::string, double> currencyWeights;
+    std::map<std::string, Real> currencyWeights;
     std::string indexCurrency;
     std::string underlyingIndexCurrency;
     std::string fxIndexName;
@@ -66,7 +66,7 @@ loadCurrencyHedgedIndexDecomposition(const std::string& name, const QuantLib::ex
         QuantLib::Date refDate =
             CurrencyHedgedEquityIndexDecomposition::referenceDate(indexRefData, Settings::instance().evaluationDate());
         
-        std::map<std::string, double> underlyingIndexWeightsAtRebalancing;
+        std::map<std::string, Real> underlyingIndexWeightsAtRebalancing;
 
         if (indexRefData->currencyWeights().empty()) {
             QuantLib::ext::shared_ptr<ReferenceDatum> undIndexRefDataAtRefDate;
@@ -154,32 +154,32 @@ QuantLib::Date CurrencyHedgedEquityIndexDecomposition::rebalancingDate(const Qua
     return CurrencyHedgedEquityIndexDecomposition::rebalancingDate(this->indexRefData(), asof);
 }
 
-std::map<std::string, double> CurrencyHedgedEquityIndexDecomposition::fxSpotRiskFromForwards(
-    const double quantity, const QuantLib::Date& asof, const QuantLib::ext::shared_ptr<ore::data::Market>& todaysMarket, const double shiftsize) const {
+std::map<std::string, Real> CurrencyHedgedEquityIndexDecomposition::fxSpotRiskFromForwards(
+    const Real quantity, const QuantLib::Date& asof, const QuantLib::ext::shared_ptr<ore::data::Market>& todaysMarket, const Real shiftsize) const {
 
-    std::map<std::string, double> fxRisks;
+    std::map<std::string, Real> fxRisks;
     auto indexCurve = todaysMarket->equityCurve(indexName());
     auto underlyingCurve = todaysMarket->equityCurve(underlyingIndexName());
     QuantLib::Date refDate = referenceDate(asof);
-    double adjustmentFactor = 1.0;
+    Real adjustmentFactor = 1.0;
     // If adjustement is daily, the fxForward notional will be adjusted by the relative return of the underlying index
     if (indexRefData_->hedgeAdjustmentRule() == CurrencyHedgedEquityIndexReferenceDatum::HedgeAdjustment::Daily) {
         adjustmentFactor = underlyingCurve->fixing(asof) / underlyingCurve->fixing(rebalancingDate(asof));
     }
     // Compute notionals and fxSpotRisks
     for (const auto& [ccy, weightAndIndex] : currencyWeightsAndFxIndexNames()) {
-        double weight = weightAndIndex.first;
+        Real weight = weightAndIndex.first;
         auto fxIndexFamily = parseFxIndex(fxIndexName())->familyName();
         auto fxIndex = todaysMarket->fxIndex("FX-" + fxIndexFamily + "-" + underlyingIndexCurrency_ + "-" + indexCurrency_);
-        double forwardNotional =
+        Real forwardNotional =
             quantity * adjustmentFactor * weight * indexCurve->fixing(refDate) / fxIndex->fixing(refDate);
         fxRisks[ccy] = shiftsize * forwardNotional * fxIndex->fixing(asof);
     }
     return fxRisks;
 }
 
-double
-CurrencyHedgedEquityIndexDecomposition::unhedgedSpotExposure(double hedgedExposure, const double quantity,
+Real
+CurrencyHedgedEquityIndexDecomposition::unhedgedSpotExposure(Real hedgedExposure, const Real quantity,
                                                       const QuantLib::Date& asof,
                                                       const QuantLib::ext::shared_ptr<ore::data::Market>& todaysMarket) const {
     auto indexCurve = todaysMarket->equityCurve(indexName());
@@ -187,15 +187,15 @@ CurrencyHedgedEquityIndexDecomposition::unhedgedSpotExposure(double hedgedExposu
     QuantLib::Date rebalanceDt = rebalancingDate(asof);
     auto fxIndexFamily = parseFxIndex(fxIndexName())->familyName();
     auto fxIndex = todaysMarket->fxIndex("FX-" + fxIndexFamily + "-" + underlyingIndexCurrency_ + "-" + indexCurrency_);
-    double hedgedUnitPrice = (hedgedExposure / quantity);
+    Real hedgedUnitPrice = (hedgedExposure / quantity);
     // In case we have a option and the unit delta isnt one
-    double scaling =  hedgedUnitPrice / indexCurve->fixing(asof); 
+    Real scaling =  hedgedUnitPrice / indexCurve->fixing(asof); 
     // Change in the fx since the last rebalacing
-    double fxReturn = fxIndex->fixing(asof) / fxIndex->fixing(rebalanceDt);
+    Real fxReturn = fxIndex->fixing(asof) / fxIndex->fixing(rebalanceDt);
     // Return of the underlying since last rebalacning
-    double underlyingIndexReturn = underlyingCurve->equitySpot()->value() / underlyingCurve->fixing(rebalanceDt);
+    Real underlyingIndexReturn = underlyingCurve->equitySpot()->value() / underlyingCurve->fixing(rebalanceDt);
     // Unhedged price of the index 
-    double unhedgedUnitPrice= indexCurve->fixing(rebalanceDt) * underlyingIndexReturn * fxReturn;
+    Real unhedgedUnitPrice= indexCurve->fixing(rebalanceDt) * underlyingIndexReturn * fxReturn;
     // Unhedged exposure
     return scaling * quantity * unhedgedUnitPrice;
 }

@@ -28,6 +28,7 @@
 #include <qle/termstructures/pricetermstructure.hpp>
 #include <qle/models/parametrization.hpp>
 #include <qle/models/piecewiseconstanthelper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! COM Schwartz parametrization

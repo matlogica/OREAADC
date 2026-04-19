@@ -43,6 +43,7 @@
 
 #include <ql/instruments/vanillaoption.hpp>
 #include <ql/processes/blackscholesprocess.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

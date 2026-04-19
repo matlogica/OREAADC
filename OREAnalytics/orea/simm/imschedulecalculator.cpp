@@ -158,7 +158,7 @@ IMScheduleCalculator::IMScheduleCalculator(const QuantLib::ext::shared_ptr<Crif>
                     tradeData.grossMarginUsd = tradeData.multiplier * tradeData.notionalUsd;
 
                     // Convert some trade data values into calculation currency
-                    const Real usdSpot = calculationCcy_ != "USD" ? market_->fxRate(calculationCcy_ + "USD")->value() : 1.0;
+                    const Real usdSpot = calculationCcy_ != "USD" ? market_->fxRate(calculationCcy_ + "USD")->value() : Real(1.0);
                     tradeData.notionalCalc = tradeData.notionalUsd / usdSpot;
                     tradeData.presentValueCalc = tradeData.presentValueUsd / usdSpot;
                     tradeData.grossMarginCalc = tradeData.grossMarginUsd / usdSpot;
@@ -249,7 +249,7 @@ IMScheduleCalculator::IMScheduleCalculator(const QuantLib::ext::shared_ptr<Crif>
                     const Real& im = schResult.get(ProductClass::All).scheduleIM;
 
                     nettingSetMargins[regulation] = im;
-                    if (im > winningMargin)
+                    if (AAD_BRANCH(im > winningMargin))
                         winningMargin = im;
                 }
 
@@ -338,9 +338,9 @@ const map<string, vector<IMScheduleCalculator::IMScheduleTradeData>>& IMSchedule
 
 const IMScheduleLabel IMScheduleCalculator::label(const ProductClass& pc, const Real& maturity) {
     if (pc == ProductClass::Credit) {
-        if (maturity >= 0.0 && maturity < 2.0) {
+        if (AAD_BRANCH(maturity >= 0.0) && AAD_BRANCH(maturity < 2.0)) {
             return IMScheduleLabel::Credit2;
-        } else if (maturity < 5.0) {
+        } else if (AAD_BRANCH(maturity < 5.0)) {
             return IMScheduleLabel::Credit5;
         } else {
             return IMScheduleLabel::Credit100;
@@ -356,9 +356,9 @@ const IMScheduleLabel IMScheduleCalculator::label(const ProductClass& pc, const 
         return IMScheduleLabel::FX;
 
     } else if (pc == ProductClass::Rates) {
-        if (maturity >= 0.0 && maturity < 2.0) {
+        if (AAD_BRANCH(maturity >= 0.0) && AAD_BRANCH(maturity < 2.0)) {
             return IMScheduleLabel::Rates2;
-        } else if (maturity < 5.0) {
+        } else if (AAD_BRANCH(maturity < 5.0)) {
             return IMScheduleLabel::Rates5;
         } else {
             return IMScheduleLabel::Rates100;
@@ -481,9 +481,9 @@ void IMScheduleCalculator::populateResults(const NettingSetDetails& nettingSetDe
 
     const auto& regTradeData = nettingSetRegTradeData_.at(side).at(nettingSetDetails).at(regulation);
 
-    Real grossMarginCalc = 0;
-    Real grossRCCalc = 0;
-    Real presentValueCalc = 0;
+    Real grossMarginCalc = 0.0;
+    Real grossRCCalc = 0.0;
+    Real presentValueCalc = 0.0;
 
     // Populate results at the product class level
     for (const auto& td : regTradeData) {
@@ -505,7 +505,7 @@ void IMScheduleCalculator::populateResults(const NettingSetDetails& nettingSetDe
     Real netRCCalc = side == SimmSide::Call ? std::max(0.0, presentValueCalc) : std::min(0.0, presentValueCalc);
 
     // Net-to-gross ratio
-    auto ngrDefault = regulation == CrifRecord::Regulation::BANX ? 0.0 : 1.0 ;
+    Real ngrDefault = regulation == CrifRecord::Regulation::BANX ? Real(0.0) : Real(1.0);
     Real netToGrossCalc = close_enough(grossRCCalc, 0.0) ? ngrDefault : netRCCalc / grossRCCalc;
 
     // Schedule IM
@@ -590,7 +590,7 @@ void IMScheduleCalculator::add(const SimmSide& side, const NettingSetDetails& ns
                                const ProductClass& pc, const string& calcCcy, const Real& grossIM, const Real& grossRC,
                                const Real& netRC, const Real& ngr, const Real& scheduleIM) {
     
-    QuantLib::Real netToGrossRatio = ngr != Null<Real>() && close_enough(ngr, 0.0) ? 0.0 : ngr;
+    QuantLib::Real netToGrossRatio = ngr != Null<Real>() && close_enough(ngr, 0.0) ? Real(0.0) : ngr;
     imScheduleResults_[side][nsd][regulation].add(pc, calcCcy, grossIM, grossRC, netRC, netToGrossRatio, scheduleIM);
 }
 

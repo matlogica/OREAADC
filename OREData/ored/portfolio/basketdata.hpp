@@ -27,6 +27,7 @@
 #include <ored/portfolio/enginefactory.hpp>
 #include <ored/utilities/parsers.hpp>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

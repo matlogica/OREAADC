@@ -42,7 +42,7 @@ RandomVariable LgmVectorised::discountBond(const Time t, const Time T, const Ran
                                            const Handle<YieldTermStructure>& discountCurve) const {
     if (QuantLib::close_enough(t, T))
         return RandomVariable(x.size(), 1.0);
-    QL_REQUIRE(T >= t && t >= 0.0, "T(" << T << ") >= t(" << t << ") >= 0 required in LGMVectorised::discountBond");
+    QL_REQUIRE(AAD_BRANCH(T >= t) && AAD_BRANCH(t >= 0.0), "T(" << T << ") >= t(" << t << ") >= 0 required in LGMVectorised::discountBond");
     RandomVariable Ht(x.size(), p_->H(t));
     RandomVariable HT(x.size(), p_->H(T));
     return RandomVariable(x.size(),
@@ -55,7 +55,7 @@ RandomVariable LgmVectorised::reducedDiscountBond(const Time t, const Time T, co
                                                   const Handle<YieldTermStructure>& discountCurve) const {
     if (QuantLib::close_enough(t, T))
         return RandomVariable(x.size(), 1.0) / numeraire(t, x, discountCurve);
-    QL_REQUIRE(T >= t && t >= 0.0,
+    QL_REQUIRE(AAD_BRANCH(T >= t) && AAD_BRANCH(t >= 0.0),
                "T(" << T << ") >= t(" << t << ") >= 0 required in LGMVectorised::reducedDiscountBond");
     RandomVariable HT(x.size(), p_->H(T));
     return RandomVariable(x.size(),
@@ -66,7 +66,7 @@ RandomVariable LgmVectorised::reducedDiscountBond(const Time t, const Time T, co
 RandomVariable LgmVectorised::discountBondOption(Option::Type type, const Real K, const Time t, const Time S,
                                                  const Time T, const RandomVariable& x,
                                                  const Handle<YieldTermStructure>& discountCurve) const {
-    QL_REQUIRE(T > S && S >= t && t >= 0.0,
+    QL_REQUIRE(AAD_BRANCH(T > S) && AAD_BRANCH(S >= t) && AAD_BRANCH(t >= 0.0),
                "T(" << T << ") > S(" << S << ") >= t(" << t << ") >= 0 required in LGMVectorised::discountBondOption");
     RandomVariable w(x.size(), type == Option::Call ? 1.0 : -1.0);
     RandomVariable pS = discountBond(t, S, x, discountCurve);
@@ -298,7 +298,7 @@ RandomVariable LgmVectorised::compoundedOnRate(const QuantLib::ext::shared_ptr<O
 
             Real T1_lgm = T1, T2_lgm = T2;
             Real t = simTime[j];
-            if (t > T1) {
+            if (AAD_BRANCH(t > T1)) {
                 T1_lgm += t - T1;
                 T2_lgm += t - T1;
             }
@@ -341,12 +341,12 @@ RandomVariable LgmVectorised::compoundedOnRate(const QuantLib::ext::shared_ptr<O
         effectiveIndexFixing = rate - effectiveSpread;
     }
 
-    if (cap == Null<Real>() && floor == Null<Real>())
+    if (AAD_BRANCH(cap == Null<Real>()) && AAD_BRANCH(floor == Null<Real>()))
         return swapletRate;
 
     // handle cap / floor - we compute the intrinsic value only
 
-    if (gearing < 0.0) {
+    if (AAD_BRANCH(gearing < 0.0)) {
         std::swap(cap, floor);
     }
 
@@ -369,7 +369,7 @@ RandomVariable LgmVectorised::compoundedOnRate(const QuantLib::ext::shared_ptr<O
             (RandomVariable(sample, cap) - effectiveSpread) / RandomVariable(sample, gearing);
         capletRate = RandomVariable(sample, gearing) *
                      max(RandomVariable(sample, 0.0), effectiveIndexFixing - effectiveStrike);
-        if (nakedOption && floor == Null<Real>())
+        if (nakedOption && AAD_BRANCH(floor == Null<Real>()))
             capletRate = -capletRate;
     }
 
@@ -472,7 +472,7 @@ RandomVariable LgmVectorised::averagedOnRate(const QuantLib::ext::shared_ptr<Ove
 
             Real T1_lgm = T1, T2_lgm = T2;
             Real t = simTime[j];
-            if (t > T1) {
+            if (AAD_BRANCH(t > T1)) {
                 T1_lgm += t - T1;
                 T2_lgm += t - T1;
             }
@@ -497,12 +497,12 @@ RandomVariable LgmVectorised::averagedOnRate(const QuantLib::ext::shared_ptr<Ove
     RandomVariable rate =
         RandomVariable(sample, gearing / tau) * accumulatedRateLgm + RandomVariable(sample, spread);
 
-    if (cap == Null<Real>() && floor == Null<Real>())
+    if (AAD_BRANCH(cap == Null<Real>()) && AAD_BRANCH(floor == Null<Real>()))
         return rate;
 
     // handle cap / floor - we compute the intrinsic value only
 
-    if (gearing < 0.0) {
+    if (AAD_BRANCH(gearing < 0.0)) {
         std::swap(cap, floor);
     }
 
@@ -524,7 +524,7 @@ RandomVariable LgmVectorised::averagedOnRate(const QuantLib::ext::shared_ptr<Ove
         RandomVariable effectiveStrike = RandomVariable(sample, (cap - spread) / gearing);
         capletRate =
             RandomVariable(sample, gearing) * max(RandomVariable(sample, 0.0), forwardRate - effectiveStrike);
-        if (nakedOption && floor == Null<Real>())
+        if (nakedOption && AAD_BRANCH(floor == Null<Real>()))
             capletRate = -capletRate;
     }
 
@@ -586,7 +586,7 @@ RandomVariable LgmVectorised::averagedBmaRate(const QuantLib::ext::shared_ptr<BM
             // the times we use for the projection in the LGM model, if t > T1 they are displaced by (t-T1)
 
             Real T1_lgm = T1, T2_lgm = T2;
-            if (t > T1) {
+            if (AAD_BRANCH(t > T1)) {
                 T1_lgm += t - T1;
                 T2_lgm += t - T1;
             }
@@ -614,12 +614,12 @@ RandomVariable LgmVectorised::averagedBmaRate(const QuantLib::ext::shared_ptr<BM
     avgBMA *= RandomVariable(x.size(), gearing / (endDate - startDate));
     avgBMA += RandomVariable(x.size(), spread);
 
-    if (cap == Null<Real>() && floor == Null<Real>())
+    if (AAD_BRANCH(cap == Null<Real>()) && AAD_BRANCH(floor == Null<Real>()))
         return avgBMA;
 
     // handle cap / floor - we compute the intrinsic value only
 
-    if (gearing < 0.0) {
+    if (AAD_BRANCH(gearing < 0.0)) {
         std::swap(cap, floor);
     }
 
@@ -641,7 +641,7 @@ RandomVariable LgmVectorised::averagedBmaRate(const QuantLib::ext::shared_ptr<BM
         RandomVariable effectiveStrike = RandomVariable(x.size(), (cap - spread) / gearing);
         capletRate =
             RandomVariable(x.size(), gearing) * max(RandomVariable(x.size(), 0.0), forwardRate - effectiveStrike);
-        if (nakedOption && floor == Null<Real>())
+        if (nakedOption && AAD_BRANCH(floor == Null<Real>()))
             capletRate = -capletRate;
     }
 
@@ -656,8 +656,8 @@ RandomVariable LgmVectorised::subPeriodsRate(const QuantLib::ext::shared_ptr<Int
                                              const Spread spread, const Real gearing,
                                              const Time accrualPeriod) const {
     Size numPeriods = accrualFractions.size();
-    auto incSpread = RandomVariable(x.size(), includeSpread ? spread : 0.0);
-    auto excSpread = includeSpread ? 0.0 : spread;
+    auto incSpread = RandomVariable(x.size(), includeSpread ? spread : Real(0.0));
+    auto excSpread = includeSpread ? Real(0.0) : spread;
     RandomVariable accumulatedRate;
     RandomVariable rate;
 

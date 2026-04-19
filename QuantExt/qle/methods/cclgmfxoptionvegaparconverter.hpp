@@ -23,6 +23,7 @@
 #pragma once
 
 #include <qle/pricingengines/analyticcclgmfxoptionengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

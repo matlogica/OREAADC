@@ -133,7 +133,7 @@ void RegressionDynamicInitialMarginCalculator::build() {
         }
     }
     // set some reasonable bounds on the sqrt time scaling, so that we are not looking at a ridiculous time horizon
-    if (sqrtTimeScaling < std::sqrt(0.5) || sqrtTimeScaling > std::sqrt(2.0)) {
+    if (AAD_BRANCH(sqrtTimeScaling < std::sqrt(0.5)) || AAD_BRANCH(sqrtTimeScaling > std::sqrt(2.0))) {
         DLOG("T0 IM Estimation - The estimation time horizon from grid is not sufficiently close to t0+MPOR - "
              << QuantLib::io::iso_date(cube_->dates()[relevantDateIdx])
              << ", the T0 IM estimate might be inaccurate. Consider inserting a first grid tenor closer to the dim "
@@ -154,11 +154,11 @@ void RegressionDynamicInitialMarginCalculator::build() {
         Size dist_size = t0_dist.size();
         QL_REQUIRE(dist_size == cube_->samples(),
                    "T0 IM - cube samples size mismatch - " << dist_size << ", " << cube_->samples());
-        Real mean_t0_dist = std::accumulate(t0_dist.begin(), t0_dist.end(), 0.0);
+        Real mean_t0_dist = std::accumulate(t0_dist.begin(), t0_dist.end(), Real(0.0));
         mean_t0_dist /= dist_size;
         vector<Real> t0_delMtM_dist(dist_size, 0.0);
-        accumulator_set<double, stats<boost::accumulators::tag::mean, boost::accumulators::tag::variance>> acc_delMtm;
-        accumulator_set<double, stats<boost::accumulators::tag::mean>> acc_OneOverNum;
+        accumulator_set<Real, stats<boost::accumulators::tag::mean, boost::accumulators::tag::variance>> acc_delMtm;
+        accumulator_set<Real, stats<boost::accumulators::tag::mean>> acc_OneOverNum;
         for (Size i = 0; i < dist_size; ++i) {
             Real numeraire = scenarioData_->get(relevantDateIdx, i, AggregationScenarioDataType::Numeraire);
             Real deltaMtmFromMean = numeraire * (t0_dist[i] - mean_t0_dist) * sqrtTimeScaling;
@@ -239,12 +239,12 @@ void RegressionDynamicInitialMarginCalculator::build() {
         }
 
         Real nettingSetDimScaling =
-            nettingSetScaling_.find(n) == nettingSetScaling_.end() ? 1.0 : nettingSetScaling_[n];
+            nettingSetScaling_.find(n) == nettingSetScaling_.end() ? Real(1.0) : nettingSetScaling_[n];
         DLOG("Netting set DIM scaling factor: " << nettingSetDimScaling);
 
         for (Size j = 0; j < stopDatesLoop; ++j) {
-            accumulator_set<double, stats<boost::accumulators::tag::mean, boost::accumulators::tag::variance>> accDiff;
-            accumulator_set<double, stats<boost::accumulators::tag::mean>> accOneOverNumeraire;
+            accumulator_set<Real, stats<boost::accumulators::tag::mean, boost::accumulators::tag::variance>> accDiff;
+            accumulator_set<Real, stats<boost::accumulators::tag::mean>> accOneOverNumeraire;
             for (Size k = 0; k < samples; ++k) {
                 Real numDefault = cubeInterpretation_->getDefaultAggregationScenarioData(
                     scenarioData_, AggregationScenarioDataType::Numeraire, j, k);
@@ -331,7 +331,7 @@ void RegressionDynamicInitialMarginCalculator::build() {
                         scenarioData_, AggregationScenarioDataType::Numeraire, j, k);
                     Array regressor = regressors_.empty() ? Array(1, nettingSetNPV_[n][j][k]) : regressorArray(n, j, k);
                     Real e = ls.eval(regressor, v);
-                    if (e < 0.0)
+                    if (AAD_BRANCH(e < 0.0))
                         DLOG("Negative variance regression for date " << j << ", sample " << k
                                                                      << ", regressor = " << regressor);
 
@@ -398,12 +398,12 @@ void RegressionDynamicInitialMarginCalculator::exportDimEvolution(ore::data::Rep
     dimEvolutionReport.addColumn("TimeStep", Size())
         .addColumn("Date", Date())
         .addColumn("DaysInPeriod", Size())
-        .addColumn("ZeroOrderDIM", Real(), 6)
-        .addColumn("AverageDIM", Real(), 6)
-        .addColumn("AverageFLOW", Real(), 6)
-        .addColumn("SimpleDIM", Real(), 6)
+        .addColumn("ZeroOrderDIM", Real(Real()), 6)
+        .addColumn("AverageDIM", Real(Real()), 6)
+        .addColumn("AverageFLOW", Real(Real()), 6)
+        .addColumn("SimpleDIM", Real(Real()), 6)
         .addColumn("NettingSet", string())
-        .addColumn("Time", Real(), 6);
+        .addColumn("Time", Real(Real()), 6);
 
     for (const auto& [nettingSet, _] : dimCube_->idsAndIndexes()) {
 
@@ -473,14 +473,14 @@ void RegressionDynamicInitialMarginCalculator::exportDimRegression(
             ostringstream o;
             o << "Regressor_" << k << "_";
             o << (regressors_.empty() ? "NPV" : regressors_[k]);
-            regReport->addColumn(o.str(), Real(), 6);
+            regReport->addColumn(o.str(), Real(Real()), 6);
         }
-        regReport->addColumn("RegressionDIM", Real(), 6)
-            .addColumn("LocalDIM", Real(), 6)
-            .addColumn("ExpectedDIM", Real(), 6)
-            .addColumn("ZeroOrderDIM", Real(), 6)
-            .addColumn("DeltaNPV", Real(), 6)
-            .addColumn("SimpleDIM", Real(), 6);
+        regReport->addColumn("RegressionDIM", Real(Real()), 6)
+            .addColumn("LocalDIM", Real(Real()), 6)
+            .addColumn("ExpectedDIM", Real(Real()), 6)
+            .addColumn("ZeroOrderDIM", Real(Real()), 6)
+            .addColumn("DeltaNPV", Real(Real()), 6)
+            .addColumn("SimpleDIM", Real(Real()), 6);
 
         // Note that RegressionDIM, LocalDIM, DeltaNPV are _not_ reduced by the numeraire in this output,
         // but ExpectedDIM, ZeroOrderDIM and SimpleDIM _are_ reduced by the numeraire.

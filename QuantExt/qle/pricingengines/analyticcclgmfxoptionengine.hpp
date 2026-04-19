@@ -27,6 +27,7 @@
 
 #include <ql/instruments/vanillaoption.hpp>
 #include <qle/models/crossassetmodel.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

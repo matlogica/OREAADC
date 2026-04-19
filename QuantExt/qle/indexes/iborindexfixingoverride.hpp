@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ql/indexes/iborindex.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -31,7 +32,7 @@ namespace QuantExt {
 class IborIndexWithFixingOverride : public QuantLib::IborIndex {
 public:
     IborIndexWithFixingOverride(const QuantLib::ext::shared_ptr<QuantLib::IborIndex>& index,
-                                const std::map<QuantLib::Date, double>& fixingOverrides)
+                                const std::map<QuantLib::Date, Real>& fixingOverrides)
         : IborIndexWithFixingOverride(index->familyName(), index->tenor(), index->fixingDays(), index->currency(),
                                       index->fixingCalendar(), index->businessDayConvention(), index->endOfMonth(),
                                       index->dayCounter(), index->forwardingTermStructure(), fixingOverrides) {}
@@ -41,7 +42,7 @@ public:
                                 const QuantLib::Calendar& fixingCalendar, QuantLib::BusinessDayConvention convention,
                                 bool endOfMonth, const QuantLib::DayCounter& dayCounter,
                                 QuantLib::Handle<QuantLib::YieldTermStructure> h,
-                                const std::map<QuantLib::Date, double>& fixingOverrides)
+                                const std::map<QuantLib::Date, Real>& fixingOverrides)
         : QuantLib::IborIndex(familyName, tenor, settlementDays, currency, fixingCalendar, convention, endOfMonth,
                               dayCounter, h),
           fixingOverrides_(fixingOverrides) {}
@@ -66,13 +67,13 @@ protected:
     }
 
 private:
-    std::map<QuantLib::Date, double> fixingOverrides_;
+    std::map<QuantLib::Date, Real> fixingOverrides_;
 };
 
 class OvernightIndexWithFixingOverride : public QuantLib::OvernightIndex {
 public:
     OvernightIndexWithFixingOverride(const QuantLib::ext::shared_ptr<QuantLib::OvernightIndex>& index,
-                                     const std::map<QuantLib::Date, double>& fixingOverrides)
+                                     const std::map<QuantLib::Date, Real>& fixingOverrides)
         : OvernightIndexWithFixingOverride(index->familyName(), index->fixingDays(), index->currency(),
                                            index->fixingCalendar(), index->dayCounter(),
                                            index->forwardingTermStructure(), fixingOverrides) {}
@@ -81,7 +82,7 @@ public:
                                      const QuantLib::Currency& currency, const QuantLib::Calendar& fixingCalendar,
                                      const QuantLib::DayCounter& dayCounter,
                                      const QuantLib::Handle<QuantLib::YieldTermStructure>& h,
-                                     const std::map<QuantLib::Date, double>& fixingOverrides)
+                                     const std::map<QuantLib::Date, Real>& fixingOverrides)
         : QuantLib::OvernightIndex(familyName, settlementDays, currency, fixingCalendar, dayCounter, h),
           fixingOverrides_(fixingOverrides) {}
 
@@ -102,6 +103,6 @@ protected:
     }
 
 private:
-    std::map<QuantLib::Date, double> fixingOverrides_;
+    std::map<QuantLib::Date, Real> fixingOverrides_;
 };
 } // namespace QuantExt

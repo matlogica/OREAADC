@@ -41,7 +41,7 @@ DiscountingForwardBondEngine::DiscountingForwardBondEngine(const Handle<YieldTer
 
 void DiscountingForwardBondEngine::calculate() const {
     QL_REQUIRE(!discountCurve_.empty(), "DiscountingForwardBondEngine::calculate(): discountCurve is empty.");
-    QL_REQUIRE(arguments_.lockRate == Null<Real>() || arguments_.knockOut,
+    QL_REQUIRE(AAD_BRANCH(arguments_.lockRate == Null<Real>()) || arguments_.knockOut,
                "DiscountingForwardBondEngine::calculate(): lock is given, expected knockOut to be true");
 
     Date bondSettlementDate = arguments_.underlying->settlementDate(arguments_.fwdMaturityDate);
@@ -62,11 +62,11 @@ void DiscountingForwardBondEngine::calculate() const {
 
     Real strikeAmount;
 
-    if (arguments_.lockRate == Null<Real>()) {
+    if (AAD_BRANCH(arguments_.lockRate == Null<Real>())) {
 
         // plain vanilla payoff
 
-        strikeAmount = arguments_.strikeAmount + (arguments_.settlementDirty ? 0.0 : accruedAmountDollar);
+        strikeAmount = arguments_.strikeAmount + (arguments_.settlementDirty ? Real(0.0) : accruedAmountDollar);
 
     } else {
 
@@ -102,11 +102,11 @@ void DiscountingForwardBondEngine::calculate() const {
 
     Real effDiscount = discountCurve_->discount(effSettlementDate);
     if (arguments_.knockOut)
-        effDiscount *= creditCurve_.empty() ? 1.0 : creditCurve_->survivalProbability(arguments_.fwdMaturityDate);
+        effDiscount *= creditCurve_.empty() ? Real(1.0) : creditCurve_->survivalProbability(arguments_.fwdMaturityDate);
 
     results_.value = (arguments_.isLong ? 1.0 : -1.0) * (forwardPrice - strikeAmount) * effDiscount;
 
-    Real effCmpPayment = arguments_.compensationPayment == Null<Real>() ? 0.0 : arguments_.compensationPayment;
+    Real effCmpPayment = AAD_BRANCH(arguments_.compensationPayment == Null<Real>()) ? Real(0.0) : arguments_.compensationPayment;
     Date effCmpPaymentDate = arguments_.compensationPaymentDate == Null<Date>() ? arguments_.fwdMaturityDate
                                                                                 : arguments_.compensationPaymentDate;
     if (effCmpPaymentDate > discountCurve_->referenceDate()) {

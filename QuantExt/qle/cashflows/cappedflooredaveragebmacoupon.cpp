@@ -41,7 +41,7 @@ void CappedFlooredAverageBMACoupon::deepUpdate() {
 
 void CappedFlooredAverageBMACoupon::performCalculations() const {
     QL_REQUIRE(underlying_->pricer(), "pricer not set");
-    Rate swapletRate = nakedOption_ ? 0.0 : underlying_->rate();
+    Rate swapletRate = nakedOption_ ? Real(0.0) : underlying_->rate();
     if (floor_ != Null<Real>() || cap_ != Null<Real>())
         pricer()->initialize(*this);
     Rate floorletRate = 0.;
@@ -49,7 +49,7 @@ void CappedFlooredAverageBMACoupon::performCalculations() const {
         floorletRate = pricer()->floorletRate(effectiveFloor());
     Rate capletRate = 0.;
     if (cap_ != Null<Real>())
-        capletRate = (nakedOption_ && floor_ == Null<Real>() ? -1.0 : 1.0) * pricer()->capletRate(effectiveCap());
+        capletRate = (nakedOption_ && AAD_BRANCH(floor_ == Null<Real>()) ? -1.0 : 1.0) * pricer()->capletRate(effectiveCap());
     rate_ = swapletRate + floorletRate - capletRate;
     auto p = QuantLib::ext::dynamic_pointer_cast<CapFlooredAverageBMACouponPricer>(pricer());
     QL_REQUIRE(p, "CapFlooredAverageBMACoupon::performCalculations(): internal error, could not cast to "
@@ -58,9 +58,9 @@ void CappedFlooredAverageBMACoupon::performCalculations() const {
     effectiveFloorletVolatility_ = p->effectiveFloorletVolatility();
 }
 
-Rate CappedFlooredAverageBMACoupon::cap() const { return gearing_ > 0.0 ? cap_ : floor_; }
+Rate CappedFlooredAverageBMACoupon::cap() const { return AAD_BRANCH(gearing_ > 0.0) ? cap_ : floor_; }
 
-Rate CappedFlooredAverageBMACoupon::floor() const { return gearing_ > 0.0 ? floor_ : cap_; }
+Rate CappedFlooredAverageBMACoupon::floor() const { return AAD_BRANCH(gearing_ > 0.0) ? floor_ : cap_; }
 
 Rate CappedFlooredAverageBMACoupon::rate() const {
     calculate();
@@ -70,7 +70,7 @@ Rate CappedFlooredAverageBMACoupon::rate() const {
 Rate CappedFlooredAverageBMACoupon::convexityAdjustment() const { return underlying_->convexityAdjustment(); }
 
 Rate CappedFlooredAverageBMACoupon::effectiveCap() const {
-    if (cap_ == Null<Real>())
+    if (AAD_BRANCH(cap_ == Null<Real>()))
         return Null<Real>();
 
     if (includeSpread()) {
@@ -83,7 +83,7 @@ Rate CappedFlooredAverageBMACoupon::effectiveCap() const {
 }
 
 Rate CappedFlooredAverageBMACoupon::effectiveFloor() const {
-    if (floor_ == Null<Real>())
+    if (AAD_BRANCH(floor_ == Null<Real>()))
         return Null<Real>();
     if (includeSpread()) {
         return (floor_ - underlying_->spread());

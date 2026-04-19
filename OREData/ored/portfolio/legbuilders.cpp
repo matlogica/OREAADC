@@ -59,7 +59,7 @@ Leg FixedLegBuilder::buildLeg(
                 QuantLib::ext::dynamic_pointer_cast<FixedRateCoupon>(leg[j]);
             Date fixingDate = fxIndex->fixingCalendar().advance(coupon->accrualStartDate(),
                                                                 -static_cast<Integer>(fxIndex->fixingDays()), Days);
-            Real domesticNotional = !data.notionals().empty()?data.notionals()[0]:Null<Real>();
+            Real domesticNotional = !data.notionals().empty()?data.notionals()[0]:Real(Null<Real>());
             QuantLib::ext::shared_ptr<FixedRateFXLinkedNotionalCoupon> fxLinkedCoupon =
                 QuantLib::ext::make_shared<FixedRateFXLinkedNotionalCoupon>(fixingDate, data.foreignAmount(), fxIndex,
                                                                             coupon, parseDate(data.resetStartDate()), domesticNotional);
@@ -144,7 +144,7 @@ Leg FloatingLegBuilder::buildLeg(
             Date fixingDate = fxIndex->fixingCalendar().advance(coupon->accrualStartDate(),
                                                                 -static_cast<Integer>(fxIndex->fixingDays()), Days);
 
-            auto domesticNotional = !data.notionals().empty()?data.notionals()[0]:Null<Real>();
+            auto domesticNotional = !data.notionals().empty()?data.notionals()[0]:Real(Null<Real>());
             QuantLib::ext::shared_ptr<FloatingRateFXLinkedNotionalCoupon> fxLinkedCoupon =
                 QuantLib::ext::make_shared<FloatingRateFXLinkedNotionalCoupon>(fixingDate, data.foreignAmount(),
                                                                                fxIndex, coupon, parseDate(data.resetStartDate()),

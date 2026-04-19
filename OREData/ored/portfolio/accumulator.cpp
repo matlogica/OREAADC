@@ -342,10 +342,10 @@ void Accumulator::build(const QuantLib::ext::shared_ptr<EngineFactory>& factory)
     std::vector<std::string> rangeUpperBounds, rangeLowerBounds, rangeLeverages, rangeStrikes;
     for (auto const& r : rangeBounds_) {
         rangeLowerBounds.push_back(
-            boost::lexical_cast<std::string>(r.from() == Null<Real>() ? -QL_MAX_REAL : r.from()));
-        rangeUpperBounds.push_back(boost::lexical_cast<std::string>(r.to() == Null<Real>() ? QL_MAX_REAL : r.to()));
+            boost::lexical_cast<std::string>(AAD_BRANCH(r.from() == Null<Real>()) ? Real(-QL_MAX_REAL) : r.from()));
+        rangeUpperBounds.push_back(boost::lexical_cast<std::string>(AAD_BRANCH(r.to() == Null<Real>()) ? Real(QL_MAX_REAL) : r.to()));
         rangeLeverages.push_back(
-            boost::lexical_cast<std::string>(leverageMultiplier * (r.leverage() == Null<Real>() ? 1.0 : r.leverage())));
+            boost::lexical_cast<std::string>(leverageMultiplier * (AAD_BRANCH(r.leverage() == Null<Real>()) ? Real(1.0) : r.leverage())));
         if (scriptToUse == AccumulatorScript::Accumulator01) {
             if (r.strike() != Null<Real>()) {
                 rangeStrikes.push_back(boost::lexical_cast<std::string>(r.strike()));
@@ -364,9 +364,9 @@ void Accumulator::build(const QuantLib::ext::shared_ptr<EngineFactory>& factory)
     for (Size i = 0; i < rangeLeverages.size(); i++) {
         Real rl = parseReal(rangeLeverages.at(i));
         if (i == 0)
-            initPositive = rl >= 0.0;
+            initPositive = AAD_BRANCH(rl >= 0.0);
         else {
-            bool nextPositive = rl >= 0.0;
+            bool nextPositive = AAD_BRANCH(rl >= 0.0);
             QL_REQUIRE(nextPositive == initPositive, "Range leverages must all have the same sign.");
         }
     }

@@ -56,9 +56,9 @@ public:
         // recoveryRates_[make_pair(Market::defaultConfiguration, "CreditCurve_A")] =
         //     Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.00));
         securitySpreads_[make_pair(Market::defaultConfiguration, "Security1")] =
-            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.00));
+            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.00)));
         recoveryRates_[make_pair(Market::defaultConfiguration, "Security1")] =
-            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.00));
+            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.00)));
         // build ibor index
         Handle<IborIndex> hEUR(ore::data::parseIborIndex(
             "EUR-EURIBOR-6M", yieldCurves_[make_tuple(Market::defaultConfiguration, YieldCurveType::Discount, "EUR")]));
@@ -82,9 +82,9 @@ public:
         // recoveryRates_[make_pair(Market::defaultConfiguration, "CreditCurve_A")] =
         //     Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.00));
         securitySpreads_[make_pair(Market::defaultConfiguration, "Security1")] =
-            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.00));
+            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.00)));
         recoveryRates_[make_pair(Market::defaultConfiguration, "Security1")] =
-            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.00));
+            Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.00)));
     }
 
 private:
@@ -131,7 +131,7 @@ struct CommonVars {
         ScheduleData fixedSchedule(ScheduleRules(start, end, fixtenor, calStr, conv, conv, rule));
 
         // build CMSSwap
-        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate)), isPayer, ccy,
+        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate)), isPayer, ccy,
                              fixedSchedule, fixDC, notionals);
 
         Envelope env("CP1");
@@ -146,8 +146,8 @@ struct CommonVars {
         ScheduleData fixedSchedule(ScheduleRules(start, end, fixtenor, calStr, conv, conv, rule));
 
         AmortizationData amortizationData(amortType, value, start, end, fixtenor, underflow);
-        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate)), isPayer, ccy,
-                             fixedSchedule, fixDC, notionals, vector<string>(), conv, false, false, false, true, "", 0, "",
+        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate)), isPayer, ccy,
+                             fixedSchedule, fixDC, notionals, vector<string>(), conv, false, false, false, true, "", 0.0, "",
                              "", {amortizationData});
 
         Envelope env("CP1");
@@ -164,7 +164,7 @@ struct CommonVars {
         AmortizationData amortizationData(amortType, value, start, end, fixtenor, underflow);
         LegData floatingLegData(QuantLib::ext::make_shared<FloatingLegData>("EUR-EURIBOR-6M", 2, false, spread), isPayer, ccy,
                                 floatingSchedule, fixDC, notionals, vector<string>(), conv, false, false, false, true,
-                                "", 0, "", "", {amortizationData});
+                                "", 0.0, "", "", {amortizationData});
 
         Envelope env("CP1");
 
@@ -182,8 +182,8 @@ struct CommonVars {
 
         AmortizationData amortizationData1(amortType1, value1, start, end1, fixtenor, underflow1);
         AmortizationData amortizationData2(amortType2, value2, end1, end, fixtenor, underflow2);
-        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate)), isPayer, ccy,
-                             fixedSchedule, fixDC, notionals, vector<string>(), conv, false, false, false, true, "", 0,
+        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate)), isPayer, ccy,
+                             fixedSchedule, fixDC, notionals, vector<string>(), conv, false, false, false, true, "", 0.0,
                              "", "" , {amortizationData1, amortizationData2});
 
         Envelope env("CP1");
@@ -204,7 +204,7 @@ struct CommonVars {
         AmortizationData amortizationData2(amortType2, value2, end1, end, fixtenor, underflow2);
         LegData floatingLegData(QuantLib::ext::make_shared<FloatingLegData>("EUR-EURIBOR-6M", 2, false, spread), isPayer, ccy,
                                 floatingSchedule, fixDC, notionals, vector<string>(), conv, false, false, false, true,
-                                "", 0, "", "", {amortizationData1, amortizationData2});
+                                "", 0.0, "", "", {amortizationData1, amortizationData2});
 
         Envelope env("CP1");
 
@@ -235,8 +235,8 @@ struct CommonVars {
         fixedRate = 0.05;
         settledays = "2";
         isinarrears = false;
-        notional = 10000000;
-        notionals.push_back(10000000);
+        notional = 10000000.0;
+        notionals.push_back(10000000.0);
         spread.push_back(0.0);
     }
 };
@@ -276,7 +276,7 @@ void checkNominalSchedule(const QuantLib::ext::shared_ptr<ore::data::Bond>& b, c
     }
     BOOST_REQUIRE_EQUAL(bondNotionals.size(), notionals.size());
     for (Size i = 0; i < notionals.size(); ++i)
-        BOOST_CHECK_CLOSE(bondNotionals[i], notionals[i], 1E-4);
+        BOOST_CHECK_CLOSE(bondNotionals[i], notionals[i], Real(1E-4));
 }
 
 } // namespace
@@ -311,7 +311,7 @@ BOOST_AUTO_TEST_CASE(testZeroBond) {
     Real npv = bond->instrument()->NPV();
     Real expectedNpv = 9048374.18;
 
-    BOOST_CHECK_CLOSE(npv, expectedNpv, 1.0);
+    BOOST_CHECK_CLOSE(npv, expectedNpv, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testAmortizingBond) {
@@ -324,7 +324,7 @@ BOOST_AUTO_TEST_CASE(testAmortizingBond) {
 
     CommonVars vars;
     vector<QuantLib::ext::shared_ptr<ore::data::Bond>> bonds;
-    QuantLib::ext::shared_ptr<ore::data::Bond> bondFixedAmount = vars.makeAmortizingFixedBond("FixedAmount", 2500000, true);
+    QuantLib::ext::shared_ptr<ore::data::Bond> bondFixedAmount = vars.makeAmortizingFixedBond("FixedAmount", 2500000.0, true);
     bonds.push_back(bondFixedAmount);
 
     QuantLib::ext::shared_ptr<ore::data::Bond> bondRelativeInitial =
@@ -369,7 +369,7 @@ BOOST_AUTO_TEST_CASE(testAmortizingBond) {
 
     BOOST_CHECK_CLOSE(notional, expectedNotional, 1);
 
-    QuantLib::ext::shared_ptr<ore::data::Bond> bondFixedAnnuity = vars.makeAmortizingFixedBond("Annuity", 2500000, true);
+    QuantLib::ext::shared_ptr<ore::data::Bond> bondFixedAnnuity = vars.makeAmortizingFixedBond("Annuity", 2500000.0, true);
     bondFixedAnnuity->build(engineFactory);
     printBondSchedule(bondFixedAnnuity);
 
@@ -381,7 +381,7 @@ BOOST_AUTO_TEST_CASE(testAmortizingBond) {
 
     BOOST_CHECK(std::fabs(notional - expectedNotional) < npvTol);
 
-    QuantLib::ext::shared_ptr<ore::data::Bond> bondFloatingAnnuity = vars.makeAmortizingFloatingBond("Annuity", 2500000, true);
+    QuantLib::ext::shared_ptr<ore::data::Bond> bondFloatingAnnuity = vars.makeAmortizingFloatingBond("Annuity", 2500000.0, true);
     bondFloatingAnnuity->build(engineFactory);
     printBondSchedule(bondFloatingAnnuity);
 
@@ -416,13 +416,13 @@ BOOST_AUTO_TEST_CASE(testAmortizingBondWithChangingAmortisation) {
 
     // fixed rate bond test cases
     QuantLib::ext::shared_ptr<ore::data::Bond> bond1 = vars.makeAmortizingFixedBondWithChangingAmortisation(
-        "FixedAmount", 2500000, true, "05-02-2018", "FixedAmount", 1250000, true);
+        "FixedAmount", 2500000.0, true, "05-02-2018", "FixedAmount", 1250000.0, true);
     bond1->build(engineFactory);
     printBondSchedule(bond1);
     checkNominalSchedule(bond1, {1.0E7, 7.5E6, 6.25E6, 5.0E6, 3.75E6});
 
     QuantLib::ext::shared_ptr<ore::data::Bond> bond2 = vars.makeAmortizingFixedBondWithChangingAmortisation(
-        "FixedAmount", 2500000, true, "05-02-2018", "RelativeToInitialNotional", 0.1, true);
+        "FixedAmount", 2500000.0, true, "05-02-2018", "RelativeToInitialNotional", 0.1, true);
     bond2->build(engineFactory);
     printBondSchedule(bond2);
     checkNominalSchedule(bond2, {1.0E7, 7.5E6, 6.5E6, 5.5E6, 4.5E6});
@@ -441,13 +441,13 @@ BOOST_AUTO_TEST_CASE(testAmortizingBondWithChangingAmortisation) {
 
     // floating rate bond test cases
     QuantLib::ext::shared_ptr<ore::data::Bond> bond5 = vars.makeAmortizingFloatingBondWithChangingAmortisation(
-        "FixedAmount", 2500000, true, "05-02-2018", "FixedAmount", 1250000, true);
+        "FixedAmount", 2500000.0, true, "05-02-2018", "FixedAmount", 1250000.0, true);
     bond5->build(engineFactory);
     printBondSchedule(bond5);
     checkNominalSchedule(bond5, {1.0E7, 7.5E6, 6.25E6, 5.0E6, 3.75E6});
 
     QuantLib::ext::shared_ptr<ore::data::Bond> bond6 = vars.makeAmortizingFloatingBondWithChangingAmortisation(
-        "FixedAmount", 2500000, true, "05-02-2018", "RelativeToInitialNotional", 0.1, true);
+        "FixedAmount", 2500000.0, true, "05-02-2018", "RelativeToInitialNotional", 0.1, true);
     bond6->build(engineFactory);
     printBondSchedule(bond6);
     checkNominalSchedule(bond6, {1.0E7, 7.5E6, 6.5E6, 5.5E6, 4.5E6});
@@ -477,7 +477,7 @@ BOOST_AUTO_TEST_CASE(testMultiPhaseBond) {
     CommonVars vars;
     ScheduleData schedule1(ScheduleRules("05-02-2016", "05-02-2018", "1Y", "TARGET", "F", "F", "Forward"));
     ScheduleData schedule2(ScheduleRules("05-02-2018", "05-02-2020", "6M", "TARGET", "F", "F", "Forward"));
-    auto fixedLegRateData = QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, 0.01));
+    auto fixedLegRateData = QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, 0.01));
     LegData legdata1(fixedLegRateData, vars.isPayer, vars.ccy, schedule1, vars.fixDC, vars.notionals);
     LegData legdata2(fixedLegRateData, vars.isPayer, vars.ccy, schedule2, vars.fixDC, vars.notionals);
     Envelope env("CP1");
@@ -526,16 +526,16 @@ BOOST_AUTO_TEST_CASE(testBondZeroSpreadDefault) {
     Real npv = bond->instrument()->NPV();
     Real expectedNpv = 11403727.39;
 
-    BOOST_CHECK_CLOSE(npv, expectedNpv, 1.0);
+    BOOST_CHECK_CLOSE(npv, expectedNpv, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testBondCompareDefault) {
     BOOST_TEST_MESSAGE("Testing Bond price...");
 
     // build market
-    QuantLib::ext::shared_ptr<Market> market1 = QuantLib::ext::make_shared<TestMarket>(0.0);
-    QuantLib::ext::shared_ptr<Market> market2 = QuantLib::ext::make_shared<TestMarket>(0.5);
-    QuantLib::ext::shared_ptr<Market> market3 = QuantLib::ext::make_shared<TestMarket>(0.99);
+    QuantLib::ext::shared_ptr<Market> market1 = QuantLib::ext::make_shared<TestMarket>(Real(0.0));
+    QuantLib::ext::shared_ptr<Market> market2 = QuantLib::ext::make_shared<TestMarket>(Real(0.5));
+    QuantLib::ext::shared_ptr<Market> market3 = QuantLib::ext::make_shared<TestMarket>(Real(0.99));
     Settings::instance().evaluationDate() = market1->asofDate();
 
     CommonVars vars;
@@ -560,7 +560,7 @@ BOOST_AUTO_TEST_CASE(testBondCompareDefault) {
     bond->build(engineFactory3);
     Real npv3 = bond->instrument()->NPV();
 
-    BOOST_CHECK((npv1 > npv2) && (npv2 > npv3));
+    BOOST_CHECK(AAD_BRANCH((npv1 > npv2)) && AAD_BRANCH((npv2 > npv3)));
 
     //   BOOST_CHECK_CLOSE(npv, expectedNpv, 1.0);
 }

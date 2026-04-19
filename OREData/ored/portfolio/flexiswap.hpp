@@ -25,6 +25,7 @@
 
 #include <ored/portfolio/legdata.hpp>
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -39,7 +40,7 @@ public:
 
     /*! the optionality is described by lower notional bounds */
     FlexiSwap(const ore::data::Envelope& env, const std::vector<ore::data::LegData>& swap,
-              const std::vector<double>& lowerNotionalBounds, const std::vector<std::string>& lowerNotionalBoundsDates,
+              const std::vector<Real>& lowerNotionalBounds, const std::vector<std::string>& lowerNotionalBoundsDates,
               const std::string& optionLongShort)
         : Trade("FlexiSwap", env), swap_(swap), lowerNotionalBounds_(lowerNotionalBounds),
           lowerNotionalBoundsDates_(lowerNotionalBoundsDates), optionLongShort_(optionLongShort) {}
@@ -48,7 +49,7 @@ public:
     FlexiSwap(const ore::data::Envelope& env, const std::vector<ore::data::LegData>& swap,
               const std::string& noticePeriod, const std::string& noticeCalendar, const std::string& noticeConvention,
               const std::vector<std::string>& exerciseDates, const std::vector<std::string>& exerciseTypes,
-              const std::vector<double>& exerciseValues, const std::string& optionLongShort)
+              const std::vector<Real>& exerciseValues, const std::string& optionLongShort)
         : Trade("FlexiSwap", env), swap_(swap), noticePeriod_(noticePeriod), noticeCalendar_(noticeCalendar),
           noticeConvention_(noticeConvention), exerciseDates_(exerciseDates), exerciseTypes_(exerciseTypes),
           exerciseValues_(exerciseValues), optionLongShort_(optionLongShort) {
@@ -66,7 +67,7 @@ public:
     //@{
     const std::vector<ore::data::LegData>& swap() const { return swap_; }
     // optionality described by lower notional bounds
-    const std::vector<double>& lowerNotionalBounds() const { return lowerNotionalBounds_; }
+    const std::vector<Real>& lowerNotionalBounds() const { return lowerNotionalBounds_; }
     const std::vector<std::string>& lowerNotionalBoundsDates() const { return lowerNotionalBoundsDates_; }
     // optionality described by exercise dates, types, values
     const std::string& noticePeriod() const { return noticePeriod_; }
@@ -74,7 +75,7 @@ public:
     const std::string& noticeConvention() const { return noticeConvention_; }
     const std::vector<std::string>& exerciseDates() const { return exerciseDates_; }
     const std::vector<std::string>& exerciseTypes() const { return exerciseTypes_; }
-    const std::vector<double>& exerciseValues() const { return exerciseValues_; }
+    const std::vector<Real>& exerciseValues() const { return exerciseValues_; }
     // option long / short flag
     const std::string& optionLongShort() const { return optionLongShort_; }
     //@}
@@ -87,12 +88,12 @@ public:
 private:
     std::vector<ore::data::LegData> swap_;
     // optionality given by lower notional boudns
-    std::vector<double> lowerNotionalBounds_;
+    std::vector<Real> lowerNotionalBounds_;
     std::vector<std::string> lowerNotionalBoundsDates_;
     // optionality given by exercise dates, types and values
     std::string noticePeriod_, noticeCalendar_, noticeConvention_;
     std::vector<std::string> exerciseDates_, exerciseTypes_;
-    std::vector<double> exerciseValues_;
+    std::vector<Real> exerciseValues_;
     // long or short option
     std::string optionLongShort_;
 

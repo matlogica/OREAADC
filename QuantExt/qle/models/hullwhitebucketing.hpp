@@ -26,6 +26,7 @@
 
 #include <ql/math/array.hpp>
 #include <ql/math/comparison.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

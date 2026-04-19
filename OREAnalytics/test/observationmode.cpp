@@ -102,8 +102,8 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(QuantLib::ext::shared_ptr<En
     string fixDC = "30/360";
     string floatDC = "ACT/360";
 
-    vector<double> notional(1, 1000000);
-    vector<double> spread(1, 0);
+    vector<Real> notional(1, 1000000.0);
+    vector<Real> spread(1, 0.0);
 
     Date startDate = cal.adjust(today + 1 * Months);
     Date endDate = cal.adjust(startDate + term * Years);
@@ -125,11 +125,11 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(QuantLib::ext::shared_ptr<En
     ScheduleData fixedSchedule(ScheduleRules(start, end, fixFreq, calStr, conv, conv, rule));
 
     // fixed Leg - with dummy rate
-    LegData fixedLeg(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate)), isPayer, ccy, fixedSchedule, fixDC,
+    LegData fixedLeg(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate)), isPayer, ccy, fixedSchedule, fixDC,
                      notional);
 
     // float Leg
-    vector<double> spreads(1, 0);
+    vector<Real> spreads(1, 0.0);
     LegData floatingLeg(QuantLib::ext::make_shared<FloatingLegData>(index, days, false, spread), !isPayer, ccy, floatSchedule,
                         floatDC, notional);
 
@@ -217,31 +217,31 @@ void simulation(string dateGridString, bool checkFixings) {
     vector<Real> aValues = {0.008};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "EUR", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.03};
     aValues = {0.009};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "USD", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.04};
     aValues = {0.01};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "GBP", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.04};
     aValues = {0.01};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "CHF", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.04};
     aValues = {0.01};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "JPY", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     // Compile FX configurations
     vector<string> optionExpiries = {"1Y", "2Y", "3Y", "5Y", "7Y", "10Y"};
@@ -268,7 +268,7 @@ void simulation(string dateGridString, bool checkFixings) {
     map<CorrelationKey, Handle<Quote>> corr;
     CorrelationFactor f_1{CrossAssetModel::AssetType::IR, "EUR", 0};
     CorrelationFactor f_2{CrossAssetModel::AssetType::IR, "USD", 0};
-    corr[make_pair(f_1, f_2)] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.6));
+    corr[make_pair(f_1, f_2)] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.6)));
 
     QuantLib::ext::shared_ptr<CrossAssetModelData> config(QuantLib::ext::make_shared<CrossAssetModelData>(irConfigs, fxConfigs, corr));
 
@@ -349,7 +349,7 @@ void simulation(string dateGridString, bool checkFixings) {
             Real fix = simMarket->aggregationScenarioData()->get(dateIndex, sampleIndex,
                                                                  AggregationScenarioDataType::IndexFixing, qualifier);
             Real ref = referenceFixings[dateGridString][sampleIndex];
-            if (fabs(fix - ref) > tolerance)
+            if (AAD_BRANCH(fabs(fix - ref) > tolerance))
                 BOOST_FAIL("Stored fixing differs from reference value, found " << fix << ", expected " << ref);
         }
     }

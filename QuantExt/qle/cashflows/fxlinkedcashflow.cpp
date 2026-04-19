@@ -35,7 +35,7 @@ Real FXLinked::fxRate() const {
 }
 
 Real AverageFXLinked::fxRate() const {
-    Real fx = 0;
+    Real fx = 0.0;
     for (auto const& d: fxFixingDates_)
         fx += inverted_ ? 1.0 / fxIndex_->fixing(d) : fxIndex_->fixing(d);
     fx /= fxFixingDates_.size();

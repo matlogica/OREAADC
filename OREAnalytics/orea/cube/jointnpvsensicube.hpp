@@ -26,6 +26,7 @@
 #include <orea/cube/npvsensicube.hpp>
 
 #include <set>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

@@ -119,7 +119,7 @@ void InflationCapFloorVolCurve::buildFromVolatilities(
     // Read in quotes matrix
     DLOG("Read quotes matrix");
     vector<Period> tenors = parseVectorOfValues<Period>(config->tenors(), &parsePeriod);
-    vector<double> strikes = parseVectorOfValues<Real>(config->strikes(), &parseReal);
+    vector<Real> strikes = parseVectorOfValues<Real>(config->strikes(), &parseReal);
     QL_REQUIRE(!strikes.empty(), "Strikes should not be empty - expect a cap matrix");
     Matrix vols(tenors.size(), strikes.size());
     vector<vector<bool>> found(tenors.size(), vector<bool>(strikes.size()));
@@ -162,7 +162,7 @@ void InflationCapFloorVolCurve::buildFromVolatilities(
             Real strike = parseReal(q->strike());
             Size i = std::find(tenors.begin(), tenors.end(), q->term()) - tenors.begin();
             Size j = std::find_if(strikes.begin(), strikes.end(),
-                                  [&strike](const double& s) { return close_enough(s, strike); }) -
+                                  [&strike](const Real& s) { return close_enough(s, strike); }) -
                      strikes.begin();
 
             if (i < tenors.size() && j < strikes.size()) {
@@ -183,8 +183,8 @@ void InflationCapFloorVolCurve::buildFromVolatilities(
     if (remainingQuotes != 0) {
         // Fill missing quotes
         for (size_t i = 0; i < tenors.size(); ++i) {
-            std::vector<double> xs;
-            std::vector<double> ys;
+            std::vector<Real> xs;
+            std::vector<Real> ys;
             std::vector<size_t> missingIds;
             for (size_t j = 0; j < strikes.size(); ++j) {
                 if (found[i][j]) {
@@ -297,7 +297,7 @@ void InflationCapFloorVolCurve::buildFromVolatilities(
         cpiVolSurface_ = QuantLib::ext::make_shared<InterpolatedCPIVolatilitySurface<Bilinear>>(
             tenors, strikes, quotes, index, interpolated, config->settleDays(), config->calendar(),
             config->businessDayConvention(), config->dayCounter(), config->observationLag(), startDate, Bilinear(),
-            quoteVolatilityType, 0.0);
+            quoteVolatilityType, Real(0.0));
         if (config->extrapolate())
             cpiVolSurface_->enableExtrapolation();
         DLOG("Building surface done");
@@ -444,9 +444,9 @@ void InflationCapFloorVolCurve::buildFromPrices(Date asof, InflationCapFloorVola
                 QuantExt::PriceQuotePreference::CapFloor, config->observationLag(), config->calendar(),
                 config->businessDayConvention(), config->dayCounter(), index, discountCurve_, capStrikes, floorStrikes,
                 terms, cPrice, fPrice, engine, interpolated, startDate, ignoreMissingPrices, true, true,
-                quoteVolatilityType, 0.0, CPIPriceVolatilitySurfaceDefaultValues::upperVolBound,
-                CPIPriceVolatilitySurfaceDefaultValues::lowerVolBound,
-                CPIPriceVolatilitySurfaceDefaultValues::solverTolerance);
+                quoteVolatilityType, Real(0.0), Real(CPIPriceVolatilitySurfaceDefaultValues::upperVolBound),
+                Real(CPIPriceVolatilitySurfaceDefaultValues::lowerVolBound),
+                Real(CPIPriceVolatilitySurfaceDefaultValues::solverTolerance));
 
             // cast
             cpiVolSurface_ = cpiCapFloorVolSurface;
@@ -677,7 +677,7 @@ void InflationCapFloorVolCurve::setCalibrationInfo(
         Real t = times[i];
         bool validSlice = true;
         Time ttm = optionLifeTimes[i];
-        atmGrowths[i] = std::pow(1 + forwards[i], ttm);
+        atmGrowths[i] = std::pow(1.0 + forwards[i], ttm);
         calibrationInfo_->forwardCPI[i] = atmGrowths[i] * baseCPI;
         for (Size j = 0; j < strikes.size(); ++j) {
             try {
@@ -692,7 +692,7 @@ void InflationCapFloorVolCurve::setCalibrationInfo(
                     stddev = std::sqrt(cpiVolSurface_->totalVariance(calibrationInfo_->optionObservationDates[i], strike, 0 * Days));
                 }
 
-                strikeGrowths[i][j] = std::pow(1 + strike, ttm);
+                strikeGrowths[i][j] = std::pow(1.0 + strike, ttm);
                 calibrationInfo_->strikeCPI[i][j] = strikeGrowths[i][j] * baseCPI;
                 callPricesStrike[i][j] = blackFormula(Option::Call, strikeGrowths[i][j], atmGrowths[i], stddev);
 

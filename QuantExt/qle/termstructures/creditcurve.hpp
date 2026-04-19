@@ -27,6 +27,7 @@
 #include <ql/time/calendars/weekendsonly.hpp>
 #include <ql/time/dategenerationrule.hpp>
 #include <ql/time/daycounters/actual360.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

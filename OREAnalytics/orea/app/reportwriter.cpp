@@ -72,14 +72,14 @@ void ReportWriter::writeNpv(ore::data::Report& report, const std::string& baseCu
     report.addColumn("TradeId", string())
         .addColumn("TradeType", string())
         .addColumn("Maturity", Date())
-        .addColumn("MaturityTime", double(), 6)
-        .addColumn("NPV", double(), 6)
+        .addColumn("MaturityTime", Real(Real()), 6)
+        .addColumn("NPV", Real(Real()), 6)
         .addColumn("NpvCurrency", string())
-        .addColumn("NPV(Base)", double(), 6)
+        .addColumn("NPV(Base)", Real(Real()), 6)
         .addColumn("BaseCurrency", string())
-        .addColumn("Notional", double(), 2)
+        .addColumn("Notional", Real(Real()), 2)
         .addColumn("NotionalCurrency", string())
-        .addColumn("Notional(Base)", double(), 2)
+        .addColumn("Notional(Base)", Real(Real()), 2)
         .addColumn("NettingSet", string())
         .addColumn("CounterParty", string());
     for (auto & [tradeId, trade] : portfolio->trades()) {
@@ -97,15 +97,15 @@ void ReportWriter::writeNpv(ore::data::Report& report, const std::string& baseCu
                 .add(trade->id())
                 .add(trade->tradeType())
                 .add(maturity)
-                .add(maturity == QuantLib::Null<Date>() ? Null<Real>() : dc.yearFraction(today, maturity))
+                .add(maturity == QuantLib::Null<Date>() ? Real(Null<Real>()) : dc.yearFraction(today, maturity))
                 .add(npv)
                 .add(npvCcy)
                 .add(npv * fx)
                 .add(baseCurrency)
                 .add(trade->notional())
                 .add(trade->notionalCurrency() == "" ? nullString_ : trade->notionalCurrency())
-                .add(trade->notional() == Null<Real>() || trade->notionalCurrency() == ""
-                         ? Null<Real>()
+                .add(AAD_BRANCH(trade->notional() == Null<Real>()) || trade->notionalCurrency() == ""
+                         ? Real(Null<Real>())
                          : trade->notional() * fxNotional)
                 .add(trade->envelope().nettingSetId())
                 .add(trade->envelope().counterparty());
@@ -116,7 +116,7 @@ void ReportWriter::writeNpv(ore::data::Report& report, const std::string& baseCu
                 .add(trade->id())
                 .add(trade->tradeType())
                 .add(maturity)
-                .add(maturity == QuantLib::Null<Date>() ? Null<Real>() : dc.yearFraction(today, maturity))
+                .add(maturity == QuantLib::Null<Date>() ? Real(Null<Real>()) : dc.yearFraction(today, maturity))
                 .add(Null<Real>())
                 .add(nullString_)
                 .add(Null<Real>())
@@ -145,27 +145,27 @@ void ReportWriter::writeCashflow(ore::data::Report& report, const std::string& b
         .addColumn("LegNo", Size())
         .addColumn("PayDate", Date())
         .addColumn("FlowType", string())
-        .addColumn("Amount", double(), 4)
+        .addColumn("Amount", Real(Real()), 4)
         .addColumn("Currency", string())
-        .addColumn("Coupon", double(), 10)
-        .addColumn("Accrual", double(), 10)
+        .addColumn("Coupon", Real(Real()), 10)
+        .addColumn("Accrual", Real(Real()), 10)
         .addColumn("AccrualStartDate", Date(), 4)
         .addColumn("AccrualEndDate", Date(), 4)
-        .addColumn("AccruedAmount", double(), 4)
+        .addColumn("AccruedAmount", Real(Real()), 4)
         .addColumn("fixingDate", Date())
-        .addColumn("fixingValue", double(), 10)
-        .addColumn("Notional", double(), 4)
-        .addColumn("DiscountFactor", double(), 10)
-        .addColumn("PresentValue", double(), 10)
-        .addColumn("FXRate(Local-Base)", double(), 10)
-        .addColumn("PresentValue(Base)", double(), 10)
+        .addColumn("fixingValue", Real(Real()), 10)
+        .addColumn("Notional", Real(Real()), 4)
+        .addColumn("DiscountFactor", Real(Real()), 10)
+        .addColumn("PresentValue", Real(Real()), 10)
+        .addColumn("FXRate(Local-Base)", Real(Real()), 10)
+        .addColumn("PresentValue(Base)", Real(Real()), 10)
         .addColumn("BaseCurrency", string())
-        .addColumn("FloorStrike", double(), 10)
-        .addColumn("CapStrike", double(), 10)
-        .addColumn("FloorVolatility", double(), 10)
-        .addColumn("CapVolatility", double(), 10)
-        .addColumn("EffectiveFloorVolatility", double(), 10)
-        .addColumn("EffectiveCapVolatility", double(), 10);
+        .addColumn("FloorStrike", Real(Real()), 10)
+        .addColumn("CapStrike", Real(Real()), 10)
+        .addColumn("FloorVolatility", Real(Real()), 10)
+        .addColumn("CapVolatility", Real(Real()), 10)
+        .addColumn("EffectiveFloorVolatility", Real(Real()), 10)
+        .addColumn("EffectiveCapVolatility", Real(Real()), 10);
 
     for (auto [tradeId, trade]: portfolio->trades()) {
 
@@ -265,7 +265,7 @@ void ReportWriter::writeCashflowNpv(ore::data::Report& report, const ore::data::
 
     LOG("Writing cashflow NPV report for " << asof);
     report.addColumn("TradeId", string())
-        .addColumn("PresentValue", double(), 10)
+        .addColumn("PresentValue", Real(Real()), 10)
         .addColumn("BaseCurrency", string())
         .addColumn("Horizon", string());        
 
@@ -302,7 +302,7 @@ void ReportWriter::writeCurves(ore::data::Report& report, const std::string& con
         DLOG("discount curve - " << it.first);
         try {
             yieldCurves.push_back(market->discountCurve(it.first, configID));
-            report.addColumn(it.first, double(), 15);
+            report.addColumn(it.first, Real(Real()), 15);
         } catch (const std::exception& e) {
             if (continueOnError) {
                 WLOG("skip this curve: " << e.what());
@@ -315,7 +315,7 @@ void ReportWriter::writeCurves(ore::data::Report& report, const std::string& con
         DLOG("yield curve - " << it.first);
         try {
             yieldCurves.push_back(market->yieldCurve(it.first, configID));
-            report.addColumn(it.first, double(), 15);
+            report.addColumn(it.first, Real(Real()), 15);
         } catch (const std::exception& e) {
             if (continueOnError) {
                 WLOG("skip this curve: " << e.what());
@@ -328,7 +328,7 @@ void ReportWriter::writeCurves(ore::data::Report& report, const std::string& con
         DLOG("index curve - " << it.first);
         try {
             yieldCurves.push_back(market->iborIndex(it.first, configID)->forwardingTermStructure());
-            report.addColumn(it.first, double(), 15);
+            report.addColumn(it.first, Real(Real()), 15);
         } catch (const std::exception& e) {
             if (continueOnError) {
                 WLOG("skip this curve: " << e.what());
@@ -341,7 +341,7 @@ void ReportWriter::writeCurves(ore::data::Report& report, const std::string& con
         DLOG("inflation curve - " << it.first);
         try {
             zeroInflationFixings.push_back(market->zeroInflationIndex(it.first, configID));
-            report.addColumn(it.first, double(), 15);
+            report.addColumn(it.first, Real(Real()), 15);
         } catch (const std::exception& e) {
             if (continueOnError) {
                 WLOG("skip this curve: " << e.what());
@@ -354,7 +354,7 @@ void ReportWriter::writeCurves(ore::data::Report& report, const std::string& con
         DLOG("default curve - " << it.first);
         try {
             probabilityCurves.push_back(market->defaultCurve(it.first, configID)->curve());
-            report.addColumn(it.first, double(), 15);
+            report.addColumn(it.first, Real(Real()), 15);
         } catch (const std::exception& e) {
             if (continueOnError) {
                 WLOG("skip this curve: " << e.what());
@@ -394,7 +394,7 @@ void addTradeExposures(ore::data::Report& report, QuantLib::ext::shared_ptr<Post
     report.next()
         .add(tradeId)
         .add(today)
-        .add(0.0)
+        .add(Real(0.0))
         .add(epe[0])
         .add(ene[0])
         .add(aepe[0])
@@ -427,16 +427,16 @@ void ReportWriter::writeTradeExposures(ore::data::Report& report, QuantLib::ext:
                                        const string& tradeId) {
     report.addColumn("TradeId", string())
         .addColumn("Date", Date())
-        .addColumn("Time", double(), 6)
-        .addColumn("EPE", double())
-        .addColumn("ENE", double())
-        .addColumn("AllocatedEPE", double())
-        .addColumn("AllocatedENE", double())
-        .addColumn("PFE", double())
-        .addColumn("BaselEE", double())
-        .addColumn("BaselEEE", double())
-        .addColumn("TimeWeightedBaselEPE", double(), 2)
-        .addColumn("TimeWeightedBaselEEPE", double(), 2);
+        .addColumn("Time", Real(Real()), 6)
+        .addColumn("EPE", Real(Real()))
+        .addColumn("ENE", Real(Real()))
+        .addColumn("AllocatedEPE", Real(Real()))
+        .addColumn("AllocatedENE", Real(Real()))
+        .addColumn("PFE", Real(Real()))
+        .addColumn("BaselEE", Real(Real()))
+        .addColumn("BaselEEE", Real(Real()))
+        .addColumn("TimeWeightedBaselEPE", Real(Real()), 2)
+        .addColumn("TimeWeightedBaselEEPE", Real(Real()), 2);
     
     addTradeExposures(report, postProcess, tradeId);
     report.end();
@@ -445,16 +445,16 @@ void ReportWriter::writeTradeExposures(ore::data::Report& report, QuantLib::ext:
 void ReportWriter::writeTradeExposures(ore::data::Report& report, QuantLib::ext::shared_ptr<PostProcess> postProcess) {
     report.addColumn("TradeId", string())
         .addColumn("Date", Date())
-        .addColumn("Time", double(), 6)
-        .addColumn("EPE", double())
-        .addColumn("ENE", double())
-        .addColumn("AllocatedEPE", double())
-        .addColumn("AllocatedENE", double())
-        .addColumn("PFE", double())
-        .addColumn("BaselEE", double())
-        .addColumn("BaselEEE", double())
-        .addColumn("TimeWeightedBaselEPE", double(), 2)
-        .addColumn("TimeWeightedBaselEEPE", double(), 2);
+        .addColumn("Time", Real(Real()), 6)
+        .addColumn("EPE", Real(Real()))
+        .addColumn("ENE", Real(Real()))
+        .addColumn("AllocatedEPE", Real(Real()))
+        .addColumn("AllocatedENE", Real(Real()))
+        .addColumn("PFE", Real(Real()))
+        .addColumn("BaselEE", Real(Real()))
+        .addColumn("BaselEEE", Real(Real()))
+        .addColumn("TimeWeightedBaselEPE", Real(Real()), 2)
+        .addColumn("TimeWeightedBaselEEPE", Real(Real()), 2);
 
     for (const auto& [tradeId, _] : postProcess->tradeIds()) {
         try {
@@ -488,7 +488,7 @@ void addNettingSetExposure(ore::data::Report& report, QuantLib::ext::shared_ptr<
     report.next()
         .add(nettingSetId)
         .add(today)
-        .add(0.0)
+        .add(Real(0.0))
         .add(epe[0])
         .add(ene[0])
         .add(pfe[0])
@@ -518,15 +518,15 @@ void ReportWriter::writeNettingSetExposures(ore::data::Report& report, QuantLib:
                                             const string& nettingSetId) {
     report.addColumn("NettingSet", string())
         .addColumn("Date", Date())
-        .addColumn("Time", double(), 6)
-        .addColumn("EPE", double(), 2)
-        .addColumn("ENE", double(), 2)
-        .addColumn("PFE", double(), 2)
-        .addColumn("ExpectedCollateral", double(), 2)
-        .addColumn("BaselEE", double(), 2)
-        .addColumn("BaselEEE", double(), 2)
-        .addColumn("TimeWeightedBaselEPE", double(), 2)
-        .addColumn("TimeWeightedBaselEEPE", double(), 2);
+        .addColumn("Time", Real(Real()), 6)
+        .addColumn("EPE", Real(Real()), 2)
+        .addColumn("ENE", Real(Real()), 2)
+        .addColumn("PFE", Real(Real()), 2)
+        .addColumn("ExpectedCollateral", Real(Real()), 2)
+        .addColumn("BaselEE", Real(Real()), 2)
+        .addColumn("BaselEEE", Real(Real()), 2)
+        .addColumn("TimeWeightedBaselEPE", Real(Real()), 2)
+        .addColumn("TimeWeightedBaselEEPE", Real(Real()), 2);
 
     addNettingSetExposure(report, postProcess, nettingSetId);
     report.end();
@@ -535,15 +535,15 @@ void ReportWriter::writeNettingSetExposures(ore::data::Report& report, QuantLib:
 void ReportWriter::writeNettingSetExposures(ore::data::Report& report, QuantLib::ext::shared_ptr<PostProcess> postProcess) {
     report.addColumn("NettingSet", string())
         .addColumn("Date", Date())
-        .addColumn("Time", double(), 6)
-        .addColumn("EPE", double(), 2)
-        .addColumn("ENE", double(), 2)
-        .addColumn("PFE", double(), 2)
-        .addColumn("ExpectedCollateral", double(), 2)
-        .addColumn("BaselEE", double(), 2)
-        .addColumn("BaselEEE", double(), 2)
-        .addColumn("TimeWeightedBaselEPE", double(), 2)
-        .addColumn("TimeWeightedBaselEEPE", double(), 2);
+        .addColumn("Time", Real(Real()), 6)
+        .addColumn("EPE", Real(Real()), 2)
+        .addColumn("ENE", Real(Real()), 2)
+        .addColumn("PFE", Real(Real()), 2)
+        .addColumn("ExpectedCollateral", Real(Real()), 2)
+        .addColumn("BaselEE", Real(Real()), 2)
+        .addColumn("BaselEEE", Real(Real()), 2)
+        .addColumn("TimeWeightedBaselEPE", Real(Real()), 2)
+        .addColumn("TimeWeightedBaselEEPE", Real(Real()), 2);
 
     for (const auto& [nettingSetId, _] : postProcess->nettingSetIds()) {
         try {
@@ -575,9 +575,9 @@ void ReportWriter::writeNettingSetCvaSensitivities(ore::data::Report& report,
                                                    QuantLib::ext::shared_ptr<PostProcess> postProcess,
                                                    const string& nettingSetId) {
     report.addColumn("NettingSet", string())
-        .addColumn("Time", double(), 6)
-        .addColumn("CvaHazardRateSensitivity", double(), 6)
-        .addColumn("CvaSpreadSensitivity", double(), 6);
+        .addColumn("Time", Real(Real()), 6)
+        .addColumn("CvaHazardRateSensitivity", Real(Real()), 6)
+        .addColumn("CvaSpreadSensitivity", Real(Real()), 6);
 
     addNettingSetCvaSensitivities(report, postProcess, nettingSetId);
     report.end();
@@ -586,9 +586,9 @@ void ReportWriter::writeNettingSetCvaSensitivities(ore::data::Report& report,
 void ReportWriter::writeNettingSetCvaSensitivities(ore::data::Report& report,
                                                    QuantLib::ext::shared_ptr<PostProcess> postProcess) {
     report.addColumn("NettingSet", string())
-        .addColumn("Time", double(), 6)
-        .addColumn("CvaHazardRateSensitivity", double(), 6)
-        .addColumn("CvaSpreadSensitivity", double(), 6);
+        .addColumn("Time", Real(Real()), 6)
+        .addColumn("CvaHazardRateSensitivity", Real(Real()), 6)
+        .addColumn("CvaSpreadSensitivity", Real(Real()), 6);
 
     for (const auto& [nettingSetId, _] : postProcess->nettingSetIds()) {
         try {
@@ -609,26 +609,26 @@ void ReportWriter::writeXVA(ore::data::Report& report, const string& allocationM
     Size precision = 2;
     report.addColumn("TradeId", string())
         .addColumn("NettingSetId", string())
-        .addColumn("CVA", double(), precision)
-        .addColumn("DVA", double(), precision)
-        .addColumn("FBA", double(), precision)
-        .addColumn("FCA", double(), precision)
-        .addColumn("FBAexOwnSP", double(), precision)
-        .addColumn("FCAexOwnSP", double(), precision)
-        .addColumn("FBAexAllSP", double(), precision)
-        .addColumn("FCAexAllSP", double(), precision)
-        .addColumn("COLVA", double(), precision)
-        .addColumn("MVA", double(), precision)
-        .addColumn("OurKVACCR", double(), precision)
-        .addColumn("TheirKVACCR", double(), precision)
-        .addColumn("OurKVACVA", double(), precision)
-        .addColumn("TheirKVACVA", double(), precision)
-        .addColumn("CollateralFloor", double(), precision)
-        .addColumn("AllocatedCVA", double(), precision)
-        .addColumn("AllocatedDVA", double(), precision)
+        .addColumn("CVA", Real(Real()), precision)
+        .addColumn("DVA", Real(Real()), precision)
+        .addColumn("FBA", Real(Real()), precision)
+        .addColumn("FCA", Real(Real()), precision)
+        .addColumn("FBAexOwnSP", Real(Real()), precision)
+        .addColumn("FCAexOwnSP", Real(Real()), precision)
+        .addColumn("FBAexAllSP", Real(Real()), precision)
+        .addColumn("FCAexAllSP", Real(Real()), precision)
+        .addColumn("COLVA", Real(Real()), precision)
+        .addColumn("MVA", Real(Real()), precision)
+        .addColumn("OurKVACCR", Real(Real()), precision)
+        .addColumn("TheirKVACCR", Real(Real()), precision)
+        .addColumn("OurKVACVA", Real(Real()), precision)
+        .addColumn("TheirKVACVA", Real(Real()), precision)
+        .addColumn("CollateralFloor", Real(Real()), precision)
+        .addColumn("AllocatedCVA", Real(Real()), precision)
+        .addColumn("AllocatedDVA", Real(Real()), precision)
         .addColumn("AllocationMethod", string())
-        .addColumn("BaselEPE", double(), precision)
-        .addColumn("BaselEEPE", double(), precision);
+        .addColumn("BaselEPE", Real(Real()), precision)
+        .addColumn("BaselEEPE", Real(Real()), precision);
 
     for (const auto& [n, _] : postProcess->nettingSetIds()) {
         try {
@@ -743,12 +743,12 @@ void ReportWriter::writeNettingSetColva(ore::data::Report& report, QuantLib::ext
                                         const string& nettingSetId) {
     report.addColumn("NettingSet", string())
         .addColumn("Date", Date())
-        .addColumn("Time", double(), 4)
-        .addColumn("CollateralBalance", double(), 4)
-        .addColumn("COLVA Increment", double(), 4)
-        .addColumn("COLVA", double(), 4)
-        .addColumn("CollateralFloor Increment", double(), 4)
-        .addColumn("CollateralFloor", double(), 4);
+        .addColumn("Time", Real(Real()), 4)
+        .addColumn("CollateralBalance", Real(Real()), 4)
+        .addColumn("COLVA Increment", Real(Real()), 4)
+        .addColumn("COLVA", Real(Real()), 4)
+        .addColumn("CollateralFloor Increment", Real(Real()), 4)
+        .addColumn("CollateralFloor", Real(Real()), 4);
 
     addNettingSetColva(report, postProcess, nettingSetId);
     report.end();
@@ -757,12 +757,12 @@ void ReportWriter::writeNettingSetColva(ore::data::Report& report, QuantLib::ext
 void ReportWriter::writeNettingSetColva(ore::data::Report& report, QuantLib::ext::shared_ptr<PostProcess> postProcess) {
     report.addColumn("NettingSet", string())
         .addColumn("Date", Date())
-        .addColumn("Time", double(), 4)
-        .addColumn("CollateralBalance", double(), 4)
-        .addColumn("COLVA Increment", double(), 4)
-        .addColumn("COLVA", double(), 4)
-        .addColumn("CollateralFloor Increment", double(), 4)
-        .addColumn("CollateralFloor", double(), 4);
+        .addColumn("Time", Real(Real()), 4)
+        .addColumn("CollateralBalance", Real(Real()), 4)
+        .addColumn("COLVA Increment", Real(Real()), 4)
+        .addColumn("COLVA", Real(Real()), 4)
+        .addColumn("CollateralFloor Increment", Real(Real()), 4)
+        .addColumn("CollateralFloor", Real(Real()), 4);
 
     for (const auto& [nettingSetId, _] : postProcess->nettingSetIds()) {
         try {
@@ -780,7 +780,7 @@ void ReportWriter::writeAggregationScenarioData(ore::data::Report& report, const
     report.addColumn("Date", Size()).addColumn("Scenario", Size());
     for (auto const& k : data.keys()) {
         std::string tmp = ore::data::to_string(k.first) + k.second;
-        report.addColumn(tmp.c_str(), double(), 8);
+        report.addColumn(tmp.c_str(), Real(Real()), 8);
     }
     for (Size d = 0; d < data.dimDates(); ++d) {
         for (Size s = 0; s < data.dimSamples(); ++s) {
@@ -803,11 +803,11 @@ void ReportWriter::writeScenarioReport(ore::data::Report& report,
     report.addColumn("TradeId", string());
     report.addColumn("Factor", string());
     report.addColumn("Up/Down", string());
-    report.addColumn("Base NPV", double(), 2);
-    report.addColumn("ShiftSize_1", double(), 6);
-    report.addColumn("ShiftSize_2", double(), 6);
-    report.addColumn("Scenario NPV", double(), 2);
-    report.addColumn("Difference", double(), 2);
+    report.addColumn("Base NPV", Real(Real()), 2);
+    report.addColumn("ShiftSize_1", Real(Real()), 6);
+    report.addColumn("ShiftSize_2", Real(Real()), 6);
+    report.addColumn("Scenario NPV", Real(Real()), 2);
+    report.addColumn("Difference", Real(Real()), 2);
 
     for (auto const& sensitivityCube : sensitivityCubes) {
 
@@ -822,12 +822,12 @@ void ReportWriter::writeScenarioReport(ore::data::Report& report,
                 auto scenarioDescription = scenarioDescriptions[j];
                 Real difference = scenarioNpv - baseNpv;
                 Real shift1 = scenarioDescription.key1().keytype == RiskFactorKey::KeyType::None
-                                  ? Null<Real>()
+                                  ? Real(Null<Real>())
                                   : sensitivityCube->actualShiftSize(scenarioDescription.key1());
                 Real shift2 = scenarioDescription.key2().keytype == RiskFactorKey::KeyType::None
-                                  ? Null<Real>()
+                                  ? Real(Null<Real>())
                                   : sensitivityCube->actualShiftSize(scenarioDescription.key2());
-                if (fabs(difference) > outputThreshold) {
+                if (AAD_BRANCH(fabs(difference) > outputThreshold)) {
                     report.next();
                     report.add(tradeId);
                     report.add(prettyPrintInternalCurveName(scenarioDescription.factors()));
@@ -837,7 +837,7 @@ void ReportWriter::writeScenarioReport(ore::data::Report& report,
                     report.add(shift2);
                     report.add(scenarioNpv);
                     report.add(difference);
-                } else if (!std::isfinite(difference)) {
+                } else if (AAD_BRANCH(!std::isfinite(difference))) {
                     // TODO: is this needed?
                     ALOG("sensitivity scenario for trade " << tradeId << ", factor " << scenarioDescription.factors()
                                                            << " is not finite (" << difference << ")");
@@ -863,23 +863,23 @@ void ReportWriter::writeSensitivityReport(Report& report, const QuantLib::ext::s
     report.addColumn("TradeId", string());
     report.addColumn("IsPar", string());
     report.addColumn("Factor_1", string());
-    report.addColumn("ShiftSize_1", double(), shiftSizePrecision);
+    report.addColumn("ShiftSize_1", Real(Real()), shiftSizePrecision);
     report.addColumn("Factor_2", string());
-    report.addColumn("ShiftSize_2", double(), shiftSizePrecision);
+    report.addColumn("ShiftSize_2", Real(Real()), shiftSizePrecision);
     report.addColumn("Currency", string());
-    report.addColumn("Base NPV", double(), amountPrecision);
-    report.addColumn("Delta", double(), amountPrecision);
-    report.addColumn("Gamma", double(), amountPrecision);
+    report.addColumn("Base NPV", Real(Real()), amountPrecision);
+    report.addColumn("Delta", Real(Real()), amountPrecision);
+    report.addColumn("Gamma", Real(Real()), amountPrecision);
     report.addColumn("Currency(Trade)", string());
-    report.addColumn("Base NPV(Trade)", double(), amountPrecision);
-    report.addColumn("Delta(Trade)", double(), amountPrecision);
-    report.addColumn("Gamma(Trade)", double(), amountPrecision);
+    report.addColumn("Base NPV(Trade)", Real(Real()), amountPrecision);
+    report.addColumn("Delta(Trade)", Real(Real()), amountPrecision);
+    report.addColumn("Gamma(Trade)", Real(Real()), amountPrecision);
 
     // Make sure that we are starting from the start
     ss->reset();
     while (SensitivityRecord sr = ss->next()) {
-        if ((outputThreshold == Null<Real>()) ||
-            (fabs(sr.delta) > outputThreshold || (sr.gamma != Null<Real>() && fabs(sr.gamma) > outputThreshold))) {
+        if (AAD_BRANCH((outputThreshold == Null<Real>())) ||
+            (AAD_BRANCH(fabs(sr.delta) > outputThreshold) || (sr.gamma != Null<Real>() && AAD_BRANCH(fabs(sr.gamma) > outputThreshold)))) {
 
             Real fx = 1.0;
             std::string tradeCcy;
@@ -904,12 +904,12 @@ void ReportWriter::writeSensitivityReport(Report& report, const QuantLib::ext::s
             report.add(tradeCcy);
             report.add(sr.baseNpv * fx);
             report.add(sr.delta * fx);
-            if (sr.gamma == Null<Real>()) {
+            if (AAD_BRANCH(sr.gamma == Null<Real>())) {
                 report.add(sr.gamma);
             } else {
                 report.add(sr.gamma * fx);
             }
-        } else if (!std::isfinite(sr.delta) || !std::isfinite(sr.gamma)) {
+        } else if (AAD_BRANCH(!std::isfinite(sr.delta)) || AAD_BRANCH(!std::isfinite(sr.gamma))) {
             // TODO: Again, is this needed?
             ALOG("sensitivity record has infinite values: " << sr);
         }
@@ -932,19 +932,19 @@ void ReportWriter::writeXvaSensitivityReport(Report& report, const QuantLib::ext
     report.addColumn("TradeId", string());
     report.addColumn("IsPar", string());
     report.addColumn("Factor_1", string());
-    report.addColumn("ShiftSize_1", double(), shiftSizePrecision);
+    report.addColumn("ShiftSize_1", Real(Real()), shiftSizePrecision);
     report.addColumn("Factor_2", string());
-    report.addColumn("ShiftSize_2", double(), shiftSizePrecision);
+    report.addColumn("ShiftSize_2", Real(Real()), shiftSizePrecision);
     report.addColumn("Currency", string());
-    report.addColumn("Base XVA", double(), amountPrecision);
-    report.addColumn("Delta", double(), amountPrecision);
-    report.addColumn("Gamma", double(), amountPrecision);
+    report.addColumn("Base XVA", Real(Real()), amountPrecision);
+    report.addColumn("Delta", Real(Real()), amountPrecision);
+    report.addColumn("Gamma", Real(Real()), amountPrecision);
 
     // Make sure that we are starting from the start
     ssTrades->reset();
     while (SensitivityRecord sr = ssTrades->next()) {
-        if ((outputThreshold == Null<Real>()) ||
-            (fabs(sr.delta) > outputThreshold || (sr.gamma != Null<Real>() && fabs(sr.gamma) > outputThreshold))) {
+        if (AAD_BRANCH((outputThreshold == Null<Real>())) ||
+            (AAD_BRANCH(fabs(sr.delta) > outputThreshold) || (sr.gamma != Null<Real>() && AAD_BRANCH(fabs(sr.gamma) > outputThreshold)))) {
             auto it = tradeNettingSetMap.find(sr.tradeId);
             report.next();
             report.add(it != tradeNettingSetMap.end() ? it->second : "");
@@ -958,7 +958,7 @@ void ReportWriter::writeXvaSensitivityReport(Report& report, const QuantLib::ext
             report.add(sr.baseNpv);
             report.add(sr.delta);
             report.add(sr.gamma);
-        } else if (!std::isfinite(sr.delta) || !std::isfinite(sr.gamma)) {
+        } else if (AAD_BRANCH(!std::isfinite(sr.delta)) || AAD_BRANCH(!std::isfinite(sr.gamma))) {
             // TODO: Again, is this needed?
             ALOG("sensitivity record has infinite values: " << sr);
         }
@@ -966,8 +966,8 @@ void ReportWriter::writeXvaSensitivityReport(Report& report, const QuantLib::ext
 
     ssNettingSets->reset();
     while (SensitivityRecord sr = ssNettingSets->next()) {
-        if ((outputThreshold == Null<Real>()) ||
-            (fabs(sr.delta) > outputThreshold || (sr.gamma != Null<Real>() && fabs(sr.gamma) > outputThreshold))) {
+        if (AAD_BRANCH((outputThreshold == Null<Real>())) ||
+            (AAD_BRANCH(fabs(sr.delta) > outputThreshold) || (sr.gamma != Null<Real>() && AAD_BRANCH(fabs(sr.gamma) > outputThreshold)))) {
             report.next();
             report.add(sr.tradeId);
             report.add("");
@@ -980,7 +980,7 @@ void ReportWriter::writeXvaSensitivityReport(Report& report, const QuantLib::ext
             report.add(sr.baseNpv);
             report.add(sr.delta);
             report.add(sr.gamma);
-        } else if (!std::isfinite(sr.delta) || !std::isfinite(sr.gamma)) {
+        } else if (AAD_BRANCH(!std::isfinite(sr.delta)) || AAD_BRANCH(!std::isfinite(sr.gamma))) {
             // TODO: Again, is this needed?
             ALOG("sensitivity record has infinite values: " << sr);
         }
@@ -998,8 +998,8 @@ void ReportWriter::writeSensitivityConfigReport(ore::data::Report& report,
 
     report.addColumn("Key", string())
         .addColumn("Factor", string())
-        .addColumn("BaseValue", double(), 8)
-        .addColumn("ShiftSize", double(), 8);
+        .addColumn("BaseValue", Real(Real()), 8)
+        .addColumn("ShiftSize", Real(Real()), 8);
 
     for (auto const& [key, shift] : shiftSizes) {
         report.next();
@@ -1175,7 +1175,7 @@ void ReportWriter::writeMarketData(Report& report, const QuantLib::ext::shared_p
 
     LOG("Writing MarketData report");
 
-    report.addColumn("datumDate", Date()).addColumn("datumId", string()).addColumn("datumValue", double(), 10);
+    report.addColumn("datumDate", Date()).addColumn("datumId", string()).addColumn("datumValue", Real(Real()), 10);
 
     if (returnAll) {
         for (const auto& md : loader->loadQuotes(asof)) {
@@ -1219,7 +1219,7 @@ void ReportWriter::writeFixings(Report& report, const QuantLib::ext::shared_ptr<
 
     LOG("Writing Fixings report");
 
-    report.addColumn("fixingDate", Date()).addColumn("fixingId", string()).addColumn("fixingValue", double(), 10);
+    report.addColumn("fixingDate", Date()).addColumn("fixingId", string()).addColumn("fixingValue", Real(Real()), 10);
 
     for (const auto& f : loader->loadFixings()) {
         report.next().add(f.date).add(f.name).add(f.fixing);
@@ -1235,7 +1235,7 @@ void ReportWriter::writeDividends(Report& report, const QuantLib::ext::shared_pt
 
     report.addColumn("dividendExDate", Date())
         .addColumn("equityId", string())
-        .addColumn("dividendRate", double(), 10)
+        .addColumn("dividendRate", Real(Real()), 10)
         .addColumn("dividendPaymentDate", Date());
 
     for (const auto& f : loader->loadDividends()) {
@@ -1276,7 +1276,7 @@ void ReportWriter::writeRunTimes(ore::data::Report& report, const Timer& timer) 
         .addColumn("Count", Size())
         .addColumn("Max", Size())
         .addColumn("Min", Size())
-        .addColumn("Average", double(), 2);
+        .addColumn("Average", Real(Real()), 2);
     for (const auto& [key, stats] : timer.getTimes()) {
         Size totalTime = stats.totalTime / 1000;
         Size maxTime = stats.maxTime / 1000;
@@ -1304,10 +1304,10 @@ void ReportWriter::writeTimeAveragedNettedExposure(
 
     report.addColumn("NettingSetId", string())
         .addColumn("Sample", Size())
-        .addColumn("PosExpNoColl", double(), 4)
-        .addColumn("NegExpNoColl", double(), 4)
-        .addColumn("PosExpWithColl", double(), 4)
-        .addColumn("NegExpWithColl", double(), 4);
+        .addColumn("PosExpNoColl", Real(Real()), 4)
+        .addColumn("NegExpNoColl", Real(Real()), 4)
+        .addColumn("PosExpWithColl", Real(Real()), 4)
+        .addColumn("NegExpWithColl", Real(Real()), 4);
 
     for (auto const& [n, avg] : data) {
         for (Size k = 0; k < avg.size(); ++k) {
@@ -1334,7 +1334,7 @@ void ReportWriter::writeCube(ore::data::Report& report, const QuantLib::ext::sha
         .addColumn("Date", string())
         .addColumn("Sample", Size())
         .addColumn("Depth", Size())
-        .addColumn("Value", double(), 4);
+        .addColumn("Value", Real(Real()), 4);
 
     const map<string, Size>& idsAndPos = cube->idsAndIndexes();
     vector<string> dateStrings(cube->numDates());
@@ -1449,15 +1449,15 @@ void ReportWriter::writeSIMMReport(
         .addColumn("Bucket", string())
         .addColumn("SimmSide", string())
         .addColumn("Regulation", string())
-        .addColumn("InitialMargin", double(), 9)
+        .addColumn("InitialMargin", Real(Real()), 9)
         .addColumn("Currency", string())
         .addColumn("CalculationCurrency", string());
     if (!reportCcy.empty()) {
-        report->addColumn("InitialMargin(Report)", double(), 2).addColumn("ReportCurrency", string());
+        report->addColumn("InitialMargin(Report)", Real(Real()), 2).addColumn("ReportCurrency", string());
     }
 
     // Ensure that fxSpot is 1 if no reporting currency provided
-    if (reportCcy.empty() && fxSpot != 1.0)
+    if (reportCcy.empty() && AAD_BRANCH(fxSpot != 1.0))
         fxSpot = 1.0;
 
     const vector<SimmSide> sides({SimmSide::Call, SimmSide::Post});
@@ -1502,7 +1502,7 @@ void ReportWriter::writeSIMMReport(
                         Real simmReporting = 0.0;
 
                         // Write row if IM not negligible relative to outputThreshold.
-                        if (fabs(im) >= outputThreshold ||
+                        if (AAD_BRANCH(fabs(im) >= outputThreshold) ||
                             (pc == ProductClass::All && rc == RiskClass::All && mt == MarginType::All)) {
                             report->next();
                             map<string, string> nettingSetMap = portfolioId.mapRepresentation();
@@ -1597,8 +1597,8 @@ void ReportWriter::writeSIMMData(const ore::analytics::Crif& simmData, const Qua
         .addColumn("Label1", string())
         .addColumn("Label2", string())
         .addColumn("AmountCurrency", string())
-        .addColumn("Amount", double(), 2)
-        .addColumn("AmountUSD", double(), 2);
+        .addColumn("Amount", Real(Real()), 2)
+        .addColumn("AmountUSD", Real(Real()), 2);
 
     if (hasRegulations)
         dataReport->addColumn("collect_regulations", string())
@@ -1717,8 +1717,8 @@ void ReportWriter::writeCrifReport(const QuantLib::ext::shared_ptr<Report>& repo
             .addColumn("Label1", string())
             .addColumn("Label2", string())
             .addColumn("AmountCurrency", string())
-            .addColumn("Amount", double(), 2)
-            .addColumn("AmountUSD", double(), 2)
+            .addColumn("Amount", Real(Real()), 2)
+            .addColumn("AmountUSD", Real(Real()), 2)
             .addColumn("IMModel", string())
             .addColumn("TradeType", string());
 
@@ -1808,15 +1808,15 @@ void ReportWriter::writeScenarioStatistics(const QuantLib::ext::shared_ptr<Scena
     const std::vector<Date>& dates, ore::data::Report& report) {
     report.addColumn("Date", Date())
         .addColumn("Key", string())
-        .addColumn("min", double(), 8)
-        .addColumn("mean", double(), 8)
-        .addColumn("max", double(), 8)
-        .addColumn("stddev", double(), 8)
-        .addColumn("skewness", double(), 8)
-        .addColumn("kurtosis", double(), 8);
+        .addColumn("min", Real(Real()), 8)
+        .addColumn("mean", Real(Real()), 8)
+        .addColumn("max", Real(Real()), 8)
+        .addColumn("stddev", Real(Real()), 8)
+        .addColumn("skewness", Real(Real()), 8)
+        .addColumn("kurtosis", Real(Real()), 8);
 
     std::vector<boost::accumulators::accumulator_set<
-        double, boost::accumulators::stats<boost::accumulators::tag::min, boost::accumulators::tag::max,
+        Real, boost::accumulators::stats<boost::accumulators::tag::min, boost::accumulators::tag::max,
         boost::accumulators::tag::mean, boost::accumulators::tag::variance,
         boost::accumulators::tag::skewness, boost::accumulators::tag::kurtosis>>>
         acc(keys.size() * dates.size());
@@ -1844,7 +1844,7 @@ void ReportWriter::writeScenarioStatistics(const QuantLib::ext::shared_ptr<Scena
             }
             else {
                 // avoid ReportWriter::non-sensical output
-                report.add(0.0).add(0.0);
+                report.add(Real(0.0)).add(Real(0.0));
             }
         }
     }
@@ -1857,7 +1857,7 @@ void ReportWriter::writeScenarioDistributions(const QuantLib::ext::shared_ptr<Sc
                                               ore::data::Report& report) {
     report.addColumn("Date", Date())
         .addColumn("Key", string())
-        .addColumn("Bound", double(), 8)
+        .addColumn("Bound", Real(Real()), 8)
         .addColumn("Count", Size());
 
     std::vector<std::vector<std::vector<Real>>> values(
@@ -1891,15 +1891,15 @@ void ReportWriter::writeHistoricalScenarioDetails(
     report.addColumn("PLDate1", Date())
         .addColumn("PLDate2", Date())
         .addColumn("Key", string())
-        .addColumn("BaseValue", double(), 8)
-        .addColumn("AdjustmentFactor1", double(), 8)
-        .addColumn("AdjustmentFactor2", double(), 8)
-        .addColumn("ScenarioValue1", double(), 8)
-        .addColumn("ScenarioValue2", double(), 8)
+        .addColumn("BaseValue", Real(Real()), 8)
+        .addColumn("AdjustmentFactor1", Real(Real()), 8)
+        .addColumn("AdjustmentFactor2", Real(Real()), 8)
+        .addColumn("ScenarioValue1", Real(Real()), 8)
+        .addColumn("ScenarioValue2", Real(Real()), 8)
         .addColumn("ShiftType", string())
-        .addColumn("Displacement", double(), 8)
-        .addColumn("Return", double(), 8)
-        .addColumn("ScenarioValue", double(), 8);
+        .addColumn("Displacement", Real(Real()), 8)
+        .addColumn("Return", Real(Real()), 8)
+        .addColumn("ScenarioValue", Real(Real()), 8);
 
     Date asof = generator->baseScenario()->asof();
     for (Size i = 0; i < generator->startDates().size(); ++i) {
@@ -1930,10 +1930,10 @@ void ReportWriter::writeStockSplitReport(const QuantLib::ext::shared_ptr<Scenari
 
     report->addColumn("EquityId", string())
         .addColumn("Date", Date())
-        .addColumn("Price", double(), 8)
-        .addColumn("Factor", double(), 8)
-        .addColumn("CumulatedFactor", double(), 8)
-        .addColumn("AdjustedPrice", double(), 8);
+        .addColumn("Price", Real(Real()), 8)
+        .addColumn("Factor", Real(Real()), 8)
+        .addColumn("CumulatedFactor", Real(Real()), 8)
+        .addColumn("AdjustedPrice", Real(Real()), 8);
 
     if (adjFactors) {
         std::set<std::string> names;
@@ -1961,7 +1961,7 @@ void ReportWriter::writeStockSplitReport(const QuantLib::ext::shared_ptr<Scenari
                 }
                 Real factor = adjFactors->getFactorContribution(name, d);
                 Real cumFactor = adjFactors->getFactor(name, d);
-                Real adjPrice = price == Null<Real>() ? Null<Real>() : price * cumFactor;
+                Real adjPrice = AAD_BRANCH(price == Null<Real>()) ? Real(Null<Real>()) : price * cumFactor;
 
                 report->next().add(name).add(d).add(price).add(factor).add(cumFactor).add(adjPrice);
             }
@@ -2050,16 +2050,16 @@ void ReportWriter::writeIMScheduleSummaryReport(
     }
 
     report->addColumn("ProductClass", string())
-        .addColumn("GrossIM", double(), 2)
-        .addColumn("GrossCurrentRC", double(), 2)
-        .addColumn("NetCurrentRC", double(), 2)
-        .addColumn("NetToGrossRatio", double(), 6)
+        .addColumn("GrossIM", Real(Real()), 2)
+        .addColumn("GrossCurrentRC", Real(Real()), 2)
+        .addColumn("NetCurrentRC", Real(Real()), 2)
+        .addColumn("NetToGrossRatio", Real(Real()), 6)
         .addColumn("Side", string())
         .addColumn("Regulation", string())
-        .addColumn("ScheduleIM", double(), 2)
+        .addColumn("ScheduleIM", Real(Real()), 2)
         .addColumn("Currency", string());
     if (!reportCcy.empty()) {
-        report->addColumn("ScheduleIM(Report)", double(), 2).addColumn("ReportCurrency", string());
+        report->addColumn("ScheduleIM(Report)", Real(Real()), 2).addColumn("ReportCurrency", string());
     }
 
     const vector<SimmSide> sides({SimmSide::Call, SimmSide::Post});
@@ -2167,17 +2167,17 @@ void ReportWriter::writeIMScheduleTradeReport(const map<string, vector<IMSchedul
 
     report->addColumn("ProductClass", string())
         .addColumn("EndDate", string())
-        .addColumn("Maturity", double(), 5)
+        .addColumn("Maturity", Real(Real()), 5)
         .addColumn("Label", string())
-        .addColumn("Multiplier", double(), 2)
-        .addColumn("Notional", double(), 2)
+        .addColumn("Multiplier", Real(Real()), 2)
+        .addColumn("Notional", Real(Real()), 2)
         .addColumn("NotionalCurrency", string())
-        .addColumn("PV", double(), 2)
+        .addColumn("PV", Real(Real()), 2)
         .addColumn("PVCurrency", string())
-        .addColumn("Notional(Base)", double(), 2)
-        .addColumn("PV(Base)", double(), 2)
+        .addColumn("Notional(Base)", Real(Real()), 2)
+        .addColumn("PV(Base)", Real(Real()), 2)
         .addColumn("BaseCurrency", string())
-        .addColumn("GrossIM(Base)", double(), 2)
+        .addColumn("GrossIM(Base)", Real(Real()), 2)
         .addColumn("CollectRegulations", string())
         .addColumn("PostRegulations", string());
 
@@ -2273,26 +2273,26 @@ void ReportWriter::writePnlReport(ore::data::Report& report,
     report.addColumn("TradeId", string())
         .addColumn("TradeType", string())
         .addColumn("Maturity", Date())
-        .addColumn("MaturityTime", double(), 6)
+        .addColumn("MaturityTime", Real(Real()), 6)
         .addColumn("StartDate", Date())
         .addColumn("EndDate", Date())
-        .addColumn("NPV(t0;m0;p0)", double(), 6) // renamed from NPV(t0)
-        .addColumn("NPV(t0;m1;p0)", double(), 6) // renamed from NPV(asof=t0;mkt=t1)
-        .addColumn("NPV(t1;m0;p0)", double(), 6) // renamed from NPV(asof=t1;mkt=t0)
-        .addColumn("NPV(t1;m1;p0)", double(), 6) // renamed from NPV(t1;portfolio=t0)
-        .addColumn("NPV(t1;m0;p1)", double(), 6) // new column
-        .addColumn("NPV(t1;m1;p1)", double(), 6) // renamed from NPV(t1)
-        .addColumn("Day1PnL", double(), 6)
-        .addColumn("TradeChangePnL", double(), 6)
-        .addColumn("PeriodCashFlow", double(), 6)
-        .addColumn("New", double(), 6)
-        .addColumn("Matured", double(), 6)
-        .addColumn("Terminated", double(), 6)
-        .addColumn("Amendments", double(), 6)
-        .addColumn("Theta", double(), 6)
-        .addColumn("HypotheticalCleanPnL", double(), 6)
-        .addColumn("CleanPnL", double(), 6)
-        .addColumn("DirtyPnL", double(), 6)
+        .addColumn("NPV(t0;m0;p0)", Real(Real()), 6) // renamed from NPV(t0)
+        .addColumn("NPV(t0;m1;p0)", Real(Real()), 6) // renamed from NPV(asof=t0;mkt=t1)
+        .addColumn("NPV(t1;m0;p0)", Real(Real()), 6) // renamed from NPV(asof=t1;mkt=t0)
+        .addColumn("NPV(t1;m1;p0)", Real(Real()), 6) // renamed from NPV(t1;portfolio=t0)
+        .addColumn("NPV(t1;m0;p1)", Real(Real()), 6) // new column
+        .addColumn("NPV(t1;m1;p1)", Real(Real()), 6) // renamed from NPV(t1)
+        .addColumn("Day1PnL", Real(Real()), 6)
+        .addColumn("TradeChangePnL", Real(Real()), 6)
+        .addColumn("PeriodCashFlow", Real(Real()), 6)
+        .addColumn("New", Real(Real()), 6)
+        .addColumn("Matured", Real(Real()), 6)
+        .addColumn("Terminated", Real(Real()), 6)
+        .addColumn("Amendments", Real(Real()), 6)
+        .addColumn("Theta", Real(Real()), 6)
+        .addColumn("HypotheticalCleanPnL", Real(Real()), 6)
+        .addColumn("CleanPnL", Real(Real()), 6)
+        .addColumn("DirtyPnL", Real(Real()), 6)
         .addColumn("Currency", string());
 
     Size tradeIdColumn = 0;
@@ -2370,16 +2370,16 @@ void ReportWriter::writePnlReport(ore::data::Report& report,
             Real t1m1p0Npv = boost::get<Real>(t1m1p0NpvReport->data(npvBaseColumn, i));
 
             auto it = t1IdMap.find(tradeId);
-            Real t1m0p1Npv = it == t1IdMap.end() ? 0.0 : boost::get<Real>(t1m0p1NpvReport->data(npvBaseColumn, it->second));
-            Real t1m1p1Npv = it == t1IdMap.end() ? 0.0 : boost::get<Real>(t1m1p1NpvReport->data(npvBaseColumn, it->second));
+            Real t1m0p1Npv = it == t1IdMap.end() ? Real(0.0) : boost::get<Real>(t1m0p1NpvReport->data(npvBaseColumn, it->second));
+            Real t1m1p1Npv = it == t1IdMap.end() ? Real(0.0) : boost::get<Real>(t1m1p1NpvReport->data(npvBaseColumn, it->second));
             
             Real tradeChangePnl = t1m1p1Npv - t1m1p0Npv;
             Real hypotheticalCleanPnl = t0m0p0Npv - t0Npv;
             Real periodFlow = aggregateTradeFlow(tradeId, startDate, endDate, t0CashFlowReport, market, configuration, baseCurrency);
             Real matured =
-                (maturityDate <= endDate && close_enough(t1m1p0Npv, 0.0) && close_enough(t1m1p1Npv, 0.0)) ? t0Npv : 0.0;
-            Real terminated = (close_enough(t1m1p1Npv, 0.0) && !close_enough(t1m1p0Npv, 0.0)) ? t0Npv : 0.0;
-            Real amendments = (close_enough(matured, 0.0) && close_enough(terminated, 0.0)) ? t1m1p1Npv - t1m1p0Npv : 0.0;
+                (maturityDate <= endDate && close_enough(t1m1p0Npv, 0.0) && close_enough(t1m1p1Npv, 0.0)) ? t0Npv : Real(0.0);
+            Real terminated = (close_enough(t1m1p1Npv, 0.0) && !close_enough(t1m1p0Npv, 0.0)) ? t0Npv : Real(0.0);
+            Real amendments = (close_enough(matured, 0.0) && close_enough(terminated, 0.0)) ? t1m1p1Npv - t1m1p0Npv : Real(0.0);
             Real theta = t1m0p0Npv - t0Npv + periodFlow;
             Real dirtyPnl = t1m1p1Npv - t0Npv;
             Real cleanPnl = dirtyPnl + periodFlow;
@@ -2398,10 +2398,10 @@ void ReportWriter::writePnlReport(ore::data::Report& report,
                 .add(t1m1p0Npv)
                 .add(t1m0p1Npv)
                 .add(t1m1p1Npv)
-                .add(0.0)
+                .add(Real(0.0))
                 .add(tradeChangePnl)
                 .add(periodFlow)
-                .add(0.0)
+                .add(Real(0.0))
                 .add(matured)
                 .add(terminated)
                 .add(amendments)
@@ -2440,21 +2440,21 @@ void ReportWriter::writePnlReport(ore::data::Report& report,
               .add(maturityTime)
               .add(startDate)
               .add(endDate)
-              .add(0.0)
-              .add(0.0)
-              .add(0.0)
-              .add(0.0)
+              .add(Real(0.0))
+              .add(Real(0.0))
+              .add(Real(0.0))
+              .add(Real(0.0))
               .add(t1m0p1Npv)
               .add(t1m1p1Npv)
               .add(day1Pnl)
-              .add(0.0)
-              .add(0.0)
+              .add(Real(0.0))
+              .add(Real(0.0))
               .add(t1m1p1Npv)
-              .add(0.0)
-              .add(0.0)
-              .add(0.0)
-              .add(0.0)
-              .add(0.0)
+              .add(Real(0.0))
+              .add(Real(0.0))
+              .add(Real(0.0))
+              .add(Real(0.0))
+              .add(Real(0.0))
               .add(t1m1p1Npv)
               .add(t1m1p1Npv)
               .add(ccy);
@@ -2471,15 +2471,15 @@ void ReportWriter::writeXvaExplainReport(ore::data::Report& report, const ore::a
         report.addColumn("RiskFactor", string())
             .addColumn("TradeId", string())
             .addColumn("NettingSetId", string())
-            .addColumn("CVA_Base", double(), 4)
-            .addColumn("CVA", double(), 4)
-            .addColumn("Change", double(), 4);
+            .addColumn("CVA_Base", Real(Real()), 4)
+            .addColumn("CVA", Real(Real()), 4)
+            .addColumn("Change", Real(Real()), 4);
 
         // Add full reval report
         for (const auto& [key, baseValue] : xvaData.baseCvaData()) {
             report.next();
             auto it = xvaData.fullRevalCva().find(key);
-            auto scenarioValue = it == xvaData.fullRevalCva().end() ? 0.0 : it->second;
+            auto scenarioValue = it == xvaData.fullRevalCva().end() ? Real(0.0) : it->second;
             report.add("ALL")
                 .add(key.tradeId)
                 .add(key.nettingSet)
@@ -2492,7 +2492,7 @@ void ReportWriter::writeXvaExplainReport(ore::data::Report& report, const ore::a
             for (const auto& [key, baseValue] : xvaData.baseCvaData()) {
                 report.next();
                 auto it = scenarioValues.find(key);
-                auto scenarioValue = it == scenarioValues.end() ? 0.0 : it->second;
+                auto scenarioValue = it == scenarioValues.end() ? Real(0.0) : it->second;
                 report.add(to_string(rfKey))
                     .add(key.tradeId)
                     .add(key.nettingSet)
@@ -2508,12 +2508,12 @@ void ReportWriter::writeXvaExplainReport(ore::data::Report& report, const ore::a
 
 void ReportWriter::writeXvaExplainSummary(ore::data::Report& report, const ore::analytics::XvaExplainResults& xvaData) {
     try {
-        std::map<XvaExplainResults::XvaReportKey, std::map<RiskFactorKey::KeyType, double>> aggData;
+        std::map<XvaExplainResults::XvaReportKey, std::map<RiskFactorKey::KeyType, Real>> aggData;
 
         for (auto& [rfKey, scenarioValues] : xvaData.fullRevalScenarioCva()) {
             for (const auto& [key, baseValue] : xvaData.baseCvaData()) {
                 auto it = scenarioValues.find(key);
-                auto scenarioValue = it == scenarioValues.end() ? 0.0 : it->second;
+                auto scenarioValue = it == scenarioValues.end() ? Real(0.0) : it->second;
                 auto diff = scenarioValue - baseValue;
                 aggData[key][rfKey.keytype] += diff;
             }
@@ -2521,19 +2521,19 @@ void ReportWriter::writeXvaExplainSummary(ore::data::Report& report, const ore::
 
         report.addColumn("TradeId", string())
             .addColumn("NettingSet", string())
-            .addColumn("CVA_Base", double(), 4)
-            .addColumn("CVA", double(), 4)
-            .addColumn("Change", double(), 4);
+            .addColumn("CVA_Base", Real(Real()), 4)
+            .addColumn("CVA", Real(Real()), 4)
+            .addColumn("Change", Real(Real()), 4);
 
         for (const auto& keyType : xvaData.keyTypes()) {
-            report.addColumn(to_string(keyType), double(), 4);
+            report.addColumn(to_string(keyType), Real(Real()), 4);
         }
 
         // Add full reval report
         for (const auto& [key, baseValue] : xvaData.baseCvaData()) {
             report.next();
             auto it = xvaData.fullRevalCva().find(key);
-            auto scenarioValue = it == xvaData.fullRevalCva().end() ? 0.0 : it->second;
+            auto scenarioValue = it == xvaData.fullRevalCva().end() ? Real(0.0) : it->second;
             report.add(key.tradeId)
                 .add(key.nettingSet)
                 .add(baseValue)
@@ -2560,7 +2560,7 @@ void ReportWriter::writeBaCvaReport(const QuantLib::ext::shared_ptr<BaCvaCalcula
     reportOut.addColumn("Counterparty", string())
         .addColumn("NettingSet", string())
         .addColumn("Analytic", string())
-        .addColumn("Value", double(), 6);
+        .addColumn("Value", Real(Real()), 6);
 
     std::map<std::string, std::set<std::string>> counterpartyNettingSets = baCvaCalculator->counterpartyNettingSets();
 
@@ -2586,10 +2586,10 @@ void ReportWriter::writeCvaSensiReport(const QuantLib::ext::shared_ptr<CvaSensit
     reportOut.addColumn("NettingSet", string())
         .addColumn("RiskFactor", string())
         .addColumn("ShiftType", string())
-        .addColumn("ShiftSize", double(), 6)
+        .addColumn("ShiftSize", Real(Real()), 6)
         .addColumn("Currency", string())
-        .addColumn("BaseCva", double(), 2)
-        .addColumn("Delta", double(), 4);
+        .addColumn("BaseCva", Real(Real()), 2)
+        .addColumn("Delta", Real(Real()), 4);
 
     ss->reset();
     while (CvaSensitivityRecord sr = ss->next()) {
@@ -2613,10 +2613,10 @@ void ReportWriter::writeCvaSensiReport(const std::vector<CvaSensitivityRecord>& 
     reportOut.addColumn("NettingSet", string())
         .addColumn("RiskFactor", string())
         .addColumn("ShiftType", string())
-        .addColumn("ShiftSize", double(), 6)
+        .addColumn("ShiftSize", Real(Real()), 6)
         .addColumn("Currency", string())
-        .addColumn("BaseCva", double(), 2)
-        .addColumn("Delta", double(), 4);
+        .addColumn("BaseCva", Real(Real()), 2)
+        .addColumn("Delta", Real(Real()), 4);
 
     for (auto sr : records) {
         reportOut.next();
@@ -2642,7 +2642,7 @@ void ReportWriter::writeSaCvaSensiReport(const SaCvaNetSensitivities& sensis,
         .addColumn("MarginType", string())
         .addColumn("RiskFactor", string())
         .addColumn("Bucket", string())
-        .addColumn("Value", double(), 4);
+        .addColumn("Value", Real(Real()), 4);
 
     for (auto sr : sensis) {
         reportOut.next();
@@ -2673,26 +2673,26 @@ void ReportWriter::writeSaccrTradeDetailReport(
             report.addColumn(nettingSetField, string());
     }
 
-    report.addColumn("NPV", Real(), 2)
+    report.addColumn("NPV", Real(Real()), 2)
         .addColumn("AssetClass", string())
         .addColumn("HedgingSet", string())
         .addColumn("HedgingSubset", string())
         .addColumn("Bucket", string())
         .addColumn("Qualifier", string())
         .addColumn("Currency", string())
-        .addColumn("delta", Real(), 4)
-        .addColumn("d", Real(), 4)
-        .addColumn("MF", Real(), 7)
-        .addColumn("M", Real(), 4)
-        .addColumn("S", Real(), 4)
-        .addColumn("E", Real(), 4)
-        .addColumn("T", Real(), 4)
-        .addColumn("SD", Real())
-        .addColumn("CurrentPrice", Real(), 6)
+        .addColumn("delta", Real(Real()), 4)
+        .addColumn("d", Real(Real()), 4)
+        .addColumn("MF", Real(Real()), 7)
+        .addColumn("M", Real(Real()), 4)
+        .addColumn("S", Real(Real()), 4)
+        .addColumn("E", Real(Real()), 4)
+        .addColumn("T", Real(Real()), 4)
+        .addColumn("SD", Real(Real()))
+        .addColumn("CurrentPrice", Real(Real()), 6)
         .addColumn("NumNominalFlows", Size())
-        .addColumn("Price", Real(), 4)
-        .addColumn("Strike", Real(), 4)
-        .addColumn("Volatility", Real(), 4);
+        .addColumn("Price", Real(Real()), 4)
+        .addColumn("Strike", Real(Real()), 4)
+        .addColumn("Volatility", Real(Real()), 4);
 
     for (const auto& [tid, timpl] : tradeData->data()) {
         for (const auto& c : timpl->getContributions()) {
@@ -2703,7 +2703,7 @@ void ReportWriter::writeSaccrTradeDetailReport(
                 report.add(nettingSetMap[fieldName]);
 
             string npvCcy = timpl->trade()->npvCurrency();
-            Real npvFxRate = npvCcy.empty() ? Null<Real>() : tradeData->getFxRate(npvCcy + tradeData->baseCurrency());
+            Real npvFxRate = npvCcy.empty() ? Real(Null<Real>()) : tradeData->getFxRate(npvCcy + tradeData->baseCurrency());
             Real npvBase = timpl->NPV() * npvFxRate;
 
             report.add(npvBase)
@@ -2712,7 +2712,7 @@ void ReportWriter::writeSaccrTradeDetailReport(
 
             Real adjNotional = c.adjustedNotional;
             Real notionalFxRate =
-                c.currency.empty() ? Null<Real>() : tradeData->getFxRate(c.currency + tradeData->baseCurrency());
+                c.currency.empty() ? Real(Null<Real>()) : tradeData->getFxRate(c.currency + tradeData->baseCurrency());
 
             report.add(c.hedgingData.hedgingSubset.value_or(""))
                 .add(c.bucket)
@@ -2818,11 +2818,11 @@ void ReportWriter::writeCapitalCrifReport(ore::data::Report& report,
         .addColumn("Label1", string())
         .addColumn("Label2", string())
         .addColumn("AmountCurrency", string())
-        .addColumn("Amount", double(), 2)
-        .addColumn("AmountUSD", double(), 2)
+        .addColumn("Amount", Real(Real()), 2)
+        .addColumn("AmountUSD", Real(Real()), 2)
         .addColumn("ValuationDate", Date())
-        .addColumn("EndDate", double(), 3)
-        .addColumn("Label3", double(), 5)
+        .addColumn("EndDate", Real(Real()), 3)
+        .addColumn("Label3", Real(Real()), 5)
         .addColumn("Regulation", string())
         .addColumn("Model", string())
         .addColumn("TradeType", string());
@@ -2852,7 +2852,7 @@ void ReportWriter::writeCapitalCrifReport(ore::data::Report& report,
             // Label 1 (SA-CCR)
             if (crifRecord.saccrLabel1.which() == 0) {
                 Real value = boost::get<Real>(crifRecord.saccrLabel1);
-                labelStr = value == Null<Real>() ? nullString_ : ore::data::to_string(value);
+                labelStr = AAD_BRANCH(value == Null<Real>()) ? nullString_ : ore::data::to_string(value);
             } else if (crifRecord.saccrLabel1.which() == 1) {
                 labelStr = boost::get<string>(crifRecord.saccrLabel1);
             } else if (crifRecord.saccrLabel1.which() == 2) {
@@ -2866,7 +2866,7 @@ void ReportWriter::writeCapitalCrifReport(ore::data::Report& report,
             // Label 2 (SA-CCR)
             if (crifRecord.saccrLabel2.which() == 0) {
                 Real value = boost::get<Real>(crifRecord.saccrLabel2);
-                labelStr = value == Null<Real>() ? nullString_ : ore::data::to_string(value);
+                labelStr = AAD_BRANCH(value == Null<Real>()) ? nullString_ : ore::data::to_string(value);
             } else if (crifRecord.saccrLabel2.which() == 1) {
                 labelStr = boost::get<string>(crifRecord.saccrLabel2);
             } else {
@@ -2902,9 +2902,9 @@ void ReportWriter::writePcaReport(const std::string& ccy, const Array& eigenValu
     QL_REQUIRE((eigenValue.size() == eigenVector.columns() && eigenVector.rows() == eigenVector.columns()),
                 "EigenVector and EigenValue size not match.");
     reportOut.addColumn("PrincipalComponent", Size())
-        .addColumn("EigenValue", double(), 15);
+        .addColumn("EigenValue", Real(Real()), 15);
     for (Size i = 0; i < eigenValue.size(); ++i) {
-        reportOut.addColumn("EigenVector_" + std::to_string(i), double(), 15);
+        reportOut.addColumn("EigenVector_" + std::to_string(i), Real(Real()), 15);
     }
     for (Size i = 0; i < principalComponent; ++i) {
         reportOut.next().add(i).add(eigenValue[i]);
@@ -2919,10 +2919,10 @@ void ReportWriter::writeMeanReversionReport(const Matrix& v, const Matrix& kappa
     QL_REQUIRE(v.rows() == kappa.rows(), "v and kappa must have same rows.");
     reportOut.addColumn("PrincipalComponent", Size());
     for (Size i = 0; i < v.columns(); ++i) {
-        reportOut.addColumn("v_" + std::to_string(i), double(), 15);
+        reportOut.addColumn("v_" + std::to_string(i), Real(Real()), 15);
     }
     for (Size i = 0; i < kappa.columns(); ++i) {
-        reportOut.addColumn("kappa_" + std::to_string(i), double(), 15);
+        reportOut.addColumn("kappa_" + std::to_string(i), Real(Real()), 15);
     }
     for (Size i = 0; i < v.rows(); ++i) {
         reportOut.next().add(i);

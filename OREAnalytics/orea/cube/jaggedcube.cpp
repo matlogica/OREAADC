@@ -21,7 +21,7 @@
 namespace ore {
 namespace analytics {
 
-template<> bool JaggedCube<double>::usesDoublePrecision() const { return true; }
+template<> bool JaggedCube<Real>::usesDoublePrecision() const { return true; }
 template<> bool JaggedCube<float>::usesDoublePrecision() const { return false; }
 
 } // namespace analytics

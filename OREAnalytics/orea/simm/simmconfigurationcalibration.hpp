@@ -24,6 +24,7 @@
 
 
 #include <orea/simm/simmconfigurationbase.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

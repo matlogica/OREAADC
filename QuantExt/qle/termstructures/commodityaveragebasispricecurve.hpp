@@ -33,6 +33,7 @@
 #include <qle/cashflows/commodityindexedaveragecashflow.hpp>
 #include <qle/termstructures/commoditybasispricetermstructure.hpp>
 #include <qle/time/futureexpirycalculator.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -191,7 +192,7 @@ CommodityAverageBasisPriceCurve<Interpolator>::CommodityAverageBasisPriceCurve(
     // Sort the times and dates vector and ensure no duplicates in the times vector.
     sort(this->times_.begin(), this->times_.end());
     sort(dates_.begin(), dates_.end());
-    auto it = unique(this->times_.begin(), this->times_.end(), [](double s, double t) { return close(s, t); });
+    auto it = unique(this->times_.begin(), this->times_.end(), [](Real s, Real t) { return close(s, t); });
     QL_REQUIRE(it == this->times_.end(), "Unexpected duplicate time, " << *it << ", in the times vector.");
     this->data_.resize(this->times_.size());
 
@@ -208,7 +209,7 @@ CommodityAverageBasisPriceCurve<Interpolator>::CommodityAverageBasisPriceCurve(
     for (Size i = 0; i < this->times_.size(); i++) {
         for (Size j = 0; j < scheduleTimes.size(); j++) {
 
-            if (this->times_[i] < scheduleTimes[j] || close(this->times_[i], scheduleTimes[j])) {
+            if (AAD_BRANCH(this->times_[i] < scheduleTimes[j]) || close(this->times_[i], scheduleTimes[j])) {
                 QL_REQUIRE(legIndexMap_.find(i) == legIndexMap_.end(),
                            "Should not already have a mapping for the " << ordinal(i) << " time.");
                 legIndexMap_[i] = j;
@@ -246,9 +247,9 @@ template <class Interpolator> void CommodityAverageBasisPriceCurve<Interpolator>
 
         // Get the basis with flat extrapolation
         Real basis = 0.0;
-        if (this->times_[i] < basisTimes_.front()) {
+        if (AAD_BRANCH(this->times_[i] < basisTimes_.front())) {
             basis = basisValues_.front();
-        } else if (this->times_[i] > basisTimes_.back()) {
+        } else if (AAD_BRANCH(this->times_[i] > basisTimes_.back())) {
             basis = basisValues_.back();
         } else {
             basis = basisInterpolation_(this->times_[i], true);

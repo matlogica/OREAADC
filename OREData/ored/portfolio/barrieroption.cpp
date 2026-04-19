@@ -72,7 +72,7 @@ void BarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engine
     QL_REQUIRE(payDate >= expiryDate, "Settlement date cannot be earlier than expiry date");
 
     Real rebate = barrier_.rebate() / tradeMultiplier();
-    QL_REQUIRE(rebate >= 0, "rebate must be non-negative");
+    QL_REQUIRE(rebate >= 0.0, "rebate must be non-negative");
 
     auto delegatingBldr = getDelegatingBuilder(engineFactory);
     if (delegatingBldr) {

@@ -26,6 +26,7 @@
 
 #include <qle/models/crossassetmodel.hpp>
 #include <ql/termstructures/inflationtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

@@ -25,6 +25,7 @@
 
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/termstructures/pricetermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

@@ -118,7 +118,7 @@ void checkOptionValues(CashSettledEuropeanOption& option, Rate r, Real exerciseP
             } else if (kv.first == "rho") {
                 BOOST_CHECK_SMALL(kv.second + tp * cashSettledResults.at("npv"), tolerance);
             } else if (kv.first == "theta") {
-                if (tp > 0.0 && !close(tp, 0.0)) {
+                if (AAD_BRANCH(tp > 0.0) && !close(tp, 0.0)) {
                     BOOST_CHECK_SMALL(kv.second + std::log(df_tp) / tp * cashSettledResults.at("npv"), tolerance);
                 } else {
                     BOOST_CHECK(close(kv.second, 0.0));
@@ -143,7 +143,7 @@ BOOST_FIXTURE_TEST_SUITE(QuantExtTestSuite, qle::test::TopLevelFixture)
 
 BOOST_AUTO_TEST_SUITE(AnalyticCashSettledEuropeanEngineTest)
 
-vector<Real> strikes{ 55, 58, 62, 65 };
+vector<Real> strikes{ 55.0, 58.0, 62.0, 65.0 };
 vector<Option::Type> optionTypes{ Option::Type::Call, Option::Type::Put };
 
 BOOST_DATA_TEST_CASE(testOptionBeforeExpiry, bdata::make(strikes) * bdata::make(optionTypes), strike, optionType) {

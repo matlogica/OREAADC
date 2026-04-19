@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ored/model/assetmodelbuilderbase.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

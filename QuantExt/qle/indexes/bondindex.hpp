@@ -35,6 +35,7 @@
 #include <ql/cashflows/floatingratecoupon.hpp>
 #include <ql/cashflows/couponpricer.hpp>
 #include <optional>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -96,8 +97,8 @@ public:
               const Handle<YieldTermStructure>& incomeCurve = Handle<YieldTermStructure>(),
               const bool conditionalOnSurvival = true, const Date& issueDate = Date(),
               const PriceQuoteMethod priceQuoteMethod = PriceQuoteMethod::PercentageOfPar,
-              const double priceQuoteBaseValue = 1.0, const bool isInflationLinked = false,
-              const double bidAskAdjustment = 0.0, const bool bondIssueDateFallback = false, 
+              const Real priceQuoteBaseValue = 1.0, const bool isInflationLinked = false,
+              const Real bidAskAdjustment = 0.0, const bool bondIssueDateFallback = false, 
               const std::optional<QuantLib::Bond::Price::Type>& quotedDirtyPrices = QuantLib::Bond::Price::Type::Clean);
 
     //! \name Index interface
@@ -133,7 +134,7 @@ public:
     bool conditionalOnSurvival() const { return conditionalOnSurvival_; }
     Date issueDate() const { return issueDate_; }
     PriceQuoteMethod priceQuoteMethod() const { return priceQuoteMethod_; }
-    double priceQuoteBaseValue() const { return priceQuoteBaseValue_; }
+    Real priceQuoteBaseValue() const { return priceQuoteBaseValue_; }
     const std::optional<QuantLib::Bond::Price::Type>& quotedDirtyPrices() const { return quotedDirtyPrices_; }
     //@}
 
@@ -150,9 +151,9 @@ protected:
     bool conditionalOnSurvival_;
     Date issueDate_;
     PriceQuoteMethod priceQuoteMethod_;
-    double priceQuoteBaseValue_;
+    Real priceQuoteBaseValue_;
     bool isInflationLinked_;
-    double bidAskAdjustment_;
+    Real bidAskAdjustment_;
     bool bondIssueDateFallback_ = false;
     std::optional<QuantLib::Bond::Price::Type> quotedDirtyPrices_ = QuantLib::Bond::Price::Type::Clean;
 };

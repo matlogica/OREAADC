@@ -26,6 +26,7 @@
 
 #include <ql/math/interpolation.hpp>
 #include <ql/patterns/lazyobject.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -49,7 +50,7 @@ public:
     std::vector<QuantLib::Date> pillarDates() const override;
     
     void makeThisCurveSpreaded(const std::vector<QuantLib::Handle<PriceTermStructure>>& bases,
-                               const std::vector<double>& multiplier);
+                               const std::vector<Real>& multiplier);
 
 private:
     void performCalculations() const override;
@@ -63,7 +64,7 @@ private:
     QuantLib::ext::shared_ptr<QuantLib::Interpolation> interpolation_;
     
     std::vector<QuantLib::Handle<PriceTermStructure>> bases_;
-    std::vector<double> multiplier_;
+    std::vector<Real> multiplier_;
     std::vector<std::vector<QuantLib::Real>> basesOffset_;
 };
 

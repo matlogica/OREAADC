@@ -27,6 +27,7 @@
 #include <qle/models/crlgm1fparametrization.hpp>
 #include <qle/models/crossassetmodel.hpp>
 #include <qle/models/irlgm1fparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -36,7 +37,7 @@ public:
 
     std::pair<RandomVariable, RandomVariable> StStilde(const size_t i, const size_t ccy_idx, const Time t, const Time T,
                                                        const RandomVariable& z, const RandomVariable& y) const {
-        QL_REQUIRE(t < T || QuantLib::close_enough(t, T), "crlgm1fS: t (" << t << ") <= T (" << T << ") required");
+        QL_REQUIRE(AAD_BRANCH(t < T) || QuantLib::close_enough(t, T), "crlgm1fS: t (" << t << ") <= T (" << T << ") required");
         cache_key k = {i, ccy_idx, t, T};
         boost::unordered_map<cache_key, std::pair<Real, Real>>::const_iterator it = cache_crlgm1fS_.find(k);
         Real V0, V_tilde;
@@ -106,8 +107,8 @@ public:
 private:
     struct cache_key {
         Size i, ccy;
-        double t, T;
-        bool operator==(const cache_key& o) const { return (i == o.i) && (ccy == o.ccy) && (t == o.t) && (T == o.T); }
+        Real t, T;
+        bool operator==(const cache_key& o) const { return (i == o.i) && (ccy == o.ccy) && AAD_BRANCH((t == o.t)) && AAD_BRANCH((T == o.T)); }
     };
 
     struct cache_hasher {

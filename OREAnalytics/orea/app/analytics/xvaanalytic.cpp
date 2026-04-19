@@ -370,11 +370,11 @@ void XvaAnalyticImpl::initCube(QuantLib::ext::shared_ptr<NPVCube>& cube, const s
         DLOG("initCube: grid[" << i << "]=" << io::iso_date(grid_->valuationDates()[i]));
 
     if (inputs_->xvaUseDoublePrecisionCubes())
-        cube = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(inputs_->asof(), ids, grid_->valuationDates(),
-                                                                   samples_, cubeDepth, 0.0f);
+        cube = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(inputs_->asof(), ids, grid_->valuationDates(),
+                                                                   samples_, cubeDepth, Real(0.0));
     else
         cube = QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(inputs_->asof(), ids, grid_->valuationDates(),
-                                                                  samples_, cubeDepth, 0.0f);
+                                                                  samples_, cubeDepth, float(0.0));
 }
 
 std::set<std::string> XvaAnalyticImpl::getNettingSetIds(const QuantLib::ext::shared_ptr<Portfolio>& portfolio) const {
@@ -571,9 +571,9 @@ void XvaAnalyticImpl::buildClassicCube(const QuantLib::ext::shared_ptr<Portfolio
                                   const std::vector<QuantLib::Date>& dates,
                                   const Size samples) -> QuantLib::ext::shared_ptr<NPVCube> {
             if (inputs_->xvaUseDoublePrecisionCubes())
-                return QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(asof, ids, dates, samples, cubeDepth_, 0.0);
+                return QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(asof, ids, dates, samples, cubeDepth_, Real(0.0));
             else
-                return QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, cubeDepth_, 0.0);
+                return QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, cubeDepth_, float(0.0));
         };
 
         std::function<QuantLib::ext::shared_ptr<NPVCube>(const QuantLib::Date&, const std::set<std::string>&,
@@ -584,9 +584,9 @@ void XvaAnalyticImpl::buildClassicCube(const QuantLib::ext::shared_ptr<Portfolio
                                      const std::vector<QuantLib::Date>& dates,
                                      const Size samples) -> QuantLib::ext::shared_ptr<NPVCube> {
                 if (inputs_->xvaUseDoublePrecisionCubes())
-                    return QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(asof, ids, dates, samples, 0.0f);
+                    return QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(asof, ids, dates, samples, Real(0.0));
                 else
-                    return QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, 0.0f);
+                    return QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, float(0.0));
             };
         } else {
             cptyCubeFactory = [](const QuantLib::Date& asof, const std::set<std::string>& ids,
@@ -615,7 +615,7 @@ void XvaAnalyticImpl::buildClassicCube(const QuantLib::ext::shared_ptr<Portfolio
         if (inputs_->storeSurvivalProbabilities())
             cptyCube_ = QuantLib::ext::make_shared<JointNPVCube>(
                 engine.outputCptyCubes(), portfolio->counterparties(), false,
-                [](Real a, Real x) { return std::max(a, x); }, 0.0);
+                [](Real a, Real x) { return std::max(a, x); }, Real(0.0));
     }
 
     CONSOLE("OK");
@@ -782,11 +782,11 @@ void XvaAnalyticImpl::amcRun(bool doClassicRun, bool continueOnCalibrationError,
                                       const std::vector<QuantLib::Date>& dates,
                                       const Size samples) -> QuantLib::ext::shared_ptr<NPVCube> {
                 if (inputs_->xvaUseDoublePrecisionCubes())
-                    return QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(asof, ids, dates, samples, cubeDepth_,
-                                                                               0.0);
+                    return QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(asof, ids, dates, samples, cubeDepth_,
+                                                                               Real(0.0));
                 else
                     return QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, cubeDepth_,
-                                                                              0.0);
+                                                                              float(0.0));
             };
 
             auto simMarketParams =
@@ -878,7 +878,7 @@ void XvaAnalyticImpl::runPostProcessor() {
                 currentIM[n.nettingSetId()] =
                     b->initialMargin() *
                     (b->currency() == baseCurrency
-                         ? 1.0
+                         ? Real(1.0)
                          : analytic()->market()->fxRate(b->currency() + baseCurrency, marketConfiguration)->value());
             }
         }
@@ -977,7 +977,7 @@ void XvaAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::data::InM
     Settings::instance().includeReferenceDateEvents() = localIncRefDateEvents;
     LOG("Simulation IncludeReferenceDateEvents is set to " << (localIncRefDateEvents ? "true" : "false"));
 
-    std::map<std::string, double> cubeNpvOverlay;
+    std::map<std::string, Real> cubeNpvOverlay;
     if (inputs_->cubeNpvOverlay()) {
         auto pricingAnalytic = dependentAnalytic("PRICING");
         static_cast<PricingAnalyticImpl*>(pricingAnalytic->impl().get())
@@ -988,7 +988,7 @@ void XvaAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::data::InM
         std::size_t colNpvBase = npvReport->columnPosition("NPV(Base)");
         for (Size r = 0; r < npvReport->rows(); ++r) {
             cubeNpvOverlay[boost::get<std::string>(npvReport->data(colTradeId, r))] =
-                boost::get<double>(npvReport->data(colNpvBase, r));
+                boost::get<Real>(npvReport->data(colNpvBase, r));
         }
     }
 
@@ -1412,9 +1412,9 @@ void XvaAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::data::InM
                     analytic()
                         ->addReport("XVA", "credit_migration_" + std::to_string(inputs_->creditMigrationTimeSteps()[i]), rep);
                     (*rep)
-                        .addColumn("upperBucketBound", double(), 6)
-                        .addColumn("pdf", double(), 8)
-                        .addColumn("cdf", double(), 8);
+                        .addColumn("upperBucketBound", Real(Real()), 6)
+                        .addColumn("pdf", Real(Real()), 8)
+                        .addColumn("cdf", Real(Real()), 8);
                     for (Size j = 0; j < postProcess_->creditMigrationPdf()[i].size(); ++j) {
                         (*rep)
                             .next()

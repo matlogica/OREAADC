@@ -85,14 +85,14 @@ ImpliedCapFloorVolHelper::ImpliedCapFloorVolHelper(
     : targetValue_(targetValue) {
     // set an implausible value, so that calculation is forced
     // at first ImpliedCapFloorVolHelper::operator()(Volatility x) call
-    vol_ = QuantLib::ext::shared_ptr<SimpleQuote>(new SimpleQuote(-1));
+    vol_ = QuantLib::ext::shared_ptr<SimpleQuote>(new SimpleQuote(-1.0));
     engine_ = engineGenerator(Handle<Quote>(vol_));
     cap.setupArguments(engine_->getArguments());
     results_ = dynamic_cast<const Instrument::results*>(engine_->getResults());
 }
 
 Real ImpliedCapFloorVolHelper::operator()(Volatility x) const {
-    if (x != vol_->value()) {
+    if (AAD_BRANCH(x != vol_->value())) {
         vol_->setValue(x);
         engine_->calculate();
     }
@@ -100,7 +100,7 @@ Real ImpliedCapFloorVolHelper::operator()(Volatility x) const {
 }
 
 Real ImpliedCapFloorVolHelper::derivative(Volatility x) const {
-    if (x != vol_->value()) {
+    if (AAD_BRANCH(x != vol_->value())) {
         vol_->setValue(x);
         engine_->calculate();
     }
@@ -113,17 +113,17 @@ class CapFloorImpliedVolCalculator {
 public:
     virtual ~CapFloorImpliedVolCalculator() = default;
 
-    virtual double impliedVol(double initialGuess, double accuracy, double minVol, double maxVol, size_t maxIter,
-                              VolatilityType volType, double volDisplacement) const = 0;
+    virtual Real impliedVol(Real initialGuess, Real accuracy, Real minVol, Real maxVol, size_t maxIter,
+                              VolatilityType volType, Real volDisplacement) const = 0;
     virtual size_t numberCoupons() const = 0;
-    virtual double strike() const = 0;
+    virtual Real strike() const = 0;
     virtual CapFloor::Type type() const = 0;
     virtual Date maturityDate() const = 0;
-    virtual double targetValue() const = 0;
+    virtual Real targetValue() const = 0;
 };
 
 Volatility runImplyCapFloorVolWithBoundExtension(const std::unique_ptr<CapFloorImpliedVolCalculator>& calc,
-                                                 const double initialGuess, VolatilityType type, Real displacement) {
+                                                 const Real initialGuess, VolatilityType type, Real displacement) {
     string strikeStr = "?";
     try {
 
@@ -145,7 +145,7 @@ Volatility runImplyCapFloorVolWithBoundExtension(const std::unique_ptr<CapFloorI
         // 2. Try to get implied Vol with defaults
         TLOG("Getting impliedVolatility for cap (" << calc->maturityDate() << " strike " << strikeStr << ")");
         try {
-            double vol = calc->impliedVol(initialGuess, accuracy, minVol, maxVol, maxEvaluations, type, displacement);
+            Real vol = calc->impliedVol(initialGuess, accuracy, minVol, maxVol, maxEvaluations, type, displacement);
             TLOG("Got vol " << vol << " on first attempt");
             return vol;
         } catch (std::exception& e) {
@@ -155,7 +155,7 @@ Volatility runImplyCapFloorVolWithBoundExtension(const std::unique_ptr<CapFloorI
 
         // 3. Try with bigger bounds
         try {
-            double vol = calc->impliedVol(initialGuess, accuracy, minVol / 100., maxVol * 100., maxEvaluations, type,
+            Real vol = calc->impliedVol(initialGuess, accuracy, minVol / 100., maxVol * 100., maxEvaluations, type,
                                          displacement);
             TLOG("Got vol " << vol << " on second attempt");
             return vol;
@@ -192,18 +192,18 @@ public:
         return cap_->type() == CapFloor::Cap ? cap_->capRates().size() : cap_->floorRates().size();
     }
 
-    double strike() const override {
+    Real strike() const override {
         return cap_->type() == CapFloor::Cap ? cap_->capRates().front() : cap_->floorRates().front();
     }
 
     CapFloor::Type type() const override { return cap_->type(); }
 
-    double targetValue() const override { return targetValue_; }
+    Real targetValue() const override { return targetValue_; }
 
     Date maturityDate() const override { return cap_->maturityDate(); }
 
-    double impliedVol(double initialGuess, double accuracy, double minVol, double maxVol, size_t maxIter,
-                      VolatilityType volType, double volDisplacement) const override {
+    Real impliedVol(Real initialGuess, Real accuracy, Real minVol, Real maxVol, size_t maxIter,
+                      VolatilityType volType, Real volDisplacement) const override {
         auto engineGenerator = pricingEngineFactory(discountCurve_, volType, volDisplacement);
         ImpliedCapFloorVolHelper f(*cap_, engineGenerator, targetValue());
         NewtonSafe solver;
@@ -214,7 +214,7 @@ public:
 private:
     ext::shared_ptr<CapFloor> cap_;
     Handle<YieldTermStructure> discountCurve_;
-    double targetValue_;
+    Real targetValue_;
 
     std::function<QuantLib::ext::shared_ptr<PricingEngine>(const Handle<Quote>&)>
     pricingEngineFactory(const Handle<YieldTermStructure>& d, VolatilityType type, Real displacement) const {
@@ -252,18 +252,18 @@ public:
         return cap_->type() == YoYInflationCapFloor::Cap ? cap_->capRates().size() : cap_->floorRates().size();
     }
 
-    double strike() const override {
+    Real strike() const override {
         return cap_->type() == YoYInflationCapFloor::Cap ? cap_->capRates().front() : cap_->floorRates().front();
     }
 
     CapFloor::Type type() const override { return cap_->type() == YoYInflationCapFloor::Cap ?  CapFloor::Cap : CapFloor::Floor; }
 
-    double targetValue() const override { return targetValue_; }
+    Real targetValue() const override { return targetValue_; }
 
     Date maturityDate() const override { return cap_->maturityDate(); }
 
-    double impliedVol(double initialGuess, double accuracy, double minVol, double maxVol, size_t maxIter,
-                      VolatilityType volType, double volDisplacement) const override {
+    Real impliedVol(Real initialGuess, Real accuracy, Real minVol, Real maxVol, size_t maxIter,
+                      VolatilityType volType, Real volDisplacement) const override {
         auto engineGenerator = pricingEngineFactory(discountCurve_, volType, volDisplacement, index_);
         ImpliedCapFloorVolHelper f(*cap_, engineGenerator, targetValue_);
         NewtonSafe solver;
@@ -275,7 +275,7 @@ private:
     ext::shared_ptr<YoYInflationCapFloor> cap_;
     Handle<YieldTermStructure> discountCurve_;
     Handle<YoYInflationIndex> index_;
-    double targetValue_; 
+    Real targetValue_; 
     std::function<QuantLib::ext::shared_ptr<PricingEngine>(const Handle<Quote>&)>
     pricingEngineFactory(const Handle<YieldTermStructure>& d, VolatilityType type, Real displacement,
                          const Handle<YoYInflationIndex>& index) const {
@@ -344,13 +344,13 @@ public:
 
     size_t numberCoupons() const override { return cap_->leg(0).size(); }
 
-    double strike() const override { return strike_; }
+    Real strike() const override { return strike_; }
 
     CapFloor::Type type() const override { return type_; }
     Date maturityDate() const override { return cap_->maturityDate(); }
-    double targetValue() const override { return targetValue_; }
-    double impliedVol(double initalGuess, double accuracy, double minVol, double maxVol, size_t maxIter,
-                      VolatilityType volType, double volDisplacement) const override {
+    Real targetValue() const override { return targetValue_; }
+    Real impliedVol(Real initalGuess, Real accuracy, Real minVol, Real maxVol, size_t maxIter,
+                      VolatilityType volType, Real volDisplacement) const override {
         auto implVolQuote = ext::make_shared<SimpleQuote>(initalGuess);
         Handle<OptionletVolatilityStructure> constOvts;
         if (volType == ShiftedLognormal) {
@@ -374,7 +374,7 @@ public:
 
         Brent solver;
 
-        auto target = [&cap, &price, &implVolQuote](double x) -> double {
+        auto target = [&cap, &price, &implVolQuote](Real x) -> Real {
             implVolQuote->setValue(x);
             return (price - cap->NPV()) * 10000.;
         };
@@ -386,8 +386,8 @@ private:
     ext::shared_ptr<QuantLib::Swap> cap_;
     ext::shared_ptr<QuantLib::FloatingRateCouponPricer> couponPricerBackup_;
     CapFloor::Type type_;
-    double strike_;
-    double targetValue_;
+    Real strike_;
+    Real targetValue_;
 };
 
 } // namespace
@@ -434,7 +434,7 @@ bool riskFactorKeysAreSimilar(const ore::analytics::RiskFactorKey& x, const ore:
     return x.keytype == y.keytype && x.name == y.name;
 }
 
-double impliedVolatility(const RiskFactorKey& key, const ParSensitivityInstrumentBuilder::Instruments& instruments) {
+Real impliedVolatility(const RiskFactorKey& key, const ParSensitivityInstrumentBuilder::Instruments& instruments) {
     if (key.keytype == RiskFactorKey::KeyType::OptionletVolatility && instruments.parCaps_.count(key) == 1) {
         auto ytsIt = instruments.parCapsYts_.find(key);
         auto vtsIt = instruments.parCapsVts_.find(key);

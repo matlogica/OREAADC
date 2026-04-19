@@ -128,7 +128,7 @@ void CovarianceCalculator::populateCovariance(const std::set<std::pair<RiskFacto
             const auto& acc_jj = accCov_.at(std::make_pair(key_j, key_j));
             Real var_j = boost::accumulators::variance(acc_jj);
             Real corr_ij = 0.0;
-            if (var_i > 0.0 && var_j > 0.0) {
+            if (AAD_BRANCH(var_i > 0.0) && AAD_BRANCH(var_j > 0.0)) {
                 corr_ij = covariance_[i][j] / (std::sqrt(var_i) * std::sqrt(var_j));
             }
             correlation_[i][j] = correlation_[j][i] = corr_ij;
@@ -186,7 +186,7 @@ void HistoricalSensiPnlCalculator::populateSensiShifts(QuantLib::ext::shared_ptr
         keyNameMapping.insert({ore::data::to_string(k), k});
     }
 
-    cube = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(
+    cube = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(
         baseScenario->asof(), keyNames, vector<Date>(1, baseScenario->asof()), hisScenGen_->numScenarios());
 
     // Loop over each historical scenario which represents the market move from t_i to

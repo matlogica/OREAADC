@@ -188,7 +188,7 @@ QuantLib::ext::shared_ptr<Crif> SaccrCrifGenerator::generateCrif() const {
                 }
             } else {
                 // If no balance was provided, and calculateIMAmount=false, the calculation should fail
-                if (!cb || cb->initialMargin() == Null<Real>()) {
+                if (!cb || AAD_BRANCH(cb->initialMargin() == Null<Real>())) {
                     auto msg = StructuredConfigurationErrorMessage(
                         "Collateral balances", ore::data::to_string(nsd), "Inconsistent netting set configurations",
                         "CalculateIMAmount was set to \'false\' in the netting set "
@@ -234,7 +234,7 @@ QuantLib::ext::shared_ptr<Crif> SaccrCrifGenerator::generateCrif() const {
                 }
             } else {
                 // If no balance was provided, even though calculateVMAmount=false, then the calculation should fail
-                if (!cb || cb->variationMargin() == Null<Real>()) {
+                if (!cb || AAD_BRANCH(cb->variationMargin() == Null<Real>())) {
                     auto msg = StructuredConfigurationErrorMessage(
                         "Collateral balances", ore::data::to_string(nsd), "Inconsistent netting set configurations",
                         "CalculateVMAmount was set to \'false\' in the netting set definition, but no VariationMargin "

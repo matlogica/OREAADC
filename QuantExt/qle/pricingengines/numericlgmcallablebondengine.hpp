@@ -28,6 +28,7 @@
 #include <qle/pricingengines/forwardenabledbondengine.hpp>
 
 #include <ql/termstructures/defaulttermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

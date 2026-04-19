@@ -71,17 +71,17 @@ Real GaussianLHPLossModel::expectedTrancheLossImpl(Real remainingNot, // << at t
                                                    // these are percentual values:
                                                    Real attachLimit, Real detachLimit) const {
 
-    if (attachLimit >= detachLimit)
+    if (AAD_BRANCH(attachLimit >= detachLimit))
         return 0.; // or is it an error?
     // expected remaining notional:
-    if (remainingNot == 0.)
+    if (AAD_BRANCH(remainingNot == 0.))
         return 0.;
 
     const Real one = 1.0 - 1.0e-12; // FIXME DUE TO THE INV CUMUL AT 1
     const Real k1 = std::min(one, attachLimit / (1.0 - averageRR)) + QL_EPSILON;
     const Real k2 = std::min(one, detachLimit / (1.0 - averageRR)) + QL_EPSILON;
 
-    if (prob > 0) {
+    if (AAD_BRANCH(prob > 0.0)) {
         const Real ip = InverseCumulativeNormal::standard_value(prob);
         const Real invFlightK1 = (ip - sqrt1minuscorrel_ * InverseCumulativeNormal::standard_value(k1)) / beta_;
         const Real invFlightK2 = (ip - sqrt1minuscorrel_ * InverseCumulativeNormal::standard_value(k2)) / beta_;
@@ -109,13 +109,13 @@ Real GaussianLHPLossModel::probOverLoss(const Date& d, Real remainingLossFractio
 
     Real averageRR = averageRecovery(d);
     Real maxAttLossFract = (1. - averageRR);
-    if (portfFract > maxAttLossFract)
+    if (AAD_BRANCH(portfFract > maxAttLossFract))
         return 0.;
 
     // for non-equity losses add the probability jump at zero tranche
     //   losses (since this method returns prob of losing more or
     //   equal to)
-    if (portfFract <= QL_EPSILON)
+    if (AAD_BRANCH(portfFract <= QL_EPSILON))
         return 1.;
 
     Probability prob = averageProb(d);
@@ -137,7 +137,7 @@ Real GaussianLHPLossModel::expectedShortfall(const Date& d, Probability perctl) 
     const Real attach = std::min(remainingAttachAmount / remainingNot, 1.);
     const Real detach = std::min(remainingDetachAmount / remainingNot, 1.);
 
-    if (ptflLossPerc >= detach - QL_EPSILON)
+    if (AAD_BRANCH(ptflLossPerc >= detach - QL_EPSILON))
         return remainingNot * (detach - attach); // equivalent
 
     Real maxLossLevel = std::max(attach, ptflLossPerc);
@@ -153,11 +153,11 @@ Real GaussianLHPLossModel::expectedShortfall(const Date& d, Probability perctl) 
 
 Real GaussianLHPLossModel::percentilePortfolioLossFraction(const Date& d, Real perctl) const {
     // this test goes into basket<<<<<<<<<<<<<<<<<<<<<<<<<
-    QL_REQUIRE(perctl >= 0. && perctl <= 1., "Percentile argument out of bounds.");
+    QL_REQUIRE(AAD_BRANCH(perctl >= 0.) && AAD_BRANCH(perctl <= 1.), "Percentile argument out of bounds.");
 
-    if (perctl == 0.)
+    if (AAD_BRANCH(perctl == 0.))
         return 0.; // portfl == attach
-    if (perctl == 1.)
+    if (AAD_BRANCH(perctl == 1.))
         perctl = 1. - QL_EPSILON; // portfl == detach
 
     return (1. - averageRecovery(d)) * phi_((InverseCumulativeNormal::standard_value(averageProb(d)) +

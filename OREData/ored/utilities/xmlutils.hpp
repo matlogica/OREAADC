@@ -139,6 +139,9 @@ public:
                          const vector<string>& attrNames, const vector<string>& attrs);
     static void addChild(XMLDocument& doc, XMLNode* n, const string& name, const char* value);
     static void addChild(XMLDocument& doc, XMLNode* n, const string& name, Real value);
+#ifdef AADC_QL
+    static void addChild(XMLDocument& doc, XMLNode* n, const string& name, double value);
+#endif
     static void addChild(XMLDocument& doc, XMLNode* n, const string& name, int value);
     static void addChild(XMLDocument& doc, XMLNode* n, const string& name, bool value);
     static void addChild(XMLDocument& doc, XMLNode* n, const string& name, const Period& value);
@@ -198,7 +201,7 @@ public:
     // If mandatory == true, we throw if the node is not present, otherwise we return a default vale.
     static string getChildValue(XMLNode* node, const string& name, bool mandatory = false, const string& defaultValue = string());
     static string getAnyChildValue(XMLNode* node, const vector<string> names, bool mandatory = false, const string& defaultValue = string());
-    static Real getChildValueAsDouble(XMLNode* node, const string& name, bool mandatory = false, double defaultValue = 0.0);
+    static Real getChildValueAsDouble(XMLNode* node, const string& name, bool mandatory = false, Real defaultValue = 0.0);
     static int getChildValueAsInt(XMLNode* node, const string& name, bool mandatory = false, int defaultValue = 0);
     static bool getChildValueAsBool(XMLNode* node, const string& name, bool mandatory = false, bool defaultValue = true);
     static Period getChildValueAsPeriod(XMLNode* node, const string& name, bool mandatory = false,

@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ql/math/comparison.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -50,10 +51,10 @@ template <class I1, class I2> Real kendallRankCorrelation(I1 begin1, I1 end1, I2
             }
             else if (QuantLib::close_enough(dy, 0.0)) {
                 ties_y++;
-            } else if (dx * dy > 0.0) {
+            } else if (AAD_BRANCH(dx * dy > 0.0)) {
                 concordant++;
             }
-            else if (dx * dy < 0.0) {
+            else if (AAD_BRANCH(dx * dy < 0.0)) {
                 discordant++;
             }
         }

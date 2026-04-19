@@ -91,7 +91,7 @@ DynamicInitialMarginCalculator::DynamicInitialMarginCalculator(
                 Real defaultNpv = cubeInterpretation_->getDefaultNpv(cube_, i, j, k);
                 Real closeOutNpv = cubeInterpretation_->getCloseOutNpv(cube_, i, j, k, scenarioData_);
                 Real mporFlow =
-                    cubeInterpretation_->storeFlows() ? cubeInterpretation_->getMporFlows(cube_, i, j, k) : 0.0;
+                    cubeInterpretation_->storeFlows() ? cubeInterpretation_->getMporFlows(cube_, i, j, k) : Real(0.0);
                 nettingSetNPV_[nettingSetId][j][k] += defaultNpv;
                 nettingSetCloseOutNPV_[nettingSetId][j][k] += closeOutNpv;
                 nettingSetFLOW_[nettingSetId][j][k] += mporFlow;
@@ -102,7 +102,7 @@ DynamicInitialMarginCalculator::DynamicInitialMarginCalculator(
     nettingSetIds_ = std::move(nettingSets);
 
     if (cube_->usesDoublePrecision()) {
-        dimCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(cube_->asof(), nettingSetIds_, cube_->dates(),
+        dimCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(cube_->asof(), nettingSetIds_, cube_->dates(),
                                                                        cube_->samples(), dimCubeDepth);
     } else {
         dimCube_ = QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(cube_->asof(), nettingSetIds_, cube_->dates(),
@@ -140,10 +140,10 @@ void DynamicInitialMarginCalculator::exportDimEvolution(ore::data::Report& dimEv
     dimEvolutionReport.addColumn("TimeStep", Size())
         .addColumn("Date", Date())
         .addColumn("DaysInPeriod", Size())
-        .addColumn("AverageDIM", Real(), 6)
-        .addColumn("AverageFLOW", Real(), 6)
+        .addColumn("AverageDIM", Real(Real()), 6)
+        .addColumn("AverageFLOW", Real(Real()), 6)
         .addColumn("NettingSet", string())
-        .addColumn("Time", Real(), 6);
+        .addColumn("Time", Real(Real()), 6);
 
     for (const auto& [nettingSet, _] : dimCube_->idsAndIndexes()) {
 
@@ -177,7 +177,7 @@ void DynamicInitialMarginCalculator::exportDimDistribution(ore::data::Report& di
     dimDistributionReport.addColumn("NettingSet", string())
         .addColumn("TimeStep", Size())
         .addColumn("Date", Date())
-        .addColumn("Bound", Real(), 6)
+        .addColumn("Bound", Real(Real()), 6)
         .addColumn("Count", Size());
 
     std::vector<Real> bounds;
@@ -208,8 +208,8 @@ void DynamicInitialMarginCalculator::exportDimCube(ore::data::Report& dimCubeRep
     dimCubeReport.addColumn("Portfolio", string())
         .addColumn("Sample", Size())
         .addColumn("AsOfDate", Date())
-        .addColumn("Time", Real(), 6)
-        .addColumn("InitialMargin", Real(), 6)
+        .addColumn("Time", Real(Real()), 6)
+        .addColumn("InitialMargin", Real(Real()), 6)
         .addColumn("Currency", string())
         .addColumn("SimmSide", string())
         .addColumn("Depth", Size());
@@ -230,7 +230,7 @@ void DynamicInitialMarginCalculator::exportDimCube(ore::data::Report& dimCubeRep
                     .add(nettingSet)
                     .add(j)
                     .add(asof)
-                    .add(0.0)
+                    .add(Real(0.0))
                     .add(m)
                     .add("") // FIXME: currency
                     .add("Call")

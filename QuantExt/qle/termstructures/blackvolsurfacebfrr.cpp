@@ -117,7 +117,7 @@ SimpleDeltaInterpolatedSmile::SimpleDeltaInterpolatedSmile(
     } else if (smileInterpolation_ == BlackVolatilitySurfaceBFRR::SmileInterpolation::Cubic) {
         interpolation_ = QuantLib::ext::make_shared<CubicInterpolation>(
             x_.begin(), x_.end(), y_.begin(), CubicInterpolation::Spline, false, CubicInterpolation::SecondDerivative,
-            0.0, CubicInterpolation::SecondDerivative, 0.0);
+            Real(0.0), CubicInterpolation::SecondDerivative, Real(0.0));
     } else {
         QL_FAIL("invalid interpolation, this is unexpected");
     }
@@ -141,7 +141,7 @@ Real SimpleDeltaInterpolatedSmile::strikeFromDelta(const Option::Type type, cons
         BlackDeltaCalculator(type, dt, spot_, domDisc_, forDisc_, std::sqrt(expiryTime_) * volatility(forward_))
             .strikeFromDelta((type == Option::Call ? 1.0 : -1.0) * delta));
         Brent brent;
-        return std::exp(brent.solve(targetFct, accuracy_, guess, 0.0001));
+        return std::exp(brent.solve(targetFct, accuracy_, guess, Real(0.0001)));
     } catch (const std::exception& e) {
         QL_FAIL("SimpleDeltaInterpolatedSmile::strikeFromDelta("
                 << delta << ") could not be computed for spot=" << spot_ << ", forward=" << spot_ / domDisc_ * forDisc_
@@ -165,7 +165,7 @@ Real SimpleDeltaInterpolatedSmile::atmStrike(const DeltaVolQuote::DeltaType dt, 
                     << -std::log(domDisc_) / expiryTime_ << ", forRate=" << -std::log(forDisc_) / expiryTime_
                     << "), vol=" << stddev / std::sqrt(expiryTime_) << ", expiry=" << expiryTime_ << ": " << e.what());
         }
-    } while (std::abs((result - lastResult) / lastResult) > accuracy_ && ++iterations < maxIterations_);
+    } while (AAD_BRANCH(std::abs((result - lastResult) / lastResult) > accuracy_) && ++iterations < maxIterations_);
     QL_REQUIRE(iterations < maxIterations_,
                "SmileDeltaInterpolatedSmile::atmStrike(): max iterations ("
                    << maxIterations_ << "), no solution found for accuracy " << accuracy_
@@ -177,7 +177,7 @@ Real SimpleDeltaInterpolatedSmile::atmStrike(const DeltaVolQuote::DeltaType dt, 
 
 Real SimpleDeltaInterpolatedSmile::volatility(const Real strike) {
     Real tmp = untransformVol((*interpolation_)(simpleDeltaFromStrike(strike)));
-    if (!std::isfinite(tmp)) {
+    if (AAD_BRANCH(!std::isfinite(tmp))) {
         std::ostringstream os;
         for (Size i = 0; i < x_.size(); ++i) {
             os << "(" << x_[i] << "," << y_[i] << ")";
@@ -235,7 +235,7 @@ BlackVolatilitySurfaceBFRR::BlackVolatilitySurfaceBFRR(
     QL_REQUIRE(!deltas_.empty(), "BlackVolatilitySurfaceBFRR: no deltas given");
 
     for (Size i = 0; i < deltas_.size() - 1; ++i) {
-        QL_REQUIRE(deltas_[i + 1] > deltas_[i] && !close_enough(deltas_[i], deltas_[i + 1]),
+        QL_REQUIRE(AAD_BRANCH(deltas_[i + 1] > deltas_[i]) && !close_enough(deltas_[i], deltas_[i + 1]),
                    "BlackVolatilitySurfaceBFRR: deltas are not strictly ascending at index " << i << ": " << deltas_[i]
                                                                                              << ", " << deltas_[i + 1]);
     }
@@ -280,7 +280,7 @@ const std::vector<std::vector<std::string>>& BlackVolatilitySurfaceBFRR::smileMe
     return smileMessages_;
 }
 
-double BlackVolatilitySurfaceBFRR::interpolateInTime(double t, double t1, double t2, double v1, double v2) const {
+Real BlackVolatilitySurfaceBFRR::interpolateInTime(Real t, Real t1, Real t2, Real v1, Real v2) const {
     Real a = (timeWeighting_(t) - timeWeighting_(t1)) / (timeWeighting_(t2) - timeWeighting_(t1));
     if (timeInterpolation_ == TimeInterpolation::V) {
         return (1.0 - a) * v1 + a * v2;
@@ -399,7 +399,7 @@ QuantLib::ext::shared_ptr<detail::SimpleDeltaInterpolatedSmile> BlackVolatilityS
 
             Array values(const Array& x) const override {
 
-                constexpr Real large_error = 1E6;
+                constexpr double large_error = 1E6;
 
                 Array smileBfVol(x.size());
                 for (Size i = 0; i < x.size(); ++i) {
@@ -454,15 +454,15 @@ QuantLib::ext::shared_ptr<detail::SimpleDeltaInterpolatedSmile> BlackVolatilityS
                 Array result(deltas.size());
                 for (Size i = 0; i < deltas.size(); ++i) {
                     result[i] = (vs[i] - vb[i]) / vb[i];
-                    if (!std::isfinite(result[i]))
+                    if (AAD_BRANCH(!std::isfinite(result[i])))
                         result[i] = large_error;
                 }
 
-                Real value = std::sqrt(std::accumulate(result.begin(), result.end(), 0.0,
+                Real value = std::sqrt(std::accumulate(result.begin(), result.end(), Real(0.0),
                                                        [](Real acc, Real x) { return acc + x * x; })) /
                              result.size();
 
-                if (value < bestValue) {
+                if (AAD_BRANCH(value < bestValue)) {
                     bestValue = value;
                     bestSmile = tmpSmile;
                 }
@@ -500,7 +500,7 @@ void BlackVolatilitySurfaceBFRR::performCalculations() const {
 
     // calculate switch time
 
-    switchTime_ = switchTenor_ == 0 * Days ? QL_MAX_REAL : timeFromReference(optionDateFromTenor(switchTenor_));
+    switchTime_ = switchTenor_ == 0 * Days ? Real(QL_MAX_REAL) : timeFromReference(optionDateFromTenor(switchTenor_));
 
     // calculate times associated to expiry dates
 
@@ -554,7 +554,7 @@ Volatility BlackVolatilitySurfaceBFRR::blackVolImpl(Time t, Real strike) const {
 
     t = std::max(t, 1.0 / 365.0);
 
-    t = t <= expiryTimes_.back() ? t : expiryTimes_.back();
+    t = AAD_BRANCH(t <= expiryTimes_.back()) ? t : expiryTimes_.back();
 
     /* if we have cached the interpolated smile at t, we use that */
 
@@ -595,7 +595,7 @@ Volatility BlackVolatilitySurfaceBFRR::blackVolImpl(Time t, Real strike) const {
     if (index_m != Null<Size>() && smiles_[index_m] == nullptr) {
         DeltaVolQuote::AtmType at;
         DeltaVolQuote::DeltaType dt;
-        if (expiryTimes_[index_m] < switchTime_ && !close_enough(switchTime_, expiryTimes_[index_m])) {
+        if (AAD_BRANCH(expiryTimes_[index_m] < switchTime_) && !close_enough(switchTime_, expiryTimes_[index_m])) {
             at = at_;
             dt = dt_;
         } else {
@@ -618,7 +618,7 @@ Volatility BlackVolatilitySurfaceBFRR::blackVolImpl(Time t, Real strike) const {
     if (index_p != Null<Size>() && smiles_[index_p] == nullptr) {
         DeltaVolQuote::AtmType at;
         DeltaVolQuote::DeltaType dt;
-        if (expiryTimes_[index_p] < switchTime_ && !close_enough(switchTime_, expiryTimes_[index_p])) {
+        if (AAD_BRANCH(expiryTimes_[index_p] < switchTime_) && !close_enough(switchTime_, expiryTimes_[index_p])) {
             at = at_;
             dt = dt_;
         } else {

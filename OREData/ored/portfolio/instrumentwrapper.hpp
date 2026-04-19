@@ -29,6 +29,7 @@
 #include <vector>
 
 #include <boost/timer/timer.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

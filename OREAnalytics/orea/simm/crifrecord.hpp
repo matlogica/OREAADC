@@ -30,6 +30,7 @@
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index/ordered_index.hpp>
 #include <boost/multi_index_container.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -260,7 +261,7 @@ struct CrifRecord {
     QuantLib::Real saccrEndDate = QuantLib::Null<QuantLib::Real>();
 
     // additional data
-    std::map<std::string, std::variant<std::string, double, bool>> additionalFields;
+    std::map<std::string, std::variant<std::string, Real, bool>> additionalFields;
 
     // Default Constructor
     CrifRecord() {}
@@ -323,8 +324,8 @@ struct CrifRecord {
     }
 
     CurvatureScenario frtbCurveatureScenario() const {
-        double shift = 0.0;
-        if (isFrtbCurvatureRisk() && ore::data::tryParseReal(label1, shift) && shift < 0.0) {
+        Real shift = 0.0;
+        if (isFrtbCurvatureRisk() && ore::data::tryParseReal(label1, shift) && AAD_BRANCH(shift < 0.0)) {
             return CurvatureScenario::Down;
         } else if (isFrtbCurvatureRisk()) {
             return CurvatureScenario::Up;
@@ -339,7 +340,7 @@ struct CrifRecord {
         if (it != additionalFields.end()) {
             if (const std::string* vstr = std::get_if<std::string>(&it->second)) {
                 value = *vstr;
-            } else if (const double* vdouble = std::get_if<double>(&it->second)) {
+            } else if (const Real* vdouble = std::get_if<Real>(&it->second)) {
                 value = ore::data::to_string(*vdouble);
             } else {
                 const bool* vbool = std::get_if<bool>(&it->second);
@@ -349,11 +350,11 @@ struct CrifRecord {
         return value;
     }
 
-    double getAdditionalFieldAsDouble(const std::string& fieldName) const {
+    Real getAdditionalFieldAsDouble(const std::string& fieldName) const {
         auto it = additionalFields.find(fieldName);
-        double value = QuantLib::Null<double>();
+        Real value = QuantLib::Null<Real>();
         if (it != additionalFields.end()) {
-            if (const double* vdouble = std::get_if<double>(&it->second)) {
+            if (const Real* vdouble = std::get_if<Real>(&it->second)) {
                 value = *vdouble;
             } else if (const std::string* vstr = std::get_if<std::string>(&it->second)) {
                 value = ore::data::parseReal(*vstr);

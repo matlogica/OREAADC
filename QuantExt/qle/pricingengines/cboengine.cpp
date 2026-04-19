@@ -43,9 +43,9 @@ Stats::Stats(std::vector<Real> data) : data_(data), mean_(0.0), std_(0.0), max_(
 Distribution Stats::histogram(Size bins, Real xmin, Real xmax) {
     Distribution dist(bins, std::max(min_, xmin), std::min(max_, xmax));
     for (Size i = 0; i < data_.size(); i++) {
-        if (data_[i] > xmax)
+        if (AAD_BRANCH(data_[i] > xmax))
             data_[i] = xmax;
-        if (data_[i] < xmin)
+        if (AAD_BRANCH(data_[i] < xmin))
             data_[i] = xmin;
         dist.add(data_[i]);
     }

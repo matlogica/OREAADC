@@ -58,20 +58,20 @@ EqBsBuilder::EqBsBuilder(const QuantLib::ext::shared_ptr<ore::data::Market>& mar
     std::string fxCcyPair = ccy.code() + baseCcy_.code();
 
     Handle<YieldTermStructure> dummyYts(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
     try {
         eqSpot_ = market_->equitySpot(eqName, configuration_);
     } catch (const std::exception& e) {
         processException("equity spot", e);
-        eqSpot_ = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        eqSpot_ = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
     }
 
     try {
         fxSpot_ = market_->fxRate(fxCcyPair, configuration_);
     } catch (const std::exception& e) {
         processException("fx rate", e);
-        fxSpot_ = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        fxSpot_ = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
     }
 
     try {
@@ -107,7 +107,7 @@ EqBsBuilder::EqBsBuilder(const QuantLib::ext::shared_ptr<ore::data::Market>& mar
         } catch (const std::exception& e) {
             processException("equity vol surface", e);
             eqVol_ = Handle<BlackVolTermStructure>(QuantLib::ext::make_shared<BlackConstantVol>(
-                0, NullCalendar(), 0.0010, Actual365Fixed()));
+                0, NullCalendar(), Real(0.0010), Actual365Fixed()));
         }
         registerWith(eqVol_);
         buildOptionBasket();

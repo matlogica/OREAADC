@@ -27,6 +27,7 @@
 #include <orea/scenario/simplescenariofactory.hpp>
 
 #include <boost/make_shared.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

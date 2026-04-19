@@ -31,6 +31,7 @@
 #include <ql/instruments/claim.hpp>
 #include <ql/patterns/lazyobject.hpp>
 #include <ql/termstructures/defaulttermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

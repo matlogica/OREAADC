@@ -26,6 +26,7 @@
 #include <ored/portfolio/trade.hpp>
 
 #include <qle/indexes/equityindex.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

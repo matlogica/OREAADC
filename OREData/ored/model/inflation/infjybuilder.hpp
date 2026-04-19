@@ -28,6 +28,7 @@
 #include <qle/models/marketobserver.hpp>
 #include <qle/models/modelbuilder.hpp>
 #include <qle/models/infjyparameterization.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

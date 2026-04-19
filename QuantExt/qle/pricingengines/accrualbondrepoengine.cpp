@@ -47,7 +47,7 @@ void AccrualBondRepoEngine::calculate() const {
     results_.additionalResults["SecurityLegCleanNPV"] = securityLegNpv - securityLegAccrual;
     results_.additionalResults["SecurityLegAccrual"] = securityLegAccrual;
     results_.additionalResults["SecurityLegNPV"] = securityLegNpv;
-    results_.value = cashLegNpv + (includeSecurityLeg_ ? securityLegNpv : 0.0);
+    results_.value = cashLegNpv + (includeSecurityLeg_ ? securityLegNpv : Real(0.0));
 }
 
 } // namespace QuantExt

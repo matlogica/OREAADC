@@ -51,14 +51,14 @@ public:
         }
     }
     void operator()(const Real d) const {
-        if (d == QuantLib::Null<Real>() || !std::isfinite(d)) {
+        if (AAD_BRANCH(d == QuantLib::Null<Real>()) || AAD_BRANCH(!std::isfinite(d))) {
             fprintNull();
         } else {
             if(scientific_) {
-                fprintf(fp_, "%.*e", rounding_.precision(), d);
+                fprintf(fp_, "%.*e", AAD_PASSIVE(rounding_.precision()), AAD_PASSIVE(d));
             } else {
                 Real r = rounding_(d);
-                fprintf(fp_, "%.*f", rounding_.precision(), QuantLib::close_enough(r, 0.0) ? 0.0 : r);
+                fprintf(fp_, "%.*f", AAD_PASSIVE(rounding_.precision()), AAD_PASSIVE(QuantLib::close_enough(r, 0.0) ? Real(0.0) : r));
             }
         }
     }

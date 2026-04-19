@@ -48,7 +48,7 @@ using namespace boost::unit_test_framework;
 namespace {
 struct BermudanTestData : public qle::test::TopLevelFixture {
     BermudanTestData()
-        : evalDate(12, January, 2015), yts(QuantLib::ext::make_shared<FlatForward>(evalDate, 0.02, Actual365Fixed())),
+        : evalDate(12, January, 2015), yts(QuantLib::ext::make_shared<FlatForward>(evalDate, Real(0.02), Actual365Fixed())),
           euribor6m(QuantLib::ext::make_shared<Euribor>(6 * Months, yts)), effectiveDate(TARGET().advance(evalDate, 2 * Days)),
           startDate(TARGET().advance(effectiveDate, 1 * Years)), maturityDate(TARGET().advance(startDate, 9 * Years)),
           fixedSchedule(startDate, maturityDate, 1 * Years, TARGET(), ModifiedFollowing, ModifiedFollowing,
@@ -69,7 +69,7 @@ struct BermudanTestData : public qle::test::TopLevelFixture {
         stepDates = std::vector<Date>(exerciseDates.begin(), exerciseDates.end() - 1);
         sigmas = std::vector<Real>(stepDates.size() + 1);
         for (Size i = 0; i < sigmas.size(); ++i) {
-            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<double>(i));
+            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i));
         }
         stepTimes_a = Array(stepDates.size());
         for (Size i = 0; i < stepDates.size(); ++i) {
@@ -112,7 +112,7 @@ BOOST_FIXTURE_TEST_CASE(testBermudanSwaption, BermudanTestData) {
         QuantLib::ext::make_shared<CrossAssetModel>(std::vector<QuantLib::ext::shared_ptr<Parametrization>>{lgm_p}));
     auto lgm = QuantLib::ext::make_shared<LinearGaussMarkovModel>(lgm_p);
 
-    auto swaptionEngineLgm = QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, 7.0, 16, 7.0, 32);
+    auto swaptionEngineLgm = QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, Real(7.0), 16, Real(7.0), 32);
     auto swapEngine = QuantLib::ext::make_shared<DiscountingSwapEngine>(yts);
 
     auto mcMultiLegOptionEngine = QuantLib::ext::make_shared<McMultiLegOptionEngine>(
@@ -132,8 +132,8 @@ BOOST_FIXTURE_TEST_CASE(testBermudanSwaption, BermudanTestData) {
     BOOST_TEST_MESSAGE("npv (multi leg option engine)    : underlying = "
                        << npvUnd1 << ", option = " << npv1 << ", timing " << timer.elapsed().wall * 1e-6 << " ms");
 
-    BOOST_CHECK_SMALL(std::abs(npvUnd0 - npvUnd1), 1.0E-4);
-    BOOST_CHECK_SMALL(std::abs(npv0 - npv1), 1.0E-4);
+    BOOST_CHECK_SMALL(std::abs(npvUnd0 - npvUnd1), Real(1.0E-4));
+    BOOST_CHECK_SMALL(std::abs(npv0 - npv1), Real(1.0E-4));
 
 } // testBermudanSwaption
 
@@ -145,15 +145,15 @@ BOOST_AUTO_TEST_CASE(testFxOption) {
     Date refDate(12, January, 2015);
     Settings::instance().evaluationDate() = refDate;
 
-    auto yts_eur = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, 0.02, Actual365Fixed()));
-    auto yts_usd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, 0.03, Actual365Fixed()));
+    auto yts_eur = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.02), Actual365Fixed()));
+    auto yts_usd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.03), Actual365Fixed()));
 
-    auto lgm_eur_p = QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), yts_eur, 0.01, 0.01);
-    auto lgm_usd_p = QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(USDCurrency(), yts_usd, 0.01, 0.01);
+    auto lgm_eur_p = QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(EURCurrency(), yts_eur, Real(0.01), Real(0.01));
+    auto lgm_usd_p = QuantLib::ext::make_shared<IrLgm1fConstantParametrization>(USDCurrency(), yts_usd, Real(0.01), Real(0.01));
 
-    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(0.9));
+    Handle<Quote> fxspot(QuantLib::ext::make_shared<SimpleQuote>(Real(0.9)));
 
-    auto fx_p = QuantLib::ext::make_shared<FxBsConstantParametrization>(USDCurrency(), fxspot, 0.15);
+    auto fx_p = QuantLib::ext::make_shared<FxBsConstantParametrization>(USDCurrency(), fxspot, Real(0.15));
 
     Matrix corr(3, 3);
     // clang-format off
@@ -168,11 +168,11 @@ BOOST_AUTO_TEST_CASE(testFxOption) {
     Date exDate(12, January, 2020);
     auto exercise = QuantLib::ext::make_shared<EuropeanExercise>(exDate);
     auto fxOption =
-        QuantLib::ext::make_shared<VanillaOption>(QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Call, 0.8), exercise);
+        QuantLib::ext::make_shared<VanillaOption>(QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Call, Real(0.8)), exercise);
 
     Leg usdFlow, eurFlow;
-    usdFlow.push_back(QuantLib::ext::make_shared<SimpleCashFlow>(1.0, exDate + 1));
-    eurFlow.push_back(QuantLib::ext::make_shared<SimpleCashFlow>(-0.8, exDate + 1));
+    usdFlow.push_back(QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), exDate + 1));
+    eurFlow.push_back(QuantLib::ext::make_shared<SimpleCashFlow>(Real(-0.8), exDate + 1));
 
     auto multiLegOption =
         QuantLib::ext::make_shared<MultiLegOption>(std::vector<Leg>{eurFlow, usdFlow}, std::vector<bool>{false, false},
@@ -194,7 +194,7 @@ BOOST_AUTO_TEST_CASE(testFxOption) {
     BOOST_TEST_MESSAGE("npv (multi leg option engine)        : " << npv1 << ", timing " << timer.elapsed().wall * 1e-6
                                                                  << " ms");
 
-    BOOST_CHECK_SMALL(std::abs(npv1 - npv0), 1.0E-4);
+    BOOST_CHECK_SMALL(std::abs(npv1 - npv0), Real(1.0E-4));
 
 } // testFxOption
 

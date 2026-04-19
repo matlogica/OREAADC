@@ -76,6 +76,10 @@ std::string ssaForm(const ComputationGraph& g, const std::vector<std::string>& o
 
 template std::string ssaForm(const ComputationGraph& g, const std::vector<std::string>& opCodeLabels,
                              const std::vector<double>& values, const std::vector<double>& values2);
+#ifdef AADC_QL
+template std::string ssaForm(const ComputationGraph& g, const std::vector<std::string>& opCodeLabels,
+                             const std::vector<Real>& values, const std::vector<Real>& values2);
+#endif
 template std::string ssaForm(const ComputationGraph& g, const std::vector<std::string>& opCodeLabels,
                              const std::vector<RandomVariable>& values, const std::vector<RandomVariable>& values2);
 template std::string ssaForm(const ComputationGraph& g, const std::vector<std::string>& opCodeLabels,

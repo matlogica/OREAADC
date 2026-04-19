@@ -72,7 +72,7 @@ QuantLib::Date lowerDate(const Real t, const QuantLib::Date& refDate, const Quan
     Date d = refDate + static_cast<int>(t * 365.25);
     Real tmp = dc.yearFraction(refDate, d);
     Size attempts = 0;
-    while ((tmp < t || close_enough(tmp, t)) && (++attempts < 10000)) {
+    while ((AAD_BRANCH(tmp < t) || close_enough(tmp, t)) && (++attempts < 10000)) {
         ++d;
         tmp = dc.yearFraction(refDate, d);
         done = true;
@@ -80,7 +80,7 @@ QuantLib::Date lowerDate(const Real t, const QuantLib::Date& refDate, const Quan
     QL_REQUIRE(attempts < 10000, "lowerDate(" << t << "," << refDate << "," << dc.name() << ") could not be computed.");
     if (done)
         return --d;
-    while ((tmp > t && !close_enough(tmp, t)) && (++attempts < 10000)) {
+    while ((AAD_BRANCH(tmp > t) && !close_enough(tmp, t)) && (++attempts < 10000)) {
         --d;
         tmp = dc.yearFraction(refDate, d);
         done = true;
@@ -92,9 +92,9 @@ QuantLib::Date lowerDate(const Real t, const QuantLib::Date& refDate, const Quan
 }
 
 QuantLib::Period tenorFromLength(const QuantLib::Real length) {
-    if (std::abs(length - std::round(length)) < 1.0 / 365.25)
+    if (AAD_BRANCH(std::abs(length - std::round(length)) < 1.0 / 365.25))
         return std::lround(length) * Years;
-    if (std::abs(length * 12.0 - std::round(length * 12.0)) < 12.0 / 365.25)
+    if (AAD_BRANCH(std::abs(length * 12.0 - std::round(length * 12.0)) < 12.0 / 365.25))
         return std::lround(length * 12.0) * Months;
     return std::lround(length * 365.25) * Days;
 }

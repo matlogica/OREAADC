@@ -110,16 +110,16 @@ void CliquetOptionMcScriptEngine::calculate() const {
     context->scalars["LongShort"] =
         RandomVariable{samples_, arguments_.longShort == QuantLib::Position::Type::Long ? 1.0 : -1.0};
     context->scalars["LocalCap"] =
-        RandomVariable{samples_, arguments_.localCap == Null<Real>() ? QL_MAX_REAL : arguments_.localCap};
+        RandomVariable{samples_, AAD_BRANCH(arguments_.localCap == Null<Real>()) ? Real(QL_MAX_REAL) : arguments_.localCap};
     context->scalars["LocalFloor"] =
-        RandomVariable{samples_, arguments_.localFloor == Null<Real>() ? -QL_MAX_REAL : arguments_.localFloor};
+        RandomVariable{samples_, AAD_BRANCH(arguments_.localFloor == Null<Real>()) ? Real(-QL_MAX_REAL) : arguments_.localFloor};
     context->scalars["GlobalCap"] =
-        RandomVariable{samples_, arguments_.globalCap == Null<Real>() ? QL_MAX_REAL : arguments_.globalCap};
+        RandomVariable{samples_, AAD_BRANCH(arguments_.globalCap == Null<Real>()) ? Real(QL_MAX_REAL) : arguments_.globalCap};
     context->scalars["GlobalFloor"] =
-        RandomVariable{samples_, arguments_.globalFloor == Null<Real>() ? -QL_MAX_REAL : arguments_.globalFloor};
+        RandomVariable{samples_, AAD_BRANCH(arguments_.globalFloor == Null<Real>()) ? Real(-QL_MAX_REAL) : arguments_.globalFloor};
     context->scalars["Notional"] = RandomVariable{samples_, arguments_.notional};
     context->scalars["Premium"] =
-        RandomVariable{samples_, arguments_.premium == Null<Real>() ? 0.0 : arguments_.premium};
+        RandomVariable{samples_, AAD_BRANCH(arguments_.premium == Null<Real>()) ? Real(0.0) : arguments_.premium};
     context->scalars["PremiumPaymentDate"] = EventVec{samples_, arguments_.premiumPayDate};
     context->scalars["PremiumCurrency"] = CurrencyVec{samples_, arguments_.premiumCurrency};
     context->scalars["Option"] = RandomVariable(samples_, 0.0); // result

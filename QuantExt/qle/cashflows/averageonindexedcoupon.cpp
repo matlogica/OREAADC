@@ -168,7 +168,7 @@ void CappedFlooredAverageONIndexedCoupon::deepUpdate() {
 
 void CappedFlooredAverageONIndexedCoupon::performCalculations() const {
     QL_REQUIRE(underlying_->pricer(), "pricer not set");
-    Rate swapletRate = nakedOption_ ? 0.0 : underlying_->rate();
+    Rate swapletRate = nakedOption_ ? Real(0.0) : underlying_->rate();
     if (floor_ != Null<Real>() || cap_ != Null<Real>())
         pricer()->initialize(*this);
     Rate floorletRate = 0.;
@@ -176,7 +176,7 @@ void CappedFlooredAverageONIndexedCoupon::performCalculations() const {
         floorletRate = pricer()->floorletRate(effectiveFloor());
     Rate capletRate = 0.;
     if (cap_ != Null<Real>())
-        capletRate = (nakedOption_ && floor_ == Null<Real>() ? -1.0 : 1.0) * pricer()->capletRate(effectiveCap());
+        capletRate = (nakedOption_ && AAD_BRANCH(floor_ == Null<Real>()) ? -1.0 : 1.0) * pricer()->capletRate(effectiveCap());
     rate_ = swapletRate + floorletRate - capletRate;
     auto p = QuantLib::ext::dynamic_pointer_cast<CapFlooredAverageONIndexedCouponPricer>(pricer());
     QL_REQUIRE(p, "CapFlooredAverageONIndexedCoupon::performCalculations(): internal error, could not cast to "
@@ -185,14 +185,14 @@ void CappedFlooredAverageONIndexedCoupon::performCalculations() const {
     effectiveFloorletVolatility_ = p->effectiveFloorletVolatility();
 }
 
-Rate CappedFlooredAverageONIndexedCoupon::cap() const { return gearing_ > 0.0 ? cap_ : floor_; }
+Rate CappedFlooredAverageONIndexedCoupon::cap() const { return AAD_BRANCH(gearing_ > 0.0) ? cap_ : floor_; }
 
-Rate CappedFlooredAverageONIndexedCoupon::floor() const { return gearing_ > 0.0 ? floor_ : cap_; }
+Rate CappedFlooredAverageONIndexedCoupon::floor() const { return AAD_BRANCH(gearing_ > 0.0) ? floor_ : cap_; }
 
 Rate CappedFlooredAverageONIndexedCoupon::convexityAdjustment() const { return underlying_->convexityAdjustment(); }
 
 Rate CappedFlooredAverageONIndexedCoupon::effectiveCap() const {
-    if (cap_ == Null<Real>())
+    if (AAD_BRANCH(cap_ == Null<Real>()))
         return Null<Real>();
     /* We have four cases dependent on localCapFloor_ and includeSpread. Notation in the formulas:
        g         gearing,
@@ -224,7 +224,7 @@ Rate CappedFlooredAverageONIndexedCoupon::effectiveCap() const {
 }
 
 Rate CappedFlooredAverageONIndexedCoupon::effectiveFloor() const {
-    if (floor_ == Null<Real>())
+    if (AAD_BRANCH(floor_ == Null<Real>()))
         return Null<Real>();
     if (localCapFloor_) {
         if (includeSpread()) {
@@ -520,23 +520,23 @@ AverageONLeg::operator Leg() const {
 
         // build coupon
 
-        if (close_enough(detail::get(gearings_, i, 1.0), 0.0)) {
+        if (close_enough(detail::get(gearings_, i, Real(1.0)), 0.0)) {
             // fixed coupon
-            cashflows.push_back(QuantLib::ext::make_shared<FixedRateCoupon>(paymentDate, detail::get(notionals_, i, 1.0),
-                                                                    detail::get(spreads_, i, 0.0), paymentDayCounter_,
+            cashflows.push_back(QuantLib::ext::make_shared<FixedRateCoupon>(paymentDate, detail::get(notionals_, i, Real(1.0)),
+                                                                    detail::get(spreads_, i, Real(0.0)), paymentDayCounter_,
                                                                     start, end, refStart, refEnd));
         } else {
             // floating coupon
             auto cpn = QuantLib::ext::make_shared<AverageONIndexedCoupon>(
                 paymentDate, detail::get(notionals_, i, notionals_.back()), start, end, overnightIndex_,
-                detail::get(gearings_, i, 1.0), detail::get(spreads_, i, 0.0), rateCutoff_, paymentDayCounter_,
+                detail::get(gearings_, i, Real(1.0)), detail::get(spreads_, i, Real(0.0)), rateCutoff_, paymentDayCounter_,
                 lookback_, fixingDays_, rateComputationStartDate, rateComputationEndDate, telescopicValueDates_);
             if (couponPricer_) {
                 cpn->setPricer(couponPricer_);
             }
             Real cap = detail::get(caps_, i, Null<Real>());
             Real floor = detail::get(floors_, i, Null<Real>());
-            if (cap == Null<Real>() && floor == Null<Real>()) {
+            if (AAD_BRANCH(cap == Null<Real>()) && AAD_BRANCH(floor == Null<Real>())) {
                 cashflows.push_back(cpn);
             } else {
                 auto cfCpn = ext::make_shared<CappedFlooredAverageONIndexedCoupon>(cpn, cap, floor, nakedOption_,

@@ -147,7 +147,7 @@ RandomVariable McCamCallableBondBaseEngine::cashflowPathValue(
     std::vector<std::vector<const RandomVariable*>> states(cf.simulationTimes.size());
     for (Size i = 0; i < cf.simulationTimes.size(); ++i) {
         std::vector<const RandomVariable*> tmp(cf.modelIndices[i].size());
-        if (cf.simulationTimes[i] == 0.0) {
+        if (AAD_BRANCH(cf.simulationTimes[i] == 0.0)) {
             for (Size j = 0; j < cf.modelIndices[i].size(); ++j) {
                 tmp[j] = &initialValues[cf.modelIndices[i][j]];
             }
@@ -221,7 +221,7 @@ void McCamCallableBondBaseEngine::calculateModels(
             if (cfStatus[i] == CfStatus::done)
                 continue;
 
-            bool isPartOfUnderlying = cashflowInfo[i].payTime > *t - (includeTodaysCashflows_ ? tinyTime : 0.0);
+            bool isPartOfUnderlying = AAD_BRANCH(cashflowInfo[i].payTime > *t - (includeTodaysCashflows_ ? tinyTime : 0.0));
             if (cfStatus[i] == CfStatus::open) {
                 if (isPartOfUnderlying) {
                     auto tmp = cashflowPathValue(cashflowInfo[i], pathValues, simulationTimes, discountCurve);
@@ -406,7 +406,7 @@ void McCamCallableBondBaseEngine::calculate() const {
     auto effCreditCurve =
         creditCurve_.empty() || model_->components(CrossAssetModel::AssetType::CR) > 0
             ? Handle<DefaultProbabilityTermStructure>(
-                  QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(today_, 0.0, referenceCurve_->dayCounter()))
+                  QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(today_, Real(0.0), referenceCurve_->dayCounter()))
             : creditCurve_;
 
     auto effIncomeCurve = incomeCurve_.empty() ? referenceCurve_ : incomeCurve_;
@@ -476,7 +476,7 @@ void McCamCallableBondBaseEngine::calculate() const {
     std::set<Real> xvaTimes;
 
     for (auto const& d : simulationDates_) {
-        if (auto t = time(d); t < maxTime + tinyTime) {
+        if (auto t = time(d); AAD_BRANCH(t < maxTime + tinyTime)) {
             xvaTimes.insert(time(d));
         }
     }
@@ -619,13 +619,13 @@ void McCamCallableBondBaseEngine::calculate() const {
     if (!generateAdditionalResults_) {
         return;
     }
-    std::vector<double> times;
-    std::vector<double> pathCallPrices;
-    std::vector<double> pathCallAccruals;
-    std::vector<double> pathCallNotionals;
+    std::vector<Real> times;
+    std::vector<Real> pathCallPrices;
+    std::vector<Real> pathCallAccruals;
+    std::vector<Real> pathCallNotionals;
     for (size_t i = 0; i < exerciseXvaTimes.size(); ++i) {
         times.push_back(*std::next(exerciseXvaTimes.begin(), i));
-        double t = times.back();
+        Real t = times.back();
         pathCallAccruals.push_back(notionalAccrualCalculator_->accrual(t));
         pathCallNotionals.push_back(notionalAccrualCalculator_->notional(t));
         auto it = callTimes.find(t);
@@ -701,7 +701,7 @@ void McCamCallableBondBaseEngine::generateExerciseDates(
 
     /* build exercise times, cash settlement times */
     for (size_t i = 0; i < grid.size(); ++i) {
-        double t = grid[i];
+        Real t = grid[i];
         if (events.hasCall(i)) {
             auto cd = events.getCallData(i);
             callTimes[t] = QuantLib::ext::make_shared<CallableBond::CallabilityData>();

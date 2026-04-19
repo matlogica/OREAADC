@@ -102,19 +102,19 @@ void SimmTradeData::TradeAttributes::setScheduleProductClass(const CrifRecord::P
     scheduleProductClass_ = pc;
 }
 
-void SimmTradeData::TradeAttributes::setNotional(double d) { notional_ = d; }
+void SimmTradeData::TradeAttributes::setNotional(Real d) { notional_ = d; }
 
 void SimmTradeData::TradeAttributes::setNotionalCurrency(const string& s) { notionalCurrency_ = s; }
 
-void SimmTradeData::TradeAttributes::setPresentValue(double d) { presentValue_ = d; }
+void SimmTradeData::TradeAttributes::setPresentValue(Real d) { presentValue_ = d; }
 
 void SimmTradeData::TradeAttributes::setPresentValueCurrency(const string& s) { presentValueCurrency_ = s; }
 
 void SimmTradeData::TradeAttributes::setEndDate(const string& s) { endDate_ = s; }
 
-void SimmTradeData::TradeAttributes::setPresentValueUSD(double d) { presentValueUSD_ = d; }
+void SimmTradeData::TradeAttributes::setPresentValueUSD(Real d) { presentValueUSD_ = d; }
 
-void SimmTradeData::TradeAttributes::setNotionalUSD(double d) { notionalUSD_ = d; }
+void SimmTradeData::TradeAttributes::setNotionalUSD(Real d) { notionalUSD_ = d; }
 
 void SimmTradeData::TradeAttributes::setExtendedAttributes(
     const QuantLib::ext::shared_ptr<ore::data::Trade> trade, const QuantLib::ext::shared_ptr<ore::data::Market>& market,

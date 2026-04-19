@@ -275,7 +275,7 @@ Handle<OptionletVolatilityStructure> createOvs(VolatilityType volatilityType, bo
 
 // Strikes: below min (-0.01), on pillar strikes (-0.005 & 0.03), between pillar strikes (0.015), above max strike
 // (0.035)
-vector<Rate> cachedStrikes = list_of(-0.01)(-0.005)(0.015)(0.030)(0.035);
+vector<Rate> cachedStrikes = list_of(Real(-0.01))(-0.005)(0.015)(0.030)(0.035);
 
 // Cached optionlet fixing dates
 vector<Date> cachedOptionletFixingDates = list_of(Date(5, Aug, 2016))(Date(7, Feb, 2017))(Date(7, Aug, 2017))(Date(
@@ -289,7 +289,7 @@ vector<Date> cachedOptionletFixingDates = list_of(Date(5, Aug, 2016))(Date(7, Fe
 
 // Cached optionlet values at optionlet fixing dates
 vector<Real> cachedValues =
-    list_of(0.002457000000)(0.002457000000)(0.006386500000)(0.009938000000)(0.009938000000)(0.002880443155)(
+    list_of(Real(0.002457000000))(0.002457000000)(0.006386500000)(0.009938000000)(0.009938000000)(0.002880443155)(
         0.002880443155)(0.006459363495)(0.009751440414)(0.009751440414)(0.003292503430)(0.003292503430)(0.006530268295)(
         0.009569895870)(0.009569895870)(0.003711393433)(0.003711393433)(0.006602348312)(0.009385342300)(0.009385342300)(
         0.004123453708)(0.004123453708)(0.006673253111)(0.009203797756)(0.009203797756)(0.004542343711)(0.004542343711)(
@@ -322,7 +322,7 @@ vector<Real> cachedValues =
 vector<Date> cachedAdHocDates = list_of(Date(5, May, 2016))(Date(5, May, 2026))(Date(5, May, 2036));
 
 // Cached values at ad-hoc dates
-vector<Real> cachedAdHocValues = list_of(0.002457000000)(0.002457000000)(0.006386500000)(0.009938000000)(
+vector<Real> cachedAdHocValues = list_of(Real(0.002457000000))(0.002457000000)(0.006386500000)(0.009938000000)(
     0.009938000000)(0.006585172511)(0.006585172511)(0.006359111267)(0.006862821788)(0.006862821788)(0.005114367277)(
     0.005114367277)(0.006181891418)(0.006577222839)(0.006577222839);
 } // namespace
@@ -467,7 +467,7 @@ BOOST_DATA_TEST_CASE_F(CommonVars, testPiecewiseOptionletSurfaceStripping,
             // Create the OTM cap floor instrument that we will price
             capFloor = MakeCapFloor(CapFloor::Cap, testVols.tenors[i], iborIndex, testVols.strikes[j]);
             Rate atm = capFloor->atmRate(**discount);
-            if (testVols.strikes[j] < atm) {
+            if (AAD_BRANCH(testVols.strikes[j] < atm)) {
                 capFloor = MakeCapFloor(CapFloor::Floor, testVols.tenors[i], iborIndex, testVols.strikes[j]);
             }
 
@@ -555,7 +555,7 @@ BOOST_FIXTURE_TEST_CASE(testExtrapolation, CommonVars) {
 
     // Asking for vol before reference date throws
     Date testDate = referenceDate - 1 * Days;
-    Rate testStrike = (maxStrike + minStrike) / 2;
+    Rate testStrike = (maxStrike + minStrike) / 2.0;
     BOOST_CHECK_THROW(ovs->volatility(testDate, testStrike, false), Error);
     BOOST_CHECK_THROW(ovs->volatility(testDate, testStrike, true), Error);
 
@@ -579,7 +579,7 @@ BOOST_FIXTURE_TEST_CASE(testExtrapolation, CommonVars) {
 
     // Check that asking for a volatility outside the boundary, with explicit extrapolation on, does not throw
     testDate = maxDate + 1 * Days;
-    testStrike = (maxStrike + minStrike) / 2;
+    testStrike = (maxStrike + minStrike) / 2.0;
     BOOST_CHECK_NO_THROW(ovs->volatility(testDate, testStrike, true));
 
     testDate = referenceDate + 1 * Days;
@@ -593,7 +593,7 @@ BOOST_FIXTURE_TEST_CASE(testExtrapolation, CommonVars) {
     ovs->enableExtrapolation();
 
     testDate = maxDate + 1 * Days;
-    testStrike = (maxStrike + minStrike) / 2;
+    testStrike = (maxStrike + minStrike) / 2.0;
     BOOST_CHECK_NO_THROW(ovs->volatility(testDate, testStrike, false));
 
     testDate = referenceDate + 1 * Days;
@@ -616,7 +616,7 @@ BOOST_FIXTURE_TEST_CASE(testCachedLinearFlat, CommonVars) {
 
     // Create the piecewise optionlet stripper
     QuantLib::ext::shared_ptr<QuantExt::OptionletStripper> pwos = QuantLib::ext::make_shared<PiecewiseOptionletStripper<LinearFlat> >(
-        cfts, iborIndex, testYieldCurves.discountEonia, true, Normal, 0.0, Normal);
+        cfts, iborIndex, testYieldCurves.discountEonia, true, Normal, Real(0.0), Normal);
 
     // Create the OptionletVolatilityStructure
     Handle<OptionletVolatilityStructure> ovs = Handle<OptionletVolatilityStructure>(
@@ -689,7 +689,7 @@ BOOST_FIXTURE_TEST_CASE(testChangingCapFloorSurface, CommonVars) {
 
     // Create the piecewise optionlet stripper
     QuantLib::ext::shared_ptr<QuantExt::OptionletStripper> pwos = QuantLib::ext::make_shared<PiecewiseOptionletStripper<LinearFlat> >(
-        cfts, iborIndex, testYieldCurves.discountEonia, true, Normal, 0.0, Normal);
+        cfts, iborIndex, testYieldCurves.discountEonia, true, Normal, Real(0.0), Normal);
 
     // Create the OptionletVolatilityStructure
     QuantLib::ext::shared_ptr<OptionletVolatilityStructure> ovs =

@@ -41,7 +41,7 @@ Real JyImpliedZeroInflationTermStructure::zeroRateImpl(Time t) const {
     auto T = relativeTime_ + t;
     auto ratio = inflationGrowth(model_, index_, S, T, state_[2], state_[0], false);
     // Return the desired z(S) = \left( \frac{P_r(S, T)}{P_n(S, T)} \right)^{\frac{1}{t}} - 1
-    return std::pow(ratio, 1 / t) - 1;
+    return std::pow(ratio, 1.0 / t) - 1.0;
 }
 
 void JyImpliedZeroInflationTermStructure::checkState() const {

@@ -181,7 +181,7 @@ BOOST_DATA_TEST_CASE(testBondTRS, boost::unit_test::data::make(testData), data) 
     // is similar to a risk free floater, but in addition we receive the difference of the bond npv
     // and par over the lifetime of the swap through the compensation payments
     // notice this check is equivalent to: trs->NPV() ~ floater->NPV() - redemption
-    BOOST_CHECK_SMALL((bondNpv + trs->NPV() - floater->NPV()) - (bondNpv - redemption), 1.0);
+    BOOST_CHECK_SMALL(AAD_PASSIVE((bondNpv + trs->NPV() - floater->NPV()) - (bondNpv - redemption)), 1.0);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

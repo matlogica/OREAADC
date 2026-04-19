@@ -26,6 +26,7 @@
 
 #include <qle/models/irlgm1fparametrization.hpp>
 #include <qle/models/piecewiseconstanthelper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

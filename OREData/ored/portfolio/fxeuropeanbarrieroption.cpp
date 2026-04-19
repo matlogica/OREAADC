@@ -61,7 +61,7 @@ void FxEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactor
     Currency soldCcy = parseCurrency(soldCurrency_);
     Real level = barrier_.levels()[0].value();
     Real rebate = barrier_.rebate();
-    QL_REQUIRE(rebate >= 0, "Rebate must be non-negative");
+    QL_REQUIRE(rebate >= 0.0, "Rebate must be non-negative");
     QuantLib::ext::shared_ptr<FxEuropeanBarrierOptionScriptedEngineBuilder> fxEuropeanBarrierOptionBuilder;
     try {
         fxEuropeanBarrierOptionBuilder = QuantLib::ext::dynamic_pointer_cast<FxEuropeanBarrierOptionScriptedEngineBuilder>(
@@ -329,7 +329,7 @@ void FxEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactor
     additionalData_["1_type"] = string("Rebate");
     if (type == Option::Call) {
         if (barrierType == Barrier::Type::UpIn || barrierType == Barrier::Type::DownOut) {
-            if (level > strike) {
+            if (AAD_BRANCH(level > strike)) {
                 qlInstrument->add(vanillaB);
                 qlInstrument->add(digital);
                 additionalData_["2_type"] = string("Call(B)");
@@ -339,10 +339,10 @@ void FxEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactor
                 additionalData_["2_type"] = string("Call(K)");
             }
         } else if (barrierType == Barrier::Type::UpOut || barrierType == Barrier::Type::DownIn) {
-            if (level > strike) {
+            if (AAD_BRANCH(level > strike)) {
                 qlInstrument->add(vanillaK);
-                qlInstrument->add(vanillaB, -1);
-                qlInstrument->add(digital, -1);
+                qlInstrument->add(vanillaB, -1.0);
+                qlInstrument->add(digital, -1.0);
                 additionalData_["2_type"] = string("Call(K)");
                 additionalData_["3_type"] = string("Call(B)");
                 additionalData_["4_type"] = string("DigiCall(B, B-K)");
@@ -354,18 +354,18 @@ void FxEuropeanBarrierOption::build(const QuantLib::ext::shared_ptr<EngineFactor
         }
     } else if (type == Option::Put) {
         if (barrierType == Barrier::Type::UpIn || barrierType == Barrier::Type::DownOut) {
-            if (level > strike) {
+            if (AAD_BRANCH(level > strike)) {
                 // empty
             } else {
                 qlInstrument->add(vanillaK);
-                qlInstrument->add(vanillaB, -1);
-                qlInstrument->add(digital, -1);
+                qlInstrument->add(vanillaB, -1.0);
+                qlInstrument->add(digital, -1.0);
                 additionalData_["2_type"] = string("Put(K)");
                 additionalData_["3_type"] = string("Put(B)");
                 additionalData_["4_type"] = string("DigiPut(B, K-B)");
             }
         } else if (barrierType == Barrier::Type::UpOut || barrierType == Barrier::Type::DownIn) {
-            if (level > strike) {
+            if (AAD_BRANCH(level > strike)) {
                 qlInstrument->add(vanillaK);
                 additionalData_["2_type"] = string("Put(K)");
             } else {

@@ -170,7 +170,7 @@ public:
 
     //! \name Inspectors
     //@{
-    void setValue(const double v);
+    void setValue(const Real v);
     //@}
 
 protected:

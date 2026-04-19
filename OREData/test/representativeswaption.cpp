@@ -66,8 +66,8 @@ BOOST_AUTO_TEST_CASE(testStandardUnderlying) {
     Date today(6, Jun, 2019);
     Settings::instance().evaluationDate() = today;
 
-    auto dsc = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.01, ActualActual(ActualActual::ISDA)));
-    auto fwd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.02, ActualActual(ActualActual::ISDA)));
+    auto dsc = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.01), ActualActual(ActualActual::ISDA)));
+    auto fwd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.02), ActualActual(ActualActual::ISDA)));
 
     auto swapIndexBase = QuantLib::ext::make_shared<EuriborSwapIsdaFixA>(10 * Years, fwd, dsc);
 
@@ -82,7 +82,7 @@ BOOST_AUTO_TEST_CASE(testStandardUnderlying) {
         RepresentativeSwaptionMatcher matcher({underlying.leg(0), underlying.leg(1)}, {true, false}, swapIndexBase,
                                               false, dsc, 0.01);
 
-        static constexpr Real tol = 1E-6;
+        static constexpr double tol = 1E-6;
 
         auto w = matcher.representativeSwaption(
             exerciseDate, RepresentativeSwaptionMatcher::InclusionCriterion::AccrualStartGeqExercise);
@@ -91,8 +91,8 @@ BOOST_AUTO_TEST_CASE(testStandardUnderlying) {
         BOOST_CHECK_EQUAL(w->exercise()->date(0), exerciseDate);
         auto s = w->underlying();
         BOOST_CHECK_EQUAL(s->type(), VanillaSwap::Payer);
-        BOOST_CHECK_CLOSE(s->nominal(), 10000.0, tol);
-        BOOST_CHECK_CLOSE(s->fixedRate(), 0.03, tol);
+        BOOST_CHECK_CLOSE(s->nominal(), Real(10000.0), Real(tol));
+        BOOST_CHECK_CLOSE(s->fixedRate(), Real(0.03), Real(tol));
         BOOST_REQUIRE(!s->fixedSchedule().dates().empty());
         BOOST_CHECK_EQUAL(s->fixedSchedule().dates().front(), valueDate);
         BOOST_CHECK_EQUAL(s->fixedSchedule().dates().back(), underlying.maturityDate());
@@ -100,7 +100,7 @@ BOOST_AUTO_TEST_CASE(testStandardUnderlying) {
         BOOST_CHECK_EQUAL(s->floatingSchedule().dates().front(), valueDate);
         BOOST_CHECK_EQUAL(s->floatingSchedule().dates().back(), underlying.maturityDate());
         BOOST_CHECK_EQUAL(s->iborIndex()->name(), swapIndexBase->iborIndex()->name());
-        BOOST_CHECK_CLOSE(s->spread(), 0.0, tol);
+        BOOST_CHECK_CLOSE(s->spread(), Real(0.0), Real(tol));
     }
 }
 
@@ -111,10 +111,10 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
     Date today(6, Jun, 2019);
     Settings::instance().evaluationDate() = today;
 
-    auto dsc = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.01, ActualActual(ActualActual::ISDA)));
-    auto fwd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.02, ActualActual(ActualActual::ISDA)));
+    auto dsc = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.01), ActualActual(ActualActual::ISDA)));
+    auto fwd = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.02), ActualActual(ActualActual::ISDA)));
     auto blackVol = Handle<SwaptionVolatilityStructure>(
-        QuantLib::ext::make_shared<ConstantSwaptionVolatility>(today, TARGET(), Following, 0.0050, ActualActual(ActualActual::ISDA), Normal));
+        QuantLib::ext::make_shared<ConstantSwaptionVolatility>(today, TARGET(), Following, Real(0.0050), ActualActual(ActualActual::ISDA), Normal));
     auto blackEngine = QuantLib::ext::make_shared<BachelierSwaptionEngine>(dsc, blackVol);
 
     auto swapIndexBase = QuantLib::ext::make_shared<EuriborSwapIsdaFixA>(10 * Years, fwd, dsc);
@@ -179,10 +179,10 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
         std::vector<Date> expiryDates;
         for (Size i = 1; i < 20; ++i) {
             QuantLib::ext::shared_ptr<BlackCalibrationHelper> helper = QuantLib::ext::make_shared<SwaptionHelper>(
-                i * Years, (20 - i) * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0050)),
+                i * Years, (20 - i) * Years, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0050))),
                 swapIndexBase->iborIndex(), 1 * Years, swapIndexBase->dayCounter(),
                 swapIndexBase->iborIndex()->dayCounter(), dsc, BlackCalibrationHelper::RelativePriceError,
-                fixedRates.front(), 1.0, Normal);
+                fixedRates.front(), Real(1.0), Normal);
             basket.push_back(helper);
             expiryDates.push_back(
                 QuantLib::ext::static_pointer_cast<SwaptionHelper>(helper)->swaption()->exercise()->dates().back());
@@ -195,7 +195,7 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
         auto lgm_p = QuantLib::ext::make_shared<IrLgm1fPiecewiseConstantHullWhiteAdaptor>(
             EURCurrency(), dsc, stepTimes, Array(stepTimes.size() + 1, 0.0050), stepTimes,
             Array(stepTimes.size() + 1, 0.0));
-        lgm_p->shift() = -lgm_p->H(20.0);
+        lgm_p->shift() = -lgm_p->H(Real(20.0));
         auto lgm = QuantLib::ext::make_shared<LGM>(lgm_p);
         auto swaptionEngineLgm = QuantLib::ext::make_shared<AnalyticLgmSwaptionEngine>(lgm);
         for (Size i = 0; i < basket.size(); ++i) {
@@ -235,7 +235,7 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
         timer.start();
         auto lgmSwapEngine = QuantLib::ext::make_shared<DiscountingSwapEngine>(Handle<YieldTermStructure>(lgm_dsc));
         lgmUnderlying.setPricingEngine(lgmSwapEngine);
-        std::vector<accumulator_set<double, stats<tag::mean>>> acc(nTimes);
+        std::vector<accumulator_set<Real, stats<tag::mean>>> acc(nTimes);
         for (Size p = 0; p < nPaths; ++p) {
             auto currentFixing = requiredFixings.begin();
             MultiPath path = pgen.next().value;
@@ -281,7 +281,7 @@ void runTest(const std::vector<Real>& nominals, const bool isPayer, const Real e
 
 BOOST_AUTO_TEST_CASE(testEPEStandardPayerSwap) {
     runTest({10000.0}, true, 5.0,
-            {0,       0,       0,       0.00476312, 0.141555, 0.229646, 0.285095, 0.750794, 1.43698, 2.23473, 3.12387,
+            {0.0,       0.0,       0.0,       0.00476312, 0.141555, 0.229646, 0.285095, 0.750794, 1.43698, 2.23473, 3.12387,
              4.08822, 10.1648, 11.9295, 15.377,     18.4359,  21.1733,  23.829,   18.5224,  21.1229, 24.0598, 26.4625,
              28.777,  31.1131, 46.7003, 50.1594,    53.5407,  57.2505,  60.4863,  64.6806,  51.473,  54.8708, 57.7915,
              60.302,  62.9418, 65.1625, 86.3816,    89.7665,  93.488,   97.5451,  101.403,  105.314, 84.7002, 88.0465,
@@ -302,21 +302,21 @@ BOOST_AUTO_TEST_CASE(testEPEStandardPayerSwap) {
              84.0783, 84.501,  84.9166, 85.1605,    85.5312,  85.9006,  105.707,  106.004,  106.191, 106.522, 106.961,
              107.167, 55.3124, 55.482,  55.6544,    55.9519,  56.2398,  56.4192,  73.8899,  74.0573, 74.2138, 74.3796,
              74.547,  74.6136, 25.2369, 25.2908,    25.3794,  25.4661,  25.5298,  25.5784,  38.5024, 38.5559, 38.5982,
-             38.6212, 38.6586, 38.7142, 1.25658,    1.25658,  1.25658,  1.25658,  1.25658,  1.25658, 0,       0,
-             0,       0,       0,       0,          0,        0,        0});
+             38.6212, 38.6586, 38.7142, 1.25658,    1.25658,  1.25658,  1.25658,  1.25658,  1.25658, 0.0,       0.0,
+             0.0,       0.0,       0.0,       0.0,          0.0,        0.0,        0.0});
 }
 
 BOOST_AUTO_TEST_CASE(testEPEStandardReceiverSwap) {
     runTest({10000.0}, false, 5.0,
             {1776.1,  1776.16, 1776.27, 1776.39, 1776.42, 1776.58, 1876.93, 1877.36, 1878.17, 1878.88, 1879.66, 1880.74,
              1689.31, 1691.07, 1694.48, 1697.55, 1700.31, 1703.1,  1796.8,  1799.45, 1802.44, 1804.92, 1807.18, 1809.65,
-             1629.45, 1632.97, 1636.23, 1640,    1643.18, 1647.31, 1732.38, 1735.85, 1738.74, 1741.2,  1743.84, 1746.11,
+             1629.45, 1632.97, 1636.23, 1640.0,    1643.18, 1647.31, 1732.38, 1735.85, 1738.74, 1741.2,  1743.84, 1746.11,
              1573.39, 1576.8,  1580.64, 1584.57, 1588.55, 1592.54, 1670.29, 1673.64, 1676.17, 1679.7,  1683.49, 1686.24,
              1518.25, 1521.77, 1524.01, 1526.41, 1531.78, 1535.98, 1604.98, 1607.35, 1609.64, 1612.66, 1615.93, 1618.91,
              1456.63, 1460.35, 1463.11, 1466.31, 1469.16, 1471.81, 1535.16, 1538.05, 1540.22, 1543.35, 1545.96, 1549.03,
-             1389.55, 1393.3,  1395.02, 1397,    1400.06, 1403.08, 1462.55, 1464.82, 1466.93, 1468.96, 1471.46, 1473.84,
+             1389.55, 1393.3,  1395.02, 1397.0,    1400.06, 1403.08, 1462.55, 1464.82, 1466.93, 1468.96, 1471.46, 1473.84,
              1316.64, 1319.69, 1321.4,  1323.64, 1326.29, 1328.68, 1383.02, 1385.55, 1387.06, 1389.04, 1391.56, 1393.56,
-             1238.64, 1240.94, 1243.11, 1246.07, 1247.79, 1249.73, 1299.71, 1301.09, 1303.37, 1305.24, 1307,    1309.24,
+             1238.64, 1240.94, 1243.11, 1246.07, 1247.79, 1249.73, 1299.71, 1301.09, 1303.37, 1305.24, 1307.0,    1309.24,
              1155.17, 1157.04, 1158.95, 1160.47, 1161.84, 1164.64, 1211.03, 1212.48, 1214.12, 1216.31, 1218.07, 1219.78,
              1068.44, 1069.98, 1070.92, 1072.97, 1074.54, 1076.37, 1119.5,  1120.92, 1122.32, 1123.97, 1125.53, 1126.69,
              976.39,  978.009, 979.414, 980.4,   981.515, 982.851, 1024.18, 1025.38, 1026.36, 1027.75, 1028.67, 1029.81,
@@ -328,14 +328,14 @@ BOOST_AUTO_TEST_CASE(testEPEStandardReceiverSwap) {
              350.516, 350.807, 350.997, 351.318, 351.743, 351.953, 384.239, 384.402, 384.575, 384.872, 385.161, 385.345,
              235.92,  236.085, 236.247, 236.417, 236.582, 236.647, 270.98,  271.032, 271.119, 271.205, 271.265, 271.319,
              119.009, 119.059, 119.098, 119.124, 119.161, 119.217, 164.655, 164.655, 164.655, 164.655, 164.655, 164.655,
-             0,       0,       0,       0,       0,       0,       0,       0,       0});
+             0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0});
 }
 
 BOOST_AUTO_TEST_CASE(testEPEAmortisingPayerSwap) {
     runTest({10000.0, 9500.0, 9000.0, 8500.0, 8000.0, 7500.0, 7000.0, 6500.0, 6000.0, 5500.0, 5000.0,
              4500.0,  4000.0, 3500.0, 3000.0, 2500.0, 2000.0, 1500.0, 1000.0, 500.0,  0.0},
             true, 5.0,
-            {0,        0,       0,       0,       0.0635402, 0.0996111, 0.035936,  0.166171,  0.388186,  0.634441,
+            {0.0,        0.0,       0.0,       0.0,       0.0635402, 0.0996111, 0.035936,  0.166171,  0.388186,  0.634441,
              0.903261, 1.16444, 5.22218, 6.0652,  7.75181,   9.2517,    10.602,    11.8243,   6.61368,   7.63869,
              8.68031,  9.73107, 10.5444, 11.5449, 22.8357,   24.4621,   25.9824,   27.7498,   29.2149,   31.165,
              19.2384,  20.6274, 21.7167, 22.7248, 23.7752,   24.4396,   39.8875,   41.3704,   42.9692,   44.7158,
@@ -359,7 +359,7 @@ BOOST_AUTO_TEST_CASE(testEPEAmortisingPayerSwap) {
              3.50722,  3.51497, 3.52593, 3.53726, 3.55108,   3.56092,   5.55212,   5.5622,    5.57099,   5.58081,
              5.59027,  5.59405, 1.0627,  1.06533, 1.06692,   1.06874,   1.06958,   1.07202,   1.92512,   1.92779,
              1.92991,  1.93106, 1.93293, 1.93571, 0.0628288, 0.0628288, 0.0628288, 0.0628288, 0.0628288, 0.0628289,
-             0,        0,       0,       0,       0,         0,         0,         0,         0});
+             0.0,        0.0,       0.0,       0.0,       0.0,         0.0,         0.0,         0.0,         0.0});
 }
 
 BOOST_AUTO_TEST_CASE(testEPEAmortisingReceiverSwap) {
@@ -386,14 +386,14 @@ BOOST_AUTO_TEST_CASE(testEPEAmortisingReceiverSwap) {
              35.1676, 35.1909, 35.2061, 35.2332, 35.2684, 35.2847, 40.7032, 40.7105, 40.7214, 40.7327, 40.7466, 40.7568,
              17.7212, 17.7311, 17.7403, 17.7504, 17.7597, 17.7634, 21.6034, 21.6059, 21.6075, 21.6092, 21.6099, 21.6126,
              5.95044, 5.95296, 5.95492, 5.95619, 5.95805, 5.96085, 8.23275, 8.23275, 8.23275, 8.23275, 8.23275, 8.23275,
-             0,       0,       0,       0,       0,       0,       0,       0,       0});
+             0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0});
 }
 
 BOOST_AUTO_TEST_CASE(testEPEAccretingPayerSwap) {
     runTest({10000.0, 11000.0, 12000.0, 13000.0, 14000.0, 15000.0, 16000.0, 17000.0, 18000.0, 19000.0,
              20000.0, 21000.0, 22000.0, 23000.0, 24000.0, 25000.0, 26000.0, 27000.0, 28000.0, 29000.0},
             true, 10.0,
-            {0,       0,       0,       0.0201268, 0.303151, 0.492128, 0.996429, 2.34557, 3.95999, 6.21514, 8.50881,
+            {0.0,       0.0,       0.0,       0.0201268, 0.303151, 0.492128, 0.996429, 2.34557, 3.95999, 6.21514, 8.50881,
              10.8789, 20.0638, 23.6787, 30.6577,   36.8466,  42.3846,  47.9246,  44.0161, 49.9686, 56.4549, 61.9091,
              67.2612, 72.4536, 94.4797, 101.627,   108.739,  116.334,  123.174,  131.838, 118.332, 125.834, 132.444,
              138.029, 143.965, 149.348, 179.48,    186.679,  194.639,  203.367,  211.48,  219.84,  194.913, 202.513,
@@ -414,8 +414,8 @@ BOOST_AUTO_TEST_CASE(testEPEAccretingPayerSwap) {
              238.345, 239.511, 240.697, 241.412,   242.45,   243.555,  295.939,  296.785, 297.316, 298.253, 299.496,
              300.087, 159.434, 159.911, 160.415,   161.286,  162.106,  162.602,  210.565, 211.048, 211.5,   211.978,
              212.462, 212.654, 73.8598, 74.0193,   74.2862,  74.5391,  74.7318,  74.8647, 111.657, 111.812, 111.935,
-             112.002, 112.11,  112.271, 3.64407,   3.64407,  3.64407,  3.64407,  3.64407, 3.64407, 0,       0,
-             0,       0,       0,       0,         0,        0,        0});
+             112.002, 112.11,  112.271, 3.64407,   3.64407,  3.64407,  3.64407,  3.64407, 3.64407, 0.0,       0.0,
+             0.0,       0.0,       0.0,       0.0,         0.0,        0.0,        0.0});
 }
 
 BOOST_AUTO_TEST_CASE(testEPEAccretingReceiverSwap) {
@@ -427,22 +427,22 @@ BOOST_AUTO_TEST_CASE(testEPEAccretingReceiverSwap) {
              3296.33, 3303.63, 3310.49, 3318.2,  3324.93, 3333.48, 3437.95, 3445.57, 3452.12, 3457.58, 3463.5,  3468.97,
              3266.31, 3273.56, 3281.74, 3290.2,  3298.54, 3307.08, 3410.11, 3417.72, 3423.28, 3431.31, 3439.86, 3446.21,
              3232.28, 3240.03, 3244.99, 3250.28, 3261.86, 3271.03, 3368.87, 3374.43, 3379.72, 3386.34, 3393.63, 3400.6,
-             3177.29, 3185.58, 3191.84, 3199,    3205.33, 3211.35, 3307.24, 3313.69, 3318.71, 3325.88, 3332.06, 3339.26,
+             3177.29, 3185.58, 3191.84, 3199.0,    3205.33, 3211.35, 3307.24, 3313.69, 3318.71, 3325.88, 3332.06, 3339.26,
              3103.98, 3112.46, 3116.36, 3120.92, 3127.98, 3134.82, 3230.59, 3236.27, 3241.21, 3246.27, 3252.05, 3257.8,
              3009.72, 3016.78, 3020.79, 3025.99, 3032.27, 3037.86, 3130.27, 3136.46, 3140.16, 3145.44, 3151.27, 3156.31,
              2895.98, 2901.43, 2906.62, 2913.77, 2917.83, 2922.44, 3012.5,  3015.96, 3021.3,  3026.12, 3030.27, 3035.58,
              2760.99, 2765.57, 2770.28, 2773.96, 2777.31, 2784.13, 2871.94, 2875.44, 2879.7,  2885.02, 2889.59, 2893.95,
              2608.95, 2612.81, 2615.15, 2620.26, 2624.16, 2628.75, 2714.6,  2718.19, 2721.71, 2725.87, 2729.77, 2732.93,
              2434.45, 2438.53, 2442.14, 2444.67, 2447.48, 2450.87, 2537.02, 2540.33, 2542.72, 2546.29, 2548.73, 2551.79,
-             2237,    2240.81, 2244.9,  2248.06, 2250.37, 2254.37, 2339.88, 2342.98, 2345.25, 2347.26, 2349.77, 2352.66,
+             2237.0,    2240.81, 2244.9,  2248.06, 2250.37, 2254.37, 2339.88, 2342.98, 2345.25, 2347.26, 2349.77, 2352.66,
              2026.66, 2029.53, 2032.34, 2035.47, 2037.25, 2039.11, 2121.68, 2124.22, 2126.33, 2128.61, 2130.79, 2134.1,
-             1793.93, 1796.15, 1798.27, 1799.78, 1802.16, 1803.44, 1887.31, 1889.32, 1891.31, 1894,    1895.24, 1896.29,
+             1793.93, 1796.15, 1798.27, 1799.78, 1802.16, 1803.44, 1887.31, 1889.32, 1891.31, 1894.0,    1895.24, 1896.29,
              1540.19, 1541.92, 1543.7,  1545.18, 1546.64, 1548.81, 1630.81, 1632.12, 1633.25, 1634.8,  1636.1,  1637.97,
              1270.16, 1271.46, 1272.4,  1273.93, 1275.35, 1276.51, 1359.46, 1360.6,  1361.8,  1362.47, 1363.48, 1364.61,
              981.213, 982.04,  982.58,  983.491, 984.696, 985.296, 1071.82, 1072.28, 1072.79, 1073.65, 1074.48, 1074.99,
              672.318, 672.794, 673.262, 673.752, 674.228, 674.414, 770.008, 770.161, 770.425, 770.674, 770.856, 771.005,
              345.125, 345.272, 345.386, 345.459, 345.567, 345.729, 477.499, 477.499, 477.499, 477.499, 477.499, 477.499,
-             0,       0,       0,       0,       0,       0,       0,       0,       0});
+             0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0,       0.0});
 }
 
 BOOST_AUTO_TEST_SUITE_END()

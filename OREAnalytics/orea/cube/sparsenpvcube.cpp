@@ -78,7 +78,7 @@ template <typename T> void SparseNpvCube<T>::setT0(Real value, Size i, Size d) {
     this->check(i, 0, 0, d);
     if (QuantLib::close_enough(value, 0.0))
         return;
-    data_[pos(i, 0, d)] = std::vector<T>(1, static_cast<T>(value));
+    data_[pos(i, 0, d)] = std::vector<T>(1, static_cast<T>(AAD_PASSIVE(value)));
 }
 
 template <typename T> Real SparseNpvCube<T>::get(Size i, Size j, Size k, Size d) const {
@@ -96,10 +96,10 @@ template <typename T> void SparseNpvCube<T>::set(Real value, Size i, Size j, Siz
         return;
     auto v = data_.find(pos(i, j + 1, d));
     if (v != data_.end()) {
-        v->second[k] = static_cast<T>(value);
+        v->second[k] = static_cast<T>(AAD_PASSIVE(value));
     } else {
-        std::vector<T> tmp(samples(), 0.0);
-        tmp[k] = static_cast<T>(value);
+        std::vector<T> tmp(samples(), T(0.0));
+        tmp[k] = static_cast<T>(AAD_PASSIVE(value));
         data_[pos(i, j + 1, d)] = tmp;
     }
 }
@@ -128,7 +128,7 @@ template void SparseNpvCube<Real>::setT0(Real value, Size i, Size d);
 template Real SparseNpvCube<Real>::get(Size i, Size j, Size k, Size d) const;
 template void SparseNpvCube<Real>::set(Real value, Size i, Size j, Size k, Size d);
 template void SparseNpvCube<Real>::check(Size i, Size j, Size k, Size d) const;
-template<> bool SparseNpvCube<double>::usesDoublePrecision() const { return true; }
+template<> bool SparseNpvCube<Real>::usesDoublePrecision() const { return true; }
 
 template SparseNpvCube<float>::SparseNpvCube();
 template SparseNpvCube<float>::SparseNpvCube(const Date& asof, const std::set<std::string>& ids,

@@ -32,6 +32,7 @@
 #include <ored/configuration/iborfallbackconfig.hpp>
 #include <ored/marketdata/market.hpp>
 #include <ored/marketdata/todaysmarketparameters.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -44,8 +45,8 @@ class ParStressScenarioConverter {
 public:
     struct ParRateScenarioData {
         RiskFactorKey parKey;
-        double baseParRate;
-        double shiftedParRate;
+        Real baseParRate;
+        Real shiftedParRate;
     };
     struct ConversionResults {
         StressTestScenarioData::StressTestData updatedScenario;
@@ -67,26 +68,26 @@ private:
     //! check if the scenario can be converted
     bool scenarioCanBeConverted(const StressTestScenarioData::StressTestData& parStressScenario) const;
     //! compute the time to tenor of the risk factor key
-    double maturityTime(const RiskFactorKey& key) const;
+    Real maturityTime(const RiskFactorKey& key) const;
 
     //! get the strike and tenor from a optionlet riskfactor key
     std::pair<size_t, size_t> getCapFloorTenorAndStrikeIds(const RiskFactorKey& rfKey) const;
 
     //! convert the scenario value to the corresponding zero shift size for the stress test data
-    double shiftsSizeForScenario(const RiskFactorKey rfKey, double targetValue, double baseValue) const;
+    Real shiftsSizeForScenario(const RiskFactorKey rfKey, Real targetValue, Real baseValue) const;
 
     //! add zero shifts in the stress test data
     void updateTargetStressTestScenarioData(StressTestScenarioData::StressTestData& stressScenario,
-                                            const RiskFactorKey& key, const double zeroShift) const;
+                                            const RiskFactorKey& key, const Real zeroShift) const;
 
     //! Compute the implied fair rate of the par instrument
-    double impliedParRate(const RiskFactorKey& key) const;
+    Real impliedParRate(const RiskFactorKey& key) const;
 
     //! get the par stress shift size from stress test data
-    double getStressShift(const RiskFactorKey& key, const StressTestScenarioData::StressTestData& stressScenario) const;
+    Real getStressShift(const RiskFactorKey& key, const StressTestScenarioData::StressTestData& stressScenario) const;
 
-    double lowerBound(const RiskFactorKey key) const;
-    double upperBound(const RiskFactorKey key) const;
+    Real lowerBound(const RiskFactorKey key) const;
+    Real upperBound(const RiskFactorKey key) const;
 
     QuantLib::Date asof_;
     const std::vector<RiskFactorKey> sortedParInstrumentRiskFactorKeys_;
@@ -96,11 +97,11 @@ private:
     const ore::analytics::ParSensitivityInstrumentBuilder::Instruments& parInstruments_;
     bool useSpreadedTermStructure_ = true;
 
-    double minVol_ = 1e-8;
-    double maxVol_ = 10.0;
-    double minDiscountFactor_ = 1e-8;
-    double maxDiscountFactor_ = 10.0;
-    double accuracy_ = 1e-8;
+    Real minVol_ = 1e-8;
+    Real maxVol_ = 10.0;
+    Real minDiscountFactor_ = 1e-8;
+    Real maxDiscountFactor_ = 10.0;
+    Real accuracy_ = 1e-8;
 };
 } // namespace analytics
 } // namespace ore

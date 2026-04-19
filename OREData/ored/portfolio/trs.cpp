@@ -207,7 +207,7 @@ void TRS::fromXML(XMLNode* node) {
         portfolioId_ = XMLUtils::getChildValue(underlyingTradeNodes3, "BasketName", true);
         QL_REQUIRE(portfolioId_ != "", "BasketName must not be empty.");
         portfolioDeriv_ = true;
-        indexQuantity_ = XMLUtils::getChildValueAsDouble(underlyingTradeNodes3, "IndexQuantity", false, 1);
+        indexQuantity_ = XMLUtils::getChildValueAsDouble(underlyingTradeNodes3, "IndexQuantity", false, 1.0);
     }
     QL_REQUIRE(!underlyingTradeNodes.empty() || !underlyingSubTradeNodes.empty() || !underlyingTradeNodes2.empty() ||
                    !portfolioId_.empty(),
@@ -264,7 +264,7 @@ void TRS::fromXML(XMLNode* node) {
                     QL_REQUIRE(underlyingTradeNodes2.size() == 1 && portfolioId_ == "", "Expecting one derivative.");
                     portfolioId_ = XMLUtils::getChildValue(underlyingTradeNodes3, "BasketName", true);
                     QL_REQUIRE(portfolioId_ != "", "BasketName must not be empty.");
-                    indexQuantity_ = XMLUtils::getChildValueAsDouble(underlyingTradeNodes3, "IndexQuantity", false, 1);
+                    indexQuantity_ = XMLUtils::getChildValueAsDouble(underlyingTradeNodes3, "IndexQuantity", false, 1.0);
                     portfolioDeriv_ = false;
                 }
             }
@@ -491,7 +491,7 @@ void TRS::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
 
     // build indices corresponding to underlying trades and populate necessary data
 
-    std::map<std::string, double> indexNamesAndQty;
+    std::map<std::string, Real> indexNamesAndQty;
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>> initialFxIndices, fxIndices, fxIndicesDummy;
 
     // get fx indices for conversion return and add cf ccy to funding ccy
@@ -516,7 +516,7 @@ void TRS::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
         if (!portfolioId_.empty()) {
             underlyingMultiplier[i] = indexQuantity_;
         } else {
-            underlyingMultiplier[i] = 1;
+            underlyingMultiplier[i] = 1.0;
         }
     }
 
@@ -530,7 +530,7 @@ void TRS::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) {
         DLOG("build underlying index for underlying #" << (i + 1));
 
         std::string localCreditRiskCurrency;
-        std::map<std::string, double> localIndexNamesAndQuantities;
+        std::map<std::string, Real> localIndexNamesAndQuantities;
         std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>> localFxIndices = initialFxIndices;
         Real dummyInitialPrice = 1.0; // initial price is only updated if we have one underlying
         

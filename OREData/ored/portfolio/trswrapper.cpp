@@ -198,14 +198,14 @@ bool TRSWrapperAccrualEngine::computeStartValue(std::vector<Real>& underlyingSta
     if (nth > 0 && (payIdx >= arguments_.paymentSchedule_.size() || v0 > today))
         return false;
 
-    std::fill(underlyingStartValue.begin(), underlyingStartValue.end(), 0.0);
-    std::fill(fxConversionFactor.begin(), fxConversionFactor.end(), 1.0);
+    std::fill(underlyingStartValue.begin(), underlyingStartValue.end(), Real(0.0));
+    std::fill(fxConversionFactor.begin(), fxConversionFactor.end(), Real(1.0));
     startDate = Null<Date>();
     endDate = Null<Date>();
     usingInitialPrice = false;
 
     for (Size i = 0; i < arguments_.underlying_.size(); ++i) {
-        if (arguments_.initialPrice_ == Null<Real>() && !arguments_.portfolioId_.empty()) {
+        if (AAD_BRANCH(arguments_.initialPrice_ == Null<Real>()) && !arguments_.portfolioId_.empty()) {
             arguments_.initialPrice_ = arguments_.portfolioInitialPrice_;
         }      
         if (payIdx < arguments_.paymentSchedule_.size()) {
@@ -222,7 +222,7 @@ bool TRSWrapperAccrualEngine::computeStartValue(std::vector<Real>& underlyingSta
                     if (i == 0) {
                         Real s0 =
                             arguments_.initialPrice_ *
-                            (arguments_.underlyingMultiplier_.size() == 1 ? arguments_.underlyingMultiplier_[i] : 1.0);
+                            (arguments_.underlyingMultiplier_.size() == 1 ? arguments_.underlyingMultiplier_[i] : Real(1.0));
                         Real fx0 = getFxConversionRate(today, arguments_.initialPriceCurrency_,
                                                        arguments_.returnCurrency_, false);
                         DLOG("start value (underlying "
@@ -260,7 +260,7 @@ bool TRSWrapperAccrualEngine::computeStartValue(std::vector<Real>& underlyingSta
                         DLOG("initial price is given as " << arguments_.initialPrice_ << " "
                                                           << arguments_.initialPriceCurrency_);
                         s0 = arguments_.initialPrice_ *
-                             (arguments_.underlying_.size() == 1 ? arguments_.underlyingMultiplier_[i] : 1.0);
+                             (arguments_.underlying_.size() == 1 ? arguments_.underlyingMultiplier_[i] : Real(1.0));
                         fx0 = getFxConversionRate(fxDate, arguments_.initialPriceCurrency_, arguments_.returnCurrency_,
                                                   false);
                         usingInitialPrice = true;
@@ -297,7 +297,7 @@ Real getFxIndexFixing(const QuantLib::ext::shared_ptr<FxIndex>& fx, const Curren
     bool invert = fx->targetCurrency() == source;
     Real res;
     if (enforceProjection) {
-        res = fx->forecastFixing(0.0);
+        res = fx->forecastFixing(Real(0.0));
     } else {
         Date adjustedDate = fx->fixingCalendar().adjust(d, Preceding);
         res = fx->fixing(adjustedDate, false);
@@ -381,7 +381,7 @@ Real TRSWrapperAccrualEngine::getUnderlyingFixing(const Size i, const Date& date
                                   << date << ") for future date requested (today=" << today << ")");
     if (enforceProjection) {
         auto tmp = getUnderlyingNPV(i);
-        return QuantLib::close_enough(tmp, 0.0) ? 0.0 : tmp / arguments_.underlyingMultiplier_[i];
+        return QuantLib::close_enough(tmp, 0.0) ? Real(0.0) : tmp / arguments_.underlyingMultiplier_[i];
     }
     Date adjustedDate = arguments_.underlyingIndex_[i]->fixingCalendar().adjust(date, Preceding);
     try {
@@ -390,7 +390,7 @@ Real TRSWrapperAccrualEngine::getUnderlyingFixing(const Size i, const Date& date
     } catch (const std::exception&) {
         if (adjustedDate == today) {
             auto tmp = getUnderlyingNPV(i);
-            return QuantLib::close_enough(tmp, 0.0) ? 0.0 : tmp / arguments_.underlyingMultiplier_[i];
+            return QuantLib::close_enough(tmp, 0.0) ? Real(0.0) : tmp / arguments_.underlyingMultiplier_[i];
         }
         else
             throw;
@@ -618,7 +618,7 @@ void TRSWrapperAccrualEngine::calculate() const {
                         if (j == 0) {
                             localNotionalFactor =
                                 arguments_.initialPrice_ *
-                                (arguments_.underlying_.size() == 1 ? arguments_.underlyingMultiplier_[j] : 1.0);
+                                (arguments_.underlying_.size() == 1 ? arguments_.underlyingMultiplier_[j] : Real(1.0));
                             localFxFactor = getFxConversionRate(arguments_.valuationSchedule_[currentIdx],
                                                                 arguments_.initialPriceCurrency_,
                                                                 arguments_.fundingCurrency_, false);
@@ -663,14 +663,14 @@ void TRSWrapperAccrualEngine::calculate() const {
                     auto valueDates = overnightCpn->valueDates();
                     auto fixingValues = overnightCpn->indexFixings();
                     auto dts = overnightCpn->dt();
-                    double accruedInterest = 0;
-                    double accruedSpreadInterest = 0;
-                    double gearing = overnightCpn->gearing();
-                    double spread = overnightCpn->spread();
+                    Real accruedInterest = 0.0;
+                    Real accruedSpreadInterest = 0.0;
+                    Real gearing = overnightCpn->gearing();
+                    Real spread = overnightCpn->spread();
                     for (size_t i = 0; i < valueDates.size() - 1; ++i) {
                         const Date& valueDate = valueDates[i];
-                        double dt = dts[i];
-                        double irFixing = fixingValues[i];
+                        Real dt = dts[i];
+                        Real irFixing = fixingValues[i];
                         if (overnightCpn->includeSpread())
                             irFixing += overnightCpn->spread();
                         if (valueDate < today) {
@@ -689,7 +689,7 @@ void TRSWrapperAccrualEngine::calculate() const {
                             results_.additionalResults["fundingLegDCF" + resultSuffix + resultSuffix2 + "_" +
                                                        ore::data::to_string(valueDate)] = dt;
                             localNotional *= localFxFactor;
-                            accruedInterest = localNotional * irFixing * dt + accruedInterest * (1 + irFixing * dt);
+                            accruedInterest = localNotional * irFixing * dt + accruedInterest * (1.0 + irFixing * dt);
                             if (!overnightCpn->includeSpread()) {
                                 accruedSpreadInterest += localNotional * spread * dt;
                             }
@@ -705,13 +705,13 @@ void TRSWrapperAccrualEngine::calculate() const {
                     auto valueDates = overnightCpn->valueDates();
                     auto fixingValues = overnightCpn->indexFixings();
                     auto dts = overnightCpn->dt();
-                    double accruedInterest = 0;
-                    double spread = overnightCpn->spread();
-                    double gearing = overnightCpn->gearing();
+                    Real accruedInterest = 0.0;
+                    Real spread = overnightCpn->spread();
+                    Real gearing = overnightCpn->gearing();
                     for (size_t i = 0; i < valueDates.size() - 1; ++i) {
                         const Date& valueDate = valueDates[i];
-                        double dt = dts[i];
-                        double irFixing = fixingValues[i];
+                        Real dt = dts[i];
+                        Real irFixing = fixingValues[i];
 
                         if (valueDate < today) {
                             Date fixingDate =
@@ -819,7 +819,7 @@ void TRSWrapperAccrualEngine::calculate() const {
     for (Size j = 0; j < arguments_.underlying_.size(); ++j) {
         // this is using the underlyingStartValue and fxConversionFactor that was populated during the
         // valuation of the asset leg above in the last "nth current period" which contributed to this npv
-        if (underlyingStartValue[j] == Null<Real>()) {
+        if (AAD_BRANCH(underlyingStartValue[j] == Null<Real>())) {
             currentNotional +=
                 arguments_.underlyingMultiplier_[j] * getUnderlyingFixing(j, today, true) *
                 getFxConversionRate(today, arguments_.initialPriceCurrency_, arguments_.returnCurrency_, true);

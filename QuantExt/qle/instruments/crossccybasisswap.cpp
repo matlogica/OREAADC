@@ -184,11 +184,11 @@ void CrossCcyBasisSwap::fetchResults(const PricingEngine::results* r) const {
 
     /* Calculate the fair pay and receive spreads if they are null */
     static Spread basisPoint = 1.0e-4;
-    if (fairPaySpread_ == Null<Spread>()) {
+    if (AAD_BRANCH(fairPaySpread_ == Null<Spread>())) {
         if (legBPS_[0] != Null<Real>())
             fairPaySpread_ = paySpread_ - NPV_ / (legBPS_[0] / basisPoint);
     }
-    if (fairRecSpread_ == Null<Spread>()) {
+    if (AAD_BRANCH(fairRecSpread_ == Null<Spread>())) {
         if (legBPS_[1] != Null<Real>())
             fairRecSpread_ = recSpread_ - NPV_ / (legBPS_[1] / basisPoint);
     }

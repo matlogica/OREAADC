@@ -35,6 +35,7 @@
 #include <ql/any.hpp>
 
 #include <optional>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 class ComputationGraph;
@@ -90,7 +91,7 @@ public:
         ModelParameter(const Type type, const std::string& qualifier, const std::string& qualifier2 = {},
                        const QuantLib::Date& date = {}, const QuantLib::Date& date2 = {},
                        const QuantLib::Date& date3 = {}, const std::size_t index = 0, const std::size_t index2 = 0,
-                       const std::size_t hash = 0, const double time = 0.0);
+                       const std::size_t hash = 0, const Real time = 0.0);
         ModelParameter(const ModelParameter& p) = default;
         ModelParameter(ModelParameter&& p) = default;
         ModelParameter& operator=(ModelParameter&& p) = default;
@@ -104,14 +105,14 @@ public:
         const QuantLib::Date& date() const { return date_; }
         const QuantLib::Date& date2() const { return date2_; }
         const QuantLib::Date& date3() const { return date3_; }
-        double time() const { return time_; }
+        Real time() const { return time_; }
         std::size_t index() const { return index_; }
         std::size_t index2() const { return index2_; }
         std::size_t hash() const { return hash_; }
-        double eval() const { return functor_ ? functor_() : 0.0; }
+        Real eval() const { return functor_ ? functor_() : Real(0.0); }
         std::size_t node() const { return node_; }
 
-        void setFunctor(const std::function<double(void)>& f) const { functor_ = f; }
+        void setFunctor(const std::function<Real(void)>& f) const { functor_ = f; }
         void setNode(const std::size_t node) const { node_ = node; }
 
     private:
@@ -125,9 +126,9 @@ public:
         std::size_t index_;
         std::size_t index2_;
         std::size_t hash_;
-        double time_;
+        Real time_;
         // functor, only filled for primary model parameters, not filled for cached parameters
-        mutable std::function<double(void)> functor_;
+        mutable std::function<Real(void)> functor_;
         // node in cg, this is filled for primary model parameters and cached parameters
         mutable std::size_t node_ = QuantExt::ComputationGraph::nan;
     };
@@ -247,13 +248,13 @@ public:
     std::set<ModelCG::ModelParameter>& cachedParameters() const { return cachedParameters_; };
 
     // add a model parameer if not yet present, return node in any case
-    std::size_t addModelParameter(const ModelCG::ModelParameter& p, const std::function<double(void)>& f) const;
+    std::size_t addModelParameter(const ModelCG::ModelParameter& p, const std::function<Real(void)>& f) const;
 
     // linear interpolation helper method, d must not lie outside knownDates resp. knownTimes
     std::tuple<QuantLib::Date, QuantLib::Date, std::size_t, std::size_t>
     getInterpolationWeights(const QuantLib::Date& d, const std::set<Date>& knownDates) const;
     std::tuple<std::size_t, std::size_t, std::size_t, std::size_t>
-    getInterpolationWeights(const double t, const QuantLib::TimeGrid& knownTimes) const;
+    getInterpolationWeights(const Real t, const QuantLib::TimeGrid& knownTimes) const;
 
 protected:
     // map with additional results provided by this model instance
@@ -275,7 +276,7 @@ private:
 
 // standalone version of ModelCG::addModelParameters()
 std::size_t addModelParameter(QuantExt::ComputationGraph& g, std::set<ModelCG::ModelParameter>& modelParameters,
-                              const ModelCG::ModelParameter& p, const std::function<double(void)>& f);
+                              const ModelCG::ModelParameter& p, const std::function<Real(void)>& f);
 
 bool operator==(const ModelCG::ModelParameter& x, const ModelCG::ModelParameter& y);
 bool operator<(const ModelCG::ModelParameter& x, const ModelCG::ModelParameter& y);

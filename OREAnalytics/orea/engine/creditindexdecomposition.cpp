@@ -60,8 +60,8 @@ void decomposeCreditIndex(const QuantLib::ext::shared_ptr<ore::data::Trade>& tra
         sensitivityDecompositionWeights.clear();
 
         if (sensitivityDecomposition == ore::data::CreditPortfolioSensitivityDecomposition::NotionalWeighted) {
-            QuantLib::Real totalNotional = std::accumulate(
-                constituents.begin(), constituents.end(), 0,
+            QuantLib::Real totalNotional = aadcstd::accumulate(
+                constituents.begin(), constituents.end(), QuantLib::Real(0.0),
                 [](QuantLib::Real v, map<string, QuantLib::Real>::value_type& p) { return v + p.second; });
             for (auto& c : constituents) {
                 if (sensitivityDecompositionWeights.find(c.first) == sensitivityDecompositionWeights.end())
@@ -69,7 +69,7 @@ void decomposeCreditIndex(const QuantLib::ext::shared_ptr<ore::data::Trade>& tra
             }
             decompose = true;
         } else if (sensitivityDecomposition == ore::data::CreditPortfolioSensitivityDecomposition::LossWeighted) {
-            QuantLib::Real totalWeight = 0;
+            QuantLib::Real totalWeight = 0.0;
             for (auto& c : constituents) {
                 string creditName = c.first;
                 QuantLib::Real notional = c.second;
@@ -82,7 +82,7 @@ void decomposeCreditIndex(const QuantLib::ext::shared_ptr<ore::data::Trade>& tra
                         recovery = indexCDSwapOption->swap().recoveryRate();
                 }
                 QuantLib::Real constituentPD = defaultCurve->defaultProbability(trade->maturity());
-                QuantLib::Real expLoss = notional * constituentPD * (1 - recovery);
+                QuantLib::Real expLoss = notional * constituentPD * (1.0 - recovery);
 
                 if (sensitivityDecompositionWeights.find(creditName) == sensitivityDecompositionWeights.end())
                     sensitivityDecompositionWeights.emplace(creditName, expLoss);
@@ -94,7 +94,7 @@ void decomposeCreditIndex(const QuantLib::ext::shared_ptr<ore::data::Trade>& tra
             }
             decompose = true;
         } else if (sensitivityDecomposition == ore::data::CreditPortfolioSensitivityDecomposition::DeltaWeighted) {
-            QuantLib::Real totalWeight = 0;
+            QuantLib::Real totalWeight = 0.0;
             for (auto& c : constituents) {
                 string creditName = c.first;
                 QuantLib::Real notional = c.second;

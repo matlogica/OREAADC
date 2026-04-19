@@ -608,12 +608,12 @@ struct RandomASTGenerator {
         return "Var" + std::to_string(id(gen_));
     }
 
-    double createConstantNumber() {
+    Real createConstantNumber() {
         std::uniform_int_distribution<> yn(0, 1);
         std::uniform_int_distribution<> whole(-999, 999);
-        std::uniform_real_distribution<> real(-999, 999);
+        aadcstd::uniform_real_distribution<Real> real(-999.0, 999.0);
         if (yn(gen_))
-            return static_cast<double>(whole(gen_));
+            return static_cast<Real>(whole(gen_));
         else
             return std::stod(std::to_string(real(gen_)));
     }

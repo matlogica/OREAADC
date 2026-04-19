@@ -181,7 +181,7 @@ Variances PairwiseVarianceSwapEngine::calculateVariances(const Schedule& valuati
         } else {
             // At this point, all variation contributions have been accrued, so now calculate the accrued variance
             Real expectedN = valuationSchedule.dates().size() - 1.0;
-            Real factor = 252 / (expectedN * arguments_.accrualLag);
+            Real factor = 252.0 / (expectedN * arguments_.accrualLag);
             res.accruedVariance1 *= factor;
             res.accruedVariance2 *= factor;
             res.accruedBasketVariance *= factor;

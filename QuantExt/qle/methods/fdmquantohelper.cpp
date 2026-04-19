@@ -38,48 +38,48 @@ FdmQuantoHelper::FdmQuantoHelper(const ext::shared_ptr<YieldTermStructure>& rTS,
 
 Rate FdmQuantoHelper::quantoAdjustment(Volatility equityVol, Time t1, Time t2) const {
     Rate rDomestic = 0.0, rForeign = 0.0;
-    if (fxStrike_ == Null<Real>() || discounting_) {
+    if (AAD_BRANCH(fxStrike_ == Null<Real>()) || discounting_) {
         rDomestic = rTS_->forwardRate(t1, t2, Continuous).rate();
         rForeign = fTS_->forwardRate(t1, t2, Continuous).rate();
     }
     Real k1, k2;
-    if (fxStrike_ == Null<Real>()) {
+    if (AAD_BRANCH(fxStrike_ == Null<Real>())) {
         k1 = initialFxSpot_ * fTS_->discount(t1) / rTS_->discount(t1);
         k2 = initialFxSpot_ * fTS_->discount(t2) / rTS_->discount(t2);
     } else {
         k1 = k2 = fxStrike_;
     }
-    Real v = ((close_enough(t2, 0.0) ? 0.0 : fxVolTS_->blackVariance(t2, k2)) -
-              (close_enough(t1, 0.0) ? 0.0 : fxVolTS_->blackVariance(t1, k1))) /
+    Real v = ((close_enough(t2, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(t2, k2)) -
+              (close_enough(t1, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(t1, k1))) /
              (t2 - t1);
     if (ensureNonNegativeForwardVariance_)
         v = std::max(v, 0.0);
     const Volatility fxVol = std::sqrt(v);
-    return (discounting_ ? (rDomestic - rForeign) : 0.0) + equityVol * fxVol * equityFxCorrelation_;
+    return (discounting_ ? (rDomestic - rForeign) : Real(0.0)) + equityVol * fxVol * equityFxCorrelation_;
 }
 
 Array FdmQuantoHelper::quantoAdjustment(const Array& equityVol, Time t1, Time t2) const {
     Rate rDomestic = 0.0, rForeign = 0.0;
-    if (fxStrike_ == Null<Real>() || discounting_) {
+    if (AAD_BRANCH(fxStrike_ == Null<Real>()) || discounting_) {
         rDomestic = rTS_->forwardRate(t1, t2, Continuous).rate();
         rForeign = fTS_->forwardRate(t1, t2, Continuous).rate();
     }
     Real k1, k2;
-    if (fxStrike_ == Null<Real>()) {
+    if (AAD_BRANCH(fxStrike_ == Null<Real>())) {
         k1 = initialFxSpot_ * fTS_->discount(t1) / rTS_->discount(t1);
         k2 = initialFxSpot_ * fTS_->discount(t2) / rTS_->discount(t2);
     } else {
         k1 = k2 = fxStrike_;
     }
-    Real v = ((close_enough(t2, 0.0) ? 0.0 : fxVolTS_->blackVariance(t2, k2)) -
-              (close_enough(t1, 0.0) ? 0.0 : fxVolTS_->blackVariance(t1, k1))) /
+    Real v = ((close_enough(t2, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(t2, k2)) -
+              (close_enough(t1, 0.0) ? Real(0.0) : fxVolTS_->blackVariance(t1, k1))) /
              (t2 - t1);
     if (ensureNonNegativeForwardVariance_)
         v = std::max(v, 0.0);
     const Volatility fxVol = std::sqrt(v);
     Array retVal(equityVol.size());
     for (Size i = 0; i < retVal.size(); ++i) {
-        retVal[i] = (discounting_ ? (rDomestic - rForeign) : 0.0) + equityVol[i] * fxVol * equityFxCorrelation_;
+        retVal[i] = (discounting_ ? (rDomestic - rForeign) : Real(0.0)) + equityVol[i] * fxVol * equityFxCorrelation_;
     }
 
     return retVal;

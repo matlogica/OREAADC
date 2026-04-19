@@ -114,7 +114,7 @@ map<Date, HelperValues> jyHelperValues(const vector<QuantLib::ext::shared_ptr<Ca
         if (ctr < times.size())
             kv.second.maturity = times[ctr++];
         else
-            kv.second.maturity = times.empty() ? 0.0 : times.back();
+            kv.second.maturity = times.empty() ? Real(0.0) : times.back();
     }
 
     return result;
@@ -136,7 +136,7 @@ std::string getCalibrationDetails(LgmCalibrationInfo& info,
         Real modelValue = basket[j]->modelValue();
         Real marketValue = basket[j]->marketValue();
         Real valueDiff = modelValue - marketValue;
-        Volatility modelVol = 0, marketVol = 0, volDiff = 0;
+        Volatility modelVol = 0.0, marketVol = 0.0, volDiff = 0.0;
         QuantLib::ext::shared_ptr<SwaptionHelper> swaption = QuantLib::ext::dynamic_pointer_cast<SwaptionHelper>(basket[j]);
         if (swaption != nullptr && parametrization != nullptr) {
             // report alpha, kappa at t_expiry^-
@@ -179,7 +179,7 @@ std::string getCalibrationDetails(HwCalibrationInfo& info,
         Real modelValue = basket[j]->modelValue();
         Real marketValue = basket[j]->marketValue();
         Real valueDiff = modelValue - marketValue;
-        Volatility modelVol = 0, marketVol = 0, volDiff = 0;
+        Volatility modelVol = 0.0, marketVol = 0.0, volDiff = 0.0;
         QuantLib::ext::shared_ptr<SwaptionHelper> swaption =
             QuantLib::ext::dynamic_pointer_cast<SwaptionHelper>(basket[j]);
         if (swaption != nullptr && parametrization != nullptr) {
@@ -230,7 +230,7 @@ std::string getCalibrationDetails(const std::vector<QuantLib::ext::shared_ptr<Bl
         Real modelValue = basket[j]->modelValue();
         Real marketValue = basket[j]->marketValue();
         Real valueDiff = modelValue - marketValue;
-        Volatility modelVol = 0, marketVol = 0, volDiff = 0;
+        Volatility modelVol = 0.0, marketVol = 0.0, volDiff = 0.0;
         QuantLib::ext::shared_ptr<FxEqOptionHelper> fxoption = QuantLib::ext::dynamic_pointer_cast<FxEqOptionHelper>(basket[j]);
         if (fxoption != nullptr && parametrization != nullptr && domesticLgm != nullptr) {
             // report alpha, kappa at t_expiry^-
@@ -275,7 +275,7 @@ std::string getCalibrationDetails(const std::vector<QuantLib::ext::shared_ptr<Bl
         Real modelValue = basket[j]->modelValue();
         Real marketValue = basket[j]->marketValue();
         Real valueDiff = modelValue - marketValue;
-        Volatility modelVol = 0, marketVol = 0, volDiff = 0;
+        Volatility modelVol = 0.0, marketVol = 0.0, volDiff = 0.0;
         QuantLib::ext::shared_ptr<FxEqOptionHelper> eqoption = QuantLib::ext::dynamic_pointer_cast<FxEqOptionHelper>(basket[j]);
         if (eqoption != nullptr && parametrization != nullptr && domesticLgm != nullptr) {
             t = domesticLgm->termStructure()->timeFromReference(eqoption->option()->exercise()->date(0));
@@ -309,7 +309,7 @@ std::string getCalibrationDetails(const std::vector<QuantLib::ext::shared_ptr<Bl
         Real modelValue = basket[j]->modelValue();
         Real marketValue = basket[j]->marketValue();
         Real valueDiff = modelValue - marketValue;
-        Volatility modelVol = 0, marketVol = 0, volDiff = 0;
+        Volatility modelVol = 0.0, marketVol = 0.0, volDiff = 0.0;
         QuantLib::ext::shared_ptr<FutureOptionHelper> option = QuantLib::ext::dynamic_pointer_cast<FutureOptionHelper>(basket[j]);
         if (option != nullptr && parametrization != nullptr) {
             t = option->priceCurve()->timeFromReference(option->option()->exercise()->date(0));
@@ -396,7 +396,7 @@ string getCalibrationDetails(const vector<QuantLib::ext::shared_ptr<CalibrationH
             if (helperValues.size() == 1) {
                 bound = " -";
             } else if (ctr == helperValues.size() - 1) {
-                t += 2 * epsTime;
+                t += 2.0 * epsTime;
                 bound = " >";
             }
             auto alpha = p->realRate()->alpha(t);
@@ -427,7 +427,7 @@ string getCalibrationDetails(const vector<QuantLib::ext::shared_ptr<CalibrationH
             if (helperValues.size() == 1) {
                 bound = " -";
             } else if (ctr == helperValues.size() - 1) {
-                t += 2 * epsTime;
+                t += 2.0 * epsTime;
                 bound = " >";
             }
             auto sigma = p->index()->sigma(t);
@@ -453,7 +453,7 @@ string getCalibrationDetails(const QuantLib::ext::shared_ptr<IrLgm1fParametrizat
         Real sigma = parametrization->hullWhiteSigma(t - 1E-4);
         log << setw(3) << j << setprecision(6) << setw(14) << t << setw(14) << alpha << setw(14) << sigma << "\n";
     }
-    log << setw(3) << j << setprecision(6) << setw(14) << (std::to_string(t) + "+") << setw(14)
+    log << setw(3) << j << setprecision(6) << setw(14) << (std::to_string(AAD_PASSIVE(t)) + "+") << setw(14)
         << parametrization->alpha(t + 1E-4) << setw(14) << parametrization->hullWhiteSigma(t + 1E-4) << "\n";
 
     log << right << setw(3) << "#" << setw(14) << "time" << setw(14) << "irlgm1fKappa" << setw(14) << "irlgm1fH\n";
@@ -465,7 +465,7 @@ string getCalibrationDetails(const QuantLib::ext::shared_ptr<IrLgm1fParametrizat
         Real H = parametrization->H(t - 1E-4);
         log << setw(3) << j << setprecision(6) << setw(14) << t << setw(14) << kappa << setw(14) << H << "\n";
     }
-    log << setw(3) << j << setprecision(6) << setw(14) << (std::to_string(t) + "+") << setw(14)
+    log << setw(3) << j << setprecision(6) << setw(14) << (std::to_string(AAD_PASSIVE(t)) + "+") << setw(14)
         << parametrization->kappa(t + 1E-4) << setw(14) << parametrization->H(t + 1E-4) << "\n";
 
     return log.str();

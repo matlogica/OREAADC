@@ -131,7 +131,7 @@ void HwModelData::fromXML(XMLNode* node) {
         XMLNode* initialSigmasNode = XMLUtils::getChildNode(volatilityNode, "InitialValue");
         for (XMLNode* sigmaNode = XMLUtils::getChildNode(initialSigmasNode, "Sigma"); sigmaNode;
              sigmaNode = XMLUtils::getNextSibling(sigmaNode, "Sigma")) {
-            std::vector<std::vector<double>> matrix;
+            std::vector<std::vector<Real>> matrix;
             for (XMLNode* rowNode = XMLUtils::getChildNode(sigmaNode, "Row"); rowNode;
                  rowNode = XMLUtils::getNextSibling(rowNode, "Row")) {
                 matrix.push_back(XMLUtils::getNodeValueAsDoublesCompact(rowNode));
@@ -160,7 +160,7 @@ void HwModelData::fromXML(XMLNode* node) {
     auto loadingsStr = XMLUtils::getChildrenValues(node, "PCALoadings", "Loadings", false);
     pcaLoadings_.resize(loadingsStr.size());
     for (Size i = 0; i < loadingsStr.size(); ++i) {
-        pcaLoadings_[i] = parseListOfValues<double>(loadingsStr[i], parseReal);
+        pcaLoadings_[i] = parseListOfValues<Real>(loadingsStr[i], parseReal);
     }
 
     // PCA Sigma0

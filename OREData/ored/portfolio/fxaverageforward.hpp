@@ -21,6 +21,7 @@
  #pragma once
 
  #include <ored/portfolio/asianoption.hpp>
+#include <ql/types.hpp>
 
  namespace ore {
  namespace data {
@@ -37,8 +38,8 @@
      //! Constructor
      FxAverageForward(const Envelope& env, const ScheduleData& observationDates, const string& paymentDate,
 		      bool fixedPayer,
-		      const std::string& referenceCurrency, double referenceNotional,
-		      const std::string settlementCurrency, double settlementNotional,
+		      const std::string& referenceCurrency, Real referenceNotional,
+		      const std::string settlementCurrency, Real settlementNotional,
 		      const std::string& fxIndex, const string& settlement = "Cash")
        : Trade("FxAverageForward", env),
 	 observationDates_(observationDates), paymentDate_(paymentDate), fixedPayer_(fixedPayer),
@@ -55,9 +56,9 @@
      const string& paymentDate() const { return paymentDate_; }
      bool fixedPayer() const { return fixedPayer_; }
      const string& referenceCurrency() const { return referenceCurrency_; }
-     double referenceNotional() const { return referenceNotional_; }
+     Real referenceNotional() const { return referenceNotional_; }
      const string& settlementCurrency() const { return settlementCurrency_; }
-     double settlementNotional() const { return settlementNotional_; }
+     Real settlementNotional() const { return settlementNotional_; }
      const std::string& fxIndex() const { return fxIndex_; }
      const string& settlement() const { return settlement_; }
      //@}
@@ -75,9 +76,9 @@
      string paymentDate_;
      bool fixedPayer_;
      string referenceCurrency_;
-     double referenceNotional_;
+     Real referenceNotional_;
      string settlementCurrency_;
-     double settlementNotional_;
+     Real settlementNotional_;
      //! Needed for past fixings
      std::string fxIndex_;
      std::string settlement_;

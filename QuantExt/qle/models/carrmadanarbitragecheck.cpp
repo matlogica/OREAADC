@@ -34,7 +34,7 @@ CarrMadanMarginalProbability::CarrMadanMarginalProbability(const std::vector<Rea
 
     // check input
 
-    QL_REQUIRE(close_enough(shift_, 0.0) || shift_ > 0.0,
+    QL_REQUIRE(close_enough(shift_, 0.0) || AAD_BRANCH(shift_ > 0.0),
                "CarrMadanMarginalProbability: shift (" << shift_ << ") must be non-negative");
 
     QL_REQUIRE(strikes_.size() == callPrices_.size(), "CarrMadanMarginalProbability: strikes ("
@@ -52,12 +52,12 @@ CarrMadanMarginalProbability::CarrMadanMarginalProbability(const std::vector<Rea
     // check strikes are different (and increasing for the found permutation)
 
     for (Size i = 1; i < strikes_.size(); ++i) {
-        QL_REQUIRE(strikes_[perm[i]] > strikes_[perm[i - 1]] && !close_enough(strikes_[perm[i]], strikes_[perm[i - 1]]),
+        QL_REQUIRE(AAD_BRANCH(strikes_[perm[i]] > strikes_[perm[i - 1]]) && !close_enough(strikes_[perm[i]], strikes_[perm[i - 1]]),
                    "CarrMadanMarginalProbability: duplicate strikes at "
                        << perm[i - 1] << ", " << perm[i] << ": " << strikes[perm[i - 1]] << ", " << strikes[perm[i]]);
     }
 
-    QL_REQUIRE(volType_ == Normal || strikes_[perm[0]] > -shift_ || close_enough(strikes_[perm[0]], -shift_),
+    QL_REQUIRE(volType_ == Normal || AAD_BRANCH(strikes_[perm[0]] > -shift_) || close_enough(strikes_[perm[0]], -shift_),
                "CarrMadanMarginalProbability: all input strikes (" << strikes_[perm[0]] << ") plus shift (" << shift
                                                                    << ") must be positive or zero, got "
                                                                    << strikes_[perm[0]] + shift);
@@ -111,7 +111,7 @@ CarrMadanMarginalProbability::CarrMadanMarginalProbability(const std::vector<Rea
     // check 1: Q(i,j) in [0,1]
 
     for (Size i = 0; i < Q.size(); ++i) {
-        if (Q[i] < -1.0E-10 || Q[i] > 1.0 + 1.0E-10) {
+        if (AAD_BRANCH(Q[i] < -1.0E-10) || AAD_BRANCH(Q[i] > 1.0 + 1.0E-10)) {
             callSpreadArbitrage_[perm[i]] = true;
             callSpreadArbitrage_[perm[i + 1]] = true;
             smileIsArbitrageFree_ = false;
@@ -121,7 +121,7 @@ CarrMadanMarginalProbability::CarrMadanMarginalProbability(const std::vector<Rea
     // check 2: BS(i,j) >= 0
 
     for (Size i = 0; i < BS.size(); ++i) {
-        if (BS[i] < -1.0E-10) {
+        if (AAD_BRANCH(BS[i] < -1.0E-10)) {
             butterflyArbitrage_[perm[i]] = true;
             butterflyArbitrage_[perm[i + 1]] = true;
             butterflyArbitrage_[perm[i + 2]] = true;
@@ -196,12 +196,12 @@ CarrMadanSurface::CarrMadanSurface(const std::vector<Real>& times, const std::ve
     QL_REQUIRE(!times_.empty(), "CarrMadanSurface: times are empty");
 
     for (Size i = 1; i < times_.size(); ++i) {
-        QL_REQUIRE(times_[i] > times_[i - 1] && !close_enough(times_[i], times_[i - 1]),
+        QL_REQUIRE(AAD_BRANCH(times_[i] > times_[i - 1]) && !close_enough(times_[i], times_[i - 1]),
                    "CarrMadanSurface: times not increasing at index " << (i - 1) << ", " << i << ": " << times_[i - 1]
                                                                       << ", " << times_[i]);
     }
 
-    QL_REQUIRE(times_.front() > 0.0 || close_enough(times_.front(), 0.0),
+    QL_REQUIRE(AAD_BRANCH(times_.front() > 0.0) || close_enough(times_.front(), 0.0),
                "CarrMadanSurface: all input times must be positive or zero, got " << times_.front());
 
     for (Size i = 0; i < times_.size(); ++i) {
@@ -236,7 +236,7 @@ CarrMadanSurface::CarrMadanSurface(const std::vector<Real>& times, const std::ve
         for (Size j = 0; j < times_.size() - 1; ++j) {
             Real c2 = callPrices_[j + 1][i] * spot_ / forwards_[j + 1];
             Real c1 = callPrices_[j][i] * spot_ / forwards_[j];
-            bool af = c2 > c1 || close_enough(c1, c2);
+            bool af = AAD_BRANCH(c2 > c1) || close_enough(c1, c2);
             if (!af) {
                 calendarArbitrage_[j][i] = true;
                 calendarArbitrage_[j + 1][i] = true;
@@ -296,7 +296,7 @@ CarrMadanMarginalProbabilitySafeStrikes::CarrMadanMarginalProbabilitySafeStrikes
         return;
     }
 
-    if (volType == ShiftedLognormal && forward < -shift && !close_enough(forward, -shift)) {
+    if (volType == ShiftedLognormal && AAD_BRANCH(forward < -shift) && !close_enough(forward, -shift)) {
         smileIsArbitrageFree_ = true;
         callSpreadArbitrage_ = std::vector<bool>(strikes_.size(), false);
         butterflyArbitrage_ = std::vector<bool>(strikes_.size(), false);
@@ -308,7 +308,7 @@ CarrMadanMarginalProbabilitySafeStrikes::CarrMadanMarginalProbabilitySafeStrikes
 
     validStrike_.resize(strikes_.size(), true);
     for (Size i = 0; i < strikes_.size(); ++i) {
-        if (volType_ == ShiftedLognormal && (strikes_[i] < -shift && !close_enough(strikes[i], -shift))) {
+        if (volType_ == ShiftedLognormal && (AAD_BRANCH(strikes_[i] < -shift) && !close_enough(strikes[i], -shift))) {
             validStrike_[i] = false;
         }
     }
@@ -332,7 +332,7 @@ CarrMadanMarginalProbabilitySafeStrikes::CarrMadanMarginalProbabilitySafeStrikes
         haveNonBoundaryStrike = true;
     } else {
         for (auto const& k : regStrikes) {
-            if (volType_ == ShiftedLognormal && k > -shift && !close_enough(k, -shift)) {
+            if (volType_ == ShiftedLognormal && AAD_BRANCH(k > -shift) && !close_enough(k, -shift)) {
                 haveNonBoundaryStrike = true;
             }
         }

@@ -75,19 +75,19 @@ void FlexiSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
     Schedule fixedSchedule = makeSchedule(swap_[fixedLegIndex].schedule());
     Schedule floatingSchedule = makeSchedule(swap_[floatingLegIndex].schedule());
     vector<Real> fixedNominal = buildScheduledVectorNormalised(
-        swap_[fixedLegIndex].notionals(), swap_[fixedLegIndex].notionalDates(), fixedSchedule, 0.0);
+        swap_[fixedLegIndex].notionals(), swap_[fixedLegIndex].notionalDates(), fixedSchedule, Real(0.0));
     vector<Real> floatNominal = buildScheduledVectorNormalised(
-        swap_[floatingLegIndex].notionals(), swap_[floatingLegIndex].notionalDates(), floatingSchedule, 0.0);
+        swap_[floatingLegIndex].notionals(), swap_[floatingLegIndex].notionalDates(), floatingSchedule, Real(0.0));
     vector<Real> fixedRate =
-        buildScheduledVectorNormalised(fixedLegData->rates(), fixedLegData->rateDates(), fixedSchedule, 0.0);
+        buildScheduledVectorNormalised(fixedLegData->rates(), fixedLegData->rateDates(), fixedSchedule, Real(0.0));
     vector<Real> spreads = buildScheduledVectorNormalised(floatingLegData->spreads(), floatingLegData->spreadDates(),
-                                                          floatingSchedule, 0.0);
+                                                          floatingSchedule, Real(0.0));
     vector<Real> gearings = buildScheduledVectorNormalised(floatingLegData->gearings(), floatingLegData->gearingDates(),
-                                                           floatingSchedule, 1.0);
+                                                           floatingSchedule, Real(1.0));
     vector<Real> caps = buildScheduledVectorNormalised(floatingLegData->caps(), floatingLegData->capDates(),
-                                                       floatingSchedule, (Real)Null<Real>());
+                                                       floatingSchedule, Real((Real)Null<Real>()));
     vector<Real> floors = buildScheduledVectorNormalised(floatingLegData->floors(), floatingLegData->floorDates(),
-                                                         floatingSchedule, (Real)Null<Real>());
+                                                         floatingSchedule, Real((Real)Null<Real>()));
     floatingIndex_ = floatingLegData->index();
     DayCounter fixedDayCounter = parseDayCounter(swap_[fixedLegIndex].dayCounter());
     Handle<IborIndex> index =
@@ -108,7 +108,7 @@ void FlexiSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
 
     if (!lowerNotionalBounds_.empty()) {
         lowerNotionalBounds =
-            buildScheduledVectorNormalised(lowerNotionalBounds_, lowerNotionalBoundsDates_, fixedSchedule, 0.0);
+            buildScheduledVectorNormalised(lowerNotionalBounds_, lowerNotionalBoundsDates_, fixedSchedule, Real(0.0));
         DLOG("optionality is given by lower notional bounds");
     }
 
@@ -131,7 +131,7 @@ void FlexiSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
         Date previousExerciseDate = Null<Date>();
         for (Size i = 0; i < exerciseDates_.size(); ++i) {
             Date d = parseDate(exerciseDates_[i]);
-            QL_REQUIRE(exerciseValues_[i] > 0.0 || close_enough(exerciseValues_[i], 0.0),
+            QL_REQUIRE(AAD_BRANCH(exerciseValues_[i] > 0.0) || close_enough(exerciseValues_[i], 0.0),
                        "exercise value #" << i << " (" << exerciseValues_[i] << ") must be non-negative");
             QL_REQUIRE(i == 0 || previousExerciseDate < d, "exercise dates must be strictly increasing, got "
                                                                << QuantLib::io::iso_date(previousExerciseDate)
@@ -171,7 +171,7 @@ void FlexiSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFact
     DLOG("fixedPeriod#,notional,lowerNotionalBound,canBeReduced");
     for (Size i = 0; i < lowerNotionalBounds.size(); ++i) {
         DLOG(i << "," << fixedNominal.at(i) << "," << lowerNotionalBounds[i] << "," << std::boolalpha
-               << notionalCanBeDecreased[i]);
+               << bool(bool(notionalCanBeDecreased[i])));
     }
 
     // set up ql instrument

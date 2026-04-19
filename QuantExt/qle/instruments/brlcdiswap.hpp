@@ -26,6 +26,7 @@
 
 #include <ql/instruments/overnightindexedswap.hpp>
 #include <qle/indexes/ibor/brlcdi.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

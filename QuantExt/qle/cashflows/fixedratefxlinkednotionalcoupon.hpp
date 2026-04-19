@@ -27,6 +27,7 @@
 
 #include <ql/cashflows/fixedratecoupon.hpp>
 #include <qle/cashflows/fxlinkedcashflow.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

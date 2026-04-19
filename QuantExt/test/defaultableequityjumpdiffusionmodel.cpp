@@ -60,8 +60,8 @@ void runMcSimulation(const QuantLib::ext::shared_ptr<DefaultableEquityJumpDiffus
 
     resultDefaultableBonds.clear();
     resultEquityOptions.clear();
-    resultDefaultableBonds.resize(payoffTimes.size(), 0.0);
-    resultEquityOptions.resize(payoffTimes.size(), 0.0);
+    resultDefaultableBonds.resize(payoffTimes.size(), Real(0.0));
+    resultEquityOptions.resize(payoffTimes.size(), Real(0.0));
 
     auto pathGen = QuantLib::ext::make_shared<SobolBrownianGenerator>(1, grid.size() - 1, SobolBrownianGenerator::Steps, seed,
                                                               SobolRsg::JoeKuoD7);
@@ -90,10 +90,10 @@ void runMcSimulation(const QuantLib::ext::shared_ptr<DefaultableEquityJumpDiffus
             B *= std::exp(-r * (t1 - t0));
 
             // do we have a jump?
-            jump = jump || mt.nextReal() < h * (t1 - t0);
+            jump = jump || AAD_BRANCH(mt.nextReal() < h * (t1 - t0));
 
             // jump to eta * S(t), as in process definition
-            S = std::exp(z) * (jump ? (1.0 - model->eta()) : 1.0);
+            S = std::exp(z) * (jump ? (1.0 - model->eta()) : Real(1.0));
 
             // jump to zero, corresponding to calibration methodology
             // S = std::exp(z) * (jump ? 0.0 : 1.0);
@@ -120,11 +120,11 @@ BOOST_AUTO_TEST_CASE(test_zero_p) {
     Real S0 = 100.0;
     std::vector<Real> stepTimes = {1.0, 2.0, 3.0, 4.0, 5.0};
 
-    Handle<YieldTermStructure> rate(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
-    Handle<YieldTermStructure> dividend(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
-    Handle<BlackVolTermStructure> vol(QuantLib::ext::make_shared<BlackConstantVol>(0, NullCalendar(), 0.3, Actual365Fixed()));
+    Handle<YieldTermStructure> rate(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
+    Handle<YieldTermStructure> dividend(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
+    Handle<BlackVolTermStructure> vol(QuantLib::ext::make_shared<BlackConstantVol>(0, NullCalendar(), Real(0.3), Actual365Fixed()));
     Handle<DefaultProbabilityTermStructure> creditCurve(
-        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), 0.0050, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), Real(0.0050), Actual365Fixed()));
 
     auto equity = QuantLib::ext::make_shared<EquityIndex2>("myEqIndex", NullCalendar(), EURCurrency(),
                                                   Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(S0)), rate, dividend);
@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE(test_zero_p) {
         std::vector<Real> resultDefaultableBonds, resultEquityOptions;
         // mode does not matter, since p=0 and we don't enforce Fokker-Planck bootstrap
         auto modelBuilder = QuantLib::ext::make_shared<DefaultableEquityJumpDiffusionModelBuilder>(
-            stepTimes, equity, vol, creditCurve, 0.0, eta, false, 24, 100, 1E-4, 1.5, Null<Real>(),
+            stepTimes, equity, vol, creditCurve, Real(0.0), eta, false, 24, 100, Real(1E-4), Real(1.5), Null<Real>(),
             DefaultableEquityJumpDiffusionModelBuilder::BootstrapMode::Simultaneously, false);
         auto model = *modelBuilder->model();
 
@@ -168,7 +168,7 @@ BOOST_AUTO_TEST_CASE(test_zero_p) {
                 blackFormula(Option::Call, strikes[i], strikes[i],
                              std::sqrt(vol->blackVariance(stepTimes[i], strikes[i])), rate->discount(stepTimes[i]));
             BOOST_TEST_MESSAGE(std::right
-                               << std::setw(5) << 0.0 << std::setw(5) << eta << std::setw(5) << stepTimes[i]
+                               << std::setw(5) << Real(0.0) << std::setw(5) << eta << std::setw(5) << stepTimes[i]
                                << std::setw(16) << model->h0()[i] << std::setw(16) << model->sigma()[i] << std::setw(16)
                                << resultDefaultableBonds[i] << std::setw(16) << bondMarket << std::setw(16)
                                << resultEquityOptions[i] << std::setw(16) << eqOptionMarket << std::setw(16)
@@ -188,11 +188,11 @@ BOOST_AUTO_TEST_CASE(test_nonzero_p) {
     Real S0 = 100.0;
     std::vector<Real> stepTimes = {1.0, 2.0, 3.0, 4.0, 5.0};
 
-    Handle<YieldTermStructure> rate(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
-    Handle<YieldTermStructure> dividend(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
-    Handle<BlackVolTermStructure> vol(QuantLib::ext::make_shared<BlackConstantVol>(0, NullCalendar(), 0.3, Actual365Fixed()));
+    Handle<YieldTermStructure> rate(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
+    Handle<YieldTermStructure> dividend(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
+    Handle<BlackVolTermStructure> vol(QuantLib::ext::make_shared<BlackConstantVol>(0, NullCalendar(), Real(0.3), Actual365Fixed()));
     Handle<DefaultProbabilityTermStructure> creditCurve(
-        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), 0.0050, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), Real(0.0050), Actual365Fixed()));
 
     auto equity = QuantLib::ext::make_shared<EquityIndex2>("myEqIndex", NullCalendar(), EURCurrency(),
                                                   Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(S0)), rate, dividend);
@@ -222,7 +222,7 @@ BOOST_AUTO_TEST_CASE(test_nonzero_p) {
 
                 std::vector<Real> resultDefaultableBonds, resultEquityOptions;
                 auto modelBuilder = QuantLib::ext::make_shared<DefaultableEquityJumpDiffusionModelBuilder>(
-                    stepTimes, equity, vol, creditCurve, p, eta, false, 24, 400, 1E-5, 1.5, Null<Real>(), mode, true);
+                    stepTimes, equity, vol, creditCurve, p, eta, false, 24, 400, Real(1E-5), Real(1.5), Null<Real>(), mode, true);
                 auto model = *modelBuilder->model();
 
                 runMcSimulation(model, 100000, 121, 5 * 24, stepTimes, strikes, resultDefaultableBonds,

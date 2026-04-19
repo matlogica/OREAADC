@@ -73,10 +73,10 @@ void ComputeEnvironment::selectContext(const std::string& deviceName) {
 
 ComputeContext& ComputeEnvironment::context() { return *currentContext_; }
 
-void ComputeContext::finalizeCalculation(std::vector<std::vector<double>>& output) {
-    std::vector<double*> outputPtr(output.size());
+void ComputeContext::finalizeCalculation(std::vector<std::vector<Real>>& output) {
+    std::vector<Real*> outputPtr(output.size());
     std::transform(output.begin(), output.end(), outputPtr.begin(),
-                   [](std::vector<double>& v) -> double* { return &v[0]; });
+                   [](std::vector<Real>& v) -> Real* { return &v[0]; });
     finalizeCalculation(outputPtr);
 }
 

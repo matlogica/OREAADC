@@ -26,8 +26,8 @@ namespace data {
 bool CommoditySchwartzData::operator==(const CommoditySchwartzData& rhs) {
 
     if (name_ != rhs.name_ || ccy_ != rhs.ccy_ || calibrationType_ != rhs.calibrationType_ ||
-        calibrateSigma_ != rhs.calibrateSigma_ || sigmaType_ != rhs.sigmaType_ || sigmaValue_ != rhs.sigmaValue_ ||
-        calibrateKappa_ != rhs.calibrateKappa_ || kappaType_ != rhs.kappaType_ || kappaValue_ != rhs.kappaValue_ ||
+        calibrateSigma_ != rhs.calibrateSigma_ || sigmaType_ != rhs.sigmaType_ || AAD_BRANCH(sigmaValue_ != rhs.sigmaValue_) ||
+        calibrateKappa_ != rhs.calibrateKappa_ || kappaType_ != rhs.kappaType_ || AAD_BRANCH(kappaValue_ != rhs.kappaValue_) ||
         calibrateSeasonality_ != rhs.calibrateSeasonality_ || seasonalityType_ != rhs.seasonalityType_ || 
         seasonalityTimes_ != rhs.seasonalityTimes_ || seasonalityValues_ != rhs.seasonalityValues_ ||
         optionExpiries_ != rhs.optionExpiries_ || optionStrikes_ != rhs.optionStrikes_ || driftFreeState_ != rhs.driftFreeState_) {
@@ -75,7 +75,7 @@ void CommoditySchwartzData::fromXML(XMLNode* node) {
 
     seasonalityValues_ = XMLUtils::getChildrenValuesAsDoublesCompact(seasonalityNode, "InitialValue", false);
     if (!seasonalityValues_.size()){
-        seasonalityValues_.push_back(0);
+        seasonalityValues_.push_back(0.0);
         LOG("No seasonality initial values provided, setting to 0.0 by default.");
     }
     LOG("Cross-Asset Commodity Seasonality initial values size = " << seasonalityValues_.size());

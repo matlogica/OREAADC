@@ -1586,7 +1586,7 @@ CommodityForwardConvention::CommodityForwardConvention(const string& id, const s
 
 void CommodityForwardConvention::build() {
     spotDays_ = strSpotDays_.empty() ? 2 : lexical_cast<Natural>(strSpotDays_);
-    pointsFactor_ = strPointsFactor_.empty() ? 1.0 : parseReal(strPointsFactor_);
+    pointsFactor_ = strPointsFactor_.empty() ? Real(1.0) : parseReal(strPointsFactor_);
     advanceCalendar_ = strAdvanceCalendar_.empty() ? NullCalendar() : parseCalendar(strAdvanceCalendar_);
     spotRelative_ = strSpotRelative_.empty() ? true : parseBool(strSpotRelative_);
 }
@@ -2512,7 +2512,7 @@ XMLNode* FxOptionConvention::toXML(XMLDocument& doc) const {
 }
 
 FxOptionTimeWeightingConvention::FxOptionTimeWeightingConvention(const string& id,
-                                                                 const std::vector<double>& weekdayWeights,
+                                                                 const std::vector<Real>& weekdayWeights,
                                                                  const std::vector<TradingCenter>& tradingCenters,
                                                                  const std::vector<Event>& events)
     : Convention(id, Type::FxOptionTimeWeighting), weekdayWeights_(weekdayWeights), tradingCenters_(tradingCenters),

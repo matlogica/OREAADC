@@ -35,7 +35,7 @@ QuantLib::ext::shared_ptr<SmileSection> SwaptionVolatilityConstantSpread::smileS
 }
 
 Volatility SwaptionVolatilityConstantSpread::volatilityImpl(Time optionTime, Time swapLength, Rate strike) const {
-    if (strike == Null<Real>())
+    if (AAD_BRANCH(strike == Null<Real>()))
         return atm_->volatility(optionTime, swapLength, 0.0);
     else {
         return smileSectionImpl(optionTime, swapLength)->volatility(strike);

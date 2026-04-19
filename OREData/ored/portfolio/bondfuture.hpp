@@ -25,6 +25,7 @@
 #include <ored/portfolio/referencedata.hpp>
 #include <ored/portfolio/trade.hpp>
 #include <ql/instruments/bond.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -58,7 +59,7 @@ protected:
 
 private:
     std::string contractName_;
-    double contractNotional_;
+    Real contractNotional_;
     std::string longShort_;
     ore::data::BondData bondData_;
     QuantLib::ext::shared_ptr<BondFutureReferenceDatum> refData_;

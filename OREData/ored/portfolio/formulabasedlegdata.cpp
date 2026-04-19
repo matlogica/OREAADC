@@ -150,7 +150,7 @@ Leg makeFormulaBasedLeg(const LegData& data,
     // FIXME, to be solved for all leg types, here we do as in the other legs
     BusinessDayConvention bdc = parseBusinessDayConvention(data.paymentConvention());
     auto formulaBasedLegData = QuantLib::ext::dynamic_pointer_cast<FormulaBasedLegData>(data.concreteLegData());
-    vector<double> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
+    vector<Real> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
 
     ore::data::applyAmortization(notionals, data, schedule);
     // amortization type annuity is not allowed, check this

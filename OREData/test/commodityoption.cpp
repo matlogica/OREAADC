@@ -61,7 +61,7 @@ public:
         Actual365Fixed dayCounter;
 
         // Add USD discount curve
-        Handle<YieldTermStructure> discount(QuantLib::ext::make_shared<FlatForward>(asof_, 0.01, dayCounter));
+        Handle<YieldTermStructure> discount(QuantLib::ext::make_shared<FlatForward>(asof_, Real(0.01), dayCounter));
         yieldCurves_[make_tuple(Market::defaultConfiguration, YieldCurveType::Discount, "USD")] = discount;
 
         // Add GOLD_USD price curve
@@ -96,7 +96,7 @@ public:
     QuantLib::ext::shared_ptr<EngineFactory> engineFactory;
 
     CommonData()
-        : commodityName("GOLD_USD"), currency("USD"), quantity(100), strike(1340.0, "USD"), payOffAtExpiry(false),
+        : commodityName("GOLD_USD"), currency("USD"), quantity(100.0), strike(1340.0, "USD"), payOffAtExpiry(false),
           expiry(1, "2019-02-19"), expiryDate(19, Feb, 2019) {
 
         // Create engine factory
@@ -325,7 +325,7 @@ BOOST_AUTO_TEST_CASE(testCommodityOptionPremium) {
     CommonData td;
 
     // Premium
-    Real premium = 5000;
+    Real premium = 5000.0;
     Date premiumDate(21, Feb, 2018);
 
     // Create option

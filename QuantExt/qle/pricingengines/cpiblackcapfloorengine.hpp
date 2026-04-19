@@ -27,6 +27,7 @@
 #include <ql/instruments/cpicapfloor.hpp>
 #include <ql/termstructures/volatility/inflation/cpivolatilitystructure.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -44,7 +45,7 @@ public:
     void setVolatility(const QuantLib::Handle<QuantLib::CPIVolatilitySurface>& surface);
 
 protected:
-    virtual double optionPriceImpl(QuantLib::Option::Type type, double forward, double strike, double stdDev, double discount) const = 0;
+    virtual Real optionPriceImpl(QuantLib::Option::Type type, Real forward, Real strike, Real stdDev, Real discount) const = 0;
     QuantLib::Handle<QuantLib::YieldTermStructure> discountCurve_;
     QuantLib::Handle<QuantLib::CPIVolatilitySurface> volatilitySurface_;
     bool ttmFromLastAvailableFixing_;
@@ -60,8 +61,8 @@ public:
     virtual ~CPIBlackCapFloorEngine() = default;
 
 protected:
-    virtual double optionPriceImpl(QuantLib::Option::Type type, double strike, double forward, double stdDev,
-                                   double discount) const override;
+    virtual Real optionPriceImpl(QuantLib::Option::Type type, Real strike, Real forward, Real stdDev,
+                                   Real discount) const override;
 };
 
 } // namespace QuantExt

@@ -212,8 +212,8 @@ Real JyImpliedYoYInflationTermStructure::yoySwaplet(Time S, Time T) const {
         c = H_r_S * (zeta_r_S - zeta_r_t);
         c -= H_n_S * integral(*model_, P(rzy(irIdx, index_, 0), az(irIdx), ay(index_)), relativeTime_, S);
         c += integral(*model_,
-                      LC(0.0, -1.0, P(ay(index_), ay(index_), Hy(index_)), 1.0,
-                         P(rzy(irIdx, index_, 0), az(irIdx), ay(index_), Hz(irIdx)), -1.0,
+                      LC(Real(0.0), Real(-1.0), P(ay(index_), ay(index_), Hy(index_)), Real(1.0),
+                         P(rzy(irIdx, index_, 0), az(irIdx), ay(index_), Hz(irIdx)), Real(-1.0),
                          P(ryy(index_, index_, 0, 1), ay(index_), sy(index_))),
                       relativeTime_, S);
         c *= (H_r_S - H_r_T);

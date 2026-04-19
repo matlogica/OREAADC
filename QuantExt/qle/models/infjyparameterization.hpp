@@ -28,6 +28,7 @@
 #include <ql/termstructures/inflationtermstructure.hpp>
 #include <qle/models/fxbsparametrization.hpp>
 #include <qle/models/irlgm1fparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

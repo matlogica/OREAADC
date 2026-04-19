@@ -116,13 +116,13 @@ void CorrelationCurve::calibrateCMSSpreadCorrelations(
         QL_FAIL("The discount curve not found, " << dc);
     }
 
-    Real lower = (vol->volatilityType() == ShiftedLognormal) ? 0.0001 : -2;
-    Real upper = (vol->volatilityType() == ShiftedLognormal) ? 2.0000 : 2;
+    Real lower = (vol->volatilityType() == ShiftedLognormal) ? 0.0001 : -2.0;
+    Real upper = (vol->volatilityType() == ShiftedLognormal) ? 2.0000 : 2.0;
 
     LinearTsrPricer::Settings settings;
     settings.withRateBound(lower, upper);
 
-    Real rev = 0;
+    Real rev = 0.0;
     Handle<Quote> revQuote(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(rev)));
 
     QuantLib::ext::shared_ptr<QuantLib::CmsCouponPricer> cmsPricer =
@@ -171,15 +171,15 @@ void CorrelationCurve::calibrateCMSSpreadCorrelations(
 
     // set up problem
     EndCriteria endCriteria(1000, 500, 1E-8, 1E-8, 1E-8);
-    BoundaryConstraint constraint(-1, 1);
-    vector<Real> weights(prices.size(), 1);
+    BoundaryConstraint constraint(-1.0, 1.0);
+    vector<Real> weights(prices.size(), 1.0);
 
-    Array prms(prices.size(), 0);
+    Array prms(prices.size(), 0.0);
     vector<bool> all(prms.size(), false);
     Projection proj(prms, all);
     ProjectedConstraint pc(constraint, proj);
 
-    QuantLib::ext::shared_ptr<OptimizationMethod> method = QuantLib::ext::make_shared<LevenbergMarquardt>(1E-8, 1E-8, 1E-8);
+    QuantLib::ext::shared_ptr<OptimizationMethod> method = QuantLib::ext::make_shared<LevenbergMarquardt>(Real(1E-8), Real(1E-8), Real(1E-8));
 
     CalibrationFunction c(correlations, instruments, weights, proj);
 

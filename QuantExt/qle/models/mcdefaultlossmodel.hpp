@@ -25,6 +25,7 @@
 #include <ql/math/randomnumbers/inversecumulativerng.hpp>
 #include <ql/math/randomnumbers/mt19937uniformrng.hpp>
 #include <qle/models/defaultlossmodel.hpp>
+#include <ql/types.hpp>
 
 /* Intended to replace LossDistribution in
     ql/experimental/credit/lossdistribution, not sure its covering all the
@@ -41,8 +42,8 @@ class GaussianOneFactorMonteCarloLossModel : public DefaultLossModel, public Obs
 
 public:
     GaussianOneFactorMonteCarloLossModel(Handle<Quote> baseCorrelation,
-                                         const std::vector<std::vector<double>>& recoveryRates,
-                                         const std::vector<std::vector<double>>& recoveryProbabilites,
+                                         const std::vector<std::vector<Real>>& recoveryRates,
+                                         const std::vector<std::vector<Real>>& recoveryProbabilites,
                                          const size_t samples)
         : baseCorrelation_(baseCorrelation), recoveryRates_(recoveryRates),
           recoveryProbabilities_(recoveryProbabilites), nSamples_(samples) {
@@ -53,8 +54,8 @@ public:
                    "Error mismatch vector size, between recoveryRates and their respective probability");
 
         for (size_t i = 0; i < recoveryRates_.size(); ++i) {
-            double totalRecoveryProb =
-                std::accumulate(recoveryProbabilities_[i].begin(), recoveryProbabilities_[i].end(), 0.0);
+            Real totalRecoveryProb =
+                std::accumulate(recoveryProbabilities_[i].begin(), recoveryProbabilities_[i].end(), Real(0.0));
             QL_REQUIRE(QuantLib::close_enough(totalRecoveryProb, 1.0), "Recovery probabilities should sum to 1");
             QL_REQUIRE(recoveryRates_[i].size() == recoveryProbabilities_[i].size(),
                        "All recoveryRates should have the same number of probs");
@@ -66,8 +67,8 @@ public:
 protected:
     Real expectedTrancheLoss(const Date& d, Real recoveryRate = Null<Real>()) const override {
 
-        const std::vector<double> pds = basket_->remainingProbabilities(d);
-        const std::vector<double> notionals = basket_->notionals();
+        const std::vector<Real> pds = basket_->remainingProbabilities(d);
+        const std::vector<Real> notionals = basket_->notionals();
         const std::vector<std::string> names = basket_->remainingNames();
         TLOG("Compute expectedTrancheLoss with MC for " << d);
         TLOG("Basket Information");
@@ -92,12 +93,12 @@ protected:
         // if(recoveryRates_.front().size() == 1){
 
         InverseCumulativeNormal ICN;
-        std::vector<std::vector<double>> thresholds;
+        std::vector<std::vector<Real>> thresholds;
         TLOG("DefaultThresholdholds");
         for (size_t id = 0; id < pds.size(); id++) {
-            thresholds.push_back(std::vector<double>(recoveryRates_[id].size(), 0.0));
+            thresholds.push_back(std::vector<Real>(recoveryRates_[id].size(), 0.0));
             thresholds[id][0] = (ICN(pds[id]));
-            double cumRecoveryProb = 0.0;
+            Real cumRecoveryProb = 0.0;
             for (size_t j = 0; j < recoveryProbabilities_[id].size() - 1; ++j) {
                 cumRecoveryProb += recoveryProbabilities_[id][j];
                 thresholds[id][j + 1] = (ICN(pds[id] * (1.0 - cumRecoveryProb)));
@@ -108,14 +109,14 @@ protected:
             }
         }
 
-        const double sqrtRho = std::sqrt(baseCorrelation_->value());
-        const double sqrtOneMinusRho = std::sqrt(1.0 - baseCorrelation_->value());
-        const double n = static_cast<double>(nSamples_);
-        double trancheLoss = 0.0;
-        double zeroTrancheLoss = 0.0;
-        double expectedLossIndex = 0.0;
+        const Real sqrtRho = std::sqrt(baseCorrelation_->value());
+        const Real sqrtOneMinusRho = std::sqrt(1.0 - baseCorrelation_->value());
+        const Real n = static_cast<Real>(nSamples_);
+        Real trancheLoss = 0.0;
+        Real zeroTrancheLoss = 0.0;
+        Real expectedLossIndex = 0.0;
         const size_t nConstituents = pds.size();
-        std::vector<double> xs(nConstituents * nSamples_, 0.0);
+        std::vector<Real> xs(nConstituents * nSamples_, 0.0);
         // std::vector<double> ys(nConstituents * nSamples_, 0.0);
         /*
         for (size_t i = 0; i < nSamples_; i++) {
@@ -125,21 +126,21 @@ protected:
             }
         }
         */
-        std::vector<double> simPD(pds.size(), 0.0);
+        std::vector<Real> simPD(pds.size(), 0.0);
         for (size_t i = 0; i < nSamples_; i++) {
-            double loss = 0.0;
-            double loss_zero_recovery = 0.0;
-            const double marketFactor = normal.next().value * sqrtRho;
+            Real loss = 0.0;
+            Real loss_zero_recovery = 0.0;
+            const Real marketFactor = normal.next().value * sqrtRho;
             for (size_t id = 0; id < pds.size(); id++) {
-                const double x = marketFactor + sqrtOneMinusRho * normal.next().value;
+                const Real x = marketFactor + sqrtOneMinusRho * normal.next().value;
                 // TLOG("Sim " << i << " x= " << x);
                 for (size_t lgd = 1; lgd < thresholds[id].size(); lgd++) {
 
                     // TLOG("Threshold " << lgd << " rrThreshold= " << thresholds[id][lgd - 1] << " RecoveryRate "
                     //                  << recoveryRates_[id][lgd - 1]);
-                    if (x > thresholds[id][lgd] && x <= thresholds[id][lgd - 1]) {
+                    if (AAD_BRANCH(x > thresholds[id][lgd]) && AAD_BRANCH(x <= thresholds[id][lgd - 1])) {
                         // default reovery rate
-                        simPD[id] += 1;
+                        simPD[id] += 1.0;
                         loss += notionals[id] * (1.0 - recoveryRates_[id][lgd - 1]);
                         loss_zero_recovery += notionals[id];
                         break;
@@ -173,8 +174,8 @@ protected:
 private:
     void resetModel() override {};
     Handle<Quote> baseCorrelation_;
-    std::vector<std::vector<double>> recoveryRates_;
-    std::vector<std::vector<double>> recoveryProbabilities_;
+    std::vector<std::vector<Real>> recoveryRates_;
+    std::vector<std::vector<Real>> recoveryProbabilities_;
 
     size_t nSamples_;
 };

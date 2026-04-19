@@ -25,6 +25,7 @@
 
 #include <ql/cashflow.hpp>
 #include <ql/indexes/iborindex.hpp>
+#include <ql/types.hpp>
 
 namespace ore::data {
 

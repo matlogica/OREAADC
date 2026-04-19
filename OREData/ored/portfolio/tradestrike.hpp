@@ -23,6 +23,7 @@
 #include <ql/interestrate.hpp>
 #include <tuple>
 #include <boost/variant.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

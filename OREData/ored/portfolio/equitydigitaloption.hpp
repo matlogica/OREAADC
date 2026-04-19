@@ -23,6 +23,7 @@
 
 #include <ored/portfolio/equityderivative.hpp>
 #include <ored/portfolio/optiondata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -38,8 +39,8 @@ public:
     EquityDigitalOption()
         : ore::data::Trade("EquityDigitalOption"), EquitySingleAssetDerivative("") {}
     //! Constructor
-    EquityDigitalOption(Envelope& env, OptionData option, double strike, const string& payoffCurrency, double payoffAmount,
-                    const EquityUnderlying& equityUnderlying, double quantity)
+    EquityDigitalOption(Envelope& env, OptionData option, Real strike, const string& payoffCurrency, Real payoffAmount,
+                    const EquityUnderlying& equityUnderlying, Real quantity)
         : ore::data::Trade("EquityDigitalOption", env),
           EquitySingleAssetDerivative("", env, equityUnderlying), option_(option),
           strike_(strike), payoffCurrency_(payoffCurrency), payoffAmount_(payoffAmount), quantity_(quantity) {}
@@ -54,10 +55,10 @@ public:
     //! \name Inspectors
     //@{
     const OptionData& option() const { return option_; }
-    double strike() const { return strike_; }
+    Real strike() const { return strike_; }
     const string& payoffCurrency() const { return payoffCurrency_; }
-    double payoffAmount() const { return payoffAmount_; }
-    double quantity() const { return quantity_; }
+    Real payoffAmount() const { return payoffAmount_; }
+    Real quantity() const { return quantity_; }
     //@}
 
     //! \name Serialisation

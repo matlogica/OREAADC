@@ -35,6 +35,7 @@
 #include <qle/utilities/scenarioinformation.hpp>
 
 #include <map>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

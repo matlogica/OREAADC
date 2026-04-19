@@ -48,7 +48,7 @@ namespace {
 
 struct sort_by_cost {
     bool operator()(const DifferentialEvolution_MT::Candidate& left, const DifferentialEvolution_MT::Candidate& right) {
-        return left.cost < right.cost;
+        return AAD_BRANCH(left.cost < right.cost);
     }
 };
 
@@ -114,7 +114,7 @@ EndCriteria::Type DifferentialEvolution_MT::minimize(Problem_MT& p, const EndCri
     while (!endCriteria.checkMaxIterations(iteration++, ecType) && !checkMaxTime()) {
         calculateNextGeneration(population, p);
         std::partial_sort(population.begin(), population.begin() + 1, population.end(), sort_by_cost());
-        if (population.front().cost < bestMemberEver_.cost)
+        if (AAD_BRANCH(population.front().cost < bestMemberEver_.cost))
             bestMemberEver_ = population.front();
         Real fxNew = population.front().cost;
         if (endCriteria.checkStationaryFunctionValue(fxOld, fxNew, stationaryPointIteration, ecType))
@@ -157,7 +157,7 @@ void DifferentialEvolution_MT::calculateNextGeneration(std::vector<Candidate>& p
         Array jitter(population[0].values.size(), 0.0);
 
         for (Size popIter = 0; popIter < population.size(); popIter++) {
-            for (double& jitterIter : jitter) {
+            for (Real& jitterIter : jitter) {
                 jitterIter = rng_.nextReal();
             }
             population[popIter].values =
@@ -189,7 +189,7 @@ void DifferentialEvolution_MT::calculateNextGeneration(std::vector<Candidate>& p
         randomize(population.begin(), population.end(), rng_);
         mirrorPopulation = shuffledPop1;
         Array FWeight = Array(population.front().values.size(), 0.0);
-        for (double& fwIter : FWeight)
+        for (Real& fwIter : FWeight)
             fwIter = (1.0 - configuration().stepsizeWeight) * rng_.nextReal() + configuration().stepsizeWeight;
         for (Size popIter = 0; popIter < population.size(); popIter++) {
             population[popIter].values =
@@ -219,14 +219,14 @@ void DifferentialEvolution_MT::calculateNextGeneration(std::vector<Candidate>& p
         randomize(population.begin(), population.end(), rng_);
         mirrorPopulation = shuffledPop1;
         Real probFWeight = 0.5;
-        if (rng_.nextReal() < probFWeight) {
+        if (AAD_BRANCH(rng_.nextReal() < probFWeight)) {
             for (Size popIter = 0; popIter < population.size(); popIter++) {
                 population[popIter].values =
                     oldPopulation[popIter].values +
                     configuration().stepsizeWeight * (shuffledPop1[popIter].values - shuffledPop2[popIter].values);
             }
         } else {
-            Real K = 0.5 * (configuration().stepsizeWeight + 1); // invariant with respect to probFWeight used
+            Real K = 0.5 * (configuration().stepsizeWeight + 1.0); // invariant with respect to probFWeight used
             for (Size popIter = 0; popIter < population.size(); popIter++) {
                 population[popIter].values =
                     oldPopulation[popIter].values + K * (shuffledPop1[popIter].values - shuffledPop2[popIter].values -
@@ -246,7 +246,7 @@ void DifferentialEvolution_MT::calculateNextGeneration(std::vector<Candidate>& p
         adaptSizeWeights();
 
         for (Size popIter = 0; popIter < population.size(); popIter++) {
-            if (rng_.nextReal() < 0.1) {
+            if (AAD_BRANCH(rng_.nextReal() < 0.1)) {
                 population[popIter].values = rotateArray(bestMemberEver_.values);
             } else {
                 population[popIter].values =
@@ -286,11 +286,11 @@ void DifferentialEvolution_MT::crossover(const std::vector<Candidate>& oldPopula
         // immediately apply bounds if specified
         if (configuration().applyBounds) {
             for (Size memIter = 0; memIter < population[popIter].values.size(); memIter++) {
-                if (population[popIter].values[memIter] > upperBound_[memIter])
+                if (AAD_BRANCH(population[popIter].values[memIter] > upperBound_[memIter]))
                     population[popIter].values[memIter] =
                         upperBound_[memIter] +
                         rng_.nextReal() * (mirrorPopulation[popIter].values[memIter] - upperBound_[memIter]);
-                if (population[popIter].values[memIter] < lowerBound_[memIter])
+                if (AAD_BRANCH(population[popIter].values[memIter] < lowerBound_[memIter]))
                     population[popIter].values[memIter] =
                         lowerBound_[memIter] +
                         rng_.nextReal() * (mirrorPopulation[popIter].values[memIter] - lowerBound_[memIter]);
@@ -313,7 +313,7 @@ void DifferentialEvolution_MT::updateCost(std::vector<Candidate>& population, Pr
                 } catch (Error&) {
                     population[popIter].cost = QL_MAX_REAL;
                 }
-                if (!std::isfinite(population[popIter].cost))
+                if (AAD_BRANCH(!std::isfinite(population[popIter].cost)))
                     population[popIter].cost = QL_MAX_REAL;
             }
         }
@@ -355,7 +355,7 @@ void DifferentialEvolution_MT::getCrossoverMask(std::vector<Array>& crossoverMas
                                                 const Array& mutationProbabilities) const {
     for (Size cmIter = 0; cmIter < crossoverMask.size(); cmIter++) {
         for (Size memIter = 0; memIter < crossoverMask[cmIter].size(); memIter++) {
-            if (rng_.nextReal() < mutationProbabilities[cmIter]) {
+            if (AAD_BRANCH(rng_.nextReal() < mutationProbabilities[cmIter])) {
                 invCrossoverMask[cmIter][memIter] = 0.0;
             } else {
                 crossoverMask[cmIter][memIter] = 0.0;
@@ -401,7 +401,7 @@ void DifferentialEvolution_MT::adaptSizeWeights() const {
     // Problems." page 649 for reference
     Real sizeWeightChangeProb = 0.1;
     for (Size coIter = 0; coIter < currGenSizeWeights_.size(); coIter++) {
-        if (rng_.nextReal() < sizeWeightChangeProb)
+        if (AAD_BRANCH(rng_.nextReal() < sizeWeightChangeProb))
             currGenSizeWeights_[coIter] = sizeWeightLowerBound + rng_.nextReal() * sizeWeightUpperBound;
     }
 }
@@ -409,7 +409,7 @@ void DifferentialEvolution_MT::adaptSizeWeights() const {
 void DifferentialEvolution_MT::adaptCrossover() const {
     Real crossoverChangeProb = 0.1; // [=tau2]
     for (Size coIter = 0; coIter < currGenCrossover_.size(); coIter++) {
-        if (rng_.nextReal() < crossoverChangeProb)
+        if (AAD_BRANCH(rng_.nextReal() < crossoverChangeProb))
             currGenCrossover_[coIter] = rng_.nextReal();
     }
 }

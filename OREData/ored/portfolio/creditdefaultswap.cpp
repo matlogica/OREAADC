@@ -129,7 +129,7 @@ void CreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& en
 
     /* If we have an indexed leg we don't allow for an upfront fee, since we would need to index that
        as well, btu the ql instrument / engine cdoes not support this currently */
-    QL_REQUIRE(legData.indexing().empty() || swap_.upfrontFee() == Null<Real>(),
+    QL_REQUIRE(legData.indexing().empty() || AAD_BRANCH(swap_.upfrontFee() == Null<Real>()),
                "CreditDefaultSwap with indexed coupon leg does not allow for an upfront fee");
 
     /* The rate is really only used to compute the fair spread in the add results and we support that only
@@ -142,7 +142,7 @@ void CreditDefaultSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>& en
 
     QuantLib::ext::shared_ptr<QuantLib::CreditDefaultSwap> cds;
 
-    if (swap_.upfrontFee() == Null<Real>()) {
+    if (AAD_BRANCH(swap_.upfrontFee() == Null<Real>())) {
         cds = QuantLib::ext::make_shared<QuantLib::CreditDefaultSwap>(
             prot, notional_, couponLeg, fixedRate, schedule, payConvention, dc, swap_.settlesAccrual(),
             swap_.protectionPaymentTime(), swap_.protectionStart(), QuantLib::ext::shared_ptr<Claim>(),

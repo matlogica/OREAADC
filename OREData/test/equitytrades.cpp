@@ -52,7 +52,7 @@ public:
 
         // add fx rates
         std::map<std::string, QuantLib::Handle<QuantLib::Quote>> quotes;
-        quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.2));
+        quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
         fx_ = QuantLib::ext::make_shared<FXTriangulation>(quotes);
 
         // build fx vols
@@ -148,10 +148,10 @@ BOOST_AUTO_TEST_CASE(testEquityTradePrices) {
     Real put_call_sum = npv_call + npv_put;
     Real put_call_premium_sum = npv_call_premium + npv_put_premium;
 
-    BOOST_CHECK_CLOSE(expectedNPV_Put, npv_put, 0.001);
-    BOOST_CHECK_CLOSE(expectedNPV_Put_Premium, npv_put_premium, 0.001);
-    BOOST_CHECK_CLOSE(npv_fwd, put_call_sum, 0.001);         // put-call parity check
-    BOOST_CHECK_CLOSE(npv_fwd, put_call_premium_sum, 0.001); // put-call parity check
+    BOOST_CHECK_CLOSE(expectedNPV_Put, npv_put, Real(0.001));
+    BOOST_CHECK_CLOSE(expectedNPV_Put_Premium, npv_put_premium, Real(0.001));
+    BOOST_CHECK_CLOSE(npv_fwd, put_call_sum, Real(0.001));         // put-call parity check
+    BOOST_CHECK_CLOSE(npv_fwd, put_call_premium_sum, Real(0.001)); // put-call parity check
 
     Settings::instance().evaluationDate() = today; // reset
 }
@@ -210,10 +210,10 @@ BOOST_AUTO_TEST_CASE(testEquityFutureOptionPrices) {
     eqPut.build(engineFactory);
     eqPutPremium.build(engineFactory);
 
-    BOOST_CHECK_CLOSE(eqCall.instrument()->NPV(), eqFwdCall.instrument()->NPV(), 0.001);
-    BOOST_CHECK_CLOSE(eqCallPremium.instrument()->NPV(), eqFwdCallPremium.instrument()->NPV(), 0.001);
-    BOOST_CHECK_CLOSE(eqPut.instrument()->NPV(), eqFwdPut.instrument()->NPV(), 0.001);
-    BOOST_CHECK_CLOSE(eqPutPremium.instrument()->NPV(), eqFwdPutPremium.instrument()->NPV(), 0.001);
+    BOOST_CHECK_CLOSE(eqCall.instrument()->NPV(), eqFwdCall.instrument()->NPV(), Real(0.001));
+    BOOST_CHECK_CLOSE(eqCallPremium.instrument()->NPV(), eqFwdCallPremium.instrument()->NPV(), Real(0.001));
+    BOOST_CHECK_CLOSE(eqPut.instrument()->NPV(), eqFwdPut.instrument()->NPV(), Real(0.001));
+    BOOST_CHECK_CLOSE(eqPutPremium.instrument()->NPV(), eqFwdPutPremium.instrument()->NPV(), Real(0.001));
 
     Settings::instance().evaluationDate() = today; // reset
 }
@@ -238,7 +238,7 @@ BOOST_AUTO_TEST_CASE(testEquityFutureParity) {
     string f_exp_str = o_2.str();
     
     QuantLib::ext::shared_ptr<ore::data::Underlying> underlying = QuantLib::ext::make_shared<ore::data::EquityUnderlying>("zzzCorp");
-    double spot = 100;
+    Real spot = 100.0;
     // build EquityOption - expiry in 1 Year
     OptionData callData("Long", "Call", "European", true, vector<string>(1, exp_str));
     OptionData callDataPremium("Long", "Call", "European", true, vector<string>(1, exp_str), "Physical", "",
@@ -252,7 +252,7 @@ BOOST_AUTO_TEST_CASE(testEquityFutureParity) {
     EquityFutureOption eqCallPremium(env, callDataPremium, "EUR", 1.0, underlying, strike, futureExpiry);
     EquityFutureOption eqPut(env, putData, "EUR", 1.0, underlying, strike, futureExpiry);
     EquityFutureOption eqPutPremium(env, putDataPremium, "EUR", 1.0, underlying, strike, futureExpiry);
-    ore::data::EquityForward eqFwd(env, "Long", EquityUnderlying("zzzCorp"), "EUR", 1.0, f_exp_str, 0);
+    ore::data::EquityForward eqFwd(env, "Long", EquityUnderlying("zzzCorp"), "EUR", 1.0, f_exp_str, 0.0);
 
     // Build and price
     QuantLib::ext::shared_ptr<EngineData> engineData = QuantLib::ext::make_shared<EngineData>();
@@ -286,8 +286,8 @@ BOOST_AUTO_TEST_CASE(testEquityFutureParity) {
     Real put_sum = npv_put + ( npv_fwd - strike.value() ) * discountCurve->discount(expiry);
     Real put_premium_sum = npv_put_premium + ( npv_fwd - strike.value() ) * discountCurve->discount(expiry);
 
-    BOOST_CHECK_CLOSE(npv_call, put_sum, 0.001);         // put-call parity check
-    BOOST_CHECK_CLOSE(npv_call_premium, put_premium_sum, 0.001); // put-call parity check
+    BOOST_CHECK_CLOSE(npv_call, put_sum, Real(0.001));         // put-call parity check
+    BOOST_CHECK_CLOSE(npv_call_premium, put_premium_sum, Real(0.001)); // put-call parity check
 
     Settings::instance().evaluationDate() = today; // reset
 }

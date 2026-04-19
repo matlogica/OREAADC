@@ -26,6 +26,7 @@
 #include <ored/portfolio/bond.hpp>
 
 #include <qle/indexes/bondindex.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

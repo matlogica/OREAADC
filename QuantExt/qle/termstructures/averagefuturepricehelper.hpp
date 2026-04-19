@@ -28,6 +28,7 @@
 #include <qle/termstructures/pricetermstructure.hpp>
 #include <qle/time/futureexpirycalculator.hpp>
 #include <ql/termstructures/bootstraphelper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

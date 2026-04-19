@@ -48,7 +48,7 @@ IrDeltaParConverter::IrDeltaParConverter(const std::vector<QuantLib::Period>& te
         switch (instrumentTypes_[i]) {
         case InstrumentType::Deposit: {
             helpers.push_back(QuantLib::ext::make_shared<DepositRateHelper>(
-                0.0, terms[i], indexBase->iborIndex()->fixingDays(), indexBase->iborIndex()->fixingCalendar(),
+                Real(0.0), terms[i], indexBase->iborIndex()->fixingDays(), indexBase->iborIndex()->fixingCalendar(),
                 indexBase->iborIndex()->businessDayConvention(), indexBase->iborIndex()->endOfMonth(),
                 indexBase->iborIndex()->dayCounter()));
             break;
@@ -56,12 +56,12 @@ IrDeltaParConverter::IrDeltaParConverter(const std::vector<QuantLib::Period>& te
         case InstrumentType::Swap: {
             if (auto on = QuantLib::ext::dynamic_pointer_cast<OvernightIndexedSwapIndex>(indexBase)) {
                 helpers.push_back(QuantLib::ext::make_shared<OISRateHelper>(
-                    on->fixingDays(), terms[i], Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0)),
+                    on->fixingDays(), terms[i], Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0))),
                     on->overnightIndex(), on->discountingTermStructure(), true, 0, Following, Annual, Calendar(),
-                    0 * Days, 0.0, Pillar::LastRelevantDate, Date(), on->averagingMethod()));
+                    0 * Days, Real(0.0), Pillar::LastRelevantDate, Date(), on->averagingMethod()));
             } else {
                 helpers.push_back(QuantLib::ext::make_shared<SwapRateHelper>(
-                    0.0, indexBase->clone(terms[i]), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0)),
+                    Real(0.0), indexBase->clone(terms[i]), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0))),
                     0 * Days, indexBase->discountingTermStructure()));
             }
             break;
@@ -86,14 +86,14 @@ IrDeltaParConverter::IrDeltaParConverter(const std::vector<QuantLib::Period>& te
     std::vector<QuantLib::ext::shared_ptr<SimpleQuote>> spreads;
     std::vector<Handle<Quote>> spreadsH;
     for (Size i = 0; i < times_.size(); ++i) {
-        spreads.push_back(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        spreads.push_back(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
         spreadsH.push_back(Handle<Quote>(spreads.back()));
         if (i == 0)
             spreadsH.push_back(spreadsH.back());
     }
 
     std::vector<Real> timesInc0 = times_;
-    timesInc0.insert(timesInc0.begin(), 0.0);
+    timesInc0.insert(timesInc0.begin(), Real(0.0));
     auto ts = Handle<YieldTermStructure>(
         QuantLib::ext::make_shared<SpreadedDiscountCurve>(indexBase->iborIndex()->forwardingTermStructure(), timesInc0,
                                                           spreadsH, SpreadedDiscountCurve::Interpolation::linearZero));
@@ -126,7 +126,7 @@ IrDeltaParConverter::IrDeltaParConverter(const std::vector<QuantLib::Period>& te
     QL_DEPRECATED_ENABLE_WARNING
     // compute jacobian and its inverse
 
-    constexpr Real shift = 1E-4;
+    constexpr double shift = 1E-4;
 
     for (std::size_t i = 0; i < terms_.size(); ++i) {
         Real baseRate = helpers[i]->impliedQuote();

@@ -87,6 +87,6 @@ generateStopLightBoundTable(const std::vector<Size>& observations, const std::ve
    i.i.d. normally distributed daily pnls and therefore the entries of C are given by
 
      c_{i,j} = 1 - \frac{\max(\min(i-j,l),0)}{l} */
-std::vector<double> decorrelateOverlappingPnls(const std::vector<double>& pnl, const Size numberOfDays);
+std::vector<Real> decorrelateOverlappingPnls(const std::vector<Real>& pnl, const Size numberOfDays);
 
 } // namespace QuantExt

@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ql/math/interpolation.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

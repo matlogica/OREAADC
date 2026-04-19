@@ -173,7 +173,7 @@ QuantLib::ext::shared_ptr<analytics::ScenarioSimMarketParameters> setupSimMarket
     simMarketData->setSimulateFXVols(true); // false;
     simMarketData->setFxVolCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY", "GBPCHF"});
     simMarketData->setFxVolIsSurface(true);
-    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.5, 1, 1.5, 2, 2.5, 2});
+    simMarketData->setFxVolMoneyness(vector<Real>{0.1, 0.5, 1.0, 1.5, 2.0, 2.5, 2.0});
 
     simMarketData->setFxCcyPairs({"EURUSD", "EURGBP", "EURCHF", "EURJPY"});
 
@@ -393,10 +393,10 @@ QuantLib::ext::shared_ptr<SensitivityScenarioData> setupSensitivityScenarioData5
 }
 
 bool check(const Real reference, const Real value) {
-    if (std::fabs(reference) >= 1E-2) {
-        return std::fabs((reference - value) / reference) < 5E-3;
+    if (AAD_BRANCH(std::fabs(reference) >= 1E-2)) {
+        return AAD_BRANCH(std::fabs((reference - value) / reference) < 5E-3);
     } else {
-        return std::fabs(reference - value) < 1E-3;
+        return AAD_BRANCH(std::fabs(reference - value) < 1E-3);
     }
 }
 

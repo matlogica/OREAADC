@@ -135,14 +135,14 @@ void LgmBuilder::initParametrization() const {
     QL_REQUIRE(lgmData->shiftHorizon() >= 0.0, "shift horizon must be non negative");
     QL_REQUIRE(lgmData->scaling() > 0.0, "scaling must be positive");
 
-    if (lgmData->shiftHorizon() > 0.0) {
+    if (AAD_BRANCH(lgmData->shiftHorizon() > 0.0)) {
         Real value = -lgmParametrization->H(lgmData->shiftHorizon());
         DLOG("Apply shift horizon " << lgmData->shiftHorizon() << " (C=" << value << ") to the " << lgmData->qualifier()
                                     << " LGM model");
         lgmParametrization->shift() = value;
     }
 
-    if (lgmData->scaling() != 1.0) {
+    if (AAD_BRANCH(lgmData->scaling() != 1.0)) {
         DLOG("Apply scaling " << lgmData->scaling() << " to the " << lgmData->qualifier() << " LGM model");
         lgmParametrization->scaling() = lgmData->scaling();
     }
@@ -168,8 +168,8 @@ void LgmBuilder::calibrate() const {
             constexpr double minRatio = 1E-4;
             constexpr Size maxAttempts = 10;
             constexpr double growFactor = 1.3;
-            if (swaptionBasket_[j]->modelValue() / swaptionBasket_[j]->marketValue() < minRatio) {
-                DLOG("swaption #" << j << ": modelValue (" << swaptionBasket_[j]->modelValue() << ") < " << minRatio
+            if (AAD_BRANCH(swaptionBasket_[j]->modelValue() / swaptionBasket_[j]->marketValue() < minRatio)) {
+                DLOG("swaption #" << j << ": modelValue (" << swaptionBasket_[j]->modelValue() << ") < " << Real(minRatio)
                                   << " x marketValue (" << swaptionBasket_[j]->marketValue()
                                   << "). Trying to increase modelVol.");
                 auto fixedParams = lgmModel->MoveVolatility(j);
@@ -178,15 +178,15 @@ void LgmBuilder::calibrate() const {
                     Size idx = std::distance(fixedParams.begin(), it);
                     for (Size attempts = 0;
                          attempts < maxAttempts &&
-                         swaptionBasket_[j]->modelValue() / swaptionBasket_[j]->marketValue() < minRatio;
+                         AAD_BRANCH(swaptionBasket_[j]->modelValue() / swaptionBasket_[j]->marketValue() < minRatio);
                          ++attempts) {
                         tunedParams[idx] *= growFactor;
                         lgmModel->setParams(tunedParams);
                         lgmModel->generateArguments();
                     }
-                    if (swaptionBasket_[j]->modelValue() / swaptionBasket_[j]->marketValue() < minRatio) {
+                    if (AAD_BRANCH(swaptionBasket_[j]->modelValue() / swaptionBasket_[j]->marketValue() < minRatio)) {
                         DLOG("swaption #" << j << ": increasing modelVol did not bring modelValue / marketValue below "
-                                          << minRatio << ". Continue with original modelVol");
+                                          << Real(minRatio) << ". Continue with original modelVol");
                         tunedParams[idx] = params_[idx];
                         lgmModel->setParams(tunedParams);
                     }
@@ -236,8 +236,8 @@ void LgmBuilder::calibrate() const {
         StructuredModelErrorMessage(errorTemplate, e.what(), id_).log();
     }
     calibrationInfo.rmse = error_;
-    if (fabs(error_) < bootstrapTolerance_ ||
-        (lgmData->calibrationType() == CalibrationType::BestFit && error_ != QL_MAX_REAL)) {
+    if (AAD_BRANCH(fabs(error_) < bootstrapTolerance_) ||
+        (lgmData->calibrationType() == CalibrationType::BestFit && AAD_BRANCH(error_ != QL_MAX_REAL))) {
         // we check the log level here to avoid unnecessary computations
         if (Log::instance().filter(ORE_DEBUG) || setCalibrationInfo_) {
             DLOGGERSTREAM("Basket details:");
@@ -261,8 +261,8 @@ void LgmBuilder::calibrate() const {
         }
     } else {
         std::string exceptionMessage = "LGM (" + lgmData->qualifier() + ") calibration target function value (" +
-                                       std::to_string(error_) + ") exceeds notification threshold (" +
-                                       std::to_string(bootstrapTolerance_) + ").";
+                                       std::to_string(AAD_PASSIVE(error_)) + ") exceeds notification threshold (" +
+                                       std::to_string(AAD_PASSIVE(bootstrapTolerance_)) + ").";
         StructuredModelWarningMessage(errorTemplate, exceptionMessage, id_).log();
         WLOGGERSTREAM("Basket details:");
         try {

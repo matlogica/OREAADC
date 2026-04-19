@@ -28,6 +28,7 @@
 
 #include <ql/math/matrix.hpp>
 #include <ql/time/period.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -63,21 +64,21 @@ private:
 
     // extracted from the given simm configuration, for easy and efficient use in value()
 
-    double corrIrFx_;
+    Real corrIrFx_;
 
     QuantLib::Array irDeltaRw_;
-    double irVegaRw_;
-    double irGamma_;
-    double irCurvatureScaling_;
+    Real irVegaRw_;
+    Real irGamma_;
+    Real irCurvatureScaling_;
     QuantLib::Matrix irDeltaCorrelations_;
     QuantLib::Matrix irVegaCorrelations_;
     QuantLib::Array irCurvatureWeights_;
 
-    double fxDeltaRw_;
-    double fxVegaRw_;
-    double fxSigma_;
-    double fxHvr_;
-    double fxCorr_;
+    Real fxDeltaRw_;
+    Real fxVegaRw_;
+    Real fxSigma_;
+    Real fxHvr_;
+    Real fxCorr_;
     QuantLib::Matrix fxVegaCorrelations_;
     QuantLib::Array fxCurvatureWeights_;
 };

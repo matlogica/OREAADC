@@ -26,6 +26,7 @@
 
 #include <ql/math/interpolation.hpp>
 #include <ql/patterns/lazyobject.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

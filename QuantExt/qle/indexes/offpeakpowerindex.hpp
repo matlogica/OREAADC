@@ -25,6 +25,7 @@
 #define quantext_off_peak_power_index_hpp
 
 #include <qle/indexes/commodityindex.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

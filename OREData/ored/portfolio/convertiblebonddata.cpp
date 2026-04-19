@@ -38,11 +38,11 @@ template <typename T> std::string toCommaSeparatedList(const std::vector<T>& d) 
 void ConvertibleBondData::CallabilityData::MakeWholeData::ConversionRatioIncreaseData::fromXML(XMLNode* node) {
     XMLUtils::checkNode(node, "ConversionRatioIncrease");
     cap_ = XMLUtils::getChildValue(node, "Cap", false);
-    stockPrices_ = parseListOfValues<double>(XMLUtils::getChildValue(node, "StockPrices"), &parseReal);
+    stockPrices_ = parseListOfValues<Real>(XMLUtils::getChildValue(node, "StockPrices"), &parseReal);
     std::vector<std::string> tmp = XMLUtils::getChildrenValuesWithAttributes(node, "CrIncreases", "CrIncrease",
                                                                              "startDate", crIncreaseDates_, true);
     for (auto const& t : tmp) {
-        crIncrease_.push_back(parseListOfValues<double>(t, &parseReal));
+        crIncrease_.push_back(parseListOfValues<Real>(t, &parseReal));
     }
     initialised_ = true;
 }
@@ -81,7 +81,7 @@ void ConvertibleBondData::CallabilityData::fromXML(XMLNode* node) {
     XMLUtils::checkNode(node, nodeName_);
     dates_.fromXML(XMLUtils::getChildNode(node, "ScheduleData"));
     styles_ = XMLUtils::getChildrenValuesWithAttributes(node, "Styles", "Style", "startDate", styleDates_, true);
-    prices_ = XMLUtils::getChildrenValuesWithAttributes<double>(node, "Prices", "Price", "startDate", priceDates_,
+    prices_ = XMLUtils::getChildrenValuesWithAttributes<Real>(node, "Prices", "Price", "startDate", priceDates_,
                                                                 &parseReal, true);
     priceTypes_ =
         XMLUtils::getChildrenValuesWithAttributes(node, "PriceTypes", "PriceType", "startDate", priceTypeDates_, true);
@@ -89,7 +89,7 @@ void ConvertibleBondData::CallabilityData::fromXML(XMLNode* node) {
         node, "IncludeAccruals", "IncludeAccrual", "startDate", includeAccrualDates_, &parseBool, true);
     isSoft_ = XMLUtils::getChildrenValuesWithAttributes<bool>(node, "Soft", "Soft", "startDate", isSoftDates_,
                                                               &parseBool, false);
-    triggerRatios_ = XMLUtils::getChildrenValuesWithAttributes<double>(
+    triggerRatios_ = XMLUtils::getChildrenValuesWithAttributes<Real>(
         node, "TriggerRatios", "TriggerRatio", "startDate", triggerRatioDates_, &parseReal, false);
     nOfMTriggers_ = XMLUtils::getChildrenValuesWithAttributes(node, "NOfMTriggers", "NOfMTrigger", "startDate",
                                                               nOfMTriggerDates_, false);
@@ -180,13 +180,13 @@ void ConvertibleBondData::ConversionData::ConversionResetData::fromXML(XMLNode* 
     dates_.fromXML(XMLUtils::getChildNode(node, "ScheduleData"));
     references_ =
         XMLUtils::getChildrenValuesWithAttributes(node, "References", "Reference", "startDate", referenceDates_, true);
-    thresholds_ = XMLUtils::getChildrenValuesWithAttributes<double>(node, "Thresholds", "Threshold", "startDate",
+    thresholds_ = XMLUtils::getChildrenValuesWithAttributes<Real>(node, "Thresholds", "Threshold", "startDate",
                                                                     thresholdDates_, &parseReal, true);
-    gearings_ = XMLUtils::getChildrenValuesWithAttributes<double>(node, "Gearings", "Gearing", "startDate",
+    gearings_ = XMLUtils::getChildrenValuesWithAttributes<Real>(node, "Gearings", "Gearing", "startDate",
                                                                   gearingDates_, &parseReal, true);
-    floors_ = XMLUtils::getChildrenValuesWithAttributes<double>(node, "Floors", "Floor", "startDate", floorDates_,
+    floors_ = XMLUtils::getChildrenValuesWithAttributes<Real>(node, "Floors", "Floor", "startDate", floorDates_,
                                                                 &parseReal, false);
-    globalFloors_ = XMLUtils::getChildrenValuesWithAttributes<double>(node, "GlobalFloors", "GlobalFloor", "startDate",
+    globalFloors_ = XMLUtils::getChildrenValuesWithAttributes<Real>(node, "GlobalFloors", "GlobalFloor", "startDate",
                                                                       globalFloorDates_, &parseReal, false);
 
     initialised_ = true;
@@ -230,7 +230,7 @@ XMLNode* ConvertibleBondData::ConversionData::ExchangeableData::toXML(XMLDocumen
 void ConvertibleBondData::ConversionData::FixedAmountConversionData::fromXML(XMLNode* node) {
     XMLUtils::checkNode(node, "FixedAmountConversion");
     currency_ = XMLUtils::getChildValue(node, "Currency", true);
-    amounts_ = XMLUtils::getChildrenValuesWithAttributes<double>(node, "Amounts", "Amount", "startDate", amountDates_,
+    amounts_ = XMLUtils::getChildrenValuesWithAttributes<Real>(node, "Amounts", "Amount", "startDate", amountDates_,
                                                                  &parseReal, true);
     initialised_ = true;
 }
@@ -247,7 +247,7 @@ void ConvertibleBondData::ConversionData::fromXML(XMLNode* node) {
     if (auto tmp = XMLUtils::getChildNode(node, "ScheduleData"))
         dates_.fromXML(tmp);
     styles_ = XMLUtils::getChildrenValuesWithAttributes(node, "Styles", "Style", "startDate", styleDates_, false);
-    conversionRatios_ = XMLUtils::getChildrenValuesWithAttributes<double>(
+    conversionRatios_ = XMLUtils::getChildrenValuesWithAttributes<Real>(
         node, "ConversionRatios", "ConversionRatio", "startDate", conversionRatioDates_, &parseReal, false);
     if (auto tmp = XMLUtils::getChildNode(node, "ContingentConversion")) {
         if (!XMLUtils::getChildrenNodes(tmp, "").empty())
@@ -313,7 +313,7 @@ void ConvertibleBondData::DividendProtectionData::fromXML(XMLNode* node) {
                                                                   "startDate", adjustmentStyleDates_, true);
     dividendTypes_ = XMLUtils::getChildrenValuesWithAttributes(node, "DividendTypes", "DividendType", "startDate",
                                                                dividendTypeDates_, true);
-    thresholds_ = XMLUtils::getChildrenValuesWithAttributes<double>(node, "Thresholds", "Threshold", "startDate",
+    thresholds_ = XMLUtils::getChildrenValuesWithAttributes<Real>(node, "Thresholds", "Threshold", "startDate",
                                                                     thresholdDates_, &parseReal, true);
     initialised_ = true;
 }

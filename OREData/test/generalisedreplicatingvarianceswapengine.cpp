@@ -129,7 +129,7 @@ BOOST_AUTO_TEST_CASE(testT0Pricing) {
     Settings::instance().evaluationDate() = today;
     Calendar cal = TARGET();
     DayCounter dc = Actual365Fixed();
-    Date exDate = today + Integer(0.246575 * 365 + 0.5);
+    Date exDate = today + Integer(0.246575 * 365.0 + 0.5);
     std::vector<Date> dates(1, exDate);
     Real volatilityStrike = 0.2;
     Real varianceStrike = volatilityStrike * volatilityStrike;
@@ -149,15 +149,15 @@ BOOST_AUTO_TEST_CASE(testT0Pricing) {
     BOOST_TEST_MESSAGE("Testing t0 pricing of the QuantExt VarSwap engine, as per Demeterfi et. al (1999).");
     std::string equityName = "STE";
     QuantLib::ext::shared_ptr<SimpleQuote> spot(new SimpleQuote(0.0));
-    Handle<Quote> equityPrice = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(100.0));
+    Handle<Quote> equityPrice = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(100.0)));
     Handle<YieldTermStructure> yieldTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.05, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.05), dc));
     Handle<YieldTermStructure> dividendTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0), dc));
     Handle<BlackVolTermStructure> volTS = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackVarianceSurface>(today, NullCalendar(), dates, strikes, vols, dc));
     Handle<YieldTermStructure> discountingTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.05, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.05), dc));
     QuantLib::ext::shared_ptr<Index> eqIndex =
         QuantLib::ext::make_shared<EquityIndex2>(equityName, cal, EURCurrency(), equityPrice, yieldTS, dividendTS);
 
@@ -185,8 +185,8 @@ BOOST_AUTO_TEST_CASE(testSeasonedSwapPricing) {
     Date today = Date(30, April, 2018);
     Settings::instance().evaluationDate() = today;
     DayCounter dc = Actual365Fixed();
-    Date startDate = today - Integer(0.019178 * 365 + 0.5); // started 7 calendar days ago
-    Date exDate = today + Integer(0.246575 * 365 + 0.5);
+    Date startDate = today - Integer(0.019178 * 365.0 + 0.5); // started 7 calendar days ago
+    Date exDate = today + Integer(0.246575 * 365.0 + 0.5);
     std::string equityName = "STE";
     Calendar cal = TARGET();
     std::vector<Date> pastDates;
@@ -219,14 +219,14 @@ BOOST_AUTO_TEST_CASE(testSeasonedSwapPricing) {
 
     BOOST_TEST_MESSAGE("Testing seasoned swap pricing of the QuantExt VarSwap engine.");
     QuantLib::ext::shared_ptr<SimpleQuote> spot(new SimpleQuote(0.0));
-    Handle<Quote> equityPrice = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(100.0));
-    Handle<YieldTermStructure> yieldTS = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, cal, 0.05, dc));
+    Handle<Quote> equityPrice = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(100.0)));
+    Handle<YieldTermStructure> yieldTS = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, cal, Real(0.05), dc));
     Handle<YieldTermStructure> dividendTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, cal, 0.0, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, cal, Real(0.0), dc));
     Handle<BlackVolTermStructure> volTS =
         Handle<BlackVolTermStructure>(QuantLib::ext::make_shared<BlackVarianceSurface>(today, cal, dates, strikes, vols, dc));
     Handle<YieldTermStructure> discountingTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, cal, 0.05, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, cal, Real(0.05), dc));
     QuantLib::ext::shared_ptr<Index> eqIndex =
         QuantLib::ext::make_shared<EquityIndex2>(equityName, cal, EURCurrency(), equityPrice, yieldTS, dividendTS);
 
@@ -261,7 +261,7 @@ BOOST_AUTO_TEST_CASE(testForwardStartPricing) {
     Settings::instance().evaluationDate() = today;
     Calendar cal = TARGET();
     DayCounter dc = Actual365Fixed();
-    Date exDate = today + Integer(0.246575 * 365 + 0.5);
+    Date exDate = today + Integer(0.246575 * 365.0 + 0.5);
     std::vector<Date> dates(1, exDate);
     Real volatilityStrike = 0.2;
     Real varianceStrike = volatilityStrike * volatilityStrike;
@@ -282,15 +282,15 @@ BOOST_AUTO_TEST_CASE(testForwardStartPricing) {
         "Testing future starting pricing of the QuantExt VarSwap engine, as per Demeterfi et. al (1999).");
     std::string equityName = "STE";
     QuantLib::ext::shared_ptr<SimpleQuote> spot(new SimpleQuote(0.0));
-    Handle<Quote> equityPrice = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(100.0));
+    Handle<Quote> equityPrice = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(100.0)));
     Handle<YieldTermStructure> yieldTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.05, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.05), dc));
     Handle<YieldTermStructure> dividendTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0), dc));
     Handle<BlackVolTermStructure> volTS = Handle<BlackVolTermStructure>(
         QuantLib::ext::make_shared<BlackVarianceSurface>(today, NullCalendar(), dates, strikes, vols, dc));
     Handle<YieldTermStructure> discountingTS =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.05, dc));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.05), dc));
     QuantLib::ext::shared_ptr<Index> eqIndex =
         QuantLib::ext::make_shared<EquityIndex2>(equityName, cal, EURCurrency(), equityPrice, yieldTS, dividendTS);
 
@@ -325,7 +325,7 @@ BOOST_AUTO_TEST_CASE(testReplicatingVarianceSwap) {
         //   corresponding to Jan 1, 1999 to Apr 1, 1999
 
         // type, varStrike, nominal,     s,    q,    r,        t,    v,  result, tol
-        {Position::Long, 0.04, 50000, 100.0, 0.00, 0.05, 0.246575, 0.20, 0.041888574, 1.0e-4}
+        {Position::Long, 0.04, 50000.0, 100.0, 0.00, 0.05, 0.246575, 0.20, 0.041888574, 1.0e-4}
 
     };
 
@@ -335,11 +335,11 @@ BOOST_AUTO_TEST_CASE(testReplicatingVarianceSwap) {
         //   Derman, Kamal & Zou, 1999
 
         // Option::Type, strike, v
-        {Option::Put, 50, 0.30},   {Option::Put, 55, 0.29},   {Option::Put, 60, 0.28},   {Option::Put, 65, 0.27},
-        {Option::Put, 70, 0.26},   {Option::Put, 75, 0.25},   {Option::Put, 80, 0.24},   {Option::Put, 85, 0.23},
-        {Option::Put, 90, 0.22},   {Option::Put, 95, 0.21},   {Option::Put, 100, 0.20},  {Option::Call, 100, 0.20},
-        {Option::Call, 105, 0.19}, {Option::Call, 110, 0.18}, {Option::Call, 115, 0.17}, {Option::Call, 120, 0.16},
-        {Option::Call, 125, 0.15}, {Option::Call, 130, 0.14}, {Option::Call, 135, 0.13}};
+        {Option::Put, 50.0, 0.30},   {Option::Put, 55.0, 0.29},   {Option::Put, 60.0, 0.28},   {Option::Put, 65.0, 0.27},
+        {Option::Put, 70.0, 0.26},   {Option::Put, 75.0, 0.25},   {Option::Put, 80.0, 0.24},   {Option::Put, 85.0, 0.23},
+        {Option::Put, 90.0, 0.22},   {Option::Put, 95.0, 0.21},   {Option::Put, 100.0, 0.20},  {Option::Call, 100.0, 0.20},
+        {Option::Call, 105.0, 0.19}, {Option::Call, 110.0, 0.18}, {Option::Call, 115.0, 0.17}, {Option::Call, 120.0, 0.16},
+        {Option::Call, 125.0, 0.15}, {Option::Call, 130.0, 0.14}, {Option::Call, 135.0, 0.13}};
 
     SavedSettings backup;
     DayCounter dc = Actual365Fixed();
@@ -355,7 +355,7 @@ BOOST_AUTO_TEST_CASE(testReplicatingVarianceSwap) {
         QuantLib::ext::shared_ptr<YieldTermStructure>(new FlatForward(today, Handle<Quote>(rRate), dc));
 
     for (Size i = 0; i < LENGTH(values); i++) {
-        Date exDate = today + Integer(values[i].t * 365 + 0.5);
+        Date exDate = today + Integer(values[i].t * 365.0 + 0.5);
         std::vector<Date> dates(1);
         dates[0] = exDate;
 

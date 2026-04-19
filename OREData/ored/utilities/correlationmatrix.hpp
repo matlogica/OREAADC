@@ -27,6 +27,7 @@
 #include <qle/models/crossassetmodel.hpp>
 #include <ql/math/matrix.hpp>
 #include <ql/quote.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

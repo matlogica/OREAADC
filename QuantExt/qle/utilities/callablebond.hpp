@@ -55,16 +55,16 @@ public:
         }
     }
 
-    double notional(const Real t) {
+    Real notional(const Real t) {
         auto cn = std::upper_bound(notionalTimes_.begin(), notionalTimes_.end(), t,
-                                   [](Real s, Real t) { return s < t && !QuantLib::close_enough(s, t); });
+                                   [](Real s, Real t) { return AAD_BRANCH(s < t) && !QuantLib::close_enough(s, t); });
         return notionals_[std::max<Size>(std::distance(notionalTimes_.begin(), cn), 1) - 1];
     }
 
-    double accrual(const Real t) {
+    Real accrual(const Real t) {
         Real accruals = 0.0;
         for (Size i = 0; i < couponAmounts_.size(); ++i) {
-            if (couponPayTimes_[i] > t && t > couponAccrualStartTimes_[i]) {
+            if (AAD_BRANCH(couponPayTimes_[i] > t) && AAD_BRANCH(t > couponAccrualStartTimes_[i])) {
                 accruals += (t - couponAccrualStartTimes_[i]) /
                             (couponAccrualEndTimes_[i] - couponAccrualStartTimes_[i]) * couponAmounts_[i];
             }

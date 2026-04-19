@@ -26,6 +26,7 @@
 
 #include <map>
 #include <set>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

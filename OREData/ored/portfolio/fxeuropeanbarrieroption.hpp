@@ -27,6 +27,7 @@
 #include <ored/portfolio/fxderivative.hpp>
 #include <ored/portfolio/barrierdata.hpp>
 #include <ql/instruments/barriertype.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -44,7 +45,7 @@ public:
           boughtAmount_(0.0), soldAmount_(0.0) {}
     //! Constructor
     FxEuropeanBarrierOption(Envelope& env, OptionData option, BarrierData barrier, string boughtCurrency,
-                            double boughtAmount, string soldCurrency, double soldAmount, string startDate = "",
+                            Real boughtAmount, string soldCurrency, Real soldAmount, string startDate = "",
                             string calendar = "", string fxIndex = "")
         : ore::data::Trade("FxEuropeanBarrierOption", env),
           FxSingleAssetDerivative("FxEuropeanBarrierOption", env, boughtCurrency, soldCurrency), option_(option),
@@ -59,9 +60,9 @@ public:
     //@{
     const OptionData& option() const { return option_; }
     const BarrierData& barrier() const { return barrier_; }
-    double boughtAmount() const { return boughtAmount_; }
+    Real boughtAmount() const { return boughtAmount_; }
     const std::string boughtCurrency() const { return boughtCurrency_; }
-    double soldAmount() const { return soldAmount_; }
+    Real soldAmount() const { return soldAmount_; }
     const std::string soldCurrency() const { return soldCurrency_; }
     
     const std::string& fxIndex() const { return fxIndex_; }
@@ -76,8 +77,8 @@ public:
 private:
     OptionData option_;
     BarrierData barrier_;
-    double boughtAmount_;
-    double soldAmount_;
+    Real boughtAmount_;
+    Real soldAmount_;
     //! If the option has automatic exercise (i.e. cash settled after maturity), need an FX index for settlement.
     std::string fxIndex_;
     QuantLib::ext::shared_ptr<Trade> delegatingBuilderTrade_;

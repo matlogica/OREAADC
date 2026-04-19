@@ -26,6 +26,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -33,10 +34,10 @@ class ZeroSensitivityLoader {
 public:
     struct ZeroSensitivity {
         std::string riskFactor;
-        double delta;
+        Real delta;
         std::string currency;
-        double baseNpv;
-        double shiftSize;
+        Real baseNpv;
+        Real shiftSize;
     };
 
     ZeroSensitivityLoader(const std::string& filename, const std::string& idColum = "TradeId",

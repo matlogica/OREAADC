@@ -256,7 +256,7 @@ void CrossAssetModel::setCorrelation(const AssetType s, const Size i, const Asse
     Size row = cIdx(s, i, iOffset);
     Size column = cIdx(t, j, jOffset);
     QL_REQUIRE(row != column || close_enough(value, 1.0), "correlation must be 1 at (" << row << "," << column << ")");
-    QL_REQUIRE(value >= -1.0 && value <= 1.0, "correlation must be in [-1,1] at (" << row << "," << column << ")");
+    QL_REQUIRE(AAD_BRANCH(value >= -1.0) && AAD_BRANCH(value <= 1.0), "correlation must be in [-1,1] at (" << row << "," << column << ")");
     // we can not check for non-negative eigenvalues, since we do not
     // know when the correlation matrix setup is finished, but this
     // is effectively one in the state process later on anyway and
@@ -277,7 +277,7 @@ void CrossAssetModel::initialize(const QuantLib::ext::shared_ptr<Integrator>& in
 void CrossAssetModel::initIntegrator(const QuantLib::ext::shared_ptr<Integrator>& integrator) {
     integrator_ = integrator;
     if (integrator_ == nullptr) {
-        integrator_ = QuantLib::ext::make_shared<SimpsonIntegral>(1.0E-8, 100);
+        integrator_ = QuantLib::ext::make_shared<SimpsonIntegral>(Real(1.0E-8), 100);
     }
     underlyingIntegrator_ = integrator_;
     if (piecewiseIntegrationWrapper_) {
@@ -670,7 +670,7 @@ void CrossAssetModel::checkCorrelationMatrix() const {
             QL_REQUIRE(close_enough(rho_[i][j], rho_[j][i]), "correlation matrix is not symmetric, for (i,j)=("
                                                                  << i << "," << j << ") rho(i,j)=" << rho_[i][j]
                                                                  << " but rho(j,i)=" << rho_[j][i]);
-            QL_REQUIRE(close_enough(std::abs(rho_[i][j]), 1.0) || (rho_[i][j] > -1.0 && rho_[i][j] < 1.0),
+            QL_REQUIRE(close_enough(std::abs(rho_[i][j]), 1.0) || (AAD_BRANCH(rho_[i][j] > -1.0) && AAD_BRANCH(rho_[i][j] < 1.0)),
                        "correlation matrix has invalid entry at (i,j)=(" << i << "," << j << ") equal to "
                                                                          << rho_[i][j]);
         }
@@ -918,8 +918,8 @@ std::pair<Real, Real> CrossAssetModel::infdkV(const Size i, const Time t, const 
     Real V0, V_tilde;
 
     if (it == cache_infdkI_.end()) {
-        V0 = infV(i, ccy, 0, t);
-        V_tilde = infV(i, ccy, t, T) - infV(i, ccy, 0, T) + infV(i, ccy, 0, t);
+        V0 = infV(i, ccy, 0.0, t);
+        V_tilde = infV(i, ccy, t, T) - infV(i, ccy, 0.0, T) + infV(i, ccy, 0.0, t);
         cache_infdkI_.insert(std::make_pair(k, std::make_pair(V0, V_tilde)));
     } else {
         // take V0 and V_tilde from cache
@@ -930,7 +930,7 @@ std::pair<Real, Real> CrossAssetModel::infdkV(const Size i, const Time t, const 
 }
 
 std::pair<Real, Real> CrossAssetModel::infdkI(const Size i, const Time t, const Time T, const Real z, const Real y) {
-    QL_REQUIRE(t < T || close_enough(t, T), "infdkI: t (" << t << ") <= T (" << T << ") required");
+    QL_REQUIRE(AAD_BRANCH(t < T) || close_enough(t, T), "infdkI: t (" << t << ") <= T (" << T << ") required");
     Real V0, V_tilde;
     std::pair<Real, Real> Vs = infdkV(i, t, T);
     V0 = Vs.first;
@@ -960,7 +960,7 @@ Real CrossAssetModel::infdkYY(const Size i, const Time t, const Time S, const Ti
 
     // Set Convexity adjustment set to 1.
     // TODO: Add calculation for DK convexity adjustment
-    Real C_tilde = 1;
+    Real C_tilde = 1.0;
 
     Real I_tildeS = infdkI(i, t, S, z, y).second;
     Real I_tildeT = infdkI(i, t, T, z, y).second;
@@ -975,7 +975,7 @@ std::pair<Real, Real> CrossAssetModel::crlgm1fS(const Size i, const Size ccy, co
                                                 const Real y) const {
     QL_REQUIRE(ccy < components(CrossAssetModel::AssetType::IR),
                "ccy index (" << ccy << ") must be in 0..." << (components(CrossAssetModel::AssetType::IR) - 1));
-    QL_REQUIRE(t < T || close_enough(t, T), "crlgm1fS: t (" << t << ") <= T (" << T << ") required");
+    QL_REQUIRE(AAD_BRANCH(t < T) || close_enough(t, T), "crlgm1fS: t (" << t << ") <= T (" << T << ") required");
     QL_REQUIRE(modelType(CrossAssetModel::AssetType::CR, i) == CrossAssetModel::ModelType::LGM1F,
                "model at " << i << " is not CR-LGM1F");
     cache_key k = {i, ccy, t, T};
@@ -991,18 +991,18 @@ std::pair<Real, Real> CrossAssetModel::crlgm1fS(const Size i, const Size ccy, co
             Real Hzt = Hz(0).eval(*this, t);
             Real HzT = Hz(0).eval(*this, T);
             Real zetal0 = zetal(i).eval(*this, t);
-            Real zetal1 = integral(*this, P(Hl(i), al(i), al(i)), 0.0, t);
-            Real zetal2 = integral(*this, P(Hl(i), Hl(i), al(i), al(i)), 0.0, t);
-            Real zetanl0 = integral(*this, P(rzl(0, i), az(0), al(i)), 0.0, t);
-            Real zetanl1 = integral(*this, P(rzl(0, i), Hl(i), az(0), al(i)), 0.0, t);
+            Real zetal1 = integral(*this, P(Hl(i), al(i), al(i)), Real(0.0), t);
+            Real zetal2 = integral(*this, P(Hl(i), Hl(i), al(i), al(i)), Real(0.0), t);
+            Real zetanl0 = integral(*this, P(rzl(0, i), az(0), al(i)), Real(0.0), t);
+            Real zetanl1 = integral(*this, P(rzl(0, i), Hl(i), az(0), al(i)), Real(0.0), t);
             // opposite signs for last two terms in the book
             V0 = 0.5 * Hlt * Hlt * zetal0 - Hlt * zetal1 + 0.5 * zetal2 + Hzt * Hlt * zetanl0 - Hzt * zetanl1;
             V_tilde = -0.5 * (HlT * HlT - Hlt * Hlt) * zetal0 + (HlT - Hlt) * zetal1 -
                       (HzT * HlT - Hzt * Hlt) * zetanl0 + (HzT - Hzt) * zetanl1;
         } else {
             // foreign credit
-            V0 = crV(i, ccy, 0, t);
-            V_tilde = crV(i, ccy, t, T) - crV(i, ccy, 0, T) + crV(i, ccy, 0, t);
+            V0 = crV(i, ccy, 0.0, t);
+            V_tilde = crV(i, ccy, t, T) - crV(i, ccy, 0.0, T) + crV(i, ccy, 0.0, t);
         }
         cache_crlgm1fS_.insert(std::make_pair(k, std::make_pair(V0, V_tilde)));
     } else {

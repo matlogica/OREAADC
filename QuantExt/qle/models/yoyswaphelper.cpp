@@ -128,8 +128,8 @@ void YoYSwapHelper::createSwap() {
         yoyConvention_, DateGeneration::Backward, false);
 
     // YoY swap
-    yoySwap_ = QuantLib::ext::make_shared<YearOnYearInflationSwap>(YearOnYearInflationSwap::Payer, 1.0,
-        fixedSchedule, 0.01, fixedDayCount_, yoySchedule, yoyIndex_, observationLag_, QuantLib::CPI::AsIndex, 0.0, yoyDayCount_,
+    yoySwap_ = QuantLib::ext::make_shared<YearOnYearInflationSwap>(YearOnYearInflationSwap::Payer, Real(1.0),
+        fixedSchedule, Real(0.01), fixedDayCount_, yoySchedule, yoyIndex_, observationLag_, QuantLib::CPI::AsIndex, Real(0.0), yoyDayCount_,
         paymentCalendar_, paymentConvention_);
 
     // set coupon pricer

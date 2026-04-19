@@ -30,6 +30,7 @@
 #include <ored/marketdata/market.hpp>
 #include <ored/portfolio/portfolio.hpp>
 #include <set>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -137,14 +138,14 @@ private:
 
     //! Create Cap/Floor QuantLib::Instrument for implying flat vol sensitivity from optionlet vol sensitivity
     QuantLib::ext::shared_ptr<QuantLib::CapFloor> makeCapFloor(
-        const QuantLib::ext::shared_ptr<ore::data::Market>& market, std::string ccy, std::string indexName, QuantLib::Period term, double strike,
+        const QuantLib::ext::shared_ptr<ore::data::Market>& market, std::string ccy, std::string indexName, QuantLib::Period term, Real strike,
         bool generatePillar, // isAtm ?
         std::set<ore::analytics::RiskFactorKey>& parHelperDependencies, const std::string& expDiscountCurve = "",
         const std::string& marketConfiguration = ore::data::Market::defaultConfiguration) const;
 
     //! Create Cap/Floor QuantLib::Instrument for implying flat vol sensitivity from optionlet vol sensitivity
     QuantLib::ext::shared_ptr<QuantLib::Swap> makeOisCapFloor(
-        const QuantLib::ext::shared_ptr<ore::data::Market>& market, const std::string& ccy, const std::string& indexName, const QuantLib::Period&  term,  const double strike,
+        const QuantLib::ext::shared_ptr<ore::data::Market>& market, const std::string& ccy, const std::string& indexName, const QuantLib::Period&  term,  const Real strike,
         const Period& rateCompPeriod,  const bool isAtm, std::set<ore::analytics::RiskFactorKey>& parHelperDependencies, const std::string& expDiscountCurve = "",
         const std::string& marketConfiguration = ore::data::Market::defaultConfiguration) const;
 
@@ -189,7 +190,7 @@ private:
     //! Create YoY Cap/Floor for implying rate rate sensitivity from yoy optionlet vol sensitivity
     void makeYoYCapFloor(ParSensitivityInstrumentBuilder::Instruments& instruments,
                          const QuantLib::ext::shared_ptr<Market>& market, std::string indexName, QuantLib::Period term,
-                         double strike, const QuantLib::ext::shared_ptr<ore::data::Convention>& convention, bool singleCurve,
+                         Real strike, const QuantLib::ext::shared_ptr<ore::data::Convention>& convention, bool singleCurve,
                          bool fromZero, const std::string& expDiscountCurve, const ore::analytics::RiskFactorKey& key,
                          const std::string& marketConfiguration = ore::data::Market::defaultConfiguration) const;
 };

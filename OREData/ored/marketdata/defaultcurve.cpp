@@ -260,7 +260,7 @@ DefaultCurve::DefaultCurve(Date asof, DefaultCurveSpec spec, const Loader& loade
                         if (wc.hasWildcard()) {
                             for (auto const& q : loader.get(wc, asof)) {
                                 if (wc.matches(q->name())) {
-                                    QL_REQUIRE(recoveryRate_ == Null<Real>() ||
+                                    QL_REQUIRE(AAD_BRANCH(recoveryRate_ == Null<Real>()) ||
                                                    QuantLib::close_enough(recoveryRate_, q->quote()->value()),
                                                "There is more than one recovery rate with different values matching "
                                                "the pattern '"
@@ -452,7 +452,7 @@ void DefaultCurve::buildCdsCurve(const std::string& curveID, const DefaultCurveC
                             "date strictly after T + 1.");
                     continue;
                 };
-                Real notional = 1000000;
+                Real notional = 1000000.0;
                 auto convSpread = quote.value;
                 // Use configured/convention start date and calendar
                 Date maturity = cdsMaturity(asof, quote.term, cdsConv->rule());
@@ -466,13 +466,13 @@ void DefaultCurve::buildCdsCurve(const std::string& curveID, const DefaultCurveC
                     cdsConv->settlesAccrual(), QuantLib::CreditDefaultSwap::atDefault,
                     Date(), QuantLib::ext::shared_ptr<Claim>());
 
-                ext::shared_ptr<SimpleQuote> flatRate = ext::make_shared<SimpleQuote>(0.0);
+                ext::shared_ptr<SimpleQuote> flatRate = ext::make_shared<SimpleQuote>(Real(0.0));
                 Handle<DefaultProbabilityTermStructure> dProbTS(
                     ext::shared_ptr<DefaultProbabilityTermStructure>(
                         new FlatHazardRate(0, NullCalendar(), Handle<Quote>(flatRate), Actual365Fixed())
                     )
                 );
-                auto dummyYTS = Handle<YieldTermStructure>(ext::make_shared<FlatForward>(0, NullCalendar(), 0.0, Actual365Fixed()));
+                auto dummyYTS = Handle<YieldTermStructure>(ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0), Actual365Fixed()));
                 ext::shared_ptr<PricingEngine> engineInit( new IsdaCdsEngine(dProbTS, 0.4, dummyYTS));
                 cdsConvSpread->setPricingEngine(engineInit);
 
@@ -482,17 +482,17 @@ void DefaultCurve::buildCdsCurve(const std::string& curveID, const DefaultCurveC
 
                 // Price the fixed-coupon CDS with h and real recovery rate to get upfront
                 Handle<DefaultProbabilityTermStructure> dProb(
-                    boost::shared_ptr<DefaultProbabilityTermStructure>(
+                    QuantLib::ext::shared_ptr<DefaultProbabilityTermStructure>(
                         new FlatHazardRate(0, cdsConv->calendar(), h, Actual365Fixed())
                     )
                 );
 
-                Rate fixedCoupon = config.runningSpread() == QuantLib::Null<Real>() ? 100 / 10000.0 : config.runningSpread();
+                Rate fixedCoupon = AAD_BRANCH(config.runningSpread() == QuantLib::Null<Real>()) ? Real(100.0 / 10000.0) : config.runningSpread();
 
                 // Fixed-coupon CDS; ask for fairUpfront
                 Date upfrontSettle = cdsConv->calendar().advance(asof, cdsConv->upfrontSettlementDays() * Days);
                 ext::shared_ptr<CreditDefaultSwap> fixedCpnTrade = ext::make_shared<CreditDefaultSwap>(
-                    Protection::Buyer, notional, 0.0, fixedCoupon, schedule, cdsConv->paymentConvention(),
+                    Protection::Buyer, notional, Real(0.0), fixedCoupon, schedule, cdsConv->paymentConvention(),
                     Actual360(), cdsConv->settlesAccrual(), QuantLib::CreditDefaultSwap::atDefault,
                     asof, upfrontSettle);
 
@@ -528,7 +528,7 @@ void DefaultCurve::buildCdsCurve(const std::string& curveID, const DefaultCurveC
         for (auto quote : quotes) {
             // If there is no running spread encoded in the quote, the config must have one.
             runningSpread = quote.runningSpread;
-            if (runningSpread == Null<Real>()) {
+            if (AAD_BRANCH(runningSpread == Null<Real>())) {
                 QL_REQUIRE(config.runningSpread() != Null<Real>(),
                            "A running spread was not provided in the quote "
                                << "string so it must be provided in the config for CDS upfront curve " << curveID);
@@ -560,7 +560,7 @@ void DefaultCurve::buildCdsCurve(const std::string& curveID, const DefaultCurveC
     Real globalAccuracy = config.bootstrapConfig().globalAccuracy();
     bool dontThrow = config.bootstrapConfig().dontThrow();
     Size maxAttempts = config.bootstrapConfig().maxAttempts();
-    Real maxFactor = config.allowNegativeRates() ? config.bootstrapConfig().maxFactor() : 1.0;
+    Real maxFactor = config.allowNegativeRates() ? config.bootstrapConfig().maxFactor() : Real(1.0);
     Real minFactor = config.bootstrapConfig().minFactor();
     Size dontThrowSteps = config.bootstrapConfig().dontThrowSteps();
 
@@ -713,13 +713,13 @@ void DefaultCurve::buildHazardRateCurve(const std::string& curveID, const Defaul
         DLOG("DefaultCurve: Enabled Extrapolation");
     }
 
-    if (recoveryRate_ == Null<Real>()) {
+    if (AAD_BRANCH(recoveryRate_ == Null<Real>())) {
         LOG("DefaultCurve: setting recovery rate to 0.0 for hazard rate curve, because none is given.");
         recoveryRate_ = 0.0;
     }
 
     // Force bootstrap so that errors are thrown during the build, not later
-    curve_->curve()->survivalProbability(QL_EPSILON);
+    curve_->curve()->survivalProbability(Real(QL_EPSILON));
 
     LOG("Finished building default curve of type HazardRate for curve " << curveID);
 }
@@ -733,7 +733,7 @@ void DefaultCurve::buildBenchmarkCurve(const std::string& curveID, const Default
     QL_REQUIRE(config.type() == DefaultCurveConfig::Config::Type::Benchmark,
                "DefaultCurve::buildBenchmarkCurve expected a default curve configuration with type Benchmark");
 
-    if (recoveryRate_ == Null<Real>())
+    if (AAD_BRANCH(recoveryRate_ == Null<Real>()))
         recoveryRate_ = 0.0;
 
     // Populate benchmark yield curve
@@ -761,7 +761,7 @@ void DefaultCurve::buildBenchmarkCurve(const std::string& curveID, const Default
     Date spot = cal.advance(asof, spotLag * Days);
     for (Size i = 0; i < pillars.size(); ++i) {
         dates.push_back(cal.advance(spot, pillars[i]));
-        Real tmp = dates[i] == asof ? 1.0
+        Real tmp = dates[i] == asof ? Real(1.0)
                                     : sourceCurve->handle(config.sourceCurveID())->discount(dates[i]) /
                                           benchmarkCurve->handle(config.benchmarkCurveID())->discount(dates[i]);
         // if a non-zero recovery rate is given, we adjust the implied surv probability according to a market value
@@ -773,7 +773,7 @@ void DefaultCurve::buildBenchmarkCurve(const std::string& curveID, const Default
     // Insert SP = 1.0 at asof if asof date is not in the pillars
     if (dates[0] != asof) {
         dates.insert(dates.begin(), asof);
-        impliedSurvProb.insert(impliedSurvProb.begin(), 1.0);
+        impliedSurvProb.insert(impliedSurvProb.begin(), Real(1.0));
     }
 
     LOG("DefaultCurve: set up interpolated surv prob curve as yield over benchmark");
@@ -788,7 +788,7 @@ void DefaultCurve::buildBenchmarkCurve(const std::string& curveID, const Default
     }
 
     // Force bootstrap so that errors are thrown during the build, not later
-    curve_->curve()->survivalProbability(QL_EPSILON);
+    curve_->curve()->survivalProbability(Real(QL_EPSILON));
 
     LOG("Finished building default curve of type Benchmark for curve " << curveID);
 }
@@ -868,7 +868,7 @@ void DefaultCurve::buildTransitionMatrixCurve(const std::string& curveID, const 
         Handle<DefaultProbabilityTermStructure>(QuantLib::ext::make_shared<QuantExt::GeneratorDefaultProbabilityTermStructure>(
             QuantExt::GeneratorDefaultProbabilityTermStructure::MatrixType::Transition, transitionMatrix,
             initialStateIndex, asof)));
-    if (recoveryRate_ == Null<Real>())
+    if (AAD_BRANCH(recoveryRate_ == Null<Real>()))
         recoveryRate_ = 0.0;
     LOG("Finished building default curve of type TransitionMatrix for curve " << curveID);
 }
@@ -876,11 +876,11 @@ void DefaultCurve::buildTransitionMatrixCurve(const std::string& curveID, const 
 void DefaultCurve::buildNullCurve(const std::string& curveID, const DefaultCurveConfig::Config& config,
                                   const Date& asof, const DefaultCurveSpec& spec) {
     LOG("Start building null default curve for " << curveID);
-    if (recoveryRate_ == Null<Real>())
+    if (AAD_BRANCH(recoveryRate_ == Null<Real>()))
         recoveryRate_ = 0.0;
     curve_ = QuantLib::ext::make_shared<QuantExt::CreditCurve>(
         Handle<DefaultProbabilityTermStructure>(
-            QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(asof, 0.0, config.dayCounter())),
+            QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(asof, Real(0.0), config.dayCounter())),
         QuantLib::Handle<QuantLib::YieldTermStructure>(),
         QuantLib::Handle<Quote>(QuantLib::ext::make_shared<QuantLib::SimpleQuote>(recoveryRate_)));
     LOG("Finished building default curve of type Null for curve " << curveID);
@@ -896,7 +896,7 @@ void DefaultCurve::buildYieldCurveAsDefaultCurve(const std::string& curveID, con
                                                             << ", required in the building of the curve, "
                                                             << spec.name() << ", was not found.");
     QuantLib::ext::shared_ptr<YieldCurve> yieldCurve = it->second;
-    if (recoveryRate_ == Null<Real>())
+    if (AAD_BRANCH(recoveryRate_ == Null<Real>()))
         recoveryRate_ = 0.0;
 
     curve_ = QuantLib::ext::make_shared<QuantExt::CreditCurve>(

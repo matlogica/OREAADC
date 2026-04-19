@@ -31,6 +31,7 @@
 #include <qle/indexes/eqfxindexbase.hpp>
 #include <qle/termstructures/blackvariancesurfacemoneyness.hpp>
 #include <qle/interpolators/optioninterpolator2d.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

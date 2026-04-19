@@ -227,7 +227,7 @@ void AnalyticLgmSwaptionEngine::calculate() const {
     if (!caching_ || !lgm_H_constant_ || Hj_.empty()) {
         // it is a requirement that H' does not change its sign,
         // with u = -1.0 we handle the case H' < 0
-        u_ = p_->Hprime(0.0) > 0.0 ? 1.0 : -1.0;
+        u_ = AAD_BRANCH(p_->Hprime(0.0) > 0.0) ? 1.0 : -1.0;
 
         H0_ = p_->H(p_->termStructure()->timeFromReference(floatingLeg_[k1_]->accrualStartDate()));
         Hj_.resize(fixedLeg_.size() - j1_);
@@ -239,10 +239,10 @@ void AnalyticLgmSwaptionEngine::calculate() const {
     /* for the following calculations, see [1] 5.5 - 5.7, with the slight generalization that we condition
        the npv calculation on (t, x(t)) if lgm ref date < valuation ref date, using 4.4b */
 
-    if (!caching_ || !lgm_alpha_constant_ || zetaex_ == Null<Real>()) {
+    if (!caching_ || !lgm_alpha_constant_ || AAD_BRANCH(zetaex_ == Null<Real>())) {
         zetaex_ = p_->zeta(p_->termStructure()->timeFromReference(expiry)) -
                   p_->zeta(p_->termStructure()->timeFromReference(reference)) +
-                  (applyZetaShift_ ? zetaShift_ * zetaShiftT_ : 0.0);
+                  (applyZetaShift_ ? zetaShift_ * zetaShiftT_ : Real(0.0));
     }
 
     Brent b;
@@ -256,21 +256,21 @@ void AnalyticLgmSwaptionEngine::calculate() const {
     try {
         try {
             try { // Try Brent
-                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-6,
-                                0.0, 0.01);
+                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
+                                Real(0.0), Real(0.01));
             } catch (const std::exception&) { // Try Brent with optimized starting point
                 Bisection b2;
-                double startValue = b2.solve(
-                    std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-2, -3.0, 3.0);
-                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-6,
-                                startValue, 0.01);
+                Real startValue = b2.solve(
+                    std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-2), Real(-3.0), Real(3.0));
+                yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
+                                startValue, Real(0.01));
             }
         } catch (const std::exception&) { // Try Brent with another optimized starting point
             Bisection b2;
-            double startValue2 = b2.solve(
-                std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-2, -10.0, 10.0);
-            yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), 1.0E-6,
-                            startValue2, 0.01);
+            Real startValue2 = b2.solve(
+                std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-2), Real(-10.0), Real(10.0));
+            yStar = b.solve(std::bind(&AnalyticLgmSwaptionEngine::yStarHelper, this, std::placeholders::_1), Real(1.0E-6),
+                            startValue2, Real(0.01));
         }
     } catch (const std::exception& e) {
         std::ostringstream os;

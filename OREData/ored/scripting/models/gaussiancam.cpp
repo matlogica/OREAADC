@@ -492,7 +492,7 @@ RandomVariable GaussianCam::getInfIndexValue(const Size indexNo, const Date& d, 
     if (cam_->modelType(CrossAssetModel::AssetType::INF, camIndex) == CrossAssetModel::ModelType::DK) {
         InfDkVectorised infdkv(*cam_);
         RandomVariable baseFixingVec(size(), baseFixing);
-        QL_REQUIRE(t < T || close_enough(t, T), "infdkI: t (" << t << ") <= T (" << T << ") required");
+        QL_REQUIRE(AAD_BRANCH(t < T) || close_enough(t, T), "infdkI: t (" << t << ") <= T (" << T << ") required");
         auto dk = infdkv.infdkI(camIndex, t, T, state.first, state.second, isInterpolated);
         result = baseFixingVec * dk.first * (fixingDate != obsDate ? dk.second : RandomVariable(size(), 1.0));
     } else if (cam_->modelType(CrossAssetModel::AssetType::INF, camIndex) == CrossAssetModel::ModelType::JY) {
@@ -532,7 +532,7 @@ RandomVariable GaussianCam::fwdCompAvg(const bool isAvg, const std::string& inde
     QL_REQUIRE(on, "GaussianCam::fwdCompAvg(): expected on index for " << indexInput);
     // only used to extract fixing and value dates
     auto coupon = QuantLib::ext::make_shared<QuantExt::OvernightIndexedCoupon>(
-        end, 1.0, start, end, on, gearing, spread, Date(), Date(), DayCounter(), false, includeSpread, lookback * Days,
+        end, Real(1.0), start, end, on, gearing, spread, Date(), Date(), DayCounter(), false, includeSpread, lookback * Days,
         rateCutoff, fixingDays);
     // get model time and state
     Date effobsdate = std::max(referenceDate(), obsdate);

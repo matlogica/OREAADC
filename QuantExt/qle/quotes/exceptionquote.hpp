@@ -25,6 +25,7 @@
 #define quantext_exceptionquote_hpp
 
 #include <ql/quote.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -40,14 +41,14 @@ public:
     //@{
     Real quote() const {
         QL_FAIL(exception_);
-        return 0;
+        return 0.0;
     }
     //@}
     //! \name Quote interface
     //@{
     Real value() const override {
         QL_FAIL(exception_);
-        return 0;
+        return 0.0;
     }
     bool isValid() const override {
         QL_FAIL(exception_);

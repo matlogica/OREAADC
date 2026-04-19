@@ -48,7 +48,7 @@ public:
 
         // add fx rates
         std::map<std::string, QuantLib::Handle<QuantLib::Quote>> quotes;
-        quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.2));
+        quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
         fx_ = QuantLib::ext::make_shared<FXTriangulation>(quotes);
 
         // add fx conventions
@@ -84,8 +84,8 @@ public:
         if (withFixings) {
             // add fixings
             TimeSeries<Real> pastFixings;
-            pastFixings[Date(1, Feb, 2016)] = 100;
-            pastFixings[Date(2, Feb, 2016)] = 90;
+            pastFixings[Date(1, Feb, 2016)] = 100.0;
+            pastFixings[Date(2, Feb, 2016)] = 90.0;
             QL_DEPRECATED_DISABLE_WARNING
             IndexManager::instance().setHistory("FX/Reuters JPY/EUR", pastFixings);
             QL_DEPRECATED_ENABLE_WARNING
@@ -126,10 +126,10 @@ BOOST_AUTO_TEST_CASE(testFXOptionPrice) {
     OptionData optionDataPremiumEUR("Long", "Call", "European", true, vector<string>(1, "20170203"), "Cash", "",
                                     PremiumData(10000.0, "EUR", Date(3, Feb, 2017)));
     Envelope env("CP1");
-    FxOption fxOption(env, optionData, "EUR", 1000000, // bought
-                      "USD", 1250000);                 // sold
-    FxOption fxOptionPremiumUSD(env, optionDataPremiumUSD, "EUR", 1000000, "USD", 1250000);
-    FxOption fxOptionPremiumEUR(env, optionDataPremiumEUR, "EUR", 1000000, "USD", 1250000);
+    FxOption fxOption(env, optionData, "EUR", 1000000.0, // bought
+                      "USD", 1250000.0);                 // sold
+    FxOption fxOptionPremiumUSD(env, optionDataPremiumUSD, "EUR", 1000000.0, "USD", 1250000.0);
+    FxOption fxOptionPremiumEUR(env, optionDataPremiumEUR, "EUR", 1000000.0, "USD", 1250000.0);
 
     // NPV currency = sold currency = USD
 
@@ -161,11 +161,11 @@ BOOST_AUTO_TEST_CASE(testFXOptionPrice) {
     // calculation so we get a difference of $50 here.
     QL_REQUIRE(fxOption.npvCurrency() == "USD", "unexpected NPV currency");
     if (fxOption.npvCurrency() == "EUR") {
-        BOOST_CHECK_CLOSE(npv, expectedNPV_EUR, 0.2);
+        BOOST_CHECK_CLOSE(npv, expectedNPV_EUR, Real(0.2));
     } else if (fxOption.npvCurrency() == "USD") {
-        BOOST_CHECK_CLOSE(npv, expectedNPV_USD, 0.2);
-        BOOST_CHECK_CLOSE(npv_prem_usd, expectedNPV_USD_Premium_USD, 0.001);
-        BOOST_CHECK_CLOSE(npv_prem_eur, expectedNPV_USD_Premium_EUR, 0.001);
+        BOOST_CHECK_CLOSE(npv, expectedNPV_USD, Real(0.2));
+        BOOST_CHECK_CLOSE(npv_prem_usd, expectedNPV_USD_Premium_USD, Real(0.001));
+        BOOST_CHECK_CLOSE(npv_prem_eur, expectedNPV_USD_Premium_EUR, Real(0.001));
     } else {
         BOOST_FAIL("Unexpected FX Option npv currency " << fxOption.npvCurrency());
     }
@@ -238,11 +238,11 @@ BOOST_AUTO_TEST_CASE(testFXAmericanOptionPrice) {
         Settings::instance().evaluationDate() = market->asofDate();
 
         // build FXAmericanOption
-        string maturityDate = to_string(market->asofDate() + Integer(f.t * 360 + 0.5));
+        string maturityDate = to_string(market->asofDate() + Integer(f.t * 360.0 + 0.5));
         OptionData optionData("Long", f.type == Option::Call ? "Call" : "Put", "American", false,
                               vector<string>(1, maturityDate));
         Envelope env("CP1");
-        FxOption fxOption(env, optionData, "JPY", 1, // foreign
+        FxOption fxOption(env, optionData, "JPY", 1.0, // foreign
                           "EUR", f.strike);          // domestic
 
         Real expectedNPV = f.result;
@@ -264,7 +264,7 @@ BOOST_AUTO_TEST_CASE(testFXAmericanOptionPrice) {
         // Check NPV matches expected values.
         QL_REQUIRE(fxOption.npvCurrency() == "EUR", "unexpected NPV currency ");
 
-        BOOST_CHECK_CLOSE(npv, expectedNPV, 0.2);
+        BOOST_CHECK_CLOSE(npv, expectedNPV, Real(0.2));
         Settings::instance().evaluationDate() = today; // reset
     }
 }
@@ -354,11 +354,11 @@ BOOST_AUTO_TEST_CASE(testFdValues) {
         Settings::instance().evaluationDate() = market->asofDate();
 
         // build FXAmericanOption
-        string maturityDate = to_string(market->asofDate() + Integer(f.t * 360 + 0.5));
+        string maturityDate = to_string(market->asofDate() + Integer(f.t * 360.0 + 0.5));
         OptionData optionData("Long", f.type == Option::Call ? "Call" : "Put", "American", false,
                               vector<string>(1, maturityDate));
         Envelope env("CP1");
-        FxOption fxOption(env, optionData, "JPY", 1, // foreign
+        FxOption fxOption(env, optionData, "JPY", 1.0, // foreign
                           "EUR", f.strike);          // domestic
 
         Real expectedNPV = f.result;

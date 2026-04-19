@@ -352,7 +352,7 @@ void ValueAdjustmentCalculator::build() {
                 Date d0 = j == 0 ? today : dates()[j - 1];
                 Date d1 = dates()[j];
                 Real cvaIncrement = calculateCvaIncrement(tid, cid, d0, d1, cvaRR);
-                Real dvaIncrement = dvaName_ != "" ? calculateDvaIncrement(tid, d0, d1, dvaRR) : 0;
+                Real dvaIncrement = dvaName_ != "" ? calculateDvaIncrement(tid, d0, d1, dvaRR) : Real(0.0);
                 tradeCva_[tid] += cvaIncrement;
                 tradeDva_[tid] += dvaIncrement;
 
@@ -380,7 +380,7 @@ void ValueAdjustmentCalculator::build() {
                     tradeFba_exAllSp_[tid] += fbaIncrement_exAllSP;
                 }
             }
-            if (nettingSetSumCva_.find(nid) == nettingSetSumCva_.end() || nettingSetSumCva_[nid] == Null<Real>()) {
+            if (nettingSetSumCva_.find(nid) == nettingSetSumCva_.end() || AAD_BRANCH(nettingSetSumCva_[nid] == Null<Real>())) {
                 nettingSetSumCva_[nid] = 0.0;
                 nettingSetSumDva_[nid] = 0.0;
             }
@@ -439,7 +439,7 @@ void ValueAdjustmentCalculator::build() {
                 Date d0 = j == 0 ? today : dates()[j - 1];
                 Date d1 = dates()[j];
                 Real cvaIncrement = calculateNettingSetCvaIncrement(nid, cid, d0, d1, cvaRR);
-                Real dvaIncrement = dvaName_ != "" ? calculateNettingSetDvaIncrement(nid, d0, d1, dvaRR) : 0;
+                Real dvaIncrement = dvaName_ != "" ? calculateNettingSetDvaIncrement(nid, d0, d1, dvaRR) : Real(0.0);
                 nettingSetCva_[nid] += cvaIncrement;
                 nettingSetDva_[nid] += dvaIncrement;
 

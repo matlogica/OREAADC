@@ -45,8 +45,8 @@ void EquityDigitalOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& 
     QL_REQUIRE(option_.exerciseDates().size() == 1, "Invalid number of exercise dates");
     QL_REQUIRE(option_.payoffAtExpiry() == true, "PayoffAtExpiry must be True for EquityDigitalOption");
     QL_REQUIRE(tradeActions().empty(), "TradeActions not supported for EquityDigitalOption");
-    QL_REQUIRE(strike_ > 0.0 && strike_ != Null<Real>(), "Invalid strike " << strike_);
-    QL_REQUIRE(payoffAmount_ > 0.0 && payoffAmount_ != Null<Real>(), "Invalid payoff amount " << payoffAmount_);
+    QL_REQUIRE(AAD_BRANCH(strike_ > 0.0) && strike_ != Null<Real>(), "Invalid strike " << strike_);
+    QL_REQUIRE(AAD_BRANCH(payoffAmount_ > 0.0) && payoffAmount_ != Null<Real>(), "Invalid payoff amount " << payoffAmount_);
     QL_REQUIRE(payoffCurrency_ != "", "PayoffCurrency is missing");
 
     // Currency 

@@ -32,6 +32,7 @@
 #include <ored/marketdata/loader.hpp>
 #include <ored/marketdata/todaysmarketcalibrationinfo.hpp>
 #include <ored/marketdata/yieldcurve.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -67,7 +68,7 @@ private:
         QuantLib::Date latestMaturity;
         QuantLib::ext::shared_ptr<ZeroInflationIndex> index;
         std::vector<string> mdQuoteLabels;
-        std::vector<double> mdQuoteValues;
+        std::vector<Real> mdQuoteValues;
         std::vector<std::string> rateHelperTypes;
         std::vector<std::function<std::vector<TradeCashflowReportData>()>> cashflowGenerators;
     };
@@ -88,7 +89,7 @@ private:
     QuantLib::ext::shared_ptr<Seasonality> buildSeasonality(Date asof, const Loader& loader,
                                                             const QuantLib::ext::shared_ptr<InflationCurveConfig>& config) const;
 
-    bool deriveYYfromZC(const boost::shared_ptr<ore::data::InflationCurveConfig>& config,
+    bool deriveYYfromZC(const QuantLib::ext::shared_ptr<ore::data::InflationCurveConfig>& config,
                         ore::data::InflationCurveSpec& spec, const ore::data::Loader& loader, QuantLib::Date& asof) const;
 
     QuantLib::Handle<QuantLib::Quote>
@@ -97,7 +98,7 @@ private:
                         const QuantLib::ext::shared_ptr<ZeroInflationIndex>& ziIndex,
                         const QuantLib::ext::shared_ptr<InflationTermStructure>& zcCurve,
                         const Handle<YieldTermStructure>& nominalTs, const QuantLib::Period term,
-                        const double zcQuote) const;
+                        const Real zcQuote) const;
 
     InflationCurveSpec spec_;
     QuantLib::ext::shared_ptr<InflationTermStructure> curve_;

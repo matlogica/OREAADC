@@ -116,8 +116,8 @@ const Real StaticCreditXvaCalculator::calculateFbaIncrement(
     }
 
     Real increment = 0.0;
-    Real s0 = cid == "" ? 1.0 : dts_cid->survivalProbability(d0);
-    Real s1 = dvaName == "" ? 1.0 : dts_dvaName->survivalProbability(d0);
+    Real s0 = cid == "" ? Real(1.0) : dts_cid->survivalProbability(d0);
+    Real s1 = dvaName == "" ? Real(1.0) : dts_dvaName->survivalProbability(d0);
     Real ene = tradeExposureCube_->get(tid, d1, 0, tradeEneIndex_);
     increment = s0 * s1 * ene * dcf;
     return increment;
@@ -138,8 +138,8 @@ const Real StaticCreditXvaCalculator::calculateFcaIncrement(
     }
 
     Real increment = 0.0;
-    Real s0 = cid == "" ? 1.0 : dts_cid->survivalProbability(d0);
-    Real s1 = dvaName == "" ? 1.0 : dts_dvaName->survivalProbability(d0);
+    Real s0 = cid == "" ? Real(1.0) : dts_cid->survivalProbability(d0);
+    Real s1 = dvaName == "" ? Real(1.0) : dts_dvaName->survivalProbability(d0);
     Real epe = tradeExposureCube_->get(tid, d1, 0, tradeEpeIndex_);
     increment = s0 * s1 * epe * dcf;
     return increment;
@@ -160,8 +160,8 @@ const Real StaticCreditXvaCalculator::calculateNettingSetFbaIncrement(
     }
 
     Real increment = 0.0;
-    Real s0 = cid == "" ? 1.0 : dts_cid->survivalProbability(d0);
-    Real s1 = dvaName == "" ? 1.0 : dts_dvaName->survivalProbability(d0);
+    Real s0 = cid == "" ? Real(1.0) : dts_cid->survivalProbability(d0);
+    Real s1 = dvaName == "" ? Real(1.0) : dts_dvaName->survivalProbability(d0);
     Real ene = nettingSetExposureCube_->get(nid, d1, 0, nettingSetEneIndex_);
     increment = s0 * s1 * ene * dcf;
     return increment;
@@ -182,8 +182,8 @@ const Real StaticCreditXvaCalculator::calculateNettingSetFcaIncrement(
     }
 
     Real increment = 0.0;
-    Real s0 = cid == "" ? 1.0 : dts_cid->survivalProbability(d0);
-    Real s1 = dvaName == "" ? 1.0 : dts_dvaName->survivalProbability(d0);
+    Real s0 = cid == "" ? Real(1.0) : dts_cid->survivalProbability(d0);
+    Real s1 = dvaName == "" ? Real(1.0) : dts_dvaName->survivalProbability(d0);
     Real epe = nettingSetExposureCube_->get(nid, d1, 0, nettingSetEpeIndex_);
     increment = s0 * s1 * epe * dcf;
     return increment;
@@ -197,8 +197,8 @@ const Real StaticCreditXvaCalculator::calculateNettingSetMvaIncrement(
     QL_REQUIRE(dvaName_ == "" || !dts_dvaName.empty(), "Default curve missing for dvaName " << dvaName_);
 
     Real increment = 0.0;
-    Real s0 = cid == "" ? 1.0 : dts_cid->survivalProbability(d0);
-    Real s1 = dvaName_ == "" ? 1.0 : dts_dvaName->survivalProbability(d0);
+    Real s0 = cid == "" ? Real(1.0) : dts_cid->survivalProbability(d0);
+    Real s1 = dvaName_ == "" ? Real(1.0) : dts_dvaName->survivalProbability(d0);
     increment = s0 * s1 * dimCalculator_->expectedIM(nid)[dateIndexMap_[d1]] * dcf;
     return increment;
 }

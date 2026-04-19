@@ -57,9 +57,9 @@ BOOST_AUTO_TEST_CASE(testBlackVolSurfaceProxy) {
     dates.push_back(Date(4, Jan, 2021));
 
     vector<Real> strikes;
-    strikes.push_back(500);
-    strikes.push_back(1000);
-    strikes.push_back(1500);
+    strikes.push_back(500.0);
+    strikes.push_back(1000.0);
+    strikes.push_back(1500.0);
 
     Matrix vols = Matrix(3, 4);
     vols[0][0] = 0.12;
@@ -76,20 +76,20 @@ BOOST_AUTO_TEST_CASE(testBlackVolSurfaceProxy) {
     vols[2][3] = 0.43;
 
     // spots for the index and underlying
-    Handle<Quote> indexSpot = Handle<Quote>(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(1000)));
-    Handle<Quote> underlyingSpot = Handle<Quote>(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(150)));
+    Handle<Quote> indexSpot = Handle<Quote>(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(1000.0)));
+    Handle<Quote> underlyingSpot = Handle<Quote>(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(150.0)));
 
     // forecast and dividend yields for the index
     Handle<YieldTermStructure> indexForecast = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), dc));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), dc));
     Handle<YieldTermStructure> indexDividend = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), dc));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), dc));
 
     // forecast and dividend yields for the underlying
     Handle<YieldTermStructure> underlyingForecast = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), dc));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), dc));
     Handle<YieldTermStructure> underlyingDividend = Handle<YieldTermStructure>(
-        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.01)), dc));
+        QuantLib::ext::make_shared<FlatForward>(today, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01))), dc));
 
     // set up EquityIndexes for the index and underlying
     QuantLib::ext::shared_ptr<EquityIndex2> index = QuantLib::ext::make_shared<EquityIndex2>("Index", UnitedStates(UnitedStates::Settlement), USDCurrency(),
@@ -117,7 +117,7 @@ BOOST_AUTO_TEST_CASE(testBlackVolSurfaceProxy) {
         // vol from index surface
         Real indexVol = indexVolSurface->blackVol(d, indexF);
 
-        BOOST_CHECK_CLOSE(underlyingVol, indexVol, 0.001);
+        BOOST_CHECK_CLOSE(underlyingVol, indexVol, Real(0.001));
     }
 }
 

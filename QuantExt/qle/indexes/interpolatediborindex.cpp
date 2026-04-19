@@ -117,7 +117,7 @@ Real InterpolatedIborIndex::forecastFixing(const Date& fixingDate) const {
 Real InterpolatedIborIndex::pastFixing(const Date& fixingDate) const {
     Real sf = shortIndex_->pastFixing(fixingDate);
     Real lf = longIndex_->pastFixing(fixingDate);
-    if (sf == Null<Real>() || lf == Null<Real>())
+    if (AAD_BRANCH(sf == Null<Real>()) || AAD_BRANCH(lf == Null<Real>()))
         return Null<Real>();
     Real w = shortWeight(fixingDate);
     return rounding_(sf * w + lf * (1.0 - w));

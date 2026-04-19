@@ -29,6 +29,7 @@
 #include <ql/option.hpp>
 #include <ql/position.hpp>
 #include <set>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

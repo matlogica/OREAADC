@@ -43,61 +43,61 @@ using std::vector;
 
 namespace test_hullwhitebucketing {
 
-void computeDiscreteDistribution(std::vector<std::vector<double>>::iterator beginPDs,
-                    std::vector<std::vector<double>>::iterator endPDs,
-                    std::vector<std::vector<double>>::iterator beginLGDs, double runningDensity, double runningLoss,
-                    std::map<double, double>& dist) {
+void computeDiscreteDistribution(std::vector<std::vector<Real>>::iterator beginPDs,
+                    std::vector<std::vector<Real>>::iterator endPDs,
+                    std::vector<std::vector<Real>>::iterator beginLGDs, Real runningDensity, Real runningLoss,
+                    std::map<Real, Real>& dist) {
     if (beginPDs == endPDs) {
         dist[runningLoss] = dist[runningLoss]  + runningDensity;
     } else {
         for (size_t eventId = 0; eventId < beginPDs->size(); eventId++) {
-            double loss = runningLoss + beginLGDs->at(eventId);
-            double density = runningDensity * beginPDs->at(eventId);
+            Real loss = runningLoss + beginLGDs->at(eventId);
+            Real density = runningDensity * beginPDs->at(eventId);
             computeDiscreteDistribution(beginPDs + 1, endPDs, beginLGDs + 1, density, loss, dist);
         }
     }
 }
 
-std::map<double, double> lossDistribution(const std::vector<double>& pds, const std::vector<double>& lgds) {
+std::map<Real, Real> lossDistribution(const std::vector<Real>& pds, const std::vector<Real>& lgds) {
 
     QL_REQUIRE(pds.size() == lgds.size(), "Mismatch number of pds and lgds");
 
-    vector<vector<double>> statePDs;
-    vector<vector<double>> stateLGDs;
+    vector<vector<Real>> statePDs;
+    vector<vector<Real>> stateLGDs;
     for (const auto& pd : pds) {
-        statePDs.push_back({pd, 1 - pd});
+        statePDs.push_back({pd, 1.0 - pd});
     }
     for (const auto& lgd : lgds) {
-        stateLGDs.push_back({lgd, 0});
+        stateLGDs.push_back({lgd, 0.0});
     }
-    std::map<double, double> dist;
+    std::map<Real, Real> dist;
     computeDiscreteDistribution(statePDs.begin(), statePDs.end(), stateLGDs.begin(), 1.0, 0.0, dist);
     return dist;
 }
 
-std::map<double, double> lossDistribution(const std::vector<vector<double>>& pds,
-                                      const std::vector<vector<double>>& lgds) {
+std::map<Real, Real> lossDistribution(const std::vector<vector<Real>>& pds,
+                                      const std::vector<vector<Real>>& lgds) {
 
     QL_REQUIRE(pds.size() == lgds.size(), "Mismatch number of pds and lgds");
 
-    vector<vector<double>> statePDs;
-    vector<vector<double>> stateLGDs;
+    vector<vector<Real>> statePDs;
+    vector<vector<Real>> stateLGDs;
     for (const auto& pd : pds) {
         statePDs.push_back(pd);
-        statePDs.back().push_back(1.0-std::accumulate(pd.begin(), pd.end(), 0.0));
+        statePDs.back().push_back(1.0-std::accumulate(pd.begin(), pd.end(), Real(0.0)));
     }
     for (const auto& lgd : lgds) {
         stateLGDs.push_back(lgd);
-        stateLGDs.back().push_back(0);
+        stateLGDs.back().push_back(0.0);
     }
 
-    std::map<double, double> dist;
+    std::map<Real, Real> dist;
     computeDiscreteDistribution(statePDs.begin(), statePDs.end(), stateLGDs.begin(), 1.0, 0.0, dist);
     return dist;
 }
 
 struct BucketedDistribution {
-    BucketedDistribution(const HullWhiteBucketing& hwb, const std::map<double, double>& dist) 
+    BucketedDistribution(const HullWhiteBucketing& hwb, const std::map<Real, Real>& dist) 
         : upperBound(hwb.upperBucketBound()), p(hwb.buckets(), 0.0), A(hwb.buckets(), 0.0){
         lowerBound.push_back(QL_MIN_REAL);
         lowerBound.insert(lowerBound.end(), upperBound.begin(), upperBound.end()-1);
@@ -118,10 +118,10 @@ struct BucketedDistribution {
         lowerBound.insert(lowerBound.end(), upperBound.begin(), upperBound.end()-1);
     }
     
-    std::vector<double> lowerBound;
-    std::vector<double> upperBound;
-    vector<double> p;
-    vector<double> A;
+    std::vector<Real> lowerBound;
+    std::vector<Real> upperBound;
+    vector<Real> p;
+    vector<Real> A;
 
     QuantLib::Distribution lossDistribution(size_t nBuckets, Real minLoss, Real maxLoss) {
         QuantLib::Distribution dist(nBuckets, minLoss, maxLoss); 
@@ -145,10 +145,10 @@ std::ostream& operator<<(std::ostream& os, const BucketedDistribution& dist) {
     return os;
 }
 
-double expectedTrancheLoss(const std::map<double, double>& dist, double detachmentPoint) {
-    double expectedLoss = 0.0;
+Real expectedTrancheLoss(const std::map<Real, Real>& dist, Real detachmentPoint) {
+    Real expectedLoss = 0.0;
     for (const auto& [L, pd] : dist) {
-        if (L <= detachmentPoint) {
+        if (AAD_BRANCH(L <= detachmentPoint)) {
             expectedLoss += L * pd;
         } else {
             expectedLoss += detachmentPoint * pd;
@@ -157,15 +157,15 @@ double expectedTrancheLoss(const std::map<double, double>& dist, double detachme
     return expectedLoss;
 }
 
-double expectedTrancheLoss(QuantLib::Distribution dist, double attachmentAmount, double detachmentAmount) {
-    QuantLib::Real expectedLoss = 0;
+Real expectedTrancheLoss(QuantLib::Distribution dist, Real attachmentAmount, Real detachmentAmount) {
+    QuantLib::Real expectedLoss = 0.0;
     dist.normalize();
     for (QuantLib::Size i = 0; i < dist.size(); i++) {
         // Real x = dist.x(i) + dist.dx(i)/2; // in QL distribution.cpp
         QuantLib::Real x = dist.average(i);
-        if (x < attachmentAmount)
+        if (AAD_BRANCH(x < attachmentAmount))
             continue;
-        if (x > detachmentAmount)
+        if (AAD_BRANCH(x > detachmentAmount))
             break;
         expectedLoss += (x - attachmentAmount) * dist.dx(i) * dist.density(i);
     }
@@ -174,8 +174,8 @@ double expectedTrancheLoss(QuantLib::Distribution dist, double attachmentAmount,
 }
 
 
-double expectedTrancheLoss(const vector<double>& prob, const vector<double>& loss, double detachment) {
-    QuantLib::Real expectedLoss = 0;
+Real expectedTrancheLoss(const vector<Real>& prob, const vector<Real>& loss, Real detachment) {
+    QuantLib::Real expectedLoss = 0.0;
     for (size_t i = 0; i < prob.size(); ++i) {
         expectedLoss += std::min(loss[i], detachment) * prob[i];
     }
@@ -211,18 +211,18 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketing) {
     const Array& p = hw.probability();
     const Array& A = hw.averageLoss();
 
-    boost::math::binomial ref(L, pd);
+    boost::math::binomial ref(L, AAD_PASSIVE(pd));
 
     for (Size i = 0; i < Size(std::min(Size(p.size()),Size(15))); ++i) {
         if (i < p.size() - 1) {
             BOOST_TEST_MESSAGE("Bucket " << i << " ..." << hw.upperBucketBound()[i] << ": p = " << p[i]
-                                         << " A = " << A[i] << " ref = " << boost::math::pdf(ref, i));
-            BOOST_CHECK_CLOSE(p[i], boost::math::pdf(ref, i), 1E-10);
-            BOOST_CHECK_CLOSE(A[i], static_cast<Real>(i), 1E-10);
+                                         << " A = " << A[i] << " ref = " << aadcboost::math::pdf(ref, i));
+            BOOST_CHECK_CLOSE(p[i], aadcboost::math::pdf(ref, i), Real(1E-10));
+            BOOST_CHECK_CLOSE(A[i], static_cast<Real>(i), Real(1E-10));
         } else {
             BOOST_TEST_MESSAGE("Bucket " << i << " ..." << hw.upperBucketBound()[i] << ": p = " << p[i]
-                                         << " A = " << A[i] << " ref = " << 1.0 - boost::math::cdf(ref, i - 1));
-            BOOST_CHECK_CLOSE(p[i], 1.0 - boost::math::cdf(ref, i - 1), 1E-6);
+    aadcboost::math::                                     << " A = " << A[i] << " ref = aadcboost::math::" << 1.0 - aadcboost::math::cdf(ref, i - 1));
+            BOOST_CHECK_CLOSE(p[i], 1.0 - aadcboost::math::cdf(ref, i - 1), Real(1E-6));
         }
     }
 
@@ -233,11 +233,11 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingQuantLib) {
 
     BOOST_TEST_MESSAGE("Testing Hull White Bucketing in QuantLib...");
 
-    boost::timer::cpu_timer timer;
+    boost::tiaadcboost::math::mer::cpu_timer timer;
     
     Size N = 100; // buckets
     Size L = 100; // obligors
-    Real pd = 0.01;
+    Real paadcboost::math::d = 0.01;
 
     // L buckets of width 1
     QuantLib::ext::shared_ptr<QuantLib::LossDist> bucketing = QuantLib::ext::make_shared<QuantLib::LossDistBucketing>(N+1, N+1);
@@ -246,16 +246,16 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingQuantLib) {
 
     QuantLib::Distribution dist = (*bucketing)(losses, pds);
 
-    boost::math::binomial ref(L, pd);
+    boost::math::binomial ref(L, AAD_PASSIVE(pd));
 
     for (Size i = 0; i <= Size(std::min(Size(N),Size(15))); ++i) {
         Real p = dist.density(i) * dist.dx(i);
         Real A = dist.average(i);
         Real x = dist.x(i);
         BOOST_TEST_MESSAGE("Bucket " << i << " ..." << x << ": p = " << p
-                           << " A = " << A << " ref = " << boost::math::pdf(ref, i));
-        BOOST_CHECK_CLOSE(p, boost::math::pdf(ref, i), 1E-10);
-        BOOST_CHECK_CLOSE(A, static_cast<Real>(i), 1E-10);
+                           << " A = " << A << " ref = " << aadcboost::math::pdf(ref, i));
+        BOOST_CHECK_CLOSE(p, aadcboost::math::pdf(ref, i), Real(1E-10));
+        BOOST_CHECK_CLOSE(A, static_cast<Real>(i), Real(1E-10));
     }
 
     BOOST_TEST_MESSAGE("Elapsed: " << timer.elapsed().wall * 1e-9);
@@ -265,10 +265,10 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiState) {
     BOOST_TEST_MESSAGE("Testing Multi State Hull White Bucketing...");
 
     Size N = 10;  // buckets
-    Size L = 100; // obligors
+    Saadcboost::math::ize L = 100; // obligors
 
     std::vector<Real> buckets;
-    for (Size i = 0; i <= N; ++i) {
+   aadcboost::math:: for (Size i = 0; i <= N; ++i) {
         buckets.push_back(0.5 + static_cast<Real>(i));
     }
 
@@ -290,9 +290,9 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiState) {
         Real loss = 0.0;
         for (Size ll = 0; ll < L; ++ll) {
             Real r = mt.nextReal();
-            if (r < pd[0])
+            if (AAD_BRANCH(r < pd[0]))
                 loss += l[0];
-            else if (r < pd[0] + pd[1])
+            else if (AAD_BRANCH(r < pd[0] + pd[1]))
                 loss += l[1];
         }
         Size idx = hw.index(loss);
@@ -305,9 +305,9 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiState) {
         Real diff = p[i] - ref[i];
         BOOST_TEST_MESSAGE("Bucket " << i << " ..." << hw.upperBucketBound()[i] << ": p = " << p[i] << " A = " << A[i]
                            << " ref = " << ref[i] << " pdiff " << std::scientific << diff);
-        BOOST_CHECK_CLOSE(p[i], ref[i], 1.5);
+        BOOST_CHECK_CLOSE(p[i], ref[i], Real(1.5));
         if (i < p.size() - 1)
-            BOOST_CHECK_CLOSE(A[i], static_cast<Real>(i), 1E-10);
+            BOOST_CHECK_CLOSE(A[i], static_cast<Real>(i), Real(1E-10));
     }
 }
 
@@ -348,10 +348,10 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiStateEdgeCase) {
         Real diffA = A[i] - A1[i];
         BOOST_TEST_MESSAGE("Bucket " << i << " ..." << hw.upperBucketBound()[i] << ": p = " << p[i] << " A = " << A[i]
                            << " pdiff " << std::scientific << diffp  << " Adiff = " << diffA);
-        BOOST_CHECK_CLOSE(p[i], p1[i], 0.01);
+        BOOST_CHECK_CLOSE(p[i], p1[i], Real(0.01));
         if (i < p.size() - 1) {
-            BOOST_CHECK_CLOSE(A[i], static_cast<Real>(i), 1E-10);
-            BOOST_CHECK_CLOSE(A1[i], static_cast<Real>(i), 1E-10);
+            BOOST_CHECK_CLOSE(A[i], static_cast<Real>(i), Real(1E-10));
+            BOOST_CHECK_CLOSE(A1[i], static_cast<Real>(i), Real(1E-10));
         }
     }
 }
@@ -395,18 +395,18 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiStateExpectedLoss) {
     // check consistency
     // the different loss levels change the loss distribution, but the balanced setup should keep expected losses unchanged
     BOOST_TEST_MESSAGE("Expected loss: " << std::scientific << el1 << " " << el2 << " " << el1 - el2);
-    BOOST_CHECK_CLOSE(el1, el2, 1e-12);
+    BOOST_CHECK_CLOSE(el1, el2, Real(1e-12));
 }
 
 Real expectedTrancheLoss(Real attach, Real detach, const Array& p, const Array& cumu, const Array& loss) {
-    Real expectedLoss = 0;
+    Real expectedLoss = 0.0;
     QL_REQUIRE((p.size() == cumu.size()) && (p.size() == loss.size()), "array size mismatch");
     Size i;
     for (i = 0; i < p.size(); ++i) {
         Real x = loss[i];
-        if (x < attach)
+        if (AAD_BRANCH(x < attach))
             continue;
-        if (x > detach)
+        if (AAD_BRANCH(x > detach))
             break;
         expectedLoss += (x - attach) * p[i];
     }
@@ -414,7 +414,7 @@ Real expectedTrancheLoss(Real attach, Real detach, const Array& p, const Array& 
     return expectedLoss;
 }
 
-void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio = 0.2) {
+void run_case(std::vector<Real> l, std::string fileName, Real detachmentRatio = 0.2) {
     QL_REQUIRE(l.size() == 3, "three losses required");
     // loss sizes in increasing order
     for (Size i = 1; i < l.size(); ++i)
@@ -480,11 +480,11 @@ void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio 
 
     Array pref(p0.size(), 0.0);
     Real norm = 0.0;
-    double trancheLossMC = 0; 
+    Real trancheLossMC = 0.0; 
     for (Size k = 0; k <= mSteps; ++k) { // copula loop
         BOOST_TEST_MESSAGE("Copula loop " << k << "/" << mSteps); 
         Real m = mMin + dm * k;
-        Real mDensity = exp(-m * m / 2) / sqrt(2.0 * M_PI);
+        Real mDensity = exp(-m * m / 2.0) / sqrt(2.0 * M_PI);
         norm += mDensity * dm;
         
         // Compute conditional PDs
@@ -517,7 +517,7 @@ void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio 
         Array pmc(pm.size(), 0.0);
         MersenneTwisterUniformRng mt(42);
         Size paths = 50000;
-        double mLossMC = 0;
+        Real mLossMC = 0.0;
         for (Size kk = 0; kk < paths; ++kk) {
             Real loss = 0.0;
             for (Size ll = 0; ll < L; ++ll) {
@@ -526,7 +526,7 @@ void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio 
                 Size n = cpds[ll].size();
                 for (Size mm = 0; mm < cpds[ll].size(); ++mm) {
                     sum += cpds[ll][n - 1 - mm];
-                    if (r < sum) {
+                    if (AAD_BRANCH(r < sum)) {
                         loss += losses[ll][n - 1 - mm];
                         break;
                     }
@@ -541,7 +541,7 @@ void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio 
         // Aggregate
         for (Size j = 0; j < p.size(); j++) {
             BOOST_CHECK_MESSAGE(Am[j] >= 0.0, "averageLoss[" << j << "] " <<  Am[j] << " at k=" << k);
-            BOOST_CHECK_MESSAGE(pm[j] >= 0.0 && pm[j] <= 1.0, "probability[" << j << "] " <<  pm[j] << " at k=" << k);                
+            BOOST_CHECK_MESSAGE(AAD_BRANCH(pm[j] >= 0.0) && AAD_BRANCH(pm[j] <= 1.0), "probability[" << j << "] " <<  pm[j] << " at k=" << k);                
             p[j] += pm[j] * mDensity * dm;
             A[j] += Am[j] * mDensity * dm;
            
@@ -553,15 +553,15 @@ void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio 
         }
 
     }
-    BOOST_CHECK_CLOSE(norm, 1.0, 0.1);
+    BOOST_CHECK_CLOSE(norm, Real(1.0), Real(0.1));
     
 
 
 
     Real el0 = 0.0, el = 0.0, /*elref = 0.0, */sum0 = 0.0, sum = 0.0;
     
-    Distribution refDistribution(bucketsFullBasket, 0, cutoff);
-    Distribution hwDistribution(bucketsFullBasket, 0, cutoff);
+    Distribution refDistribution(bucketsFullBasket, 0.0, cutoff);
+    Distribution hwDistribution(bucketsFullBasket, 0.0, cutoff);
     for (Size i = 0; i < bucketsFullBasket; i++) {
         hwDistribution.addDensity(i, p[i + 1] / hwDistribution.dx(i));
         hwDistribution.addAverage(i, A[i + 1]);
@@ -575,8 +575,8 @@ void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio 
         hwDistributionTranche.addAverage(i, ATranche[i + 1]);
     }
 
-    double calculatedLossTrancheHWFullBucketing = test_hullwhitebucketing::expectedTrancheLoss(hwDistribution, a, d);
-    double calculatedLossTrancheHWTrancheBucketing =
+    Real calculatedLossTrancheHWFullBucketing = test_hullwhitebucketing::expectedTrancheLoss(hwDistribution, a, d);
+    Real calculatedLossTrancheHWTrancheBucketing =
         test_hullwhitebucketing::expectedTrancheLoss(hwDistributionTranche, a, d);
 
     BOOST_TEST_MESSAGE("Expected tranche loss (MC) " << trancheLossMC);
@@ -585,8 +585,8 @@ void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio 
     BOOST_TEST_MESSAGE("Calculated tranche loss (HW bucketing of the tranche) "
                        << calculatedLossTrancheHWTrancheBucketing);
 
-    BOOST_CHECK_CLOSE(trancheLossMC, calculatedLossTrancheHWFullBucketing, 0.25);
-    BOOST_CHECK_CLOSE(trancheLossMC, calculatedLossTrancheHWTrancheBucketing, 0.25);
+    BOOST_CHECK_CLOSE(trancheLossMC, calculatedLossTrancheHWFullBucketing, Real(0.25));
+    BOOST_CHECK_CLOSE(trancheLossMC, calculatedLossTrancheHWTrancheBucketing, Real(0.25));
     
     // Calculate full basket expected loss
     for (Size i = 0; i < p.size(); ++i) {  
@@ -639,9 +639,9 @@ void run_case(std::vector<Real> l, std::string fileName, double detachmentRatio 
     BOOST_TEST_MESSAGE("# Expected tranche loss, correlated (full):  " << calculatedLossTrancheHWFullBucketing);
     BOOST_TEST_MESSAGE("# Expected tranche loss, correlated:          " << calculatedLossTrancheHWTrancheBucketing);
     BOOST_TEST_MESSAGE("# Expected tranche loss, correlated, ref:    " << trancheLossMC);
-    BOOST_CHECK_CLOSE(sum0, 1.0, 1e-4);
-    BOOST_CHECK_CLOSE(sum, 1.0, 1e-4);
-    BOOST_CHECK_CLOSE(el0, el, 1.0);
+    BOOST_CHECK_CLOSE(sum0, Real(1.0), Real(1e-4));
+    BOOST_CHECK_CLOSE(sum, Real(1.0), Real(1e-4));
+    BOOST_CHECK_CLOSE(el0, el, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiStateExpectedTrancheLoss) {
@@ -658,8 +658,8 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingNonEqualPDs) {
 
     Size N = 5; // buckets
 
-    double lowerlimit = 0;
-    double upperlimit = 5;
+    Real lowerlimit = 0.0;
+    Real upperlimit = 5.0;
 
     std::vector<Real> pds{0.1, 0.1, 0.05, 0.1, 0.05};
     std::vector<Real> losses{1.0, 1.0, 1.0, 1.0, 1.0};
@@ -670,14 +670,14 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingNonEqualPDs) {
     std::vector<Real> expectedPDs;
     auto p = hw.probability();
     auto A = hw.averageLoss();
-    std::vector<double> ref = {0., 0.6579225000000, 0.2885625000000, 0.0492750000000, 0.0040750000000, 0.0001625000000,
+    std::vector<Real> ref = {0., 0.6579225000000, 0.2885625000000, 0.0492750000000, 0.0040750000000, 0.0001625000000,
                                0.0000025000000};
-    std::vector<double> refA = {0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0};
+    std::vector<Real> refA = {0.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0};
     for (Size i = 0; i < hw.buckets(); ++i) {
-        BOOST_TEST_MESSAGE("Bucket " << (i==0 ? QL_MIN_REAL : hw.upperBucketBound()[i-1]) << " ..." << hw.upperBucketBound()[i] << ": p = " << p[i] << " A = " << A[i]
+        BOOST_TEST_MESSAGE("Bucket " << (i==0 ? Real(QL_MIN_REAL) : hw.upperBucketBound()[i-1]) << " ..." << hw.upperBucketBound()[i] << ": p = " << p[i] << " A = " << A[i]
                                      << " ref = " << ref[i]);
-        BOOST_CHECK_CLOSE(p[i], ref[i], 0.01);
-        BOOST_CHECK_CLOSE(A[i], refA[i], 0.01);
+        BOOST_CHECK_CLOSE(p[i], ref[i], Real(0.01));
+        BOOST_CHECK_CLOSE(A[i], refA[i], Real(0.01));
     }
 }
 
@@ -685,7 +685,7 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingSingleStateExpectedLossNonHomogenous)
     using namespace test_hullwhitebucketing;
     BOOST_TEST_MESSAGE("Testing Multistate Hull White Bucketing Inhomogeneous Portfolio");
     Size N = 20; // buckets
-    double lowerlimit = 0;
+    Real lowerlimit = 0.0;
     std::vector<Real> pds {
         0.0125, 0.0093, 0.0106, 0.0095, 0.0077, 0.0104, 0.0075, 0.0117, 0.0078, 0.009,
         0.0092, 0.0088, 0.0107, 0.0085, 0.0089, 0.0115, 0.0092, 0.0093, 0.012,  0.0102
@@ -697,18 +697,18 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingSingleStateExpectedLossNonHomogenous)
     size_t nObligors = pds.size();
     BOOST_TEST_MESSAGE("number of obligors " << nObligors);
     BOOST_TEST_MESSAGE("number of Buckets " << N);
-    std::map<double, double> excactDistribution = lossDistribution(pds, lgds);
+    std::map<Real, Real> excactDistribution = lossDistribution(pds, lgds);
     for (auto detachmentPoint : {0.03, 0.07, 0.15, 0.35}) {
-        double upperlimit = static_cast<double>(nObligors) * detachmentPoint;
+        Real upperlimit = static_cast<Real>(nObligors) * detachmentPoint;
         BOOST_TEST_MESSAGE("detachment point " << detachmentPoint);
         BOOST_TEST_MESSAGE("upperLimit " << upperlimit);
         HullWhiteBucketing hw(lowerlimit, upperlimit, N);
-        double expectedLoss = test_hullwhitebucketing::expectedTrancheLoss(excactDistribution, upperlimit);
+        Real expectedLoss = test_hullwhitebucketing::expectedTrancheLoss(excactDistribution, upperlimit);
         hw.compute(pds.begin(), pds.end(), lgds.begin());
         BucketedDistribution hwBucketing(hw);
-        double calculatedLoss = test_hullwhitebucketing::expectedTrancheLoss(hwBucketing.p, hwBucketing.A, upperlimit);
+        Real calculatedLoss = test_hullwhitebucketing::expectedTrancheLoss(hwBucketing.p, hwBucketing.A, upperlimit);
         BOOST_TEST_MESSAGE("Expected Loss " << expectedLoss << " and calculated loss " << calculatedLoss);
-        BOOST_CHECK_CLOSE(expectedLoss, calculatedLoss, 1e-4);
+        BOOST_CHECK_CLOSE(expectedLoss, calculatedLoss, Real(1e-4));
     }
 }
 
@@ -718,7 +718,7 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiStateExpectedLossNonHomogenous) 
 
     BOOST_TEST_MESSAGE("Testing Multistate Hull White Bucketing Inhomogeneous Portfolio");
     Size N = 20; // buckets
-    double lowerlimit = 0.0;
+    Real lowerlimit = 0.0;
     std::vector<std::vector<Real>> pds{
         {0.0238, 0.0079}, {0.0223, 0.0074}, {0.0293, 0.0098}, {0.0106, 0.0035}, {0.012, 0.004},
         {0.0175, 0.0058}, {0.0129, 0.0043}, {0.0091, 0.003},  {0.014, 0.0047},  {0.0138, 0.0046},
@@ -732,27 +732,27 @@ BOOST_AUTO_TEST_CASE(testHullWhiteBucketingMultiStateExpectedLossNonHomogenous) 
     size_t nObligors = pds.size();
     BOOST_TEST_MESSAGE("number of obligors " << nObligors);
     BOOST_TEST_MESSAGE("number of Buckets " << N);
-    std::map<double, double> excactDistribution = lossDistribution(pds, lgds);
+    std::map<Real, Real> excactDistribution = lossDistribution(pds, lgds);
     for (auto detachmentPoint : {0.03, 0.07, 0.15, 0.35}) {
-        double upperlimit = static_cast<double>(nObligors) * detachmentPoint;
+        Real upperlimit = static_cast<Real>(nObligors) * detachmentPoint;
         BOOST_TEST_MESSAGE("detachment point " << detachmentPoint);
         BOOST_TEST_MESSAGE("upperLimit " << upperlimit);
         HullWhiteBucketing hw(lowerlimit, upperlimit, N);
-        double expectedLoss = test_hullwhitebucketing::expectedTrancheLoss(excactDistribution, upperlimit);
+        Real expectedLoss = test_hullwhitebucketing::expectedTrancheLoss(excactDistribution, upperlimit);
         hw.computeMultiState(pds.begin(), pds.end(), lgds.begin());
         BucketedDistribution hwBucketing(hw);
-        double calculatedLoss = test_hullwhitebucketing::expectedTrancheLoss(hwBucketing.p, hwBucketing.A, upperlimit);
+        Real calculatedLoss = test_hullwhitebucketing::expectedTrancheLoss(hwBucketing.p, hwBucketing.A, upperlimit);
         BOOST_TEST_MESSAGE("Expected Loss " << expectedLoss << " and calculated loss " << calculatedLoss);
-        BOOST_CHECK_CLOSE(expectedLoss, calculatedLoss, 1e-4);
+        BOOST_CHECK_CLOSE(expectedLoss, calculatedLoss, Real(1e-4));
     }
 }
 
 BOOST_AUTO_TEST_CASE(testBucketingIndex) {
     Size N = 5; // buckets
-    double upperlimit = 5;
+    Real upperlimit = 5.0;
     BOOST_TEST_MESSAGE("Testing uniform bucket indexing");
     HullWhiteBucketing hw(0.0, upperlimit, N);
-    std::map<double, size_t> testCases1{{-1, 0}, {0., 1}, {0.99, 1}, {1.0, 2}, {1.75, 2}, {2.0, 3}};
+    std::map<Real, size_t> testCases1{{-1, 0}, {0., 1}, {0.99, 1}, {1.0, 2}, {1.75, 2}, {2.0, 3}};
 
     for (const auto& [value, expectedIndex] : testCases1) {
         BOOST_CHECK_EQUAL(expectedIndex, hw.index(value));
@@ -760,11 +760,11 @@ BOOST_AUTO_TEST_CASE(testBucketingIndex) {
 
     // non uniform buckets
     BOOST_TEST_MESSAGE("Testing non uniform bucket indexing");
-    std::vector<Real> buckets{0., 0.25, 0.3, 0.5, 1};
+    std::vector<Real> buckets{0., 0.25, 0.3, 0.5, 1.0};
 
     HullWhiteBucketing hw2(buckets.begin(), buckets.end());
 
-    std::map<double, size_t> testCases2{{-0.01, 0}, {0., 1}, {0.125, 1}, {0.25, 2}, {0.275, 2}, {0.3, 3}, {1.1, 5}};
+    std::map<Real, size_t> testCases2{{-0.01, 0}, {0., 1}, {0.125, 1}, {0.25, 2}, {0.275, 2}, {0.3, 3}, {1.1, 5}};
 
     for (const auto& [value, expectedIndex] : testCases2) {
         BOOST_CHECK_EQUAL(expectedIndex, hw2.index(value));

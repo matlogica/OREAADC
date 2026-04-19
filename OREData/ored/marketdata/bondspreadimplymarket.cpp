@@ -27,7 +27,7 @@ BondSpreadImplyMarket::BondSpreadImplyMarket(const QuantLib::ext::shared_ptr<Mar
 QuantLib::ext::shared_ptr<SimpleQuote> BondSpreadImplyMarket::spreadQuote(const string& securityID) const {
     if (auto s = spreadQuote_.find(securityID); s != spreadQuote_.end())
         return s->second;
-    auto q = QuantLib::ext::make_shared<SimpleQuote>(0.0);
+    auto q = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
     spreadQuote_[securityID] = q;
     return q;
 }

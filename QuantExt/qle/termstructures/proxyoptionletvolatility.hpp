@@ -25,6 +25,7 @@
 
 #include <ql/indexes/iborindex.hpp>
 #include <ql/termstructures/volatility/optionlet/optionletvolatilitystructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -35,7 +36,7 @@ public:
                              const QuantLib::ext::shared_ptr<QuantLib::IborIndex>& targetIndex,
                              const QuantLib::Period& baseRateComputationPeriod = 0 * QuantLib::Days,
                              const QuantLib::Period& targetRateComputationPeriod = 0 * QuantLib::Days,
-                             double scalingFactor = 1.0);
+                             Real scalingFactor = 1.0);
 
     QuantLib::Rate minStrike() const override { return baseVol_->minStrike(); }
     QuantLib::Rate maxStrike() const override { return baseVol_->maxStrike(); }
@@ -50,7 +51,7 @@ public:
     const QuantLib::ext::shared_ptr<QuantLib::IborIndex>& targetIndex() const { return targetIndex_; }
     const QuantLib::Period& baseRateComputationPeriod() const { return baseRateComputationPeriod_; }
     const QuantLib::Period& targetRateComputationPeriod() const { return targetRateComputationPeriod_; }
-    double scalingFactor() const { return scalingFactor_; }
+    Real scalingFactor() const { return scalingFactor_; }
 
     static QuantLib::Real getAtmLevel(const QuantLib::Date& fixingDate,
                                       const QuantLib::ext::shared_ptr<QuantLib::IborIndex>& index,
@@ -69,7 +70,7 @@ private:
     QuantLib::ext::shared_ptr<QuantLib::IborIndex> targetIndex_;
     QuantLib::Period baseRateComputationPeriod_;
     QuantLib::Period targetRateComputationPeriod_;
-    double scalingFactor_;
+    Real scalingFactor_;
 };
 
 } // namespace QuantExt

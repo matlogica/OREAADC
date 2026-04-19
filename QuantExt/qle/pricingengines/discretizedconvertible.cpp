@@ -81,7 +81,7 @@ std::vector<Time> DiscretizedConvertible::mandatoryTimes() const {
     std::vector<Time> result;
     // the stopping times might be negative, if an exercise date lies in the past
     for (auto const& t : stoppingTimes_) {
-        if (t > 0.0)
+        if (AAD_BRANCH(t > 0.0))
             result.push_back(t);
     }
     std::copy(callabilityTimes_.begin(), callabilityTimes_.end(), std::back_inserter(result));
@@ -113,7 +113,7 @@ void DiscretizedConvertible::reset(Size size) {
     // Calculate blended discount rate to be used on roll back.
     for (Size j = 0; j < values_.size(); j++) {
         spreadAdjustedRate_[j] =
-            conversionProbability_[j] * riskFreeRate + (1 - conversionProbability_[j]) * (riskFreeRate + creditSpread);
+            conversionProbability_[j] * riskFreeRate + (1.0 - conversionProbability_[j]) * (riskFreeRate + creditSpread);
     }
 }
 
@@ -122,7 +122,7 @@ void DiscretizedConvertible::postAdjustValuesImpl() {
     bool convertible = false;
     switch (arguments_.exercise->type()) {
     case Exercise::American:
-        if (time() <= stoppingTimes_[1] && time() >= stoppingTimes_[0])
+        if (AAD_BRANCH(time() <= stoppingTimes_[1]) && AAD_BRANCH(time() >= stoppingTimes_[0]))
             convertible = true;
         break;
     case Exercise::European:
@@ -166,7 +166,7 @@ void DiscretizedConvertible::applyConvertibility() {
     Real conversionRatio = getConversionRatio(time());
     for (Size j = 0; j < values_.size(); j++) {
         Real payoff = conversionRatio * grid[j];
-        if (values_[j] <= payoff) {
+        if (AAD_BRANCH(values_[j] <= payoff)) {
             values_[j] = payoff;
             conversionProbability_[j] = 1.0;
         }
@@ -183,7 +183,7 @@ void DiscretizedConvertible::applyCallability(Size i, bool convertible) {
             Real trigger = arguments_.conversionValue * arguments_.callabilityTriggers[i];
             for (j = 0; j < values_.size(); j++) {
                 // the callability is conditioned by the trigger...
-                if (grid[j] >= trigger) {
+                if (AAD_BRANCH(grid[j] >= trigger)) {
                     // ...and might trigger conversion
                     values_[j] =
                         std::min(std::max(arguments_.callabilityPrices[i], conversionRatio * grid[j]), values_[j]);
@@ -218,7 +218,7 @@ Array DiscretizedConvertible::adjustedGrid() const {
     // add back all dividend amounts in the future
     for (Size i = 0; i < arguments_.dividends.size(); i++) {
         Time dividendTime = dividendTimes_[i];
-        if (dividendTime >= t || close(dividendTime, t)) {
+        if (AAD_BRANCH(dividendTime >= t) || close(dividendTime, t)) {
             const ext::shared_ptr<Dividend>& d = arguments_.dividends[i];
             DiscountFactor dividendDiscount =
                 process_->riskFreeRate()->discount(dividendTime) / process_->riskFreeRate()->discount(t);

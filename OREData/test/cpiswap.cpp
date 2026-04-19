@@ -86,7 +86,7 @@ public:
                                  asof_ + 15 * Years,
                                  asof_ + 20 * Years};
 
-        vector<DiscountFactor> dfsGBP = {1,      0.9955, 0.9953, 0.9947, 0.9941, 0.9933, 0.9924, 0.9914,
+        vector<DiscountFactor> dfsGBP = {1.0,      0.9955, 0.9953, 0.9947, 0.9941, 0.9933, 0.9924, 0.9914,
                                          0.9908, 0.9901, 0.9895, 0.9888, 0.9881, 0.9874, 0.9868, 0.9862,
                                          0.9855, 0.9849, 0.9842, 0.9836, 0.9743, 0.9634, 0.9510, 0.9361,
                                          0.9192, 0.9011, 0.8822, 0.8637, 0.7792, 0.7079};
@@ -194,7 +194,7 @@ BOOST_AUTO_TEST_CASE(testCPISwapPrice) {
     // Test if GBP discount curve is empty
     Handle<YieldTermStructure> dts = market->discountCurve("GBP");
     QL_REQUIRE(!dts.empty(), "GBP discount curve not found");
-    BOOST_CHECK_CLOSE(market->discountCurve("GBP")->discount(today + 1 * Years), 0.9914, 0.0001);
+    BOOST_CHECK_CLOSE(market->discountCurve("GBP")->discount(today + 1 * Years), Real(0.9914), Real(0.0001));
 
     // Test if GBP Libor curve is empty
     Handle<IborIndex> iis = market->iborIndex("GBP-LIBOR-6M");
@@ -232,13 +232,13 @@ BOOST_AUTO_TEST_CASE(testCPISwapPrice) {
     // Leg variables
     bool isInArrears = false;
     string dc = "ACT/ACT";
-    vector<Real> notional(1, 10000000);
+    vector<Real> notional(1, 10000000.0);
     string paymentConvention = "F";
 
     // GBP Libor Leg
     bool isPayerLibor = true;
     string indexLibor = "GBP-LIBOR-6M";
-    vector<Real> spread(1, 0);
+    vector<Real> spread(1, 0.0);
     LegData legLibor(QuantLib::ext::make_shared<FloatingLegData>(indexLibor, 0, isInArrears, spread), isPayerLibor, "GBP",
                      scheduleLibor, "A365F", notional, vector<string>(), paymentConvention);
 
@@ -247,7 +247,7 @@ BOOST_AUTO_TEST_CASE(testCPISwapPrice) {
     string indexCPI = "UKRPI";
     Real baseCPI = 210.0;
     string CPIlag = "2M";
-    std::vector<double> fixedRate(1, 0.02);
+    std::vector<Real> fixedRate(1, 0.02);
     bool interpolated = false;
     LegData legCPI(
         QuantLib::ext::make_shared<CPILegData>(indexCPI, start, baseCPI, CPIlag, (interpolated ? "Linear" : "Flat"), fixedRate),
@@ -277,7 +277,7 @@ BOOST_AUTO_TEST_CASE(testCPISwapPrice) {
     Leg floatLeg = IborLeg(floatSchedule, *market->hGBP).withNotionals(10000000.0);
     Leg cpiLeg = CPILeg(cpiSchedule, *market->hUKRPI, baseCPI, 2 * Months)
                      .withFixedRates(0.02)
-                     .withNotionals(10000000)
+                     .withNotionals(10000000.0)
                      .withObservationInterpolation(CPI::Flat)
                      .withPaymentDayCounter(ActualActual(ActualActual::ISDA))
                      .withPaymentAdjustment(Following);
@@ -296,7 +296,7 @@ BOOST_AUTO_TEST_CASE(testCPISwapPrice) {
     BOOST_TEST_MESSAGE("Leg 2 NPV: ORE = "
                        << QuantLib::ext::static_pointer_cast<QuantLib::Swap>(CPIswap->instrument()->qlInstrument())->legNPV(1)
                        << " QL = " << qlSwap.legNPV(1));
-    BOOST_CHECK_CLOSE(CPIswap->instrument()->NPV(), qlSwap.NPV(), 1E-8); // this is 1E-10 rel diff
+    BOOST_CHECK_CLOSE(CPIswap->instrument()->NPV(), qlSwap.NPV(), Real(1E-8)); // this is 1E-10 rel diff
 }
 
 BOOST_AUTO_TEST_SUITE_END()

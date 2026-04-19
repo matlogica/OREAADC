@@ -45,6 +45,7 @@
 #include <boost/serialization/utility.hpp>
 #include <boost/serialization/array.hpp>
 #include <boost/serialization/export.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -130,13 +131,13 @@ public:
     // results, these are read from derived engines
     mutable Real resultUnderlyingNpv_, resultValue_;
 
-    static constexpr Real tinyTime = 1E-10;
+    static constexpr double tinyTime = 1E-10;
 
     // data structure storing info needed to generate the amount for a cashflow
     
     // overwrite function to transform values going into regression
     // current usage in the fwd bond case
-    virtual RandomVariable overwritePathValueUndDirty(double t, const RandomVariable& pathValueUndDirty,
+    virtual RandomVariable overwritePathValueUndDirty(Real t, const RandomVariable& pathValueUndDirty,
                                                       const std::set<Real>& exerciseXvaTimes,
                                                       const std::vector<std::vector<QuantExt::RandomVariable>>& paths) const {
         return pathValueUndDirty;

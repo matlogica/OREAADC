@@ -24,6 +24,7 @@
 #pragma once
 
 #include <orea/engine/valuationcalculator.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

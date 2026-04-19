@@ -25,6 +25,7 @@
 #include <qle/cashflows/overnightindexedcoupon.hpp>
 
 #include <ql/instruments/capfloor.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

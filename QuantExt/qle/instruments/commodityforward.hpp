@@ -30,6 +30,7 @@
 #include <ql/position.hpp>
 #include <qle/indexes/commodityindex.hpp>
 #include <qle/indexes/fxindex.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

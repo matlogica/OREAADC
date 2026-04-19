@@ -106,7 +106,7 @@ namespace {
 struct Lgm31fTestData {
     Lgm31fTestData()
         : refDate(18, Dec, 2015),
-          yts(QuantLib::ext::make_shared<FlatForward>(refDate, 0.02, ActualActual(ActualActual::ISDA))) {
+          yts(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.02), ActualActual(ActualActual::ISDA))) {
 
         Settings::instance().evaluationDate() = refDate;
         Size tmp[31] = { 0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 16, 17, 18,
@@ -139,7 +139,7 @@ struct Lgm31fTestData {
 
         // the procution correlation matrix is replaced with a random matrix
         Real cTmp[31][31] = {
-            { 1,
+            { 1.0,
               0.0343941943887,
               0.0419721265321,
               -0.142932369598,
@@ -170,7 +170,7 @@ struct Lgm31fTestData {
               0.0344684113421,
               -0.132400972608,
               -0.0805829297654 },
-            { 0.0343941943887,  1,
+            { 0.0343941943887,  1.0,
               -0.147392177981,  0.190600641536,
               -0.145481590883,  0.294365640605,
               0.0601368008482,  -0.00283945283275,
@@ -186,7 +186,7 @@ struct Lgm31fTestData {
               -0.0793226259723, 0.0364552498451,
               -0.0428313590286, 0.00045179600518,
               0.157958640397 },
-            { 0.0419721265321,  -0.147392177981, 1,
+            { 0.0419721265321,  -0.147392177981, 1.0,
               -0.205721605587,  0.176351903075,  -0.173886364182,
               -0.176531389565,  0.0171718091121, -0.161928720878,
               -0.223807424589,  0.227847712733,  -0.129833355428,
@@ -197,7 +197,7 @@ struct Lgm31fTestData {
               0.0435965536933,  -0.196699468487, -0.133209415874,
               0.0669018267551,  0.0411062492118, 0.10827807138,
               0.285547544897 },
-            { -0.142932369598,  0.190600641536,   -0.205721605587, 1,
+            { -0.142932369598,  0.190600641536,   -0.205721605587, 1.0,
               0.111438752029,   -0.154504285602,  -0.240592717398, 0.228776139817,
               -0.0408638740298, 0.139994885856,   0.010428290396,  -0.0266321253259,
               0.235772909297,   -0.0550148577982, 0.011581957914,  -0.0958782780357,
@@ -205,14 +205,14 @@ struct Lgm31fTestData {
               0.0378447443195,  0.416830955389,   0.125613729312,  0.0751289225199,
               0.0474611193829,  0.119515798352,   -0.186354768062, 0.00463486576889,
               0.0895319580574,  -0.42296528782,   -0.0250457680104 },
-            { -0.386557229367,  -0.145481590883,  0.176351903075,   0.111438752029,   1,
+            { -0.386557229367,  -0.145481590883,  0.176351903075,   0.111438752029,   1.0,
               -0.0948655518868, -0.156442491224,  0.091693504433,   -0.037767000351,  -0.235460535367,
               0.0676834096513,  -0.36550450905,   0.013058702437,   0.173947911446,   -0.0894751146898,
               -0.0697842787023, 0.330415682457,   0.105948381112,   0.213956029639,   -0.306516644502,
               0.03156673834,    -0.0438700627351, -0.0471934284693, -0.0479093575566, -0.191764263322,
               0.0691491923609,  -0.0169112375186, 0.418856276254,   -0.587952407744,  -0.11074678055,
               0.118830155093 },
-            { 0.295980379198,  0.294365640605,   -0.173886364182, -0.154504285602, -0.0948655518868, 1,
+            { 0.295980379198,  0.294365640605,   -0.173886364182, -0.154504285602, -0.0948655518868, 1.0,
               0.312150303064,  -0.296339376122,  0.222818035874,  -0.333383472886, 0.045665647834,   -0.178734828838,
               0.233294477666,  0.00914551279587, 0.16991477323,   0.237871041338,  -0.107953837139,  -0.196472981313,
               -0.197667927622, 0.243660580044,   0.283222098211,  0.255181424113,  0.0738214833113,  -0.0875506146088,
@@ -224,7 +224,7 @@ struct Lgm31fTestData {
               -0.240592717398,
               -0.156442491224,
               0.312150303064,
-              1,
+              1.0,
               0.16427616005,
               0.187114559514,
               -0.128567362633,
@@ -250,7 +250,7 @@ struct Lgm31fTestData {
               0.242451056895,
               -0.232220701345 },
             { -0.0763295458047, -0.00283945283275, 0.0171718091121,  0.228776139817,
-              0.091693504433,   -0.296339376122,   0.16427616005,    1,
+              0.091693504433,   -0.296339376122,   0.16427616005,    1.0,
               0.129840657268,   0.373604952144,    -0.18155715237,   0.184536654159,
               -0.12285053934,   -0.103909813725,   0.178625377032,   -0.127501582044,
               0.184446540159,   -0.127735616891,   0.147895324128,   -0.0107588297873,
@@ -259,7 +259,7 @@ struct Lgm31fTestData {
               -0.106509969327,  0.132504591079,    0.118207101753 },
             { 0.212498186632,   -0.116431730925, -0.161928720878,
               -0.0408638740298, -0.037767000351, 0.222818035874,
-              0.187114559514,   0.129840657268,  1,
+              0.187114559514,   0.129840657268,  1.0,
               0.108639498651,   -0.111431570017, -0.132299603334,
               0.129609578068,   -0.277997943625, 0.0906182176236,
               -0.0864325336051, 0.186001578615,  -0.113884465526,
@@ -269,7 +269,7 @@ struct Lgm31fTestData {
               -0.393316724461,  -0.223125458693, 0.133084418997,
               -0.0221629196894 },
             { 0.118054743124,  -0.0716820259802, -0.223807424589, 0.139994885856,   -0.235460535367,
-              -0.333383472886, -0.128567362633,  0.373604952144,  0.108639498651,   1,
+              -0.333383472886, -0.128567362633,  0.373604952144,  0.108639498651,   1.0,
               -0.095793838259, 0.190541253672,   -0.107707903939, 0.12756217432,    -0.117262111977,
               -0.509787601852, -0.108689074131,  -0.324588172992, 0.051847818326,   0.0322332954595,
               -0.386223228013, -0.124632351583,  0.106212483012,  -0.0762653306681, 0.014765861204,
@@ -285,7 +285,7 @@ struct Lgm31fTestData {
               -0.18155715237,
               -0.111431570017,
               -0.095793838259,
-              1,
+              1.0,
               0.0693613681381,
               0.14249383007,
               0.096010698022,
@@ -308,7 +308,7 @@ struct Lgm31fTestData {
               0.0182217569681 },
             { 0.0853451819853,   -0.0758559072172, -0.129833355428, -0.0266321253259,
               -0.36550450905,    -0.178734828838,  0.310220353467,  0.184536654159,
-              -0.132299603334,   0.190541253672,   0.0693613681381, 1,
+              -0.132299603334,   0.190541253672,   0.0693613681381, 1.0,
               -0.0132125282718,  0.0140768369271,  0.310955525226,  -0.189708953222,
               0.0488388998416,   -0.0181791685819, 0.11515442249,   -0.0712393291188,
               -0.0911379512289,  -0.117558064762,  0.0978226722782, 0.0494832889518,
@@ -326,7 +326,7 @@ struct Lgm31fTestData {
               -0.107707903939,
               0.14249383007,
               -0.0132125282718,
-              1,
+              1.0,
               -0.101546509191,
               0.145043037821,
               0.0141222526045,
@@ -351,7 +351,7 @@ struct Lgm31fTestData {
               -0.0907943245024, -0.103909813725,
               -0.277997943625,  0.12756217432,
               0.096010698022,   0.0140768369271,
-              -0.101546509191,  1,
+              -0.101546509191,  1.0,
               -0.254967689473,  0.023478890628,
               0.115201664433,   -0.0570864596218,
               -0.0552759708479, -0.147365625016,
@@ -363,7 +363,7 @@ struct Lgm31fTestData {
               -0.364440606696 },
             { -0.115460813133, 0.179058963744,   -0.184873264163, 0.011581957914,  -0.0894751146898,
               0.16991477323,   0.150077574282,   0.178625377032,  0.0906182176236, -0.117262111977,
-              0.0329554088922, 0.310955525226,   0.145043037821,  -0.254967689473, 1,
+              0.0329554088922, 0.310955525226,   0.145043037821,  -0.254967689473, 1.0,
               0.0748037899029, 0.294695159049,   -0.213228245006, 0.128441907683,  -0.0150217790452,
               0.0480199310254, -0.0713509454034, 0.197367018953,  -0.243142199375, -0.029497320023,
               0.433216618742,  0.0396133169903,  0.103851408345,  -0.219874832922, 0.296174894116,
@@ -371,7 +371,7 @@ struct Lgm31fTestData {
             { -0.0721582349166, 0.132955192962,  -0.0392532615883,  -0.0958782780357,
               -0.0697842787023, 0.237871041338,  0.233831100752,    -0.127501582044,
               -0.0864325336051, -0.509787601852, 0.167604841583,    -0.189708953222,
-              0.0141222526045,  0.023478890628,  0.0748037899029,   1,
+              0.0141222526045,  0.023478890628,  0.0748037899029,   1.0,
               -0.010499616039,  0.0804925210972, -0.325690654432,   -0.060487358233,
               0.538581289688,   0.196496308155,  -0.00839726071219, -0.0306510212363,
               -0.060101906245,  0.0793563779709, -0.14609815746,    0.186079456094,
@@ -392,7 +392,7 @@ struct Lgm31fTestData {
               0.115201664433,
               0.294695159049,
               -0.010499616039,
-              1,
+              1.0,
               0.0636415350089,
               0.198977446582,
               0.102363853401,
@@ -409,7 +409,7 @@ struct Lgm31fTestData {
               0.102546226539 },
             { -0.372084086492, -0.140212134815,  0.185194385726,   0.167623910315,   0.105948381112,   -0.196472981313,
               -0.106158234925, -0.127735616891,  -0.113884465526,  -0.324588172992,  0.00514826039023, -0.0181791685819,
-              -0.219267351706, -0.0570864596218, -0.213228245006,  0.0804925210972,  0.0636415350089,  1,
+              -0.219267351706, -0.0570864596218, -0.213228245006,  0.0804925210972,  0.0636415350089,  1.0,
               -0.245275780278, -0.052398080821,  -0.0188922810343, 0.0085014187696,  -0.0457942205268, 0.161812363359,
               0.236909237629,  0.244605289825,   -0.20847963897,   -0.0224010202566, 0.184642764044,   0.0383411294219,
               -0.107154013475 },
@@ -431,7 +431,7 @@ struct Lgm31fTestData {
               -0.325690654432,
               0.198977446582,
               -0.245275780278,
-              1,
+              1.0,
               -0.247362833882,
               -0.193578615193,
               -0.0105721360587,
@@ -447,7 +447,7 @@ struct Lgm31fTestData {
             { 0.30664207438,   0.0461584452481,  0.147170801505,   -0.116049244115, -0.306516644502,
               0.243660580044,  0.108493899313,   -0.0107588297873, 0.454853572071,  0.0322332954595,
               0.182645718058,  -0.0712393291188, -0.145364905371,  -0.147365625016, -0.0150217790452,
-              -0.060487358233, 0.102363853401,   -0.052398080821,  -0.247362833882, 1,
+              -0.060487358233, 0.102363853401,   -0.052398080821,  -0.247362833882, 1.0,
               0.136263767432,  -0.137495220906,  -0.127307183268,  0.0972788938582, 0.00258934288855,
               -0.130331299046, -0.428102669619,  -0.263740815975,  0.0737931248832, 0.301730685794,
               -0.110280327757 },
@@ -457,7 +457,7 @@ struct Lgm31fTestData {
               -0.386223228013, 0.321991863536,   -0.0911379512289,
               0.0244975164846, 0.0461995467521,  0.0480199310254,
               0.538581289688,  0.145107868245,   -0.0188922810343,
-              -0.193578615193, 0.136263767432,   1,
+              -0.193578615193, 0.136263767432,   1.0,
               0.0250867014821, -0.207548146929,  0.141487666396,
               -0.332927391225, 0.043757104046,   -0.26277621567,
               0.28995584194,   0.13757556845,    -0.061923788279,
@@ -472,7 +472,7 @@ struct Lgm31fTestData {
               -0.0713509454034, 0.196496308155,
               -0.386835660762,  0.0085014187696,
               -0.0105721360587, -0.137495220906,
-              0.0250867014821,  1,
+              0.0250867014821,  1.0,
               0.148426221032,   -0.0796451648888,
               0.121998419258,   -0.120561962297,
               0.0039300328991,  -0.0616564684715,
@@ -500,7 +500,7 @@ struct Lgm31fTestData {
               -0.127307183268,
               -0.207548146929,
               0.148426221032,
-              1,
+              1.0,
               -0.197544922079,
               -0.0620733221402,
               0.337598014925,
@@ -512,14 +512,14 @@ struct Lgm31fTestData {
             { -0.0998094066064, -0.365940995584,  -0.135712263795, 0.0751289225199,  -0.0479093575566, -0.0875506146088,
               0.33619746008,    -0.164177564227,  0.224461162875,  -0.0762653306681, 0.150628401488,   0.0494832889518,
               0.0784389764486,  -0.0381073980444, -0.243142199375, -0.0306510212363, 0.200427396567,   0.161812363359,
-              -0.112587281635,  0.0972788938582,  0.141487666396,  -0.0796451648888, -0.197544922079,  1,
+              -0.112587281635,  0.0972788938582,  0.141487666396,  -0.0796451648888, -0.197544922079,  1.0,
               -0.455928132901,  -0.0349650249016, -0.147487712981, -0.123072528825,  0.0016310683966,  -0.0929856384075,
               -0.0844827518471 },
             { 0.116105136048,   -0.0300723876502, 0.0435965536933,  0.0474611193829,  -0.191764263322,
               0.0228176567117,  -0.312902806374,  -0.199345876795,  0.0357834934973,  0.014765861204,
               0.00422661848883, -0.0176606846725, 0.207793807098,   -0.0927040293872, -0.029497320023,
               -0.060101906245,  -0.510849948347,  0.236909237629,   -0.171469357693,  0.00258934288855,
-              -0.332927391225,  0.121998419258,   -0.0620733221402, -0.455928132901,  1,
+              -0.332927391225,  0.121998419258,   -0.0620733221402, -0.455928132901,  1.0,
               -0.0366860627562, 0.0789958683979,  -0.130701036026,  0.25671818269,    0.0196168003514,
               -0.102190074804 },
             { -0.199567439204,  -0.0105021785277,
@@ -534,7 +534,7 @@ struct Lgm31fTestData {
               0.100772472825,   -0.130331299046,
               0.043757104046,   -0.120561962297,
               0.337598014925,   -0.0349650249016,
-              -0.0366860627562, 1,
+              -0.0366860627562, 1.0,
               -0.0794978681331, -0.0982755084996,
               -0.206145124721,  0.084681240391,
               -0.0748773856947 },
@@ -546,7 +546,7 @@ struct Lgm31fTestData {
               -0.14609815746,  -0.221537617801,   -0.20847963897,
               0.0751101396305, -0.428102669619,   -0.26277621567,
               0.0039300328991, 0.115127292041,    -0.147487712981,
-              0.0789958683979, -0.0794978681331,  1,
+              0.0789958683979, -0.0794978681331,  1.0,
               0.166530515474,  -0.00626506702444, -0.105755638618,
               0.17213920952 },
             { -0.453605090893,  0.0364552498451,  0.0669018267551, 0.00463486576889,
@@ -555,7 +555,7 @@ struct Lgm31fTestData {
               0.0874179510403,  -0.0834025047453, 0.103851408345,  0.186079456094,
               -0.0594708004309, -0.0224010202566, 0.0700089923819, -0.263740815975,
               0.28995584194,    -0.0616564684715, -0.191005066833, -0.123072528825,
-              -0.130701036026,  -0.0982755084996, 0.166530515474,  1,
+              -0.130701036026,  -0.0982755084996, 0.166530515474,  1.0,
               -0.170804441061,  0.392158807614,   -0.0667901382994 },
             { 0.0344684113421,
               -0.0428313590286,
@@ -585,14 +585,14 @@ struct Lgm31fTestData {
               -0.206145124721,
               -0.00626506702444,
               -0.170804441061,
-              1,
+              1.0,
               -0.0642244501279,
               0.116777659542 },
             { -0.132400972608,  0.00045179600518, 0.10827807138,   -0.42296528782,  -0.11074678055,   0.0697554664965,
               0.242451056895,   0.132504591079,   0.133084418997,  -0.288372982612, 0.0528427482968,  0.0976950082078,
               -0.0438009094431, -0.348707805644,  0.296174894116,  0.143609506491,  -0.0359700742084, 0.0383411294219,
               0.0263247635683,  0.301730685794,   -0.061923788279, -0.194091860738, -0.150856466315,  -0.0929856384075,
-              0.0196168003514,  0.084681240391,   -0.105755638618, 0.392158807614,  -0.0642244501279, 1,
+              0.0196168003514,  0.084681240391,   -0.105755638618, 0.392158807614,  -0.0642244501279, 1.0,
               0.0494702308271 },
             { -0.0805829297654,
               0.157958640397,
@@ -624,7 +624,7 @@ struct Lgm31fTestData {
               -0.0667901382994,
               0.116777659542,
               0.0494702308271,
-              1 },
+              1.0 },
         };
 
         rho = Matrix(31, 31);
@@ -654,7 +654,7 @@ struct Lgm31fTestData {
         // dummy yts (we check covariances here for which the yts does not
         // matter)
         Handle<YieldTermStructure> yts(
-            QuantLib::ext::make_shared<FlatForward>(refDate, 0.02, ActualActual(ActualActual::ISDA)));
+            QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.02), ActualActual(ActualActual::ISDA)));
 
         Array alpha(LENGTH(irTen)), lambda(LENGTH(irTen));
 
@@ -666,10 +666,10 @@ struct Lgm31fTestData {
                             0.00061743761, 0.00075125711, 0.00089906517, 0.001101485,   0.0016151376,  0.0018395256,
                             0.0020329435,  0.0026210991,  0.0032963998,  0.004125193,   0.0045825323 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_EUR[i] - (i == 0 ? 0.0 : zeta_EUR[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_EUR[i] - (i == 0 ? Real(0.0) : zeta_EUR[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
             lambda[i] =
-                std::sqrt((H_EUR[i] - (i == 0 ? 0.0 : H_EUR[i - 1])) / (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+                std::sqrt((H_EUR[i] - (i == 0 ? Real(0.0) : H_EUR[i - 1])) / (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(EURCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -680,8 +680,8 @@ struct Lgm31fTestData {
                             0.00083880053, 0.00097274237, 0.0011247902,  0.0011807996,  0.0016212442,  0.0016897153,
                             0.0019250142,  0.0023629707,  0.0028444473,  0.0033775638,  0.0035846398 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_GBP[i] - (i == 0 ? 0.0 : zeta_GBP[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_GBP[i] - (i == 0 ? Real(0.0) : zeta_GBP[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(GBPCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -692,8 +692,8 @@ struct Lgm31fTestData {
                             0.00086773977, 0.00096413044, 0.0010223302,  0.0011499527,  0.0015443309,  0.0017400941,
                             0.0019520896,  0.0024675239,  0.0030556253,  0.0037297585,  0.0040647036 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_USD[i] - (i == 0 ? 0.0 : zeta_USD[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_USD[i] - (i == 0 ? Real(0.0) : zeta_USD[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(USDCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -704,8 +704,8 @@ struct Lgm31fTestData {
                             0.00032273232, 0.00070327448, 0.00082690882, 0.0014144869,  0.0019465284,  0.0019707646,
                             0.00219778,    0.0026321698,  0.0030966507,  0.0035997538,  0.0037455693 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_JPY[i] - (i == 0 ? 0.0 : zeta_JPY[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_JPY[i] - (i == 0 ? Real(0.0) : zeta_JPY[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(JPYCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -716,8 +716,8 @@ struct Lgm31fTestData {
                             0.0014263234,  0.001839049,   0.0021976553,  0.0027602048,  0.0038615771, 0.0038724338,
                             0.0043593179,  0.0054144983,  0.0065917297,  0.0079097947,  0.0086340945 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_AUD[i] - (i == 0 ? 0.0 : zeta_AUD[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_AUD[i] - (i == 0 ? Real(0.0) : zeta_AUD[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(AUDCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -728,8 +728,8 @@ struct Lgm31fTestData {
                             0.0005611467,  0.00071498642, 0.0008629815,  0.00087117906, 0.0010263932,  0.0011534502,
                             0.0013161557,  0.0016666467,  0.0020675357,  0.0025277164,  0.00275934 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_CAD[i] - (i == 0 ? 0.0 : zeta_CAD[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_CAD[i] - (i == 0 ? Real(0.0) : zeta_CAD[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(CADCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -740,8 +740,8 @@ struct Lgm31fTestData {
                             0.00078748667, 0.0010554702,  0.0011654964,  0.0014978801,  0.0018047495,  0.0018047762,
                             0.0019504756,  0.0022601499,  0.0025871501,  0.0029619175,  0.0031895455 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_CHF[i] - (i == 0 ? 0.0 : zeta_CHF[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_CHF[i] - (i == 0 ? Real(0.0) : zeta_CHF[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(CHFCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -752,8 +752,8 @@ struct Lgm31fTestData {
                             0.0017487336, 0.0021895397,  0.0025464983,  0.0027541051,  0.0027541403,  0.0028892292,
                             0.0031707705, 0.0037313519,  0.0043215627,  0.0049612987,  0.0052460193 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_DKK[i] - (i == 0 ? 0.0 : zeta_DKK[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_DKK[i] - (i == 0 ? Real(0.0) : zeta_DKK[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(DKKCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -764,8 +764,8 @@ struct Lgm31fTestData {
                             0.00081604641, 0.00092208188, 0.0011002273,  0.0012189063,  0.0018979681,  0.0019753582,
                             0.0022190637,  0.0027605153,  0.0033563053,  0.0040315714,  0.0044332994 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_NOK[i] - (i == 0 ? 0.0 : zeta_NOK[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_NOK[i] - (i == 0 ? Real(0.0) : zeta_NOK[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(NOKCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -776,8 +776,8 @@ struct Lgm31fTestData {
                             0.00061743761, 0.00075125711, 0.00089906517, 0.001101485,   0.0016151376,  0.0018395256,
                             0.0020329435,  0.0026210991,  0.0032963998,  0.004125193,   0.0045825323 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_PLN[i] - (i == 0 ? 0.0 : zeta_PLN[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_PLN[i] - (i == 0 ? Real(0.0) : zeta_PLN[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(PLNCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -788,8 +788,8 @@ struct Lgm31fTestData {
                             0.00086542894, 0.0011098021,  0.0013293011,  0.0017246094,  0.0027609916, 0.0027611132,
                             0.0030808796,  0.0038392582,  0.0046789792,  0.005628121,   0.0063423051 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_SEK[i] - (i == 0 ? 0.0 : zeta_SEK[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_SEK[i] - (i == 0 ? Real(0.0) : zeta_SEK[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(SEKCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -800,8 +800,8 @@ struct Lgm31fTestData {
                             0.00061743761, 0.00075125711, 0.00089906517, 0.001101485,   0.0016151376,  0.0018395256,
                             0.0020329435,  0.0026210991,  0.0032963998,  0.004125193,   0.0045825323 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_SGD[i] - (i == 0 ? 0.0 : zeta_SGD[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_SGD[i] - (i == 0 ? Real(0.0) : zeta_SGD[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(SGDCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -812,8 +812,8 @@ struct Lgm31fTestData {
                             0.00061743761, 0.00075125711, 0.00089906517, 0.001101485,   0.0016151376,  0.0018395256,
                             0.0020329435,  0.0026210991,  0.0032963998,  0.004125193,   0.0045825323 };
         for (Size i = 0; i < LENGTH(irTen); ++i) {
-            alpha[i] = std::sqrt((zeta_INR[i] - (i == 0 ? 0.0 : zeta_INR[i - 1])) /
-                                 (irTimes[i] - (i == 0 ? 0.0 : irTimes[i - 1])));
+            alpha[i] = std::sqrt((zeta_INR[i] - (i == 0 ? Real(0.0) : zeta_INR[i - 1])) /
+                                 (irTimes[i] - (i == 0 ? Real(0.0) : irTimes[i - 1])));
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(INRCurrency(), yts, irTimes2, alpha, irTimes2,
                                                                           lambda);
@@ -839,8 +839,8 @@ struct Lgm31fTestData {
         Real H_BGL[] = { 0.473128, 1.068300, 1.555252, 2.527081, 3.611487, 6.076270, 7.369295, 9.429210, 13.319564 };
         Real alpha_BGL[] = { 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02 };
         for (Size i = 0; i < LENGTH(inflTen); ++i) {
-            lambdaInfl[i] = std::sqrt((H_BGL[i] - (i == 0 ? 0.0 : H_BGL[i - 1])) /
-                                      (inflTimes[i] - (i == 0 ? 0.0 : inflTimes[i - 1])));
+            lambdaInfl[i] = std::sqrt((H_BGL[i] - (i == 0 ? Real(0.0) : H_BGL[i - 1])) /
+                                      (inflTimes[i] - (i == 0 ? Real(0.0) : inflTimes[i - 1])));
             alphaInfl[i] = alpha_BGL[i];
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(BGLCurrency(), yts, inflTimes2, alphaInfl,
@@ -852,8 +852,8 @@ struct Lgm31fTestData {
         Real H_BYR[] = { 1.062214, 2.161263, 3.073939, 4.861583, 6.515747, 10.324476, 12.390876, 15.568734, 21.145007 };
         Real alpha_BYR[] = { 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02 };
         for (Size i = 0; i < LENGTH(inflTen); ++i) {
-            lambdaInfl[i] = std::sqrt((H_BYR[i] - (i == 0 ? 0.0 : H_BYR[i - 1])) /
-                                      (inflTimes[i] - (i == 0 ? 0.0 : inflTimes[i - 1])));
+            lambdaInfl[i] = std::sqrt((H_BYR[i] - (i == 0 ? Real(0.0) : H_BYR[i - 1])) /
+                                      (inflTimes[i] - (i == 0 ? Real(0.0) : inflTimes[i - 1])));
             alphaInfl[i] = alpha_BYR[i];
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(BYRCurrency(), yts, inflTimes2, alphaInfl,
@@ -865,8 +865,8 @@ struct Lgm31fTestData {
         Real H_CZK[] = { 1.024666, 1.290138, 1.655453, 2.250962, 2.843277, 3.684875, 3.842543, 4.000118, 4.000213 };
         Real alpha_CZK[] = { 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02 };
         for (Size i = 0; i < LENGTH(inflTen); ++i) {
-            lambdaInfl[i] = std::sqrt((H_CZK[i] - (i == 0 ? 0.0 : H_CZK[i - 1])) /
-                                      (inflTimes[i] - (i == 0 ? 0.0 : inflTimes[i - 1])));
+            lambdaInfl[i] = std::sqrt((H_CZK[i] - (i == 0 ? Real(0.0) : H_CZK[i - 1])) /
+                                      (inflTimes[i] - (i == 0 ? Real(0.0) : inflTimes[i - 1])));
             alphaInfl[i] = alpha_CZK[i];
         }
         tmpIr = QuantLib::ext::make_shared<IrLgm1fPiecewiseLinearParametrization>(CZKCurrency(), yts, inflTimes2, alphaInfl,
@@ -890,7 +890,7 @@ struct Lgm31fTestData {
         QuantLib::ext::shared_ptr<FxBsParametrization> tmpFx;
         Array sigma(LENGTH(fxTen));
 
-        Handle<Quote> dummyFxSpot(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        Handle<Quote> dummyFxSpot(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 
         // FX #1 GBP
 
@@ -1059,7 +1059,7 @@ BOOST_AUTO_TEST_CASE(testLgm31fPositiveCovariance) {
 
     SymmetricSchurDecomposition ssd(d.rho);
     for (Size i = 0; i < ssd.eigenvalues().size(); ++i) {
-        if (ssd.eigenvalues()[i] < 0.0) {
+        if (AAD_BRANCH(ssd.eigenvalues()[i] < 0.0)) {
             BOOST_ERROR("negative eigenvalue in input matrix (#" << i << ", " << ssd.eigenvalues()[i]);
         }
     }
@@ -1098,7 +1098,7 @@ BOOST_AUTO_TEST_CASE(testLgm31fPositiveCovariance) {
         Matrix cov = p_exact->covariance(simTimes_[i - 1], x0, simTimes_[i] - simTimes_[i - 1]);
         SymmetricSchurDecomposition ssd(cov);
         for (Size j = 0; j < ssd.eigenvalues().size(); ++j) {
-            if (ssd.eigenvalues()[j] < 0.0) {
+            if (AAD_BRANCH(ssd.eigenvalues()[j] < 0.0)) {
                 BOOST_ERROR("negative eigenvalue at " << j << " in covariance matrix at t=" << simTimes_[i] << " ("
                                                       << ssd.eigenvalues()[j] << ")");
             }
@@ -1109,7 +1109,7 @@ BOOST_AUTO_TEST_CASE(testLgm31fPositiveCovariance) {
     Matrix cov = p_exact->covariance(0.0, x0, simTimes_.back());
     SymmetricSchurDecomposition ssd2(cov);
     for (Size i = 0; i < ssd2.eigenvalues().size(); ++i) {
-        if (ssd2.eigenvalues()[i] < 0.0) {
+        if (AAD_BRANCH(ssd2.eigenvalues()[i] < 0.0)) {
             BOOST_ERROR("negative eigenvalue at " << i << " in covariance matrix at t=0.0 for dt=100.0"
                                                   << " (" << ssd2.eigenvalues()[i] << ")");
         }
@@ -1146,8 +1146,8 @@ BOOST_AUTO_TEST_CASE(testLgm31fMoments) {
     }
     MultiPathGeneratorSobolBrownianBridge pgen(p_euler, grid, SobolBrownianGenerator::Steps, seed);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[dim];
-    accumulator_set<double, stats<tag::covariance<double, tag::covariate1> > > v_eu[dim][dim];
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > e_eu[dim];
+    accumulator_set<Real, stats<tag::covariance<Real, tag::covariate1> > > v_eu[dim][dim];
 
     for (Size i = 0; i < paths; ++i) {
         Sample<MultiPath> path = pgen.next();
@@ -1178,7 +1178,7 @@ BOOST_AUTO_TEST_CASE(testLgm31fMoments) {
         } else {
             tol = tol2;
         }
-        if (std::fabs(mean(e_eu[i]) - e_an[i]) > tol) {
+        if (AAD_BRANCH(std::fabs(mean(e_eu[i]) - e_an[i]) > tol)) {
             BOOST_ERROR("analytical expectation at " << i << " (" << e_an[i]
                                                      << ") is inconsistent with numerical value (Euler "
                                                         "discretization, "
@@ -1195,7 +1195,7 @@ BOOST_AUTO_TEST_CASE(testLgm31fMoments) {
                     tol = tol5;
                 }
             }
-            if (std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol) {
+            if (AAD_BRANCH(std::fabs(boost::accumulators::covariance(v_eu[i][j]) - v_an[i][j]) > tol)) {
                 BOOST_ERROR("analytical covariance at ("
                             << i << "," << j << ") (" << v_an[i][j]
                             << ") is inconsistent with numerical "
@@ -1269,7 +1269,7 @@ BOOST_AUTO_TEST_CASE(testLgm31fMartingaleProperty) {
     MultiPathGeneratorSobolBrownianBridge pgen(p_euler, grid, SobolBrownianGenerator::Steps, seed);
     MultiPathGeneratorSobolBrownianBridge pgen2(p_exact, grid, SobolBrownianGenerator::Steps, seed);
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean> > > e_eu2[dim];
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean> > > e_eu2[dim];
 
     for (Size i = 0; i < paths; ++i) {
         Sample<MultiPath> path = pgen.next();
@@ -1288,7 +1288,7 @@ BOOST_AUTO_TEST_CASE(testLgm31fMartingaleProperty) {
     // as before we have to exclude the inflation indices
     Real tol = 0.5E-4;
     for (Size ii = 0; ii < nIr - 3; ++ii) {
-        if (std::fabs(-std::log(mean(e_eu2[ii])) / T + std::log(d.yts->discount(T)) / T) > tol) {
+        if (AAD_BRANCH(std::fabs(-std::log(mean(e_eu2[ii])) / T + std::log(d.yts->discount(T)) / T) > tol)) {
             BOOST_ERROR("failed to verify martingale property for ccy "
                         << ii << ", equivalent simulated zero yield is " << -std::log(mean(e_eu2[ii])) / T
                         << " while theoretical value is " << -std::log(d.yts->discount(T)) / T << " difference is "

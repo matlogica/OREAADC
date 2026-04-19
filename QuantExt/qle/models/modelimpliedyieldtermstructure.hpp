@@ -27,6 +27,7 @@
 
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <ql/math/comparison.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

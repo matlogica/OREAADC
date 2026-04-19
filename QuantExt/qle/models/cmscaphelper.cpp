@@ -119,7 +119,7 @@ void CmsCapHelper::performCalculations() const {
                                DateGeneration::Forward, false);
     Leg cmsLeg1 = CmsSpreadLeg(cmsSpreadSchedule, spreadIndex)
                       .withNotionals(nominals)
-                      .withSpreads(std::vector<Rate>(1, 0))
+                      .withSpreads(std::vector<Rate>(1, 0.0))
                       .withPaymentAdjustment(convention_)
                       .withPaymentDayCounter(dayCounter_)
                       .withFixingDays(fixingDays_)

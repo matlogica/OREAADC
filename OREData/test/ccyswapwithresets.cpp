@@ -109,7 +109,7 @@ public:
 
         // add fx rates
 	std::map<std::string, Handle<Quote>> quotes;
-	quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.1306));
+	quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.1306)));
 	fx_ = QuantLib::ext::make_shared<FXTriangulation>(quotes);
     }
 
@@ -134,7 +134,7 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsPrice) {
 
     // Bloomberg CCYswap and CCYswapReset prices (in USD)
     Real npvCCYswap = -349.69;
-    Real npvCCYswapReset = 0;
+    Real npvCCYswapReset = 0.0;
 
     // build market
     QuantLib::ext::shared_ptr<Market> market = QuantLib::ext::make_shared<TestMarket>();
@@ -149,13 +149,13 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsPrice) {
     QL_REQUIRE(!dts.empty(), "EUR discount curve not found");
 
     // Test EUR discount(today+3*Years)) against base value
-    BOOST_CHECK_CLOSE(market->discountCurve("EUR")->discount(today + 3 * Years), 1.006005, 0.0001);
+    BOOST_CHECK_CLOSE(market->discountCurve("EUR")->discount(today + 3 * Years), Real(1.006005), Real(0.0001));
 
     // Test USD discount(today+3*Years)) against base value
-    BOOST_CHECK_CLOSE(market->discountCurve("USD")->discount(today + 3 * Years), 0.96908, 0.0001);
+    BOOST_CHECK_CLOSE(market->discountCurve("USD")->discount(today + 3 * Years), Real(0.96908), Real(0.0001));
 
     // Test EURUSD fx spot object against base value
-    BOOST_CHECK_EQUAL(market->fxSpot("EURUSD")->value(), 1.1306);
+    BOOST_CHECK_EQUAL(market->fxSpot("EURUSD")->value(), Real(1.1306));
 
     // envelope
     Envelope env("CP");
@@ -192,7 +192,7 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsPrice) {
     bool notionalFinalXNL = true;
     bool notionalAmortizingXNL = false;
     string foreignCCY = "USD";
-    Real foreignAmount = 10000000;
+    Real foreignAmount = 10000000.0;
     string fxIndex = "FX-ECB-EUR-USD";
     auto legdataEUR = QuantLib::ext::make_shared<FloatingLegData>(indexEUR, days, isInArrears, spreadEUR);
     LegData legEUR1(legdataEUR, isPayerEUR, "EUR", scheduleEUR, dc, notionalEUR, vector<string>(), paymentConvention,
@@ -205,8 +205,8 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsPrice) {
     // USD Leg without notional resets
     bool isPayerUSD = false;
     string indexUSD = "USD-LIBOR-3M";
-    vector<Real> spreadUSD(1, 0);
-    vector<Real> notionalUSD(1, 10000000);
+    vector<Real> spreadUSD(1, 0.0);
+    vector<Real> notionalUSD(1, 10000000.0);
     auto legdataUSD = QuantLib::ext::make_shared<FloatingLegData>(indexUSD, days, isInArrears, spreadUSD);
     LegData legUSD(legdataUSD, isPayerUSD, "USD", scheduleUSD, dc, notionalUSD, vector<string>(), paymentConvention,
                    notionalInitialXNL, notionalFinalXNL, notionalAmortizingXNL);
@@ -243,7 +243,7 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsPrice) {
     BOOST_CHECK_CLOSE(std::abs(swap2->instrument()->NPV() - npvCCYswapReset), 250, 5);
 
     // check if sum(XNL) on resetting leg is zero
-    Real sumXNL = 0;
+    Real sumXNL = 0.0;
     const vector<Leg>& legs = swap2->legs();
     for (Size i = 3; i < legs.size(); i++) {
         const QuantLib::Leg& leg = legs[i];
@@ -261,7 +261,7 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsStartDatePrice) {
     BOOST_TEST_MESSAGE("Testing CcySwapWithResets Price...");
 
     // CCYswapReset prices (in USD)
-    Real npvCCYswapReset = -225;
+    Real npvCCYswapReset = -225.0;
 
     // build market
     QuantLib::ext::shared_ptr<Market> market = QuantLib::ext::make_shared<TestMarket>();
@@ -276,13 +276,13 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsStartDatePrice) {
     QL_REQUIRE(!dts.empty(), "EUR discount curve not found");
 
     // Test EUR discount(today+3*Years)) against base value
-    BOOST_CHECK_CLOSE(market->discountCurve("EUR")->discount(today + 3 * Years), 1.006005, 0.0001);
+    BOOST_CHECK_CLOSE(market->discountCurve("EUR")->discount(today + 3 * Years), Real(1.006005), Real(0.0001));
 
     // Test USD discount(today+3*Years)) against base value
-    BOOST_CHECK_CLOSE(market->discountCurve("USD")->discount(today + 3 * Years), 0.96908, 0.0001);
+    BOOST_CHECK_CLOSE(market->discountCurve("USD")->discount(today + 3 * Years), Real(0.96908), Real(0.0001));
 
     // Test EURUSD fx spot object against base value
-    BOOST_CHECK_EQUAL(market->fxSpot("EURUSD")->value(), 1.1306);
+    BOOST_CHECK_EQUAL(market->fxSpot("EURUSD")->value(), Real(1.1306));
 
     // envelope
     Envelope env("CP");
@@ -319,7 +319,7 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsStartDatePrice) {
     bool notionalFinalXNL = true;
     bool notionalAmortizingXNL = false;
     string foreignCCY = "USD";
-    Real foreignAmount = 0;
+    Real foreignAmount = 0.0;
     string fxIndex = "FX-ECB-EUR-USD";
     string resetStartDate = "2016-08-22";
     auto legdataEUR = QuantLib::ext::make_shared<FloatingLegData>(indexEUR, days, isInArrears, spreadEUR);
@@ -330,8 +330,8 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsStartDatePrice) {
     // USD Leg without notional resets
     bool isPayerUSD = false;
     string indexUSD = "USD-LIBOR-3M";
-    vector<Real> spreadUSD(1, 0);
-    vector<Real> notionalUSD(1, 10000000);
+    vector<Real> spreadUSD(1, 0.0);
+    vector<Real> notionalUSD(1, 10000000.0);
     auto legdataUSD = QuantLib::ext::make_shared<FloatingLegData>(indexUSD, days, isInArrears, spreadUSD);
     LegData legUSD(legdataUSD, isPayerUSD, "USD", scheduleUSD, dc, notionalUSD, vector<string>(), paymentConvention,
                    notionalInitialXNL, notionalFinalXNL, notionalAmortizingXNL);
@@ -357,10 +357,10 @@ BOOST_AUTO_TEST_CASE(testCcySwapWithResetsStartDatePrice) {
     BOOST_TEST_MESSAGE("CcySwapReset Price = " << swap2->instrument()->NPV() << " " << swap2->npvCurrency()
                                                << ". Default Price = " << npvCCYswapReset << " USD");
     // check if difference between ore and default NPV does not exceed 0.5 USD (on 10M notional)
-    BOOST_CHECK_CLOSE(std::abs(swap2->instrument()->NPV() - npvCCYswapReset), 0.5, 5);
+    BOOST_CHECK_CLOSE(std::abs(swap2->instrument()->NPV() - npvCCYswapReset), Real(0.5), 5);
 
     // check if sum(XNL) on resetting leg is zero
-    Real sumXNL = 0;
+    Real sumXNL = 0.0;
     const vector<Leg>& legs = swap2->legs();
     for (Size i = 3; i < legs.size(); i++) {
         const QuantLib::Leg& leg = legs[i];

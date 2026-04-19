@@ -29,6 +29,7 @@
 #include <ql/math/integrals/integral.hpp>
 #include <ql/termstructures/volatility/smilesection.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

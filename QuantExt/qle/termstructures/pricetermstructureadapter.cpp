@@ -74,7 +74,7 @@ Natural PriceTermStructureAdapter::spotDays() const { return spotDays_; }
 const Calendar& PriceTermStructureAdapter::spotCalendar() const { return spotCalendar_; }
 
 DiscountFactor PriceTermStructureAdapter::discountImpl(Time t) const {
-    if (t == 0.0)
+    if (AAD_BRANCH(t == 0.0))
         return 1.0;
     // Returns discount factor exp(-s(t) * t) where s(t) is defined such that
     // FP(0, t) = S(0) exp([z(t) - s(t)] t)

@@ -37,7 +37,7 @@ void AnalyticDkCpiCapFloorEngine::calculate() const {
                                    model_->infdk(index_)->termStructure()->dayCounter(),
                                    model_->infdk(index_)->termStructure()->baseDate(), arguments_.fixDate);
 
-    if (t <= 0.0) {
+    if (AAD_BRANCH(t <= 0.0)) {
         // option is expired, we do not value any possibly non settled
         // flows, i.e. set the npv to zero in this case
         results_.value = 0.0;
@@ -55,8 +55,8 @@ void AnalyticDkCpiCapFloorEngine::calculate() const {
     m = arguments_.index->fixing(arguments_.fixDate);
     Real Ht = Hy(index_).eval(*model_, t);
     Real v = Ht * Ht * zetay(index_).eval(*model_, t) -
-             2.0 * Ht * integral(*model_, P(Hy(index_), ay(index_), ay(index_)), 0.0, t) +
-             integral(*model_, P(Hy(index_), Hy(index_), ay(index_), ay(index_)), 0.0, t);
+             2.0 * Ht * integral(*model_, P(Hy(index_), ay(index_), ay(index_)), Real(0.0), t) +
+             integral(*model_, P(Hy(index_), Hy(index_), ay(index_), ay(index_)), Real(0.0), t);
 
     Size irIdx = model_->ccyIndex(model_->infdk(index_)->currency());
     Real discount = model_->irlgm1f(irIdx)->termStructure()->discount(arguments_.payDate);

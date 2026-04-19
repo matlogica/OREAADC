@@ -30,7 +30,7 @@ Rate EquityMarginCouponPricer::rate() const {
 
     Real equityPrice = equityCurve_->fixing(endDate, false, false);
     Real dividends = 0.0;
-    Real fx = fxIndex_ ? fxIndex_->fixing(coupon_->fixingEndDate()) : 1.0;
+    Real fx = fxIndex_ ? fxIndex_->fixing(coupon_->fixingEndDate()) : Real(1.0);
     // Dividends that are already fixed dividends + yield accrued over remaining period.
     // yield accrued = Forward without dividend yield - Forward with dividend yield
     if (isTotalReturn_) {
@@ -51,7 +51,7 @@ Rate EquityMarginCouponPricer::rate() const {
     // on the valuation date we return the initialPrice
     startDate = endDate;
     endDate = coupon_->fixingEndDate();
-    fx = fxIndex_ ? fxIndex_->fixing(coupon_->fixingEndDate()) : 1.0;
+    fx = fxIndex_ ? fxIndex_->fixing(coupon_->fixingEndDate()) : Real(1.0);
     rate += initialPrice_ * fx * fixedRate_.dayCounter().yearFraction(startDate, endDate) * marginFactor_;
 
     return rate * fixedRate_;

@@ -129,14 +129,14 @@ void parSensiBumpAnalysis(QuantLib::ext::shared_ptr<Portfolio>& portfolio, Quant
             if (parDelta.find(std::make_pair(tradeId, sensiLabel)) != parDelta.end())
                 computedParDelta = parDelta[std::make_pair(tradeId, sensiLabel)];
 
-            if ((std::fabs(anticipatedParDelta) > sensiThold) || (std::fabs(computedParDelta) > sensiThold)) {
+            if (AAD_BRANCH((std::fabs(anticipatedParDelta) > sensiThold)) || AAD_BRANCH((std::fabs(computedParDelta) > sensiThold))) {
                 BOOST_TEST_MESSAGE("#reportrow," << tradeId << "," << sensiLabel << "," << baseManualPv[tradeId]
                                                  << "," << basePv[tradeId] << "," << anticipatedParDelta << ","
                                                  << computedParDelta << ","
                                                  << zeroDelta[std::make_pair(tradeId, sensiLabel)]);
 
-                if ((std::fabs(anticipatedParDelta) > relAbsTolBoundary) &&
-                    (std::fabs(computedParDelta) > relAbsTolBoundary))
+                if (AAD_BRANCH((std::fabs(anticipatedParDelta) > relAbsTolBoundary)) &&
+                    AAD_BRANCH((std::fabs(computedParDelta) > relAbsTolBoundary)))
                     BOOST_CHECK_CLOSE(anticipatedParDelta, computedParDelta, sensiRelTol);
                 else
                     BOOST_CHECK(std::fabs(anticipatedParDelta - computedParDelta) < sensiAbsTol);
@@ -307,11 +307,11 @@ void ParSensitivityAnalysisManualTest::testParSwapBenchmark() {
         ore::data::to_string(eurFloatTenor), "A360", eurIdx, eurConv->fixedCalendar(),
         initMarket->iborIndex(eurIdx)->fixingDays(), true));
     portfolio->add(buildCrossCcyBasisSwap(
-        "4_XCCY_SWAP", "CHF", 10000000, "EUR", 10000000, 0, 15, 0.0000, 0.0000, ore::data::to_string(chfFloatTenor),
+        "4_XCCY_SWAP", "CHF", 10000000.0, "EUR", 10000000.0, 0, 15, 0.0000, 0.0000, ore::data::to_string(chfFloatTenor),
         "A360", chfIdx, chfBasisConv->settlementCalendar(), ore::data::to_string(otherFloatTenor), "A360", otherIdx,
         chfBasisConv->settlementCalendar(), chfBasisConv->settlementDays(), true));
     portfolio->add(buildCrossCcyBasisSwap(
-        "5_XCCY_SWAP_WithPrincipal", "CHF", 10000000, "EUR", 10000000, 0, 15, 0.0000, 0.0000,
+        "5_XCCY_SWAP_WithPrincipal", "CHF", 10000000.0, "EUR", 10000000.0, 0, 15, 0.0000, 0.0000,
         ore::data::to_string(chfFloatTenor), "A360", chfIdx, chfBasisConv->settlementCalendar(),
         ore::data::to_string(otherFloatTenor), "A360", otherIdx, chfBasisConv->settlementCalendar(),
         chfBasisConv->settlementDays(), true, true, true, true, false));
@@ -321,49 +321,49 @@ void ParSensitivityAnalysisManualTest::testParSwapBenchmark() {
         ore::data::to_string(jpyFloatTenor), "A360", jpyIdx, jpyConv->fixedCalendar(),
         initMarket->iborIndex(jpyIdx)->fixingDays(), true));
     portfolio->add(buildCrossCcyBasisSwap(
-        "7_XCCY_SWAP_OffMarket", "EUR", 10000000, "CHF", 10500000, 0, 15, 0.0000, 0.0010,
+        "7_XCCY_SWAP_OffMarket", "EUR", 10000000.0, "CHF", 10500000.0, 0, 15, 0.0000, 0.0010,
         ore::data::to_string(chfFloatTenor), "A360", chfIdx, chfBasisConv->settlementCalendar(),
         ore::data::to_string(otherFloatTenor), "A360", otherIdx, chfBasisConv->settlementCalendar(),
         chfBasisConv->settlementDays(), true));
     portfolio->add(buildCrossCcyBasisSwap(
-        "8_XCCY_SWAP_RESET", "CHF", 10000000, "EUR", 10000000, 0, 15, 0.0000, 0.0000,
+        "8_XCCY_SWAP_RESET", "CHF", 10000000.0, "EUR", 10000000.0, 0, 15, 0.0000, 0.0000,
         ore::data::to_string(chfFloatTenor), "A360", chfIdx, chfBasisConv->settlementCalendar(),
         ore::data::to_string(otherFloatTenor), "A360", otherIdx, chfBasisConv->settlementCalendar(),
         chfBasisConv->settlementDays(), true, true, true, false, false, true));
-    portfolio->add(buildCreditDefaultSwap("9_CDS_USD", "USD", "dc", "dc", true, 10000000, 0, 15, 0.4,
+    portfolio->add(buildCreditDefaultSwap("9_CDS_USD", "USD", "dc", "dc", true, 10000000.0, 0, 15, 0.4,
                                           0.009, ore::data::to_string(Period(cdsConv->frequency())),
                                           ore::data::to_string(cdsConv->dayCounter())));
     portfolio->add(buildCreditDefaultSwap(
-        "9_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000, 0, 15, 0.4, 0.009,
+        "9_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000.0, 0, 15, 0.4, 0.009,
         ore::data::to_string(Period(cdsConv->frequency())), ore::data::to_string(cdsConv->dayCounter())));
     portfolio->add(buildCreditDefaultSwap(
-        "10_CDS_USD", "USD", "dc", "dc", true, 10000000, 0, 10, 0.4, 0.001,
+        "10_CDS_USD", "USD", "dc", "dc", true, 10000000.0, 0, 10, 0.4, 0.001,
         ore::data::to_string(Period(cdsConv->frequency())), ore::data::to_string(cdsConv->dayCounter())));
     portfolio->add(buildCreditDefaultSwap(
-        "10_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000, 0, 10, 0.4, 0.001,
+        "10_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000.0, 0, 10, 0.4, 0.001,
         ore::data::to_string(Period(cdsConv->frequency())), ore::data::to_string(cdsConv->dayCounter())));
     portfolio->add(buildCreditDefaultSwap(
-        "11_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000, 0, 5, 0.4, 0.001,
+        "11_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000.0, 0, 5, 0.4, 0.001,
         ore::data::to_string(Period(cdsConv->frequency())), ore::data::to_string(cdsConv->dayCounter())));
-    portfolio->add(buildCreditDefaultSwap("11_CDS_USD", "USD", "dc", "dc", true, 10000000, 0, 5, 0.4,
+    portfolio->add(buildCreditDefaultSwap("11_CDS_USD", "USD", "dc", "dc", true, 10000000.0, 0, 5, 0.4,
                                           0.001, ore::data::to_string(Period(cdsConv->frequency())),
                                           ore::data::to_string(cdsConv->dayCounter())));
-    portfolio->add(buildCreditDefaultSwap("12_CDS_USD", "USD", "dc", "dc", true, 10000000, 0, 2, 0.4,
+    portfolio->add(buildCreditDefaultSwap("12_CDS_USD", "USD", "dc", "dc", true, 10000000.0, 0, 2, 0.4,
                                           0.004, ore::data::to_string(Period(cdsConv->frequency())),
                                           ore::data::to_string(cdsConv->dayCounter())));
     portfolio->add(buildCreditDefaultSwap(
-        "12_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000, 0, 2, 0.4, 0.001,
+        "12_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000.0, 0, 2, 0.4, 0.001,
         ore::data::to_string(Period(cdsConv->frequency())), ore::data::to_string(cdsConv->dayCounter())));
     portfolio->add(buildCreditDefaultSwap(
-        "13_CDS_USD", "USD", "dc", "dc", true, 10000000, 0, 15, 0.4, 0.001,
+        "13_CDS_USD", "USD", "dc", "dc", true, 10000000.0, 0, 15, 0.4, 0.001,
         ore::data::to_string(Period(cdsConv->frequency())), ore::data::to_string(cdsConv->dayCounter())));
     portfolio->add(buildCreditDefaultSwap(
-        "13_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000, 0, 15, 0.4, 0.001,
+        "13_CDS_EUR", "EUR", "dc2", "dc2", true, 10000000.0, 0, 15, 0.4, 0.001,
         ore::data::to_string(Period(cdsConv->frequency())), ore::data::to_string(cdsConv->dayCounter())));
 
     vector<string> names = {"dc", "dc2", "dc3"};
     vector<string> indexCcys = {"USD", "EUR", "GBP"};
-    vector<Real> notionals = {3000000, 3000000, 3000000};
+    vector<Real> notionals = {3000000.0, 3000000.0, 3000000.0};
     // portfolio->add(buildIndexCdsOption("14_IndexCDSOption_USD", "dc", names, "Long", "USD",
     // indexCcys, true, notionals, notional, 1, 4,
     //                                                         0.4, 0.001,
@@ -381,11 +381,11 @@ void ParSensitivityAnalysisManualTest::testParSwapBenchmark() {
     portfolio->add(buildSyntheticCDO("16_SyntheticCDO_EUR", "dc2", names2, "Long", "EUR", indexCcys2,
                                      true, notionals2, 1000000.0, 0, 5, 0.03, 0.01, "1Y", "30/360"));
 
-    portfolio->add(buildCmsCapFloor("17_CMS_EUR", "EUR", "EUR-CMS-30Y", true, 2000000, 0, 5, 0.0, 1,
+    portfolio->add(buildCmsCapFloor("17_CMS_EUR", "EUR", "EUR-CMS-30Y", true, 2000000.0, 0, 5, 0.0, 1.0,
                                     0.0, ore::data::to_string(Period(eurConv->fixedFrequency())),
                                     ore::data::to_string(eurConv->fixedDayCounter())));
     portfolio->add(
-        buildEquityOption("18_EquityOption_SP5", "Long", "Call", 2, "SP5", "USD", 2147.56, 775));
+        buildEquityOption("18_EquityOption_SP5", "Long", "Call", 2, "SP5", "USD", 2147.56, 775.0));
 
     portfolio->add(buildCPIInflationSwap("19_CPIInflationSwap_UKRPI", "GBP", true, 100000.0, 0, 10,
                                          0.0, "6M", "ACT/ACT", "GBP-LIBOR-6M", "1Y", "ACT/ACT",
@@ -557,7 +557,7 @@ void ParSensitivityAnalysisManualTest::testParSwapBenchmark() {
             Size parTenor = i / (j * k);
             Size swapTenor = (i - parTenor * j * k - strike) / k;
             std::ostringstream o;
-            if (close_enough(strikeSpreadVec[strike], 0))
+            if (close_enough(strikeSpreadVec[strike], 0.0))
                 o << "SwaptionVolatility/" << name << "/" << i << "/" << parTenorVec[parTenor] << "/"
                   << swapTenorVec[swapTenor] << "/ATM";
             else

@@ -29,6 +29,7 @@
 
 #include <boost/thread/lock_types.hpp>
 #include <boost/thread/shared_mutex.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

@@ -57,8 +57,8 @@ BOOST_AUTO_TEST_CASE(test1FAgainstLgm) {
     Date referenceDate(13, October, 2025);
     Settings::instance().evaluationDate() = referenceDate;
 
-    Handle<YieldTermStructure> discount(ext::make_shared<FlatForward>(referenceDate, 0.01, Actual365Fixed()));
-    Handle<YieldTermStructure> forward(ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> discount(ext::make_shared<FlatForward>(referenceDate, Real(0.01), Actual365Fixed()));
+    Handle<YieldTermStructure> forward(ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed()));
 
     auto sofrIndex = ext::make_shared<Sofr>(forward);
 
@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE(test1FAgainstLgm) {
     Schedule schedule(startDate, maturityDate, 1 * Years, calendar, ModifiedFollowing, ModifiedFollowing,
                       DateGeneration::Backward, false);
     auto swap =
-        ext::make_shared<OvernightIndexedSwap>(VanillaSwap::Payer, 100.0, schedule, 0.025, Actual360(), sofrIndex, 0.0);
+        ext::make_shared<OvernightIndexedSwap>(VanillaSwap::Payer, Real(100.0), schedule, Real(0.025), Actual360(), sofrIndex, Real(0.0));
     auto exercise = ext::make_shared<EuropeanExercise>(optionExpiry);
     auto swaption = ext::make_shared<Swaption>(swap, exercise);
 
@@ -95,7 +95,7 @@ BOOST_AUTO_TEST_CASE(test1FAgainstLgm) {
     BOOST_TEST_MESSAGE("Hull-White NPV: " << hwNpv);
     BOOST_TEST_MESSAGE("LGM        NPV: " << lgmNpv);
 
-    BOOST_CHECK_CLOSE(hwNpv, lgmNpv, 1.0);
+    BOOST_CHECK_CLOSE(hwNpv, lgmNpv, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(test2FAgainstMC) {
@@ -105,8 +105,8 @@ BOOST_AUTO_TEST_CASE(test2FAgainstMC) {
     Date referenceDate(13, October, 2025);
     Settings::instance().evaluationDate() = referenceDate;
 
-    Handle<YieldTermStructure> discount(ext::make_shared<FlatForward>(referenceDate, 0.01, Actual365Fixed()));
-    Handle<YieldTermStructure> forward(ext::make_shared<FlatForward>(referenceDate, 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> discount(ext::make_shared<FlatForward>(referenceDate, Real(0.01), Actual365Fixed()));
+    Handle<YieldTermStructure> forward(ext::make_shared<FlatForward>(referenceDate, Real(0.02), Actual365Fixed()));
 
     RelinkableHandle<YieldTermStructure> indexForward(*forward);
 
@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(test2FAgainstMC) {
     Schedule schedule(startDate, maturityDate, 1 * Years, calendar, ModifiedFollowing, ModifiedFollowing,
                       DateGeneration::Backward, false);
     auto swap =
-        ext::make_shared<OvernightIndexedSwap>(VanillaSwap::Payer, 100.0, schedule, 0.025, Actual360(), sofrIndex, 0.0);
+        ext::make_shared<OvernightIndexedSwap>(VanillaSwap::Payer, Real(100.0), schedule, Real(0.025), Actual360(), sofrIndex, Real(0.0));
     auto exercise = ext::make_shared<EuropeanExercise>(optionExpiry);
     auto swaption = ext::make_shared<Swaption>(swap, exercise);
 
@@ -153,7 +153,7 @@ BOOST_AUTO_TEST_CASE(test2FAgainstMC) {
     Array aux(2);
 
     boost::accumulators::accumulator_set<
-        double, boost::accumulators::stats<boost::accumulators::tag::mean,
+        Real, boost::accumulators::stats<boost::accumulators::tag::mean,
                                            boost::accumulators::tag::error_of<boost::accumulators::tag::mean>>>
         acc;
 
@@ -181,7 +181,7 @@ BOOST_AUTO_TEST_CASE(test2FAgainstMC) {
        while MC and numerical lgm are consistent too and a few basispoints higher in the swaption npv.
        TODO: Review at some point. It's not specific to the HW implementation though. */
 
-    BOOST_CHECK_CLOSE(hwNpv, mcNpv, 5.0);
+    BOOST_CHECK_CLOSE(hwNpv, mcNpv, Real(5.0));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

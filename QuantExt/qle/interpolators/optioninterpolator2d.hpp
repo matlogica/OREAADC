@@ -29,6 +29,7 @@
 #include <ql/time/daycounters/actual365fixed.hpp>
 
 #include <qle/math/constantinterpolation.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -282,9 +283,9 @@ QuantLib::Real OptionInterpolator2d<IS, IE>::getValueForStrike(QuantLib::Real st
                                                 << strks.size() << ") does not match vars size (" << vars.size()
                                                 << ")");
     QuantLib::Real retVar;
-    if (strike > strks.back() && upperStrikeConstExtrap_) {
+    if (AAD_BRANCH(strike > strks.back()) && upperStrikeConstExtrap_) {
         retVar = vars.back(); // force flat extrapolate far strike if requested
-    } else if (strike < strks.front() && lowerStrikeConstExtrap_) {
+    } else if (AAD_BRANCH(strike < strks.front()) && lowerStrikeConstExtrap_) {
         retVar = vars.front(); // force flat extrapolate near strike if requested
     } else {
         retVar = intrp(strike); // interpolate between strikes or extrap with interpolator default

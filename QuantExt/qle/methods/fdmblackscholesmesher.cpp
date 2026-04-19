@@ -48,7 +48,7 @@ FdmBlackScholesMesher::FdmBlackScholesMesher(Size size, const ext::shared_ptr<Ge
     std::vector<std::pair<Time, Real>> intermediateSteps;
     for (Size i = 0; i < dividendSchedule.size(); ++i) {
         const Time t = process->time(dividendSchedule[i]->date());
-        if (t <= maturity && t >= 0.0)
+        if (AAD_BRANCH(t <= maturity) && AAD_BRANCH(t >= 0.0))
             intermediateSteps.push_back(
                 std::make_pair(process->time(dividendSchedule[i]->date()), dividendSchedule[i]->amount()));
     }
@@ -92,7 +92,7 @@ FdmBlackScholesMesher::FdmBlackScholesMesher(Size size, const ext::shared_ptr<Ge
     }
 
     // Set the grid boundaries, avoid too narrow grid due to vol close to zero (floor vol at 1%)
-    const Real normInvEps = InverseCumulativeNormal()(1 - eps);
+    const Real normInvEps = InverseCumulativeNormal()(1.0 - eps);
     const Real sigmaSqrtT =
         std::max(1.0E-2, process->blackVolatility()->blackVol(maturity, strike) * std::sqrt(maturity));
 
@@ -109,7 +109,7 @@ FdmBlackScholesMesher::FdmBlackScholesMesher(Size size, const ext::shared_ptr<Ge
     // filter cPoints on [xmin, xmax]
     std::vector<std::tuple<Real, Real, bool>> cPointsEff;
     for (auto const& c : cPoints) {
-        if (std::get<0>(c) == Null<Real>() || std::get<0>(c) < xMin || std::get<0>(c) > xMax)
+        if (AAD_BRANCH(std::get<0>(c) == Null<Real>()) || AAD_BRANCH(std::get<0>(c) < xMin) || AAD_BRANCH(std::get<0>(c) > xMax))
             continue;
         cPointsEff.push_back(c);
     }

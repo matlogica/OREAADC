@@ -26,6 +26,7 @@
 #include <ql/instruments/vanillaoption.hpp>
 #include <ql/pricingengines/vanilla/analyticeuropeanengine.hpp>
 #include <ql/processes/blackscholesprocess.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -38,14 +39,14 @@ public:
     explicit AnalyticEuropeanEngine(ext::shared_ptr<GeneralizedBlackScholesProcess> gbsp,
                                     const bool flipResults = false,
                                     QuantLib::DiffusionModelType model = QuantLib::DiffusionModelType::AsInputVolatilityType,
-                                    const double displacement = 0.0)
+                                    const Real displacement = 0.0)
         : QuantLib::AnalyticEuropeanEngine(gbsp, model, displacement), flipResults_(flipResults) {}
 
     AnalyticEuropeanEngine(ext::shared_ptr<GeneralizedBlackScholesProcess> process,
                            Handle<YieldTermStructure> discountCurve, const bool flipResults = false,
                            ext::optional<unsigned int> spotDays = {}, ext::optional<Calendar> spotCalendar = {},
                            QuantLib::DiffusionModelType model = QuantLib::DiffusionModelType::AsInputVolatilityType,
-                           const double displacement = 0.0)
+                           const Real displacement = 0.0)
         : QuantLib::AnalyticEuropeanEngine(process, discountCurve, spotDays, spotCalendar, model, displacement),
           flipResults_(flipResults) {}
 

@@ -51,7 +51,7 @@ SimmConfiguration_ISDA_V1_3::SimmConfiguration_ISDA_V1_3(const QuantLib::ext::sh
     mapLabels_1_[RiskType::InflationVol] = { "2w", "1m", "3m", "6m", "1y", "2y", "3y", "5y", "10y", "15y", "20y", "30y" };
 
     // Risk weights
-    rwRiskType_[RiskType::XCcyBasis] = 18;
+    rwRiskType_[RiskType::XCcyBasis] = 18.0;
     rwRiskType_[RiskType::InflationVol] = 0.21;
 
     // Curvature weights

@@ -231,10 +231,10 @@ void FdConvertibleBondEvents::processMakeWholeData() {
             if (hasCall_[i]) {
                 Real t = grid_[i];
                 callData_[i].mwCr = [interpolation, t, cap](const Real S, const Real cr) {
-                    if ((S < interpolation->xMin() && !close_enough(S, interpolation->xMin())) ||
-                        (S > interpolation->xMax() && !close_enough(S, interpolation->xMax())) ||
-                        (t < interpolation->yMin() && !close_enough(t, interpolation->yMin())) ||
-                        (t > interpolation->yMax() && !close_enough(t, interpolation->yMax()))) {
+                    if ((AAD_BRANCH(S < interpolation->xMin()) && !close_enough(S, interpolation->xMin())) ||
+                        (AAD_BRANCH(S > interpolation->xMax()) && !close_enough(S, interpolation->xMax())) ||
+                        (AAD_BRANCH(t < interpolation->yMin()) && !close_enough(t, interpolation->yMin())) ||
+                        (AAD_BRANCH(t > interpolation->yMax()) && !close_enough(t, interpolation->yMax()))) {
                         return cr;
                     } else {
                         Real tmp = interpolation->operator()(S, t);
@@ -325,7 +325,7 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
                     c.globalFloor * fx;
                 additionalResults_["historicEvents.crReset_" + getDateStr(event.first) + "_fxConversion"] = fx;
                 additionalResults_["historicEvents.crReset_" + getDateStr(event.first) + "_currentCr"] = currentCr;
-                if (!close_enough(cr, 0.0) && S < c.threshold * referenceCP) {
+                if (!close_enough(cr, 0.0) && AAD_BRANCH(S < c.threshold * referenceCP)) {
                     Real adjustedConversionRatio = QL_MAX_REAL;
                     if (!close_enough(c.gearing, 0.0)) {
                         adjustedConversionRatio = std::min(adjustedConversionRatio, N0_ / (c.gearing * S));
@@ -337,7 +337,7 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
                         adjustedConversionRatio = std::min(adjustedConversionRatio, N0_ / (c.globalFloor * fx));
                     }
                     adjustedConversionRatio = std::max(
-                        currentCr, adjustedConversionRatio != QL_MAX_REAL ? adjustedConversionRatio : -QL_MAX_REAL);
+                        currentCr, AAD_BRANCH(adjustedConversionRatio != QL_MAX_REAL) ? adjustedConversionRatio : Real(-QL_MAX_REAL));
                     currentCr = std::max(currentCr, adjustedConversionRatio);
                 }
                 additionalResults_["historicEvents.crReset_" + getDateStr(event.first) + "_adjustedCr"] = currentCr;
@@ -495,7 +495,7 @@ void FdConvertibleBondEvents::processConversionAndDivProtData() {
                     if (vd.cocoType == ConvertibleBond2::ConversionData::CocoType::StartOfPeriod &&
                         vd.exerciseDate <= today_) {
                         Real S = equity_->fixing(equity_->fixingCalendar().adjust(vd.exerciseDate, Preceding));
-                        conversionIsProhibited = S * currentCr <= vd.cocoBarrier;
+                        conversionIsProhibited = AAD_BRANCH(S * currentCr <= vd.cocoBarrier);
                         additionalResults_["historicEvents.coco_" + getDateStr(vd.exerciseDate) + "_S"] = S;
                         additionalResults_["historicEvents.coco_" + getDateStr(vd.exerciseDate) + "_currentCr"] =
                             currentCr;
@@ -590,8 +590,8 @@ void FdConvertibleBondEvents::finalise(const TimeGrid& grid) {
     hasConversionReset_.resize(grid.size(), false);
     hasDividendPassThrough_.resize(grid.size(), false);
 
-    bondCashflow_.resize(grid.size(), 0.0);
-    bondFinalRedemption_.resize(grid.size(), 0.0);
+    bondCashflow_.resize(grid.size(), Real(0.0));
+    bondFinalRedemption_.resize(grid.size(), Real(0.0));
     callData_.resize(grid.size());
     putData_.resize(grid.size());
     conversionData_.resize(grid.size());
@@ -600,8 +600,8 @@ void FdConvertibleBondEvents::finalise(const TimeGrid& grid) {
     mandatoryConversionData_.resize(grid.size());
 
     stochasticConversionRatio_.resize(grid.size(), false);
-    currentConversionRatio_.resize(grid.size(), 0.0);
-    currentFxConversion_.resize(grid.size(), 1.0);
+    currentConversionRatio_.resize(grid.size(), Real(0.0));
+    currentFxConversion_.resize(grid.size(), Real(1.0));
     associatedDate_.resize(grid.size(), Null<Date>());
 
     initialConversionRatio_ = 0.0;

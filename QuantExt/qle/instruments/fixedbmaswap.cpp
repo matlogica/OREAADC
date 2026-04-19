@@ -120,7 +120,7 @@ void FixedBMASwap::fetchResults(const PricingEngine::results* r) const {
     } else {
         fairRate_ = Null<Rate>();
     }
-    if (fairRate_ == Null<Rate>()) {
+    if (AAD_BRANCH(fairRate_ == Null<Rate>())) {
         // calculate it from other results
         if (legBPS_[0] != Null<Real>())
             fairRate_ = fixedRate_ - NPV_ / (legBPS_[0] / basisPoint);
@@ -203,7 +203,7 @@ MakeFixedBMASwap::operator QuantLib::ext::shared_ptr<FixedBMASwap>() const {
     }
 
     Rate usedFixedRate = fixedRate_;
-    if (fixedRate_ == Null<Rate>()) {
+    if (AAD_BRANCH(fixedRate_ == Null<Rate>())) {
         FixedBMASwap temp(type_, nominal_, fixedSchedule,
                           0.0, // fixed rate
                           fixedDayCount, bmaSchedule, bmaIndex_, bmaDayCount_);

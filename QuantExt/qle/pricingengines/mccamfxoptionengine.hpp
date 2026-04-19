@@ -30,6 +30,7 @@
 #include <ql/instruments/vanillaoption.hpp>
 #include <qle/instruments/cashsettledeuropeanoption.hpp>
 #include <qle/instruments/vanillaforwardoption.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

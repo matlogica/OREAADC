@@ -51,7 +51,7 @@ template <typename T> std::vector<T> apply_permutation(const std::vector<T>& vec
 template <typename T> void apply_permutation_in_place(std::vector<T>& vec, const std::vector<std::size_t>& p) {
     std::vector<bool> done(vec.size());
     for (std::size_t i = 0; i < vec.size(); ++i) {
-        if (done[i])
+        if (bool(bool(done[i])))
             continue;
         done[i] = true;
         for (std::size_t j = p[i]; i != j; j = p[j]) {

@@ -143,12 +143,12 @@ BOOST_AUTO_TEST_CASE(testRepricingCalibrationInstruments) {
     eqConfigs.push_back(configEQ);
 
     CorrelationMatrixBuilder cmb;
-    cmb.addCorrelation("IR:EUR", "IR:USD", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.6)));
-    cmb.addCorrelation("IR:EUR", "FX:EURUSD", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.2)));
-    cmb.addCorrelation("IR:EUR", "EQ:SP5", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.2)));
-    cmb.addCorrelation("IR:USD", "FX:EURUSD", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.3)));
-    cmb.addCorrelation("IR:USD", "EQ:SP5", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.5)));
-    cmb.addCorrelation("FX:EURUSD", "EQ:SP5", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4)));
+    cmb.addCorrelation("IR:EUR", "IR:USD", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.6))));
+    cmb.addCorrelation("IR:EUR", "FX:EURUSD", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.2))));
+    cmb.addCorrelation("IR:EUR", "EQ:SP5", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.2))));
+    cmb.addCorrelation("IR:USD", "FX:EURUSD", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.3))));
+    cmb.addCorrelation("IR:USD", "EQ:SP5", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.5))));
+    cmb.addCorrelation("FX:EURUSD", "EQ:SP5", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4))));
 
     auto camBuilder = QuantLib::ext::make_shared<CrossAssetModelBuilder>(
         testMarket,
@@ -207,7 +207,7 @@ BOOST_AUTO_TEST_CASE(testRepricingCalibrationInstruments) {
         BOOST_TEST_MESSAGE("FX Option expiry " << calibrationExpiries[i] << " analyticalPrice= " << analyticalPrice
                                                << " scriptPrice=" << scriptPrice << " relative error "
                                                << (scriptPrice - analyticalPrice) / analyticalPrice);
-        BOOST_CHECK_CLOSE(analyticalPrice, scriptPrice, 0.5);
+        BOOST_CHECK_CLOSE(analyticalPrice, scriptPrice, Real(0.5));
     }
 
     // EQ instruments
@@ -237,7 +237,7 @@ BOOST_AUTO_TEST_CASE(testRepricingCalibrationInstruments) {
         BOOST_TEST_MESSAGE("Equity Option expiry " << calibrationExpiries[i] << " analyticalPrice= " << analyticalPrice
                                                    << " scriptPrice=" << scriptPrice << " relative error "
                                                    << (scriptPrice - analyticalPrice) / analyticalPrice);
-        BOOST_CHECK_CLOSE(analyticalPrice, scriptPrice, 1.0); // eq has higher market vol compared to fx
+        BOOST_CHECK_CLOSE(analyticalPrice, scriptPrice, Real(1.0)); // eq has higher market vol compared to fx
     }
 
     // IR instruments
@@ -284,7 +284,7 @@ BOOST_AUTO_TEST_CASE(testRepricingCalibrationInstruments) {
         auto helper = QuantLib::ext::make_shared<SwaptionHelper>(
             calibrationExpiries[i], Date(7, July, 2029), vol, iborIndex, fixedLegTenor, fixedDayCounter,
             floatDayCounter, testMarket->discountCurve("EUR"), BlackCalibrationHelper::RelativePriceError, Null<Real>(),
-            1.0, swvol->volatilityType(), swvol->shift(optionTime, swapLength));
+            Real(1.0), swvol->volatilityType(), swvol->shift(optionTime, swapLength));
         Real atmStrike = helper->underlying()->fairRate();
         // script price
         auto workingContext = QuantLib::ext::make_shared<Context>(*context);
@@ -309,7 +309,7 @@ BOOST_AUTO_TEST_CASE(testRepricingCalibrationInstruments) {
         BOOST_TEST_MESSAGE("Swaption Option expiry "
                            << calibrationExpiries[i] << " analyticalPrice= " << analyticalPrice << " scriptPrice="
                            << scriptPrice << " relative error " << (scriptPrice - analyticalPrice) / analyticalPrice);
-        BOOST_CHECK_CLOSE(analyticalPrice, scriptPrice, 1.0);
+        BOOST_CHECK_CLOSE(analyticalPrice, scriptPrice, Real(1.0));
     }
 }
 

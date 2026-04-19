@@ -28,6 +28,7 @@
 #include <ql/instruments/swaption.hpp>
 #include <ql/position.hpp>
 #include <ql/pricingengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

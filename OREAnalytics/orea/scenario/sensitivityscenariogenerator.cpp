@@ -513,7 +513,7 @@ void SensitivityScenarioGenerator::generateDiscountCurveScenarios(bool up) {
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && shiftTimes[j] == times[k]) {
+                if (validShiftSize && AAD_BRANCH(shiftTimes[j] == times[k])) {
                     storeShiftData(key, zeros[k], shiftedZeros[k]);
                 }
             }
@@ -617,7 +617,7 @@ void SensitivityScenarioGenerator::generateIndexCurveScenarios(bool up) {
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && shiftTimes[j] == times[k]) {
+                if (validShiftSize && AAD_BRANCH(shiftTimes[j] == times[k])) {
                     storeShiftData(key, zeros[k], shiftedZeros[k]);
                 }
             }
@@ -720,7 +720,7 @@ void SensitivityScenarioGenerator::generateYieldCurveScenarios(bool up) {
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && shiftTimes[j] == times[k]) {
+                if (validShiftSize && AAD_BRANCH(shiftTimes[j] == times[k])) {
                     storeShiftData(key, zeros[k], shiftedZeros[k]);
                 }
             }
@@ -824,7 +824,7 @@ void SensitivityScenarioGenerator::generateDividendYieldScenarios(bool up) {
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && shiftTimes[j] == times[k]) {
+                if (validShiftSize && AAD_BRANCH(shiftTimes[j] == times[k])) {
                     storeShiftData(key, zeros[k], shiftedZeros[k]);
                 }
             }
@@ -943,8 +943,8 @@ void SensitivityScenarioGenerator::generateFxVolScenarios(bool up) {
                         }
 
                         // Possibly store valid shift size
-                        if (validShiftSize && shiftTimes[j] == times[l] &&
-                            shiftStrikes[strikeBucket] == vol_strikes[k]) {
+                        if (validShiftSize && AAD_BRANCH(shiftTimes[j] == times[l]) &&
+                            AAD_BRANCH(shiftStrikes[strikeBucket] == vol_strikes[k])) {
                             storeShiftData(key, values[l][k], shiftedValues[l][k]);
                         }
                     }
@@ -1066,8 +1066,8 @@ void SensitivityScenarioGenerator::generateEquityVolScenarios(bool up) {
                         }
 
                         // Possibly store valid shift size
-                        if (validShiftSize && shiftTimes[j] == times[l] &&
-                            shiftStrikes[strikeBucket] == vol_strikes[k]) {
+                        if (validShiftSize && AAD_BRANCH(shiftTimes[j] == times[l]) &&
+                            AAD_BRANCH(shiftStrikes[strikeBucket] == vol_strikes[k])) {
                             storeShiftData(key, values[k][l], shiftedValues[k][l]);
                         }
                     }
@@ -1132,7 +1132,7 @@ void SensitivityScenarioGenerator::generateGenericYieldVolScenarios(bool up, Ris
         shiftData = sensitivityData_->yieldVolShiftData();
         get_n_term = [this](const string& k) { return simMarketData_->yieldVolTerms().size(); };
         get_n_expiry = [this](const string& k) { return simMarketData_->yieldVolExpiries().size(); };
-        getVolStrikes = [](const string& k) { return vector<Real>({0.0}); };
+        getVolStrikes = [](const string& k) { return vector<Real>({Real(0.0)}); };
         getVolExpiries = [this](const string& k) { return simMarketData_->yieldVolExpiries(); };
         getVolTerms = [this](const string& k) { return simMarketData_->yieldVolTerms(); };
         getDayCounter = [this](const string& k) {
@@ -1268,8 +1268,8 @@ void SensitivityScenarioGenerator::generateGenericYieldVolScenarios(bool up, Ris
                                 }
 
                                 // Possibly store valid shift size
-                                if (validShiftSize && volExpiryTimes[jj] == shiftExpiryTimes[j] &&
-                                    volTermTimes[kk] == shiftTermTimes[k] && l == ll) {
+                                if (validShiftSize && AAD_BRANCH(volExpiryTimes[jj] == shiftExpiryTimes[j]) &&
+                                    AAD_BRANCH(volTermTimes[kk] == shiftTermTimes[k]) && l == ll) {
                                     storeShiftData(key, volData[ll][jj][kk], shiftedVolData[ll][jj][kk]);
                                 }
                             }
@@ -1361,7 +1361,7 @@ void SensitivityScenarioGenerator::generateCapFloorVolScenarios(bool up) {
         vector<Real> shiftStrikes = data.shiftStrikes;
         // Has an ATM shift been configured?
         bool sensiIsAtm = false;
-        if (shiftStrikes.size() == 1 && shiftStrikes[0] == 0.0) {
+        if (shiftStrikes.size() == 1 && AAD_BRANCH(shiftStrikes[0] == 0.0)) {
             sensiIsAtm = true;
         }
 
@@ -1429,8 +1429,8 @@ void SensitivityScenarioGenerator::generateCapFloorVolScenarios(bool up) {
                         }
 
                         // Possibly store valid shift size
-                        if (validShiftSize && volExpiryTimes[jj] == shiftExpiryTimes[j] &&
-                            volStrikes[kk] == shiftStrikes[k]) {
+                        if (validShiftSize && AAD_BRANCH(volExpiryTimes[jj] == shiftExpiryTimes[j]) &&
+                            AAD_BRANCH(volStrikes[kk] == shiftStrikes[k])) {
                             storeShiftData(rfkey, volData[jj][kk], shiftedVolData[jj][kk]);
                         }
                     }
@@ -1542,7 +1542,7 @@ void SensitivityScenarioGenerator::generateSurvivalProbabilityScenarios(bool up)
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && times[k] == shiftTimes[j]) {
+                if (validShiftSize && AAD_BRANCH(times[k] == shiftTimes[j])) {
                     storeShiftData(key, hazardRates[k], shiftedHazardRates[k]);
                 }
             }
@@ -1635,7 +1635,7 @@ void SensitivityScenarioGenerator::generateCdsVolScenarios(bool up) {
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && volExpiryTimes[jj] == shiftExpiryTimes[j]) {
+                if (validShiftSize && AAD_BRANCH(volExpiryTimes[jj] == shiftExpiryTimes[j])) {
                     storeShiftData(key, volData[jj], shiftedVolData[jj]);
                 }
             }
@@ -1733,7 +1733,7 @@ void SensitivityScenarioGenerator::generateZeroInflationScenarios(bool up) {
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && times[k] == shiftTimes[j]) {
+                if (validShiftSize && AAD_BRANCH(times[k] == shiftTimes[j])) {
                     storeShiftData(key, zeros[k], shiftedZeros[k]);
                 }
             }
@@ -1839,7 +1839,7 @@ void SensitivityScenarioGenerator::generateYoYInflationScenarios(bool up) {
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && times[k] == shiftTimes[j]) {
+                if (validShiftSize && AAD_BRANCH(times[k] == shiftTimes[j])) {
                     storeShiftData(key, yoys[k], shiftedYoys[k]);
                 }
             }
@@ -1952,8 +1952,8 @@ void SensitivityScenarioGenerator::generateYoYInflationCapFloorVolScenarios(bool
                         }
 
                         // Possibly store valid shift size
-                        if (validShiftSize && volExpiryTimes[jj] == shiftExpiryTimes[j] &&
-                            volStrikes[kk] == shiftStrikes[k]) {
+                        if (validShiftSize && AAD_BRANCH(volExpiryTimes[jj] == shiftExpiryTimes[j]) &&
+                            AAD_BRANCH(volStrikes[kk] == shiftStrikes[k])) {
                             storeShiftData(key, volData[jj][kk], shiftedVolData[jj][kk]);
                         }
                     }
@@ -2067,8 +2067,8 @@ void SensitivityScenarioGenerator::generateZeroInflationCapFloorVolScenarios(boo
                         }
 
                         // Possibly store valid shift size
-                        if (validShiftSize && volExpiryTimes[jj] == shiftExpiryTimes[j] &&
-                            volStrikes[kk] == shiftStrikes[k]) {
+                        if (validShiftSize && AAD_BRANCH(volExpiryTimes[jj] == shiftExpiryTimes[j]) &&
+                            AAD_BRANCH(volStrikes[kk] == shiftStrikes[k])) {
                             storeShiftData(key, volData[jj][kk], shiftedVolData[jj][kk]);
                         }
                     }
@@ -2166,12 +2166,12 @@ void SensitivityScenarioGenerator::generateBaseCorrelationScenarios(bool up) {
                 for (Size jj = 0; jj < n_bc_levels; ++jj) {
                     for (Size kk = 0; kk < n_bc_terms; ++kk) {
                         Size idx = jj * n_bc_terms + kk;
-                        if (shiftedBcData[jj][kk] < 0.0) {
+                        if (AAD_BRANCH(shiftedBcData[jj][kk] < 0.0)) {
                             ALOG("invalid shifted base correlation " << shiftedBcData[jj][kk] << " at lossLevelIndex "
                                                                      << jj << " and termIndex " << kk
                                                                      << " set to zero");
                             shiftedBcData[jj][kk] = 0.0;
-                        } else if (shiftedBcData[jj][kk] > 1.0) {
+                        } else if (AAD_BRANCH(shiftedBcData[jj][kk] > 1.0)) {
                             ALOG("invalid shifted base correlation " << shiftedBcData[jj][kk] << " at lossLevelIndex "
                                                                      << jj << " and termIndex " << kk
                                                                      << " set to 1 - epsilon");
@@ -2185,7 +2185,7 @@ void SensitivityScenarioGenerator::generateBaseCorrelationScenarios(bool up) {
                             scenario->add(key, shiftedBcData[jj][kk]);
                         }
                         // Possibly store valid shift size
-                        if (validShiftSize && levels[jj] == shiftLevels[j] && termTimes[kk] == shiftTermTimes[k]) {
+                        if (validShiftSize && AAD_BRANCH(levels[jj] == shiftLevels[j]) && AAD_BRANCH(termTimes[kk] == shiftTermTimes[k])) {
                             storeShiftData(key, bcData[jj][kk], shiftedBcData[jj][kk]);
                         }
                     }
@@ -2294,7 +2294,7 @@ void SensitivityScenarioGenerator::generateCommodityCurveScenarios(bool up) {
                 }
 
                 // Possibly store valid shift size
-                if (validShiftSize && shiftTimes[j] == times[k]) {
+                if (validShiftSize && AAD_BRANCH(shiftTimes[j] == times[k])) {
                     // store values with shift tenor index
                     RiskFactorKey key(RFType::CommodityCurve, name, j);
                     storeShiftData(key, basePrices[k], shiftedPrices[k]);
@@ -2408,7 +2408,7 @@ void SensitivityScenarioGenerator::generateCommodityVolScenarios(bool up) {
                             scenario->add(key, shiftedValues[i][j]);
                         }
                         // Possibly store valid shift size
-                        if (validShiftSize && moneyness[i] == sd.shiftStrikes[si] && times[j] == shiftTimes[sj]) {
+                        if (validShiftSize && AAD_BRANCH(moneyness[i] == sd.shiftStrikes[si]) && AAD_BRANCH(times[j] == shiftTimes[sj])) {
                             storeShiftData(key, baseValues[i][j], shiftedValues[i][j]);
                         }
                     }
@@ -2512,10 +2512,10 @@ void SensitivityScenarioGenerator::generateCorrelationScenarios(bool up) {
                         Size idx = jj * n_c_strikes + kk;
                         RiskFactorKey key(RFType::Correlation, label, idx);
 
-                        if (shiftedCorrData[jj][kk] > 1) {
-                            shiftedCorrData[jj][kk] = 1;
-                        } else if (shiftedCorrData[jj][kk] < -1) {
-                            shiftedCorrData[jj][kk] = -1;
+                        if (AAD_BRANCH(shiftedCorrData[jj][kk] > 1.0)) {
+                            shiftedCorrData[jj][kk] = 1.0;
+                        } else if (AAD_BRANCH(shiftedCorrData[jj][kk] < -1.0)) {
+                            shiftedCorrData[jj][kk] = -1.0;
                         }
 
                         if (sensitivityData_->useSpreadedTermStructures()) {
@@ -2524,8 +2524,8 @@ void SensitivityScenarioGenerator::generateCorrelationScenarios(bool up) {
                             scenario->add(key, shiftedCorrData[jj][kk]);
                         }
                         // Possibly store valid shift size
-                        if (validShiftSize && corrExpiryTimes[jj] == shiftExpiryTimes[j] &&
-                            corrStrikes[kk] == shiftStrikes[k]) {
+                        if (validShiftSize && AAD_BRANCH(corrExpiryTimes[jj] == shiftExpiryTimes[j]) &&
+                            AAD_BRANCH(corrStrikes[kk] == shiftStrikes[k])) {
                             storeShiftData(key, corrData[jj][kk], shiftedCorrData[jj][kk]);
                         }
                     }
@@ -2685,7 +2685,7 @@ SensitivityScenarioGenerator::fxVolScenarioDescription(string ccypair, Size expi
     RiskFactorKey key(RiskFactorKey::KeyType::FXVolatility, ccypair, index);
     std::ostringstream o;
     if (data.shiftStrikes.size() == 0 ||
-        close_enough(data.shiftStrikes[strikeBucket], 0)) { // shiftStrikes defaults to {0.00}
+        close_enough(data.shiftStrikes[strikeBucket], 0.0)) { // shiftStrikes defaults to {0.00}
         o << data.shiftExpiries[expiryBucket] << "/ATM";
     } else {
         QL_REQUIRE(strikeBucket < data.shiftStrikes.size(), "strike bucket " << strikeBucket << " out of range");
@@ -2709,7 +2709,7 @@ SensitivityScenarioGenerator::equityVolScenarioDescription(string equity, Size e
     Size index = strikeBucket * data.shiftExpiries.size() + expiryBucket;
     RiskFactorKey key(RiskFactorKey::KeyType::EquityVolatility, equity, index);
     std::ostringstream o;
-    if (data.shiftStrikes.size() == 0 || close_enough(data.shiftStrikes[strikeBucket], 0)) {
+    if (data.shiftStrikes.size() == 0 || close_enough(data.shiftStrikes[strikeBucket], 0.0)) {
         o << data.shiftExpiries[expiryBucket] << "/ATM";
     } else {
         QL_REQUIRE(strikeBucket < data.shiftStrikes.size(), "strike bucket " << strikeBucket << " out of range");
@@ -2736,7 +2736,7 @@ SensitivityScenarioGenerator::swaptionVolScenarioDescription(string ccy, Size ex
                  termBucket * data.shiftStrikes.size() + strikeBucket;
     RiskFactorKey key(RiskFactorKey::KeyType::SwaptionVolatility, ccy, index);
     std::ostringstream o;
-    if (data.shiftStrikes.size() == 0 || close_enough(data.shiftStrikes[strikeBucket], 0)) {
+    if (data.shiftStrikes.size() == 0 || close_enough(data.shiftStrikes[strikeBucket], 0.0)) {
         o << data.shiftExpiries[expiryBucket] << "/" << data.shiftTerms[termBucket] << "/ATM";
     } else {
         o << data.shiftExpiries[expiryBucket] << "/" << data.shiftTerms[termBucket] << "/" << std::setprecision(4)
@@ -2905,7 +2905,7 @@ SensitivityScenarioGenerator::zeroInflationCapFloorVolScenarioDescription(string
     Size index = expiryBucket * data.shiftStrikes.size() + strikeBucket;
     RiskFactorKey key(RiskFactorKey::KeyType::ZeroInflationCapFloorVolatility, name, index);
     std::ostringstream o;
-    if (data.shiftStrikes.size() == 0 || close_enough(data.shiftStrikes[strikeBucket], 0)) {
+    if (data.shiftStrikes.size() == 0 || close_enough(data.shiftStrikes[strikeBucket], 0.0)) {
         o << data.shiftExpiries[expiryBucket] << "/ATM";
     } else {
         o << data.shiftExpiries[expiryBucket] << "/" << std::setprecision(4) << data.shiftStrikes[strikeBucket];
@@ -2994,7 +2994,7 @@ SensitivityScenarioGenerator::correlationScenarioDescription(string pair, Size e
     Size index = expiryBucket * data.shiftStrikes.size() + strikeBucket;
     RiskFactorKey key(RiskFactorKey::KeyType::Correlation, pair, index);
     std::ostringstream o;
-    if (data.shiftStrikes.size() == 0 || close_enough(data.shiftStrikes[strikeBucket], 0)) {
+    if (data.shiftStrikes.size() == 0 || close_enough(data.shiftStrikes[strikeBucket], 0.0)) {
         o << data.shiftExpiries[expiryBucket] << "/ATM";
     } else {
         o << data.shiftExpiries[expiryBucket] << "/" << std::setprecision(4) << data.shiftStrikes[strikeBucket];

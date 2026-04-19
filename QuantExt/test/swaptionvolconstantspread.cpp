@@ -39,7 +39,7 @@ namespace {
 // Variables to be used in the test
 struct CommonVars {
     // Constructor
-    CommonVars(Size expiryIndex = 0, Size termIndex = 0, Real atmVolShift = 0) : referenceDate(5, Feb, 2016) {
+    CommonVars(Size expiryIndex = 0, Size termIndex = 0, Real atmVolShift = 0.0) : referenceDate(5, Feb, 2016) {
 
         // Reference date
         Settings::instance().evaluationDate() = referenceDate;
@@ -134,7 +134,7 @@ BOOST_AUTO_TEST_CASE(testAtmNormalVolShiftPropagation) {
             BOOST_CHECK_SMALL(shiftedAtmVol - atmVol - shift, tolerance);
 
             // check that shift propagates to all strikes for this expiry/term
-            for (Real strike = 0.01; strike <= 0.08; strike += 0.005) {
+            for (Real strike = 0.01; AAD_BRANCH(strike <= 0.08); strike += 0.005) {
                 Real otmVol = vars1.normalVolCubeConstantSpread->volatility(expiry, term, strike);
                 Real shiftedOtmVol = vars2.normalVolCubeConstantSpread->volatility(expiry, term, strike);
                 // BOOST_TEST_MESSAGE(i << "/" << j << "/" << strike << " : ATM Vol " << atmVol << " OTM Vol " << otmVol
@@ -155,7 +155,7 @@ BOOST_AUTO_TEST_CASE(testAtmNormalVolShiftPropagation) {
                     Real atmVol = vars1.atmNormalVolMatrix->volatility(expiry, term, 0.0);
                     Real shiftedAtmVol = vars2.atmNormalVolMatrix->volatility(expiry, term, 0.0);
                     BOOST_CHECK_SMALL(shiftedAtmVol - atmVol, tolerance);
-                    for (Real strike = 0.01; strike <= 0.08; strike += 0.005) {
+                    for (Real strike = 0.01; AAD_BRANCH(strike <= 0.08); strike += 0.005) {
                         Real otmVol = vars1.normalVolCubeConstantSpread->volatility(expiry, term, strike);
                         Real shiftedOtmVol = vars2.normalVolCubeConstantSpread->volatility(expiry, term, strike);
                         BOOST_CHECK_SMALL(shiftedOtmVol - otmVol, tolerance);
@@ -183,7 +183,7 @@ BOOST_AUTO_TEST_CASE(testAtmLogNormalVolShiftPropagation) {
             BOOST_CHECK_SMALL(shiftedAtmVol - atmVol - shift, tolerance);
 
             // check that shift propagates to all strikes for this expiry/term
-            for (Real strike = 0.01; strike <= 0.08; strike += 0.005) {
+            for (Real strike = 0.01; AAD_BRANCH(strike <= 0.08); strike += 0.005) {
                 Real otmVol = vars1.normalVolCubeConstantSpread->volatility(expiry, term, strike);
                 Real shiftedOtmVol = vars2.normalVolCubeConstantSpread->volatility(expiry, term, strike);
                 // BOOST_TEST_MESSAGE(i << "/" << j << "/" << strike << " : ATM Vol " << atmVol << " OTM Vol " << otmVol
@@ -204,7 +204,7 @@ BOOST_AUTO_TEST_CASE(testAtmLogNormalVolShiftPropagation) {
                     Real atmVol = vars1.atmLogNormalVolMatrix->volatility(expiry, term, 0.0);
                     Real shiftedAtmVol = vars2.atmLogNormalVolMatrix->volatility(expiry, term, 0.0);
                     BOOST_CHECK_SMALL(shiftedAtmVol - atmVol, tolerance);
-                    for (Real strike = 0.01; strike <= 0.08; strike += 0.005) {
+                    for (Real strike = 0.01; AAD_BRANCH(strike <= 0.08); strike += 0.005) {
                         Real otmVol = vars1.logNormalVolCubeConstantSpread->volatility(expiry, term, strike);
                         Real shiftedOtmVol = vars2.logNormalVolCubeConstantSpread->volatility(expiry, term, strike);
                         BOOST_CHECK_SMALL(shiftedOtmVol - otmVol, tolerance);

@@ -32,6 +32,7 @@
 #include <ql/time/date.hpp>
 #include <qle/indexes/fxindex.hpp>
 #include <qle/cashflows/typedcashflow.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -48,7 +49,7 @@ public:
             //We get the fixing in the leg Currency, not the fxReset currency, so we flip the fixing
             QL_REQUIRE(domesticAmount_!=Null<Real>(), "domesticAmount/Notional Required when fxResetStart Date exist.");
             auto fxResetFixing = fxIndex_->fixing(fxResetStart_,true);
-            return domesticAmount_*(1/fxResetFixing);
+            return domesticAmount_*(1.0/fxResetFixing);
         }else{
             return foreignAmount_;     
         } 

@@ -26,6 +26,7 @@
 
 #include <ql/instruments/inflationcapfloor.hpp>
 #include <ql/models/calibrationhelper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

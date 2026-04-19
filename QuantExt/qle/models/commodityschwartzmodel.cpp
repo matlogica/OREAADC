@@ -34,10 +34,10 @@ CommoditySchwartzModel::CommoditySchwartzModel(const QuantLib::ext::shared_ptr<C
 
 QuantLib::Real CommoditySchwartzModel::forwardPrice(const QuantLib::Time t, const QuantLib::Time T, const QuantLib::Array& state,
                                                     const QuantLib::Handle<QuantExt::PriceTermStructure>& priceCurve) const {
-    QL_REQUIRE(T >= t && t >= 0.0, "T(" << T << ") >= t(" << t << ") >= 0 required in CommoditySchwartzModel::forwardPrice");
+    QL_REQUIRE(AAD_BRANCH(T >= t) && AAD_BRANCH(t >= 0.0), "T(" << T << ") >= t(" << t << ") >= 0 required in CommoditySchwartzModel::forwardPrice");
     Real f0T = priceCurve.empty() ? parametrization_->priceCurve()->price(T) : priceCurve->price(T);
     Real VtT = parametrization_->VtT(t, T);
-    Real V0T = parametrization_->VtT(0, T);
+    Real V0T = parametrization_->VtT(0.0, T);
     Real mT = parametrization_->m(T);
     Real k = parametrization_->kappaParameter();
     if (parametrization_->driftFreeState())

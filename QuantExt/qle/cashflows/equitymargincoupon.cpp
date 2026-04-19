@@ -72,8 +72,8 @@ void EquityMarginCoupon::setPricer(const QuantLib::ext::shared_ptr<EquityMarginC
 
 Real EquityMarginCoupon::nominal() const {
     if (notionalReset_) {
-        Real mult = (initialPrice_ == 0) ? 1 : initialPrice();
-        return mult * (initialPriceIsInTargetCcy_ ? 1.0 : fxRate()) * quantity_;
+        Real mult = AAD_BRANCH((initialPrice_ == 0.0)) ? Real(1.0) : initialPrice();
+        return mult * (initialPriceIsInTargetCcy_ ? Real(1.0) : fxRate()) * quantity_;
     } else {
         return nominal_;
     }
@@ -81,7 +81,7 @@ Real EquityMarginCoupon::nominal() const {
 
 Real EquityMarginCoupon::fxRate() const {
     // fxRate applied if equity underlying currency differs from leg
-    return fxIndex_ ? fxIndex_->fixing(fixingStartDate_) : 1.0;
+    return fxIndex_ ? fxIndex_->fixing(fixingStartDate_) : Real(1.0);
 }
 
 Real EquityMarginCoupon::initialPrice() const {
@@ -278,7 +278,7 @@ EquityMarginLeg::operator Leg() const {
         else
             rate = couponRates_.back();
 
-        Real initialPrice = (i == 0) ? initialPrice_ : Null<Real>();
+        Real initialPrice = (i == 0) ? initialPrice_ : Real(Null<Real>());
         bool initialPriceIsInTargetCcy = initialPrice != Null<Real>() ? initialPriceIsInTargetCcy_ : false;
         Real quantity = Null<Real>(), notional = Null<Real>();
         if (notionalReset_) {
@@ -293,7 +293,7 @@ EquityMarginLeg::operator Leg() const {
             }
         } else {
             if (!notionals_.empty()) {
-                notional = detail::get(notionals_, i, 0.0);
+                notional = detail::get(notionals_, i, Real(0.0));
                 QL_REQUIRE(quantity_ == Null<Real>(), "EquityMarginLeg: notional and quantity are given at the same time");
             } else {
                 QL_REQUIRE(fxIndex_ == nullptr,

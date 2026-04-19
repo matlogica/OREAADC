@@ -64,8 +64,8 @@ void AverageSpotPriceHelper::init(const QuantLib::ext::shared_ptr<CommoditySpotI
 
     // Create the averaging cashflow referencing the commodity spot index. Need to specify all the defaults 
     // here just to amend the final default parameter i.e. set excludeStartDate to false.
-    averageCashflow_ = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(1.0, start, end, end, indexClone,
-        calendar, 0.0, 1.0, false, 0, 0, nullptr, true, false, useBusinessDays);
+    averageCashflow_ = QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(Real(1.0), start, end, end, indexClone,
+        calendar, Real(0.0), Real(1.0), false, 0, 0, nullptr, true, false, useBusinessDays);
 
     // Get the date index pairs involved in the averaging. The earliest date is the date of the first element 
     // and the latest date is the date of the last element.

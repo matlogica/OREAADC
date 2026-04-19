@@ -98,7 +98,7 @@ void CubeCsvReader::read(QuantLib::ext::shared_ptr<NPVCube>& cube, std::map<std:
         }
     }
     if (useDoublePrecision_)
-        cube = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(asof, tradeIds, dateVec, numSamples, cubeDepth);
+        cube = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(asof, tradeIds, dateVec, numSamples, cubeDepth);
     else
         cube = QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, tradeIds, dateVec, numSamples, cubeDepth);
 

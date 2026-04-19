@@ -26,6 +26,7 @@
 #include <orea/cube/npvcube.hpp>
 #include <orea/simulation/simmarket.hpp>
 #include <ored/utilities/dategrid.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

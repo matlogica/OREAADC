@@ -493,7 +493,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
     string fixDC = "30/360";
     string floatDC = "ACT/365";
 
-    Real notional = 1000000;
+    Real notional = 1000000.0;
     Real spread = 0.0;
 
     for (Size i = 0; i < portfolioSize; i++) {
@@ -504,7 +504,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         string floatFreq = portfolioSize == 1 ? "6M" : index.substr(index.find('-', 4) + 1);
 
         // fixed details
-        Real fixedRate = portfolioSize == 1 ? 0.02 : randInt(rng, minFixedBps, maxFixedBps) / 100.0;
+        Real fixedRate = portfolioSize == 1 ? Real(0.02) : Real(randInt(rng, minFixedBps, maxFixedBps) / 100.0);
         string fixFreq = portfolioSize == 1 ? "1Y" : randString(rng, fixedTenors);
 
         bool isPayer = randBoolean(rng);

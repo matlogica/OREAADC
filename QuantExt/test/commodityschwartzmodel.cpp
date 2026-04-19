@@ -71,7 +71,7 @@ namespace bdata = boost::unit_test::data;
 namespace {
     
 std::vector<Period> periods = { 1*Days, 1*Years, 2*Years, 3*Years, 5*Years, 10*Years, 15*Years, 20*Years, 30*Years };
-std::vector<Real> prices { 100, 101, 102, 103, 105, 110, 115, 120, 130 };
+std::vector<Real> prices { 100.0, 101.0, 102.0, 103.0, 105.0, 110.0, 115.0, 120.0, 130.0 };
 
 struct CommoditySchwartzModelTestData : public qle::test::TopLevelFixture {
     CommoditySchwartzModelTestData(bool driftFreeState) :
@@ -80,7 +80,7 @@ struct CommoditySchwartzModelTestData : public qle::test::TopLevelFixture {
         referenceDate = Date(10, November, 2022);
         Settings::instance().evaluationDate() = referenceDate;
 
-        Handle<Quote> fx(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        Handle<Quote> fx(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
         sigma = 0.1;
         kappa = 0.05;
 
@@ -101,7 +101,7 @@ struct CommoditySchwartzModelTestData : public qle::test::TopLevelFixture {
         times_a_a = Array(times_a.begin(), times_a.end());
         a_a = Array(a.begin(), a.end());
         
-        parametrization = QuantLib::ext::make_shared<CommoditySchwartzConstantParametrization>(USDCurrency(), "WTI", ts, fx, sigma, kappa, 0.0, driftFreeState);
+        parametrization = QuantLib::ext::make_shared<CommoditySchwartzConstantParametrization>(USDCurrency(), "WTI", ts, fx, sigma, kappa, Real(0.0), driftFreeState);
         QL_REQUIRE(parametrization != NULL, "CommoditySchwartzParametrization has null pointer");
 
         parametrizationSeason = QuantLib::ext::make_shared<CommoditySchwartzPiecewiseConstantParametrization>(USDCurrency(), "WTI", ts, fx, sigma, kappa, times_a_a, a_a, QuantLib::ext::make_shared<QuantLib::NoConstraint>(),driftFreeState);
@@ -161,7 +161,7 @@ BOOST_DATA_TEST_CASE(testMartingaleProperty,
     MultiPathGenerator<LowDiscrepancy::rsg_type> pg(process, grid, sg, false);
     MultiPathGenerator<LowDiscrepancy::rsg_type> pgSeason(processSeason, grid, sg, false);
 
-    accumulator_set<double, stats<tag::mean, tag::variance, tag::error_of<tag::mean>>> acc_price, acc_state, acc_price_season, acc_state_season;
+    accumulator_set<Real, stats<tag::mean, tag::variance, tag::error_of<tag::mean>>> acc_price, acc_state, acc_price_season, acc_state_season;
 
     Array state(1);
     Array stateSeason(1);
@@ -215,7 +215,7 @@ BOOST_DATA_TEST_CASE(testMartingaleProperty,
     // Martingale test for the state variable
     { 
         Real found = mean(acc_state);
-        Real expected = 0;
+        Real expected = 0.0;
         Real error = error_of<tag::mean>(acc_state);
 
         BOOST_TEST_MESSAGE("Check that the mean of the state variable is zero");
@@ -228,7 +228,7 @@ BOOST_DATA_TEST_CASE(testMartingaleProperty,
     // Martingale test with seasonalty for the state variable
     { 
         Real found = mean(acc_state_season);
-        Real expected = 0;
+        Real expected = 0.0;
         Real error = error_of<tag::mean>(acc_state_season);
 
         BOOST_TEST_MESSAGE("Check that the mean of the state variable is zero");

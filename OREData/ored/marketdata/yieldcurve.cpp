@@ -207,11 +207,11 @@ QuantLib::ext::shared_ptr<YieldTermStructure> buildYieldCurve(YieldCurve::Interp
         break;
     case YieldCurve::InterpolationMethod::Quadratic:
         yieldts.reset(new CurveType<QuantExt::Quadratic>(std::forward<ConstructorArgs>(args)...,
-                                                         QuantExt::Quadratic(1, 0, 1, 0, 1), extrapolation));
+                                                         QuantExt::Quadratic(1.0, 0.0, 1.0, 0.0, 1), extrapolation));
         break;
     case YieldCurve::InterpolationMethod::LogQuadratic:
         yieldts.reset(new CurveType<QuantExt::LogQuadratic>(std::forward<ConstructorArgs>(args)...,
-                                                            QuantExt::LogQuadratic(1, 0, -1, 0, 1), extrapolation));
+                                                            QuantExt::LogQuadratic(1.0, 0.0, -1.0, 0.0, 1), extrapolation));
         break;
     case YieldCurve::InterpolationMethod::Hermite:
         yieldts.reset(new CurveType<QuantLib::Cubic>(std::forward<ConstructorArgs>(args)...,
@@ -607,7 +607,7 @@ YieldCurve::YieldCurve(Date asof, const std::vector<QuantLib::ext::shared_ptr<Yi
 
         try {
             // force calculation so that errors are thrown during the build, not later
-            h_[index]->discount(QL_EPSILON);
+            h_[index]->discount(Real(QL_EPSILON));
         } catch (const std::exception& e) {
             QL_FAIL("yield curve building failed for curve(s) " << boost::join(curveSpecNames, ",") << " on date "
                                                                 << io::iso_date(asof) << " while processing "
@@ -878,10 +878,10 @@ YieldCurve::buildPiecewiseCurve(const std::size_t index, const std::size_t mixed
                        CubicInterpolation::SecondDerivative, 0.0))
             break;
         case InterpolationMethod::Quadratic:
-            PWYC(ZeroYield, QuantExt::Quadratic, QuantExt::Quadratic(1, 0, 1, 0, 1))
+            PWYC(ZeroYield, QuantExt::Quadratic, QuantExt::Quadratic(1.0, 0.0, 1.0, 0.0, 1))
             break;
         case InterpolationMethod::LogQuadratic:
-            PWYC(ZeroYield, QuantExt::LogQuadratic, QuantExt::LogQuadratic(1, 0, -1, 0, 1))
+            PWYC(ZeroYield, QuantExt::LogQuadratic, QuantExt::LogQuadratic(1.0, 0.0, -1.0, 0.0, 1))
             break;
         case InterpolationMethod::LogNaturalCubic:
             PWYC(ZeroYield, LogCubic, LogCubic(CubicInterpolation::Kruger, true))
@@ -952,10 +952,10 @@ YieldCurve::buildPiecewiseCurve(const std::size_t index, const std::size_t mixed
                        CubicInterpolation::SecondDerivative, 0.0))
             break;
         case InterpolationMethod::Quadratic:
-            PWYC(Discount, QuantExt::Quadratic, QuantExt::Quadratic(1, 0, 1, 0, 1))
+            PWYC(Discount, QuantExt::Quadratic, QuantExt::Quadratic(1.0, 0.0, 1.0, 0.0, 1))
             break;
         case InterpolationMethod::LogQuadratic:
-            PWYC(Discount, QuantExt::LogQuadratic, QuantExt::LogQuadratic(1, 0, -1, 0, 1))
+            PWYC(Discount, QuantExt::LogQuadratic, QuantExt::LogQuadratic(1.0, 0.0, -1.0, 0.0, 1))
             break;
         case InterpolationMethod::LogNaturalCubic:
             PWYC(Discount, LogCubic, LogCubic(CubicInterpolation::Kruger, true))
@@ -1026,10 +1026,10 @@ YieldCurve::buildPiecewiseCurve(const std::size_t index, const std::size_t mixed
                        CubicInterpolation::SecondDerivative, 0.0))
             break;
         case InterpolationMethod::Quadratic:
-            PWYC(ForwardRate, QuantExt::Quadratic, QuantExt::Quadratic(1, 0, 1, 0, 1))
+            PWYC(ForwardRate, QuantExt::Quadratic, QuantExt::Quadratic(1.0, 0.0, 1.0, 0.0, 1))
             break;
         case InterpolationMethod::LogQuadratic:
-            PWYC(ForwardRate, QuantExt::LogQuadratic, QuantExt::LogQuadratic(1, 0, -1, 0, 1))
+            PWYC(ForwardRate, QuantExt::LogQuadratic, QuantExt::LogQuadratic(1.0, 0.0, -1.0, 0.0, 1))
             break;
         case InterpolationMethod::LogNaturalCubic:
             PWYC(ForwardRate, LogCubic, LogCubic(CubicInterpolation::Kruger, true))
@@ -1107,7 +1107,7 @@ YieldCurve::flattenPiecewiseCurve(const std::size_t index, const QuantLib::ext::
     // helper recompute their start date (because they are relative date
     // helper for deposits, fras, swaps, etc.).
 
-    yieldts->discount(QL_EPSILON); // ensure initialization of instruments
+    yieldts->discount(Real(QL_EPSILON)); // ensure initialization of instruments
 
     QL_REQUIRE(!curvePillarDates.empty(), "YieldCurve::flattenPiecewiseCurve: empty curvePillarDates");
 
@@ -1426,7 +1426,7 @@ void YieldCurve::buildIborFallbackCurve(const std::size_t index) {
         segment->spread() ? *segment->spread() : iborFallbackConfig_->fallbackData(segment->iborIndex()).spread;
     // we don't support convention based indices here, this might change with ore ticket 1758
     Handle<YieldTermStructure> dummyCurve(
-        QuantLib::ext::make_shared<FlatForward>(asofDate_, 0.0, zeroDayCounter_[index]));
+        QuantLib::ext::make_shared<FlatForward>(asofDate_, Real(0.0), zeroDayCounter_[index]));
     auto originalIndex = parseIborIndex(segment->iborIndex(), dummyCurve);
     auto rfrIndex = QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(parseIborIndex(rfrIndexName, it->second));
     QL_REQUIRE(rfrIndex, "buidlIborFallbackCurve(): rfr index '"
@@ -2030,15 +2030,15 @@ void YieldCurve::buildFittedBondCurve(const std::size_t index) {
             }
         }
         current = QuantLib::ext::make_shared<FittedBondDiscountCurve>(asofDate_, helpers, zeroDayCounter_[index],
-                                                                      *method, 1.0e-10, 10000, guess);
+                                                                      *method, Real(1.0e-10), 10000, guess);
         Real cost = std::sqrt(current->fitResults().minimumCostValue());
-        if (cost < minError) {
+        if (AAD_BRANCH(cost < minError)) {
             minError = cost;
             tmp = current;
         }
         DLOG("calibration trial #" << (i + 1) << " out of " << trials << ": cost = " << cost
                                    << ", best so far = " << minError);
-        if (cost < curveConfig_[index]->bootstrapConfig().accuracy()) {
+        if (AAD_BRANCH(cost < curveConfig_[index]->bootstrapConfig().accuracy())) {
             DLOG("reached desired accuracy (" << curveConfig_[index]->bootstrapConfig().accuracy()
                                               << ") - do not attempt more calibrations");
             break;
@@ -2046,7 +2046,7 @@ void YieldCurve::buildFittedBondCurve(const std::size_t index) {
     }
     QL_REQUIRE(tmp, "no best solution found for fitted bond curve - this is unexpected.");
 
-    if (Norm2(tmp->fitResults().solution()) < 1.0e-4) {
+    if (AAD_BRANCH(Norm2(tmp->fitResults().solution()) < 1.0e-4)) {
         WLOG("Fit solution is close to 0. The curve fitting should be reviewed.");
     }
 
@@ -2066,10 +2066,10 @@ void YieldCurve::buildFittedBondCurve(const std::size_t index) {
                      << ", yield (cont,actact) = " << modelYields.back() << ", NPV = " << bonds[i]->NPV());
     }
 
-    Real tolerance = curveConfig_[index]->bootstrapConfig().globalAccuracy() == Null<Real>()
+    Real tolerance = AAD_BRANCH(curveConfig_[index]->bootstrapConfig().globalAccuracy() == Null<Real>())
                          ? curveConfig_[index]->bootstrapConfig().accuracy()
                          : curveConfig_[index]->bootstrapConfig().globalAccuracy();
-    QL_REQUIRE(curveConfig_[index]->bootstrapConfig().dontThrow() || minError < tolerance,
+    QL_REQUIRE(curveConfig_[index]->bootstrapConfig().dontThrow() || AAD_BRANCH(minError < tolerance),
                "Fitted Bond Curve cost value (" << minError << ") exceeds tolerance (" << tolerance << ")");
 
     if (extrapolation_[index])
@@ -2084,7 +2084,7 @@ void YieldCurve::buildFittedBondCurve(const std::size_t index) {
         calInfo->modelYields = modelYields;
         calInfo->tolerance = tolerance;
         calInfo->costValue = minError;
-        calInfo->solution = std::vector<double>(solution.begin(), solution.end());
+        calInfo->solution = std::vector<Real>(solution.begin(), solution.end());
         calInfo->iterations = static_cast<int>(tmp->fitResults().numberOfIterations());
         calibrationInfo_[index] = calInfo;
     }
@@ -2260,12 +2260,12 @@ void YieldCurve::addDeposits(const std::size_t index, const QuantLib::ext::share
                      return getCashflowReportData(
                          {QuantLib::Leg{
                              depositHelper->iborCoupon(),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(1.0, depositHelper->iborCoupon()->date()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(-1.0, asofDate_)}},
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), depositHelper->iborCoupon()->date()),
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(-1.0), asofDate_)}},
                          {false}, {1.0E6}, currency_[index].code(), {currency_[index].code()}, asofDate_,
                          {*depositHelper->iborCoupon()->iborIndex()->forwardingTermStructure()}, {1.0}, {}, {});
                  }},
-                 std::function<double()>{[depositHelper]() { return depositHelper->quoteError(); }}});
+                 std::function<Real()>{[depositHelper]() { return depositHelper->quoteError(); }}});
         }
     }
 }
@@ -2331,24 +2331,24 @@ void YieldCurve::addFutures(const std::size_t index, const QuantLib::ext::shared
                          // Add notional cashflows for benchmarking purposes. These are not actual paid flows
                          // in real trades, but help with reconciliation in calibration reports.
                          Leg l{QuantLib::ext::make_shared<FixedRateCoupon>(
-                             helper->future()->maturityDate(), 1.0, 1.0 - helper->impliedQuote() / 100.0,
+                             helper->future()->maturityDate(), Real(1.0), 1.0 - helper->impliedQuote() / 100.0,
                              helper->future()->overnightIndex()->dayCounter(), helper->future()->valueDate(),
                              helper->future()->maturityDate()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(1.0, helper->future()->maturityDate()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(-1.0, helper->future()->valueDate())};
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), helper->future()->maturityDate()),
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(-1.0), helper->future()->valueDate())};
                          Leg m{QuantLib::ext::make_shared<FixedRateCoupon>(
-                             helper->future()->maturityDate(), 1.0, 1.0 - r / 100.0,
+                             helper->future()->maturityDate(), Real(1.0), 1.0 - r / 100.0,
                              helper->future()->overnightIndex()->dayCounter(), helper->future()->valueDate(),
                              helper->future()->maturityDate()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(1.0, helper->future()->maturityDate()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(-1.0, helper->future()->valueDate())};
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), helper->future()->maturityDate()),
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(-1.0), helper->future()->valueDate())};
                          return getCashflowReportData({l, m}, {false, true}, {1.0E6, 1.0E6}, currency_[index].code(),
                                                       {currency_[index].code(), currency_[index].code()}, asofDate_,
                                                       {*helper->future()->overnightIndex()->forwardingTermStructure(),
                                                        *helper->future()->overnightIndex()->forwardingTermStructure()},
                                                       {1.0, 1.0}, {}, {});
                      }},
-                     std::function<double()>{[helper]() { return 0.01 * helper->quoteError(); }}});
+                     std::function<Real()>{[helper]() { return 0.01 * helper->quoteError(); }}});
 
                 TLOG("adding OI future helper: price=" << futureQuote->quote()->value() << " start=" << startDate
                                                        << " end=" << endDate << " nettingType="
@@ -2383,7 +2383,7 @@ void YieldCurve::addFutures(const std::size_t index, const QuantLib::ext::shared
                                             : Futures::Custom;
 
                 auto helper = QuantLib::ext::make_shared<FuturesRateHelper>(futureQuote->quote(), immDate,
-                                                                            futureConvention->index(), 0.0, futuresType,
+                                                                            futureConvention->index(), Real(0.0), futuresType,
                                                                             pillarChoice(segment->pillarChoice()));
 
                 instruments.push_back(
@@ -2395,21 +2395,21 @@ void YieldCurve::addFutures(const std::size_t index, const QuantLib::ext::shared
                          // Add notional cashflows for benchmarking purposes. These are not actual paid flows
                          // in real trades, but help with reconciliation in calibration reports.
                          Leg l{QuantLib::ext::make_shared<FixedRateCoupon>(
-                             helper->maturityDate(), 1.0, 1.0 - helper->impliedQuote() / 100.0, helper->dayCounter(),
+                             helper->maturityDate(), Real(1.0), 1.0 - helper->impliedQuote() / 100.0, helper->dayCounter(),
                              helper->earliestDate(), helper->maturityDate()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(1.0, helper->maturityDate()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(-1.0, helper->earliestDate())};
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), helper->maturityDate()),
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(-1.0), helper->earliestDate())};
                          Leg m{QuantLib::ext::make_shared<FixedRateCoupon>(
-                             helper->maturityDate(), 1.0, 1.0 - r / 100.0, helper->dayCounter(),
+                             helper->maturityDate(), Real(1.0), 1.0 - r / 100.0, helper->dayCounter(),
                              helper->earliestDate(), helper->maturityDate()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(1.0, helper->maturityDate()),
-                             QuantLib::ext::make_shared<SimpleCashFlow>(-1.0, helper->earliestDate())};
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), helper->maturityDate()),
+                             QuantLib::ext::make_shared<SimpleCashFlow>(Real(-1.0), helper->earliestDate())};
                          ext::shared_ptr<YieldTermStructure> ts(helper->termStructure(), QuantLib::null_deleter());
                          return getCashflowReportData({l, m}, {false, true}, {1.0E6, 1.0E6}, currency_[index].code(),
                                                       {currency_[index].code(), currency_[index].code()}, asofDate_,
                                                       {ts, ts}, {1.0, 1.0}, {}, {});
                      }},
-                     std::function<double()>{[helper]() { return 0.01 * helper->quoteError(); }}});
+                     std::function<Real()>{[helper]() { return 0.01 * helper->quoteError(); }}});
             }
         }
     }
@@ -2471,16 +2471,16 @@ void YieldCurve::addFras(const std::size_t index, const QuantLib::ext::shared_pt
                      // in real trades, but help with reconciliation in calibration reports.
                      return getCashflowReportData(
                          {QuantLib::Leg{helper->iborCoupon(),
-                              QuantLib::ext::make_shared<SimpleCashFlow>(1.0, helper->iborCoupon()->date()),
-                              QuantLib::ext::make_shared<SimpleCashFlow>(-1.0, helper->iborCoupon()->accrualStartDate())},
+                              QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), helper->iborCoupon()->date()),
+                              QuantLib::ext::make_shared<SimpleCashFlow>(Real(-1.0), helper->iborCoupon()->accrualStartDate())},
                           QuantLib::Leg{
                               QuantLib::ext::make_shared<FixedRateCoupon>(
-                                  helper->iborCoupon()->date(), 1.0, r, helper->iborCoupon()->dayCounter(),
+                                  helper->iborCoupon()->date(), Real(1.0), r, helper->iborCoupon()->dayCounter(),
                                   helper->iborCoupon()->accrualStartDate(), helper->iborCoupon()->accrualEndDate(),
                                   helper->iborCoupon()->referencePeriodStart(),
                                   helper->iborCoupon()->referencePeriodEnd()),
-                              QuantLib::ext::make_shared<SimpleCashFlow>(1.0, helper->iborCoupon()->date()),
-                              QuantLib::ext::make_shared<SimpleCashFlow>(-1.0, helper->iborCoupon()->accrualStartDate())
+                              QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), helper->iborCoupon()->date()),
+                              QuantLib::ext::make_shared<SimpleCashFlow>(Real(-1.0), helper->iborCoupon()->accrualStartDate())
                           }},
                          {false, true}, {1.0E6, 1.0E6}, currency_[index].code(),
                          {currency_[index].code(), currency_[index].code()}, asofDate_,
@@ -2488,7 +2488,7 @@ void YieldCurve::addFras(const std::size_t index, const QuantLib::ext::shared_pt
                           *helper->iborCoupon()->iborIndex()->forwardingTermStructure()},
                          {1.0, 1.0}, {}, {});
                  }},
-                 std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                 std::function<Real()>{[helper]() { return helper->quoteError(); }}});
         }
     }
 }
@@ -2558,7 +2558,7 @@ void YieldCurve::addOISs(const std::size_t index, const QuantLib::ext::shared_pt
                                                       {currency_[index].code(), currency_[index].code()}, asofDate_,
                                                       {dsc, dsc}, {1.0, 1.0}, {}, {});
                      }},
-                     std::function<double()>{[oisHelper]() { return oisHelper->quoteError(); }}});
+                     std::function<Real()>{[oisHelper]() { return oisHelper->quoteError(); }}});
             } else {
                 if (oisQuote->startDate() == Null<Date>() || oisQuote->maturityDate() == Null<Date>()) {
                     auto oisHelper = QuantLib::ext::make_shared<QuantExt::OISRateHelper>(
@@ -2582,7 +2582,7 @@ void YieldCurve::addOISs(const std::size_t index, const QuantLib::ext::shared_pt
                                  {currency_[index].code(), currency_[index].code()}, asofDate_, {dsc, dsc}, {1.0, 1.0},
                                  {}, {});
                          }},
-                         std::function<double()>{[oisHelper]() { return oisHelper->quoteError(); }}});
+                         std::function<Real()>{[oisHelper]() { return oisHelper->quoteError(); }}});
                 } else {
                     auto oisHelper = QuantLib::ext::make_shared<QuantExt::DatedOISRateHelper>(
                         oisQuote->startDate(), oisQuote->maturityDate(), oisQuote->quote(), onIndex, onIndexGiven,
@@ -2605,7 +2605,7 @@ void YieldCurve::addOISs(const std::size_t index, const QuantLib::ext::shared_pt
                                  {currency_[index].code(), currency_[index].code()}, asofDate_, {dsc, dsc}, {1.0, 1.0},
                                  {}, {});
                          }},
-                         std::function<double()>{[oisHelper]() { return oisHelper->quoteError(); }}});
+                         std::function<Real()>{[oisHelper]() { return oisHelper->quoteError(); }}});
                 }
             }
         }
@@ -2663,7 +2663,7 @@ void YieldCurve::addSwaps(const std::size_t index, const QuantLib::ext::shared_p
                                                       {currency_[index].code(), currency_[index].code()}, asofDate_,
                                                       {dsc, dsc}, {1.0, 1.0}, {}, {});
                      }},
-                     std::function<double()>{[swapHelper]() { return swapHelper->quoteError(); }}});
+                     std::function<Real()>{[swapHelper]() { return swapHelper->quoteError(); }}});
             } else {
                 auto swapHelper = QuantLib::ext::make_shared<SwapRateHelper>(
                     swapQuote->quote(), swapTenor, swapConvention->fixedCalendar(), swapConvention->fixedFrequency(),
@@ -2684,7 +2684,7 @@ void YieldCurve::addSwaps(const std::size_t index, const QuantLib::ext::shared_p
                              {currency_[index].code(), currency_[index].code()}, asofDate_, {dsc, dsc}, {1.0, 1.0}, {},
                              {});
                      }},
-                     std::function<double()>{[swapHelper]() { return swapHelper->quoteError(); }}});
+                     std::function<Real()>{[swapHelper]() { return swapHelper->quoteError(); }}});
             }
         }
     }
@@ -2776,7 +2776,7 @@ void YieldCurve::addAverageOISs(const std::size_t index, const QuantLib::ext::sh
                              {currency_[index].code(), currency_[index].code(), currency_[index].code()}, asofDate_,
                              {dsc, dsc, dsc}, {1.0, 1.0, 1.0}, {}, {});
                      }},
-                     std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                     std::function<Real()>{[helper]() { return helper->quoteError(); }}});
             }
         }
     }
@@ -2872,7 +2872,7 @@ void YieldCurve::addTenorBasisSwaps(const std::size_t index,
                                            {currency_[index].code(), currency_[index].code()}, asofDate_, {dsc, dsc},
                                            {1.0, 1.0}, {}, {});
                                    }},
-                                   std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                                   std::function<Real()>{[helper]() { return helper->quoteError(); }}});
         }
     }
 }
@@ -2969,7 +2969,7 @@ void YieldCurve::addTenorBasisTwoSwaps(const std::size_t index,
                                             currency_[index].code()},
                                            asofDate_, {dsc, dsc, dsc, dsc}, {1.0, 1.0, 1.0, 1.0}, {}, {});
                                    }},
-                                   std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                                   std::function<Real()>{[helper]() { return helper->quoteError(); }}});
         }
     }
 }
@@ -3037,7 +3037,7 @@ void YieldCurve::addBMABasisSwaps(const std::size_t index, const QuantLib::ext::
                                                   {currency_[index].code(), currency_[index].code()}, asofDate_,
                                                   {dsc, dsc}, {1.0, 1.0}, {}, {});
                  }},
-                 std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                 std::function<Real()>{[helper]() { return helper->quoteError(); }}});
         }
     }
 }
@@ -3256,7 +3256,7 @@ void YieldCurve::addFXForwards(const std::size_t index, const QuantLib::ext::sha
                                          ? *knownDiscountCurve
                                          : QuantLib::ext::shared_ptr<YieldTermStructure>(
                                                fxForwardHelper->termStructure(), null_deleter());
-                     Leg forCf = {QuantLib::ext::make_shared<SimpleCashFlow>(1.0, fxForwardHelper->latestDate())};
+                     Leg forCf = {QuantLib::ext::make_shared<SimpleCashFlow>(Real(1.0), fxForwardHelper->latestDate())};
                      Leg domCf = {QuantLib::ext::make_shared<SimpleCashFlow>(
                          fxForwardHelper->impliedQuote() + spotFx->value(), fxForwardHelper->latestDate())};
                      return getCashflowReportData(
@@ -3267,7 +3267,7 @@ void YieldCurve::addFXForwards(const std::size_t index, const QuantLib::ext::sha
                           1.0},
                          {}, {});
                  }},
-                 std::function<double()>{[fxForwardHelper]() { return fxForwardHelper->quoteError(); }}});
+                 std::function<Real()>{[fxForwardHelper]() { return fxForwardHelper->quoteError(); }}});
         }
     }
 
@@ -3419,7 +3419,7 @@ void YieldCurve::addCrossCcyBasisSwaps(const std::size_t index,
                     basisSwapConvention->settlementCalendar(), basisSwapTenor, basisSwapConvention->rollConvention(),
                     flatIndex, spreadIndex, flatDiscountCurve, spreadDiscountCurve, true, true, flatDiscountCurveGiven,
                     spreadDiscountCurveGiven, basisSwapConvention->eom(),
-                    flatIndex->currency().code() != fxSpotQuote->unitCcy(), flatTenor, spreadTenor, 0.0, 1.0, 1.0,
+                    flatIndex->currency().code() != fxSpotQuote->unitCcy(), flatTenor, spreadTenor, Real(0.0), Real(1.0), Real(1.0),
                     Calendar(), Calendar(), std::vector<Natural>{fxSettlDays}, std::vector<Calendar>{fxCal},
                     basisSwapConvention->paymentLag(), basisSwapConvention->flatPaymentLag(),
                     basisSwapConvention->includeSpread(), basisSwapConvention->lookback(),
@@ -3463,7 +3463,7 @@ void YieldCurve::addCrossCcyBasisSwaps(const std::size_t index,
                                   1.0},
                                  {}, {});
                          }},
-                     std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                     std::function<Real()>{[helper]() { return helper->quoteError(); }}});
 
             } else { // the quote is for a cross currency basis swap with a resetting notional
 
@@ -3526,7 +3526,7 @@ void YieldCurve::addCrossCcyBasisSwaps(const std::size_t index,
                                   1.0, 1.0},
                                  {}, {});
                          }},
-                     std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                     std::function<Real()>{[helper]() { return helper->quoteError(); }}});
             }
         }
     }
@@ -3658,7 +3658,7 @@ void YieldCurve::addCrossCcyFixFloatSwaps(const std::size_t index,
                                        forCurve->discount(fxSpotSettlementDate)},
                              {}, {});
                      }},
-                     std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                     std::function<Real()>{[helper]() { return helper->quoteError(); }}});
             } else {
                 bool resetsOnFloatLeg = swapConvention->floatIndexIsResettable();
                 auto helper = QuantLib::ext::make_shared<CrossCcyFixFloatMtMResetSwapHelper>(
@@ -3682,7 +3682,7 @@ void YieldCurve::addCrossCcyFixFloatSwaps(const std::size_t index,
                                  QuantLib::ext::shared_ptr<YieldTermStructure>(helper->termStructure(), null_deleter());
                              forCurve = *floatLegDisc;
                              domCurve = bootstrappedCurve;
-                             double fxConv = fxSpotQuote->value() * domCurve->discount(fxSpotSettlementDate) /
+                             Real fxConv = fxSpotQuote->value() * domCurve->discount(fxSpotSettlementDate) /
                                              forCurve->discount(fxSpotSettlementDate);
                              return getCashflowReportData(
                                  {helper->swap()->leg(0), helper->swap()->leg(1), helper->swap()->leg(2)},
@@ -3690,9 +3690,9 @@ void YieldCurve::addCrossCcyFixFloatSwaps(const std::size_t index,
                                  {fxSpotSourceCcy.code(), fxSpotTargetCcy.code(),
                                   resetsOnFloatLeg ? fxSpotSourceCcy.code() : fxSpotTargetCcy.code()},
                                  asofDate_, {forCurve, domCurve, resetsOnFloatLeg ? forCurve : domCurve},
-                                 {fxConv, 1.0, resetsOnFloatLeg ? fxConv : 1.0}, {}, {});
+                                 {fxConv, 1.0, resetsOnFloatLeg ? fxConv : Real(1.0)}, {}, {});
                          }},
-                     std::function<double()>{[helper]() { return helper->quoteError(); }}});
+                     std::function<Real()>{[helper]() { return helper->quoteError(); }}});
             }
         }
     }

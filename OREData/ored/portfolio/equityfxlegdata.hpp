@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ored/portfolio/legdata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -40,19 +41,19 @@ public:
     //! Default constructor
     EquityMarginLegData() : ore::data::LegAdditionalData(LegType::EquityMargin, false) {}
     //! Constructor
-    EquityMarginLegData(QuantLib::ext::shared_ptr<ore::data::EquityLegData>& equityLegData, const vector<double>& rates, 
-        const vector<string>& rateDates = vector<string>(), const double& initialMarginFactor = QuantExt::Null<double>(),
-        const double& multiplier = QuantExt::Null<double>())
+    EquityMarginLegData(QuantLib::ext::shared_ptr<ore::data::EquityLegData>& equityLegData, const vector<Real>& rates, 
+        const vector<string>& rateDates = vector<string>(), const Real& initialMarginFactor = QuantExt::Null<Real>(),
+        const Real& multiplier = QuantExt::Null<Real>())
         : ore::data::LegAdditionalData(LegType::EquityMargin, false), equityLegData_(equityLegData), rates_(rates), rateDates_(rateDates), 
             initialMarginFactor_(initialMarginFactor), multiplier_(multiplier) {}
 
     //! \name Inspectors
     //@{
     const QuantLib::ext::shared_ptr<ore::data::EquityLegData> equityLegData() { return equityLegData_; } 
-    const vector<double>& rates() const { return rates_; }
+    const vector<Real>& rates() const { return rates_; }
     const vector<string>& rateDates() const { return rateDates_; }
-    const double& initialMarginFactor() const { return initialMarginFactor_; }
-    const double& multiplier() const { return multiplier_; }
+    const Real& initialMarginFactor() const { return initialMarginFactor_; }
+    const Real& multiplier() const { return multiplier_; }
     //@}
 
     //! \name Serialisation
@@ -63,10 +64,10 @@ public:
 private:
    
     QuantLib::ext::shared_ptr<ore::data::EquityLegData> equityLegData_;
-    vector<double> rates_;
+    vector<Real> rates_;
     vector<string> rateDates_;
-    double initialMarginFactor_;
-    double multiplier_;
+    Real initialMarginFactor_;
+    Real multiplier_;
 
 };
 

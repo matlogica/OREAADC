@@ -86,7 +86,7 @@ Handle<YieldTermStructure> DependencyMarket::flatRateYts() const {
 Handle<PriceTermStructure> DependencyMarket::flatRatePts(const QuantLib::Currency& ccy) const {
     // Make flat ts
     std::vector<QuantLib::Period> times{1 * Days, 1 * Years};
-    std::vector<QuantLib::Real> prices{10, 10};
+    std::vector<QuantLib::Real> prices{10.0, 10.0};
     Currency commodityCcy;
     QuantLib::ext::shared_ptr<PriceTermStructure> pts(
         new InterpolatedPriceCurve<QuantLib::Linear>(times, prices, ActualActual(ActualActual::ISDA), ccy));
@@ -120,7 +120,7 @@ Handle<CreditCurve> DependencyMarket::flatRateDcs(Real forward) const {
         new FlatHazardRate(asofDate(), forward, ActualActual(ActualActual::ISDA)));
     return Handle<CreditCurve>(
         QuantLib::ext::make_shared<QuantExt::CreditCurve>(Handle<DefaultProbabilityTermStructure>(dcs), flatRateYts(),
-                                                  Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.40))));
+                                                  Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.40)))));
 }
 
 Handle<CPICapFloorTermPriceSurface> DependencyMarket::flatRateCps(Handle<ZeroInflationIndex> infIndex) const {
@@ -324,17 +324,17 @@ QuantLib::Handle<QuantExt::FxIndex> DependencyMarket::fxIndexImpl(const string& 
     auto [spotDays, calendar, bdc] = getFxIndexConventions(adjpair);
 
     return Handle<FxIndex>(QuantLib::ext::make_shared<FxIndex>(famName, spotDays, parseCurrency(ccy1), parseCurrency(ccy2),
-        calendar, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0)), sorTS, tarTS));
+        calendar, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0))), sorTS, tarTS));
 }
 
 Handle<Quote> DependencyMarket::fxRateImpl(const string& ccypair, const string& config) const {
     fxIndex(ccypair, config);
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 }
 
 Handle<Quote> DependencyMarket::fxSpotImpl(const string& ccypair, const string& config) const {
     fxIndex(ccypair, config);
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 }
 
 Handle<BlackVolTermStructure> DependencyMarket::fxVolImpl(const string& ccypair, const string& config) const {
@@ -368,17 +368,17 @@ Handle<CreditCurve> DependencyMarket::defaultCurve(const string& name, const str
 
 Handle<Quote> DependencyMarket::recoveryRate(const string& name, const string&) const {
     addRiskFactor(RiskFactorKey::KeyType::RecoveryRate, name);
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
 }
 
 Handle<Quote> DependencyMarket::conversionFactor(const string& name, const string& config) const {
     addMarketObject(MarketObject::Security, name, config);
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 }
 
 Handle<Quote> DependencyMarket::securityPrice(const string& name, const string& config) const {
     addMarketObject(MarketObject::Security, name, config);
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 }
 
 Handle<CreditVolCurve> DependencyMarket::cdsVol(const string& name, const string& config) const {
@@ -393,7 +393,7 @@ Handle<QuantExt::BaseCorrelationTermStructure> DependencyMarket::baseCorrelation
     addMarketObject(MarketObject::BaseCorrelation, name, config);
 
     vector<vector<Handle<Quote>>> correls(2);
-    Handle<Quote> sq1(QuantLib::ext::make_shared<SimpleQuote>(0.1));
+    Handle<Quote> sq1(QuantLib::ext::make_shared<SimpleQuote>(Real(0.1)));
     vector<Handle<Quote>> qt(2, sq1);
     correls[0] = qt;
     correls[1] = qt;
@@ -456,9 +456,9 @@ Handle<ZeroInflationIndex> DependencyMarket::zeroInflationIndex(const string& na
     RelinkableHandle<ZeroInflationTermStructure> its;
     auto ii = ore::data::parseZeroInflationIndex(name, its);
     auto dc = ActualActual(ActualActual::ISDA);
-    vector<Time> zeroCurveTimes = {0, 1, 2};
+    vector<Time> zeroCurveTimes = {0.0, 1.0, 2.0};
     vector<Handle<Quote>> quotes;
-    QuantLib::ext::shared_ptr<SimpleQuote> q0(new SimpleQuote(0));
+    QuantLib::ext::shared_ptr<SimpleQuote> q0(new SimpleQuote(0.0));
     Handle<Quote> qh0(q0);
     quotes.push_back(qh0);
     for (Size i = 0; i < 2; i++) {
@@ -480,9 +480,9 @@ Handle<YoYInflationIndex> DependencyMarket::yoyInflationIndex(const string& name
     Handle<ZeroInflationTermStructure> zits;
     auto ii = ore::data::parseZeroInflationIndex(name, zits);
     auto dc = ActualActual(ActualActual::ISDA);
-    vector<Time> zeroCurveTimes = {0, 1, 2};
+    vector<Time> zeroCurveTimes = {0.0, 1.0, 2.0};
     vector<Handle<Quote>> quotes;
-    QuantLib::ext::shared_ptr<SimpleQuote> q0(new SimpleQuote(0));
+    QuantLib::ext::shared_ptr<SimpleQuote> q0(new SimpleQuote(0.0));
     Handle<Quote> qh0(q0);
     quotes.push_back(qh0);
     for (Size i = 0; i < 2; i++) {
@@ -518,7 +518,7 @@ Handle<Quote> DependencyMarket::equitySpot(const string& eqName, const string& c
     addRiskFactor(RiskFactorKey::KeyType::EquitySpot, eqName);
     addMarketObject(MarketObject::EquityCurve, eqName, config);
     // Make the equity spot price non-zero - arbitrary value of 10 here
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(10.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(10.0)));
 }
 
 Handle<YieldTermStructure> DependencyMarket::equityDividendCurve(const string& name, const string& config) const {
@@ -560,7 +560,7 @@ Handle<EquityIndex2> DependencyMarket::equityCurve(const string& name, const str
 Handle<Quote> DependencyMarket::securitySpread(const string& name, const string& config) const {
     addRiskFactor(RiskFactorKey::KeyType::SecuritySpread, name);
     addMarketObject(MarketObject::Security, name, config);
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
 }
 
 Handle<PriceTermStructure> DependencyMarket::commodityPriceCurve(const string& name, const string& config) const {
@@ -633,7 +633,7 @@ Handle<BlackVolTermStructure> DependencyMarket::commodityVolatility(const string
 Handle<Quote> DependencyMarket::cpr(const string& name, const string& config) const {
     addRiskFactor(RiskFactorKey::KeyType::CPR, name);
     addMarketObject(MarketObject::Security, name, config);
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
 }
 
 QuantLib::Handle<QuantExt::CorrelationTermStructure>

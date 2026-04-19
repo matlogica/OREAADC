@@ -93,7 +93,7 @@ DiscreteDistribution MDD::convolve(const DiscreteDistribution& a, const Discrete
     Real Bucketsize = (xmax - xmin) / buckets;
     // cout << "Bucketsize " << Bucketsize << "xMax "<< xmax<< "xmin "<< xmin <<endl;
 
-    if (xmin == xmax) {
+    if (AAD_BRANCH(xmin == xmax)) {
         buckets = 1;
         Bucketsize = 1.;
     }
@@ -113,7 +113,7 @@ DiscreteDistribution MDD::convolve(const DiscreteDistribution& a, const Discrete
 
         // deal with zero probability
 
-        if (probs < 1.0e-20) {
+        if (AAD_BRANCH(probs < 1.0e-20)) {
             xpconv[bucket].y_ = 0.0;
             xpconv[bucket].x_ += 0.0;
         } else {
@@ -157,7 +157,7 @@ DiscreteDistribution MDD::rebucketfixednumber(const DiscreteDistribution& a, Siz
     Real xmax = xptemp.back().x_;
     Real Bucketsize = (xmax - xmin) / buckets;
 
-    if (xmin == xmax) {
+    if (AAD_BRANCH(xmin == xmax)) {
         buckets = 1;
         Bucketsize = 1.;
     }
@@ -185,7 +185,7 @@ DiscreteDistribution MDD::rebucketfixednumber(const DiscreteDistribution& a, Siz
 
         // deal with zero probability
 
-        if (probs < 1.0e-30) {
+        if (AAD_BRANCH(probs < 1.0e-30)) {
             xp[bucket].y_ = 0.0;
             xp[bucket].x_ += 0.0;
         } else {
@@ -209,7 +209,7 @@ DiscreteDistribution MDD::rebucketfixedstep(const DiscreteDistribution& a, Real 
     Real xmin = xptemp.front().x_;
     Real xmax = xptemp.back().x_;
 
-    if (xmin == xmax) {
+    if (AAD_BRANCH(xmin == xmax)) {
         buckets = 1;
     } else {
         buckets = static_cast<Size>(ceil((xmax - xmin) / step));
@@ -238,7 +238,7 @@ DiscreteDistribution MDD::rebucketfixedstep(const DiscreteDistribution& a, Real 
 
         // deal with zero probability
 
-        if (probs < 1.0e-30) {
+        if (AAD_BRANCH(probs < 1.0e-30)) {
             xp[bucket].y_ = 0.0;
             xp[bucket].x_ += 0.0;
         } else {
@@ -281,7 +281,7 @@ DiscreteDistribution MDD::sum(const DiscreteDistribution& a, const DiscreteDistr
     Real Bucketsize = (xmax - xmin) / buckets;
     // cout << "Bucketsize " << Bucketsize << "xMax "<< xmax<< "xmin "<< xmin <<endl;
 
-    if (xmin == xmax) {
+    if (AAD_BRANCH(xmin == xmax)) {
         xpsum[0].x_ = xmin;
         xpsum[0].y_ = 1.0;
     } else {
@@ -300,7 +300,7 @@ DiscreteDistribution MDD::sum(const DiscreteDistribution& a, const DiscreteDistr
 
             // deal with zero probability
 
-            if (probs < 1.0e-30) {
+            if (AAD_BRANCH(probs < 1.0e-30)) {
                 xpsum[bucket].y_ = 0.0;
                 xpsum[bucket].x_ += 0.0;
             } else {
@@ -343,13 +343,13 @@ Real MDD::probabilitymatch(const DiscreteDistribution& a, const DiscreteDistribu
     Real cumb = 0.0;
 
     for (Size i = 0; i < x2pm2.size(); i++) {
-        if (x2pm2[i].x_ <= c_) {
+        if (AAD_BRANCH(x2pm2[i].x_ <= c_)) {
             cumb += x2pm2[i].y_;
         }
     }
     for (Size i = 0; i < x1pm1.size(); i++) {
         cuma += x1pm1[i].y_;
-        if (cuma <= cumb) {
+        if (AAD_BRANCH(cuma <= cumb)) {
             target = x1pm1[i].x_;
         }
     }
@@ -425,7 +425,7 @@ DiscreteDistribution MDD::sumspecialunsorted(const DiscreteDistribution& a, cons
         Real cumX1 = 0.0;
         for (Size j = 0; j < x1pm1.size(); j++) {
             cumX1 += x1pm1[j].y_;
-            if ((cumX1 > cumLast) && (cumX1 <= cumNow)) {
+            if (AAD_BRANCH((cumX1 > cumLast)) && AAD_BRANCH((cumX1 <= cumNow))) {
                 x1pm1[j].x_ += x2pm2[i].x_ * c_;
             }
         }
@@ -456,7 +456,7 @@ DiscreteDistribution MDD::sumspecial(const DiscreteDistribution& a, const Discre
         Real cumX1 = 0.0;
         for (Size j = 0; j < x1pm1.size(); j++) {
             cumX1 += x1pm1[j].y_;
-            if ((cumX1 >= cumLast) && (cumX1 < cumNow)) {
+            if (AAD_BRANCH((cumX1 >= cumLast)) && AAD_BRANCH((cumX1 < cumNow))) {
                 x1pm1[j].x_ += x2pm2[i].x_ * c_;
             }
         }
@@ -487,7 +487,7 @@ DiscreteDistribution MDD::sumspecialright(const DiscreteDistribution& a, const D
         Real cumX1 = 0.0;
         for (Size j = x1pm1.size(); j > 0; j--) {
             cumX1 += x1pm1[j - 1].y_;
-            if ((cumX1 >= cumLast) && (cumX1 < cumNow)) {
+            if (AAD_BRANCH((cumX1 >= cumLast)) && AAD_BRANCH((cumX1 < cumNow))) {
                 x1pm1[j - 1].x_ += x2pm2[i - 1].x_ * c_;
             }
         }
@@ -513,7 +513,7 @@ DiscreteDistribution MDD::splicemezz(const DiscreteDistribution& a, const Discre
     for (Size i = 0; i < x1pm1.size(); i++) {
 
         Distributionpair xp(x1pm1[i].x_, x1pm1[i].y_);
-        if (x1pm1[i].x_ >= 0) {
+        if (AAD_BRANCH(x1pm1[i].x_ >= 0.0)) {
             xpsumtemp.push_back(xp);
         } else {
             probmNNzero += x1pm1[i].y_;
@@ -522,13 +522,13 @@ DiscreteDistribution MDD::splicemezz(const DiscreteDistribution& a, const Discre
 
     for (Size i = 0; i < x2pm2.size(); i++) {
         Distributionpair xp((1. - kR) * x2pm2[i].x_, x2pm2[i].y_);
-        if (x2pm2[i].x_ < 0) {
+        if (AAD_BRANCH(x2pm2[i].x_ < 0.0)) {
             xpsumtemp.push_back(xp);
             probKicker += x2pm2[i].y_;
         }
     }
     Distributionpair xp(0.0, probmNNzero - probKicker);
-    QL_REQUIRE(xp.y_ >= 0, "Problem with probabilities in Mezz Splice");
+    QL_REQUIRE(xp.y_ >= 0.0, "Problem with probabilities in Mezz Splice");
     xpsumtemp.push_back(xp);
 
     std::sort(xpsumtemp.begin(), xpsumtemp.end());
@@ -597,7 +597,7 @@ DiscreteDistribution MDD::functionmax(const DiscreteDistribution& a, const Real&
     Real temp = 0.;
 
     for (Size i = 0; i < x1pm1.size(); i++) {
-        if (x1pm1[i].x_ <= b_) {
+        if (AAD_BRANCH(x1pm1[i].x_ <= b_)) {
             temp += x1pm1[i].y_;
         }
     }
@@ -605,7 +605,7 @@ DiscreteDistribution MDD::functionmax(const DiscreteDistribution& a, const Real&
     func.push_back(xp);
 
     for (Size i = 0; i < x1pm1.size(); i++) {
-        if (x1pm1[i].x_ > b_) {
+        if (AAD_BRANCH(x1pm1[i].x_ > b_)) {
             Distributionpair xp(max(x1pm1[i].x_, b_), x1pm1[i].y_);
             func.push_back(xp);
         }
@@ -625,7 +625,7 @@ DiscreteDistribution MDD::functionmin(const DiscreteDistribution& a, const Real&
     std::sort(x1pm1.begin(), x1pm1.end());
 
     for (Size i = 0; i < x1pm1.size(); i++) {
-        if (x1pm1[i].x_ < b_) {
+        if (AAD_BRANCH(x1pm1[i].x_ < b_)) {
             Distributionpair xp(min(x1pm1[i].x_, b_), x1pm1[i].y_);
             func.push_back(xp);
         }
@@ -634,7 +634,7 @@ DiscreteDistribution MDD::functionmin(const DiscreteDistribution& a, const Real&
     Real temp = 0.;
 
     for (Size i = 0; i < x1pm1.size(); i++) {
-        if (x1pm1[i].x_ >= b_) {
+        if (AAD_BRANCH(x1pm1[i].x_ >= b_)) {
             temp += x1pm1[i].y_;
         }
     }
@@ -683,7 +683,7 @@ Real MDD::leftstdev(const DiscreteDistribution& a) {
     Real variance = 0.0;
 
     for (Size i = 0; i < x1pm1.size(); i++) {
-        if (x1pm1[i].x_ - mu < 0.0)
+        if (AAD_BRANCH(x1pm1[i].x_ - mu < 0.0))
             variance += pow((x1pm1[i].x_ - mu), 2) * x1pm1[i].y_;
     }
     Real stdev = sqrt(variance);
@@ -706,7 +706,7 @@ Real MDD::print(const DiscreteDistribution& a, const ostringstream& o) {
     }
     file.close();
 
-    return 0;
+    return 0.0;
 }
 
 } // namespace QuantExt

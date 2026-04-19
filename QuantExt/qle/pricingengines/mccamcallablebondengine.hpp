@@ -42,6 +42,7 @@
 #include <qle/pricingengines/mcmultilegbaseengine.hpp>
 #include <qle/pricingengines/mcregressionmodel.hpp>
 #include <qle/utilities/callablebond.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -189,7 +190,7 @@ public:
     // results, these are read from derived engines
     mutable Real resultUnderlyingNpv_, resultOptionValue_, resultTotalNpv_;
     mutable Real resultUnderlyingSettlementValue_, resultSettlementValue_, resultOptionSettlementValue_;
-    static constexpr Real tinyTime = 1E-10;
+    static constexpr double tinyTime = 1E-10;
     // generate the mc path values of the model process
     void generatePathValues(const std::vector<Real>& simulationTimes,
                             std::vector<std::vector<RandomVariable>>& pathValues) const;

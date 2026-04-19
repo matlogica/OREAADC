@@ -29,6 +29,7 @@
 #include <ql/termstructures/volatility/flatsmilesection.hpp>
 #include <ql/termstructures/volatility/optionlet/optionletvolatilitystructure.hpp>
 #include <ql/utilities/dataformatters.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -192,7 +193,7 @@ template <class T> inline QuantLib::Date InterpolatedOptionletCurve<T>::maxDate(
 
 template <class T> inline QuantLib::Rate InterpolatedOptionletCurve<T>::minStrike() const {
     if (volatilityType() == QuantLib::ShiftedLognormal) {
-        return displacement_ > 0.0 ? -displacement_ : 0.0;
+        return AAD_BRANCH(displacement_ > 0.0) ? -displacement_ : Real(0.0);
     } else {
         return QL_MIN_REAL;
     }
@@ -239,14 +240,14 @@ inline std::vector<std::pair<QuantLib::Date, QuantLib::Real> > InterpolatedOptio
 template <class T>
 QuantLib::ext::shared_ptr<QuantLib::SmileSection>
 InterpolatedOptionletCurve<T>::smileSectionImpl(QuantLib::Time optionTime) const {
-    QuantLib::Volatility vol = volatility(optionTime, 0.0, true);
+    QuantLib::Volatility vol = volatility(optionTime, Real(0.0), true);
     return QuantLib::ext::make_shared<QuantLib::FlatSmileSection>(
         optionTime, vol, dayCounter(), QuantLib::Null<QuantLib::Rate>(), volatilityType_, displacement_);
 }
 
 template <class T>
 QuantLib::Real InterpolatedOptionletCurve<T>::volatilityImpl(QuantLib::Time optionTime, QuantLib::Rate strike) const {
-    if (flatFirstPeriod_ && optionTime < this->times_[1])
+    if (flatFirstPeriod_ && AAD_BRANCH(optionTime < this->times_[1]))
         return this->data_[1];
     else
         return this->interpolation_(optionTime, true);

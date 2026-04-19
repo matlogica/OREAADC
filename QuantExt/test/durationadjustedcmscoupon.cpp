@@ -50,11 +50,11 @@ BOOST_AUTO_TEST_CASE(testAgainstCmsCoupon) {
     Settings::instance().evaluationDate() = today;
 
     Handle<YieldTermStructure> discountCurve(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
-    Handle<YieldTermStructure> forwardCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
+    Handle<YieldTermStructure> forwardCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
     Handle<SwaptionVolatilityStructure> swaptionVol(QuantLib::ext::make_shared<ConstantSwaptionVolatility>(
-        0, NullCalendar(), Unadjusted, 0.0050, Actual365Fixed(), Normal));
-    Handle<Quote> reversion(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+        0, NullCalendar(), Unadjusted, Real(0.0050), Actual365Fixed(), Normal));
+    Handle<Quote> reversion(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
 
     Date startDate = Date(25, January, 2025);
     Date endDate = Date(25, January, 2026);
@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE(testAgainstCmsCoupon) {
                                                          LinearTsrPricer::Settings().withRateBound(-2.0, 2.0));
 
     auto durationAdjustedCmsPricer = QuantLib::ext::make_shared<DurationAdjustedCmsCouponTsrPricer>(
-        swaptionVol, QuantLib::ext::make_shared<LinearAnnuityMappingBuilder>(reversion), -2.0, 2.0);
+        swaptionVol, QuantLib::ext::make_shared<LinearAnnuityMappingBuilder>(reversion), Real(-2.0), Real(2.0));
 
     cmsCoupon.setPricer(cmsPricer);
     durationAdjustedCmsCoupon.setPricer(durationAdjustedCmsPricer);
@@ -98,8 +98,8 @@ BOOST_AUTO_TEST_CASE(testHistoricalValues) {
     Size fixingDays = 2;
 
     Handle<YieldTermStructure> discountCurve(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
-    Handle<YieldTermStructure> forwardCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
+    Handle<YieldTermStructure> forwardCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
 
     auto index = QuantLib::ext::make_shared<EuriborSwapIsdaFixA>(10 * Years, forwardCurve, discountCurve);
 
@@ -127,9 +127,9 @@ BOOST_AUTO_TEST_CASE(testHistoricalValues) {
     BOOST_TEST_MESSAGE("duration = 1  : indexFixing = " << cpn1.indexFixing());
     BOOST_TEST_MESSAGE("duration = 10 : indexFixing = " << cpn10.indexFixing());
 
-    auto durationAdjustment = [](const Real S, const Size i) {
+    auto durationAdjustment = [](const Real S, const Size i) -> Real {
         if (i == 0)
-            return 1.0;
+            return Real(1.0);
         Real tmp = 0.0;
         for (Size j = 0; j < i; ++j)
             tmp += 1.0 / std::pow(1.0 + S, j + 1);

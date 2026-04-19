@@ -26,6 +26,7 @@
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/convertiblebonddata.hpp>
 #include <ored/portfolio/trsunderlyingbuilder.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -62,7 +63,7 @@ struct ConvertibleBondTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates,
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
+          std::map<std::string, Real>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
           const std::function<QuantLib::ext::shared_ptr<QuantExt::FxIndex>(

@@ -90,11 +90,11 @@ void SMRC::tradeDetails() {
             tradeDataBase.id = tradeId;
             tradeDataBase.type = trade->tradeType();
             tradeDataBase.nettingSet = trade->envelope().nettingSetId();
-            Real npvFxRate = trade->npvCurrency().empty() ? 1.0 : getFxRate(trade->npvCurrency());
+            Real npvFxRate = trade->npvCurrency().empty() ? Real(1.0) : getFxRate(trade->npvCurrency());
             tradeDataBase.npv = trade->instrument()->NPV() * npvFxRate;
             tradeDataBase.riskWeight = getRiskWeight(trade);
             tradeDataBase.maturityDate = trade->maturity();
-            Real notionalFxRate = trade->notionalCurrency().empty() ? 1.0 : getFxRate(trade->notionalCurrency());
+            Real notionalFxRate = trade->notionalCurrency().empty() ? Real(1.0) : getFxRate(trade->notionalCurrency());
             Real tradeNotional = trade->notional() * notionalFxRate;
 
             // asset, signedNotional and id2 (if applicable)
@@ -107,7 +107,7 @@ void SMRC::tradeDetails() {
                 const string& boughtCcy = tradeFxForward->boughtCurrency();
                 const Real boughtNotional = tradeFxForward->boughtAmount() * getFxRate(tradeFxForward->boughtCurrency());
                 if (FxForwardCcyBuckets_.find(boughtCcy) == FxForwardCcyBuckets_.end())
-                    FxForwardCcyBuckets_[boughtCcy] = 0;
+                    FxForwardCcyBuckets_[boughtCcy] = 0.0;
                 FxForwardCcyBuckets_[boughtCcy] += boughtNotional;
                 
                 TradeData boughtCcyTradeData = tradeDataBase;
@@ -119,7 +119,7 @@ void SMRC::tradeDetails() {
                 const string& soldCcy = tradeFxForward->soldCurrency();
                 const Real soldNotional = tradeFxForward->soldAmount() * getFxRate(tradeFxForward->soldCurrency());
                 if (FxForwardCcyBuckets_.find(soldCcy) == FxForwardCcyBuckets_.end())
-                    FxForwardCcyBuckets_[soldCcy] = 0;
+                    FxForwardCcyBuckets_[soldCcy] = 0.0;
                 FxForwardCcyBuckets_[soldCcy] -= soldNotional;
                 
                 TradeData soldCcyTradeData = tradeDataBase;
@@ -140,7 +140,7 @@ void SMRC::tradeDetails() {
 
                 std::set<string> ccyPair = {boughtCcy, soldCcy};
                 if (FxOptionCcyPairs_.find(ccyPair) == FxOptionCcyPairs_.end())
-                    FxOptionCcyPairs_[ccyPair] = 0;
+                    FxOptionCcyPairs_[ccyPair] = 0.0;
                 FxOptionCcyPairs_[ccyPair] += tradeData.signedNotional;
                 tradeData_.push_back(tradeData);
             } else if (tradeDataBase.type == "EquityPosition") {
@@ -159,7 +159,7 @@ void SMRC::tradeDetails() {
                     const string& indexName = underlying.name();
 
                     if (EquityBuckets_.find(indexName) == EquityBuckets_.end()) // include the weights
-                        EquityBuckets_[indexName] = 0;
+                        EquityBuckets_[indexName] = 0.0;
 
                     Real underlyingNotional = tradeNotional * underlying.weight();
                     EquityBuckets_[indexName] += underlyingNotional;
@@ -183,7 +183,7 @@ void SMRC::tradeDetails() {
                 tradeData.signedNotional = getOptionSign(longShort, putCall) * tradeNotional;
 
                 if (EquityBuckets_.find(equity) == EquityBuckets_.end())
-                    EquityBuckets_[equity] = 0;
+                    EquityBuckets_[equity] = 0.0;
                 EquityBuckets_[equity] += tradeData.signedNotional;
                 
                 tradeData_.push_back(tradeData);
@@ -203,7 +203,7 @@ void SMRC::tradeDetails() {
                     tradeData.signedNotional = getOptionSign(longShort, putCall) * tradeNotional;
 
                     if (EquityBuckets_.find(indexName) == EquityBuckets_.end())
-                        EquityBuckets_[indexName] = 0;
+                        EquityBuckets_[indexName] = 0.0;
                     EquityBuckets_[indexName] += tradeData.signedNotional;
 
                     tradeData_.push_back(tradeData);
@@ -227,7 +227,7 @@ void SMRC::tradeDetails() {
                         tradeData_.push_back(tradeData);
 
                         if (EquityBuckets_.find(indexName) == EquityBuckets_.end())
-                            EquityBuckets_[indexName] = 0;
+                            EquityBuckets_[indexName] = 0.0;
                         EquityBuckets_[indexName] += tradeData.signedNotional;
                     }
                 } else if (underlyingTradeType == "EquityOptionPosition") {
@@ -247,7 +247,7 @@ void SMRC::tradeDetails() {
                         tradeData_.push_back(tradeData);
                         
                         if (EquityBuckets_.find(indexName) == EquityBuckets_.end())
-                            EquityBuckets_[indexName] = 0;
+                            EquityBuckets_[indexName] = 0.0;
                         EquityBuckets_[indexName] += tradeData.signedNotional;
                     }
                 } else if (underlyingTradeType == "ConvertibleBond") {
@@ -257,7 +257,7 @@ void SMRC::tradeDetails() {
                     TradeData tradeData = tradeDataBase;
                     
                     const string& securityId = tradeConvertibleBond->data().bondData().securityId();
-                    const string& riskweight = std::to_string(tradeDataBase.riskWeight);
+                    const string& riskweight = std::to_string(AAD_PASSIVE(tradeDataBase.riskWeight));
                     
                     tradeData.asset = securityId;
                     tradeData.signedNotional = multiplier * tradeNotional;
@@ -265,7 +265,7 @@ void SMRC::tradeDetails() {
 
                     std::vector<string> bondMaturity = {securityId, riskweight};
                     if (BondBuckets_.find(bondMaturity) == BondBuckets_.end())
-                        BondBuckets_[bondMaturity] = 0;
+                        BondBuckets_[bondMaturity] = 0.0;
                     BondBuckets_[bondMaturity] += tradeData.signedNotional;
                 } else if (underlyingTradeType == "Bond") {
                     auto tradeBond = QuantLib::ext::dynamic_pointer_cast<ore::data::Bond>(underlying);
@@ -274,7 +274,7 @@ void SMRC::tradeDetails() {
                     
                     auto bondData = tradeBond->bondData();
                     const string& securityId = bondData.securityId();
-                    const string& riskweight = std::to_string(getBondWeight(securityId, tradeData.maturityDate));
+                    const string& riskweight = std::to_string(AAD_PASSIVE(getBondWeight(securityId, tradeData.maturityDate)));
 
                     tradeData.asset = securityId;
                     tradeData.signedNotional = multiplier * tradeNotional;
@@ -283,7 +283,7 @@ void SMRC::tradeDetails() {
 
                     std::vector<string> bondMaturity = {securityId, riskweight};
                     if (BondBuckets_.find(bondMaturity) == BondBuckets_.end())
-                        BondBuckets_[bondMaturity] = 0;
+                        BondBuckets_[bondMaturity] = 0.0;
                     BondBuckets_[bondMaturity] += tradeData.signedNotional;
                 }
             } else if (tradeDataBase.type == "CommodityForward") {
@@ -300,7 +300,7 @@ void SMRC::tradeDetails() {
                 tradeData_.push_back(tradeData);
 
                 if (CommodityBuckets_.find(commodity) == CommodityBuckets_.end())
-                    CommodityBuckets_[commodity] = 0;
+                    CommodityBuckets_[commodity] = 0.0;
                 CommodityBuckets_[commodity] += tradeData.signedNotional;    
             } else if (tradeDataBase.type == "CommoditySwap") {
                 auto tradeCommoditySwap = QuantLib::ext::dynamic_pointer_cast<CommoditySwap>(trade);
@@ -319,14 +319,14 @@ void SMRC::tradeDetails() {
                         tradeData.asset = commodityName;
                         
                         Real notional = getLegAverageNotional(tradeCommoditySwap, t) * getFxRate(l.currency());
-                        if (notional == Null<Real>())
+                        if (AAD_BRANCH(notional == Null<Real>()))
                             notional = tradeNotional;
                         const Real multiplier = l.isPayer() ? 1.0 : -1.0;
                         tradeData.signedNotional = multiplier * notional;
                         tradeData_.push_back(tradeData);
 
                         if (CommodityBuckets_.find(commodityName) == CommodityBuckets_.end())
-                            CommodityBuckets_[commodityName] = 0;
+                            CommodityBuckets_[commodityName] = 0.0;
                         CommodityBuckets_[commodityName] += tradeData.signedNotional;
                     }
                 }
@@ -347,7 +347,7 @@ void SMRC::tradeDetails() {
                         tradeData.signedNotional = getOptionSign(longShort, putCall) * tradeNotional;
 
                         if (CommodityBuckets_.find(commodityName) == CommodityBuckets_.end())
-                            CommodityBuckets_[commodityName] = 0;
+                            CommodityBuckets_[commodityName] = 0.0;
                         CommodityBuckets_[commodityName] += tradeData.signedNotional; 
 
                         tradeData_.push_back(tradeData);
@@ -360,7 +360,7 @@ void SMRC::tradeDetails() {
                 TradeData tradeData = tradeDataBase;
                 
                 const string& securityId = tradeConvertibleBond->data().bondData().securityId();
-                const string& riskweight = std::to_string(tradeData.riskWeight);
+                const string& riskweight = std::to_string(AAD_PASSIVE(tradeData.riskWeight));
                 
                 tradeData.asset = securityId;
                 tradeData.signedNotional = tradeNotional;
@@ -369,7 +369,7 @@ void SMRC::tradeDetails() {
                 
                 const std::vector<string>& bondMaturity = {securityId, riskweight};
                 if (BondBuckets_.find(bondMaturity) == BondBuckets_.end())
-                    BondBuckets_[bondMaturity] = 0;
+                    BondBuckets_[bondMaturity] = 0.0;
                 BondBuckets_[bondMaturity] += tradeData.signedNotional;
             } else if (tradeDataBase.type == "Bond") {
                 auto tradeBond = QuantLib::ext::dynamic_pointer_cast<ore::data::Bond>(trade);
@@ -378,7 +378,7 @@ void SMRC::tradeDetails() {
                 TradeData tradeData = tradeDataBase;
 
                 const string& securityId = tradeBond->bondData().securityId();
-                const string& riskweight = std::to_string(getBondWeight(securityId, tradeDataBase.maturityDate));
+                const string& riskweight = std::to_string(AAD_PASSIVE(getBondWeight(securityId, tradeDataBase.maturityDate)));
                 
                 tradeData.asset = securityId;
                 tradeData.signedNotional = tradeNotional;
@@ -387,7 +387,7 @@ void SMRC::tradeDetails() {
 
                 const std::vector<string>& bondMaturity = {securityId, riskweight};
                 if (BondBuckets_.find(bondMaturity) == BondBuckets_.end())
-                    BondBuckets_[bondMaturity] = 0;
+                    BondBuckets_[bondMaturity] = 0.0;
                 BondBuckets_[bondMaturity] += tradeData.signedNotional;
             } else if (tradeDataBase.type == "ForwardBond") {
                 auto tradeBondForward = QuantLib::ext::dynamic_pointer_cast<ForwardBond>(trade);
@@ -396,7 +396,7 @@ void SMRC::tradeDetails() {
                 TradeData tradeData = tradeDataBase;
                 auto underlyingBondData = tradeBondForward->bondData();
                 const string& securityId = underlyingBondData.securityId();
-                const string& riskweight = std::to_string(getBondWeight(securityId, tradeData.maturityDate));
+                const string& riskweight = std::to_string(AAD_PASSIVE(getBondWeight(securityId, tradeData.maturityDate)));
                 int multiplier = (tradeBondForward->longInForward() == "true") ? 1 : -1;
                 
                 tradeData.asset = securityId;
@@ -406,7 +406,7 @@ void SMRC::tradeDetails() {
 
                 const std::vector<string>& bondMaturity = {securityId, riskweight};
                 if (BondBuckets_.find(bondMaturity) == BondBuckets_.end())
-                    BondBuckets_[bondMaturity] = 0;
+                    BondBuckets_[bondMaturity] = 0.0;
                 BondBuckets_[bondMaturity] += tradeData.signedNotional;
             } else if (tradeDataBase.type == "BondOption") {
                 auto tradeBondOption = QuantLib::ext::dynamic_pointer_cast<BondOption>(trade);
@@ -418,7 +418,7 @@ void SMRC::tradeDetails() {
                 const string& longShort = tradeBondOption->optionData().longShort();
                 auto bondData = tradeBondOption->bondData();
                 const string& securityId = bondData.securityId();
-                const string& riskweight = std::to_string(getBondWeight(securityId, tradeData.maturityDate));
+                const string& riskweight = std::to_string(AAD_PASSIVE(getBondWeight(securityId, tradeData.maturityDate)));
 
                 tradeData.asset = securityId;
                 tradeData.signedNotional = getOptionSign(longShort, putCall) * tradeNotional;
@@ -427,12 +427,12 @@ void SMRC::tradeDetails() {
 
                 const std::vector<string>& bondMaturity = {securityId, riskweight};
                 if (BondBuckets_.find(bondMaturity) == BondBuckets_.end())
-                    BondBuckets_[bondMaturity] = 0;
+                    BondBuckets_[bondMaturity] = 0.0;
                 BondBuckets_[bondMaturity] += tradeData.signedNotional;
             } else if (tradeDataBase.type == "Swap") {
                 auto swap = QuantLib::ext::dynamic_pointer_cast<ore::data::Swap>(trade);
                 QL_REQUIRE(swap != nullptr, "internal error: Swap null pointer in SMRC aggregation");
-                const string& riskweight = std::to_string(getSwapWeight(tradeDataBase.maturityDate));
+                const string& riskweight = std::to_string(AAD_PASSIVE(getSwapWeight(tradeDataBase.maturityDate)));
                 for (auto l : swap->legData()) {
                     if (l.legType() == LegType::Floating) {
                         QuantLib::ext::shared_ptr<FloatingLegData> fl = (dynamic_pointer_cast<FloatingLegData>(l.concreteLegData()));
@@ -449,7 +449,7 @@ void SMRC::tradeDetails() {
                         
                         const std::vector<string>& indexMaturity = {underlyingIndex, riskweight};
                         if (SwapIndexMaturity_.find(indexMaturity) == SwapIndexMaturity_.end())
-                            SwapIndexMaturity_[indexMaturity] = 0;
+                            SwapIndexMaturity_[indexMaturity] = 0.0;
                         SwapIndexMaturity_[indexMaturity] += tradeData.signedNotional;
                     }
                 }
@@ -457,7 +457,7 @@ void SMRC::tradeDetails() {
                 QuantLib::ext::shared_ptr<ore::data::Swaption> swaption = QuantLib::ext::dynamic_pointer_cast<ore::data::Swaption>(trade);
                 QL_REQUIRE(swaption != nullptr, "internal error: Swaption null pointer in SMRC aggregation");
                 const Date& maturity = swaption->maturity();
-                const string& riskweight = std::to_string(getSwapWeight(maturity));
+                const string& riskweight = std::to_string(AAD_PASSIVE(getSwapWeight(maturity)));
                 auto OptionData = swaption->optionData();
                 const string& longShort = OptionData.longShort();
                 for (Size t = 0; t < swaption->legData().size(); t++) {
@@ -478,7 +478,7 @@ void SMRC::tradeDetails() {
 
                         const std::vector<string>& indexMaturity = {underlyingIndex, riskweight};
                         if (SwapIndexMaturity_.find(indexMaturity) == SwapIndexMaturity_.end())
-                            SwapIndexMaturity_[indexMaturity] = 0;
+                            SwapIndexMaturity_[indexMaturity] = 0.0;
                         SwapIndexMaturity_[indexMaturity] += tradeData.signedNotional;
                     }
                 }
@@ -487,7 +487,7 @@ void SMRC::tradeDetails() {
                 QL_REQUIRE(FRA != nullptr, "internal error: FRA null pointer in SMRC aggregation");
 
                 TradeData tradeData = tradeDataBase;
-                const string& riskweight = std::to_string(getSwapWeight(tradeData.maturityDate));
+                const string& riskweight = std::to_string(AAD_PASSIVE(getSwapWeight(tradeData.maturityDate)));
                 auto underlyingIndex = FRA->index();
 
                 tradeData.asset = underlyingIndex;
@@ -496,12 +496,12 @@ void SMRC::tradeDetails() {
 
                 const std::vector<string>& indexMaturity = {underlyingIndex, riskweight};
                 if (SwapIndexMaturity_.find(indexMaturity) == SwapIndexMaturity_.end())
-                    SwapIndexMaturity_[indexMaturity] = 0;
+                    SwapIndexMaturity_[indexMaturity] = 0.0;
                 SwapIndexMaturity_[indexMaturity] += tradeData.signedNotional;
             } else if (tradeDataBase.type == "CapFloor") {
                 auto CapFloor = QuantLib::ext::dynamic_pointer_cast<ore::data::CapFloor>(trade);
                 QL_REQUIRE(CapFloor != nullptr, "internal error: CapFloor null pointer in SMRC aggregation");
-                const string& riskweight = std::to_string(getSwapWeight(tradeDataBase.maturityDate));
+                const string& riskweight = std::to_string(AAD_PASSIVE(getSwapWeight(tradeDataBase.maturityDate)));
                 const string& longShort = CapFloor->longShort();
                 auto legData = CapFloor->leg();
                 auto underlyingIndices = legData.indices();
@@ -515,7 +515,7 @@ void SMRC::tradeDetails() {
 
                     const std::vector<string>& indexMaturity = {index, riskweight};
                     if (SwapIndexMaturity_.find(indexMaturity) == SwapIndexMaturity_.end())
-                        SwapIndexMaturity_[indexMaturity] = 0;
+                        SwapIndexMaturity_[indexMaturity] = 0.0;
                     SwapIndexMaturity_[indexMaturity] += tradeData.signedNotional;
                 }
             }
@@ -551,7 +551,7 @@ Real SMRC::getLegAverageNotional(const QuantLib::ext::shared_ptr<Trade>& trade, 
                 QL_REQUIRE(commCashflow, "Could not get CommoditySwap cashflow fixing");
 
 
-                if (currentPrice == Null<Real>())
+                if (AAD_BRANCH(currentPrice == Null<Real>()))
                     currentPrice = commCashflow->fixing();
 
                 if (auto commAvgCashflow =
@@ -570,7 +570,7 @@ Real SMRC::getLegAverageNotional(const QuantLib::ext::shared_ptr<Trade>& trade, 
             }
 
             avgNotional = totalQuantity;
-            if (totalQuantity > 0.0 && countTimes > 0.0)
+            if (AAD_BRANCH(totalQuantity > 0.0) && AAD_BRANCH(countTimes > 0.0))
                 avgNotional /= countTimes;
         }
         return avgNotional;
@@ -629,7 +629,7 @@ Real SMRC::getRiskWeight(const QuantLib::ext::shared_ptr<Trade>& trade) const {
             string securityId = bondData.securityId();
             return getBondWeight(securityId, maturityDate);
         } else
-            return 0;
+            return 0.0;
     } else if (tradeType == "Bond") {
         auto tradeBond = QuantLib::ext::dynamic_pointer_cast<ore::data::Bond>(trade);
         QL_REQUIRE(tradeBond != nullptr, "internal error: Bond null pointer in SMRC getRiskWeight");  
@@ -661,12 +661,12 @@ Real SMRC::getRiskWeight(const QuantLib::ext::shared_ptr<Trade>& trade) const {
             if (l.legType() == LegType::Floating)
                 return getSwapWeight(maturityDate);
         }
-        return 0;
+        return 0.0;
     } else if (tradeType == "ForwardRateAgreement" || tradeType == "CapFloor" || tradeType == "Swaption") {
         Date maturityDate = trade->maturity();
         return getSwapWeight(maturityDate);
     }
-    return 0;
+    return 0.0;
 }
 
 Real SMRC::getFxOptionSign(const string& ccyA, const string& ccyB, const string& putCall, const string& longShort) const {
@@ -727,61 +727,61 @@ Real SMRC::getOptionSign(const string& longShort, const string& putCall) const {
 Real SMRC::getBondWeight(const string& underlyingISIN, const Date& maturityDate) const { 
     Time timeUntilMaturity = dc.yearFraction(Settings::instance().evaluationDate(), maturityDate); 
     if (boost::algorithm::contains(underlyingISIN, "ISIN:US9128")) {
-        if (timeUntilMaturity < 5)
+        if (AAD_BRANCH(timeUntilMaturity < 5.0))
             return 0.015;
-        else if (timeUntilMaturity < 10)
+        else if (AAD_BRANCH(timeUntilMaturity < 10.0))
             return 0.025;
-        else if (timeUntilMaturity < 15)
+        else if (AAD_BRANCH(timeUntilMaturity < 15.0))
             return 0.0275;
         else
             return 0.03;
     } 
     else {
-        if (timeUntilMaturity < 1)
+        if (AAD_BRANCH(timeUntilMaturity < 1.0))
             return 0.02;
-        else if (timeUntilMaturity < 2)
+        else if (AAD_BRANCH(timeUntilMaturity < 2.0))
             return 0.03;
-        else if (timeUntilMaturity < 3)
+        else if (AAD_BRANCH(timeUntilMaturity < 3.0))
             return 0.05;
-        else if (timeUntilMaturity < 5)
+        else if (AAD_BRANCH(timeUntilMaturity < 5.0))
             return 0.06;
-        else if (timeUntilMaturity < 10)
+        else if (AAD_BRANCH(timeUntilMaturity < 10.0))
             return 0.07;
-        else if (timeUntilMaturity < 15)
+        else if (AAD_BRANCH(timeUntilMaturity < 15.0))
             return 0.075;
-        else if (timeUntilMaturity < 20)
+        else if (AAD_BRANCH(timeUntilMaturity < 20.0))
             return 0.08;
-        else if (timeUntilMaturity < 25)
+        else if (AAD_BRANCH(timeUntilMaturity < 25.0))
             return 0.085;
         else
             return 0.09;
     }
-    return 0;
+    return 0.0;
 }
 
 Real SMRC::getSwapWeight(const Date& maturityDate) const {
     Time timeUntilMaturity = dc.yearFraction(Settings::instance().evaluationDate(), maturityDate);
-    if (timeUntilMaturity < 0.25)
-        return 0;
-    else if (timeUntilMaturity < 0.5)
+    if (AAD_BRANCH(timeUntilMaturity < 0.25))
+        return 0.0;
+    else if (AAD_BRANCH(timeUntilMaturity < 0.5))
         return 0.005;
-    else if (timeUntilMaturity < 0.75)
+    else if (AAD_BRANCH(timeUntilMaturity < 0.75))
         return 0.0075;
-    else if (timeUntilMaturity < 1)
+    else if (AAD_BRANCH(timeUntilMaturity < 1.0))
         return 0.01;
-    else if (timeUntilMaturity < 2)
+    else if (AAD_BRANCH(timeUntilMaturity < 2.0))
         return 0.015;
-    else if (timeUntilMaturity < 3)
+    else if (AAD_BRANCH(timeUntilMaturity < 3.0))
         return 0.02;
-    else if (timeUntilMaturity < 5)
+    else if (AAD_BRANCH(timeUntilMaturity < 5.0))
         return 0.03;
-    else if (timeUntilMaturity < 10)
+    else if (AAD_BRANCH(timeUntilMaturity < 10.0))
         return 0.04;
-    else if (timeUntilMaturity < 15)
+    else if (AAD_BRANCH(timeUntilMaturity < 15.0))
         return 0.045;
-    else if (timeUntilMaturity < 20)
+    else if (AAD_BRANCH(timeUntilMaturity < 20.0))
         return 0.05;
-    else if (timeUntilMaturity < 25)
+    else if (AAD_BRANCH(timeUntilMaturity < 25.0))
         return 0.055;
     else
         return 0.06;
@@ -795,10 +795,10 @@ void SMRC::writeReports() {
         .addColumn("NettingSet", string())
         .addColumn("Asset", string())
         .addColumn("MaturityDate", string())
-        .addColumn("Maturity", double(), 6)
-        .addColumn("NPV", double(), 2)
-        .addColumn("SignedNotional", double(), 2)
-        .addColumn("RiskWeight", double(), 4);
+        .addColumn("Maturity", Real(Real()), 6)
+        .addColumn("NPV", Real(Real()), 2)
+        .addColumn("SignedNotional", Real(Real()), 2)
+        .addColumn("RiskWeight", Real(Real()), 4);
 
     for (Size i = 0; i < tradeData_.size(); i++)
         smrcReportDetail_->next()
@@ -817,13 +817,13 @@ void SMRC::writeReports() {
     LOG("SMRC: writing aggregated report");
     smrcReportAggr_->addColumn("TradeType", string())
         .addColumn("Asset", string())
-        .addColumn("RiskWeight", double(), 4)
-        .addColumn("SignedNotional", double(), 2)
-        .addColumn("SMRC", double(), 2);
+        .addColumn("RiskWeight", Real(Real()), 4)
+        .addColumn("SignedNotional", Real(Real()), 2)
+        .addColumn("SMRC", Real(Real()), 2);
 
     // Process FxForward
     for (auto const& ccy : FxForwardCcyBuckets_) {
-        double riskWeight;
+        Real riskWeight;
         if (find(majorCcys_.begin(), majorCcys_.end(), ccy.first) == majorCcys_.end())
             riskWeight = 0.2;
         else
@@ -838,7 +838,7 @@ void SMRC::writeReports() {
 
     // Process FxOption
     for (auto const& ccyPair : FxOptionCcyPairs_) {
-        double riskWeight = 0.06;
+        Real riskWeight = 0.06;
         for (auto const& ccy : ccyPair.first) {
             if (find(majorCcys_.begin(), majorCcys_.end(), ccy) == majorCcys_.end()) {
                 riskWeight = 0.2;
@@ -857,7 +857,7 @@ void SMRC::writeReports() {
     }
     // Process EquityUnderlyings
     for (auto const& Equity : EquityBuckets_) {
-        double riskWeight = 0.25;
+        Real riskWeight = 0.25;
         smrcReportAggr_->next()
             .add("Equity")
             .add(Equity.first)
@@ -867,7 +867,7 @@ void SMRC::writeReports() {
     }
     // Process CommodityUnderlyings
     for (auto const& Commodity : CommodityBuckets_) {
-        double riskWeight = 0.2;
+        Real riskWeight = 0.2;
         smrcReportAggr_->next()
             .add("Commodity")
             .add(Commodity.first)

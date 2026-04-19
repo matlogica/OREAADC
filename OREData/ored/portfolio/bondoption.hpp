@@ -28,6 +28,7 @@
 #include <ored/portfolio/optiondata.hpp>
 #include <ored/portfolio/tradestrike.hpp>
 #include <ored/portfolio/referencedata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -59,7 +60,7 @@ public:
     const BondData& bondData() const { return bondData_; }
     const OptionData& optionData() const { return optionData_; }
     TradeStrike strike() const { return strike_; }
-    double redemption() const { return redemption_; }
+    Real redemption() const { return redemption_; }
     string priceType() const { return priceType_; }
 
 private:
@@ -67,7 +68,7 @@ private:
     OptionData optionData_;
 
     TradeStrike strike_;
-    double redemption_;
+    Real redemption_;
     string priceType_;
     string currency_;
     bool knocksOut_;

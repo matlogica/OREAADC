@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_SUITE(AdTest)
 
 BOOST_AUTO_TEST_CASE(testForwardEvaluation) {
 
-    constexpr Real tol = 1E-14;
+    constexpr double tol = 1E-14;
 
     // z = x+y, z = ux = (x+y)x = x^2+yx
     ComputationGraph g;
@@ -58,12 +58,12 @@ BOOST_AUTO_TEST_CASE(testForwardEvaluation) {
     // BOOST_CHECK_CLOSE(values[x][0], 2.0, tol); // deleted
     // BOOST_CHECK_CLOSE(values[y][0], 3.0, tol);
     // BOOST_CHECK_CLOSE(values[u][0], 5.0, tol);
-    BOOST_CHECK_CLOSE(values[z][0], 10.0, tol);
+    BOOST_CHECK_CLOSE(values[z][0], Real(10.0), Real(tol));
 }
 
 BOOST_AUTO_TEST_CASE(testBackwardDerivatives) {
 
-    constexpr Real tol = 1E-14;
+    constexpr double tol = 1E-14;
 
     // z = x+y, z = ux = (x+y)x = x^2+yx
     ComputationGraph g;
@@ -86,7 +86,7 @@ BOOST_AUTO_TEST_CASE(testBackwardDerivatives) {
     // BOOST_CHECK_CLOSE(values[x][0], 2.0, tol); // deleted
     // BOOST_CHECK_CLOSE(values[y][0], 3.0, tol);
     // BOOST_CHECK_CLOSE(values[u][0], 5.0, tol);
-    BOOST_CHECK_CLOSE(values[z][0], 10.0, tol);
+    BOOST_CHECK_CLOSE(values[z][0], Real(10.0), Real(tol));
 
     // backward derivatives
 
@@ -102,18 +102,18 @@ BOOST_AUTO_TEST_CASE(testBackwardDerivatives) {
     backwardDerivatives(g, values, derivativesBwd, getRandomVariableGradients(1), RandomVariable::deleter, keep);
 
     // dz/dx = 2x+y
-    BOOST_CHECK_CLOSE(derivativesBwd[x][0], 7.0, tol);
+    BOOST_CHECK_CLOSE(derivativesBwd[x][0], Real(7.0), Real(tol));
     // dz/dy = x
-    BOOST_CHECK_CLOSE(derivativesBwd[y][0], 2.0, tol);
+    BOOST_CHECK_CLOSE(derivativesBwd[y][0], Real(2.0), Real(tol));
     // dz/du = x
-    BOOST_CHECK_CLOSE(derivativesBwd[u][0], 2.0, tol);
+    BOOST_CHECK_CLOSE(derivativesBwd[u][0], Real(2.0), Real(tol));
     // dz/dz = 1
-    BOOST_CHECK_CLOSE(derivativesBwd[z][0], 1.0, tol);
+    BOOST_CHECK_CLOSE(derivativesBwd[z][0], Real(1.0), Real(tol));
 }
 
 BOOST_AUTO_TEST_CASE(testForwardDerivatives) {
 
-    constexpr Real tol = 1E-14;
+    constexpr double tol = 1E-14;
 
     // z = x+y, z = ux = (x+y)x = x^2+yx
     ComputationGraph g;
@@ -144,9 +144,9 @@ BOOST_AUTO_TEST_CASE(testForwardDerivatives) {
     forwardDerivatives(g, values, derivativesFwdY, getRandomVariableGradients(1), RandomVariable::deleter);
 
     // dz/dx = 2x+y
-    BOOST_CHECK_CLOSE(derivativesFwdX[z][0], 7.0, tol);
+    BOOST_CHECK_CLOSE(derivativesFwdX[z][0], Real(7.0), Real(tol));
     // dz/dy = x
-    BOOST_CHECK_CLOSE(derivativesFwdY[z][0], 2.0, tol);
+    BOOST_CHECK_CLOSE(derivativesFwdY[z][0], Real(2.0), Real(tol));
 }
 
 BOOST_AUTO_TEST_CASE(testIndicatorDerivative) {
@@ -164,7 +164,7 @@ BOOST_AUTO_TEST_CASE(testIndicatorDerivative) {
     Real tol = 30.0E-4;
 
     Real z0 = -3.0;
-    while (z0 < 3.01) {
+    while (AAD_BRANCH(z0 < 3.01)) {
         std::vector<RandomVariable> values(g.size(), RandomVariable(n)), derivatives(g.size(), RandomVariable(n));
         BOOST_TEST_MESSAGE("z0=" << z0 << ":");
         for (Size i = 0; i < n; ++i) {
@@ -200,7 +200,7 @@ BOOST_AUTO_TEST_CASE(testPow) {
         ComputationGraph g;
         g.enableLabels();
         auto x = cg_var(g, "x", ComputationGraph::VarDoesntExist::Create);
-        auto y = cg_pow(g, x, cg_const(g, static_cast<double>(p)), "y");
+        auto y = cg_pow(g, x, cg_const(g, static_cast<Real>(p)), "y");
 
         std::vector<RandomVariable> values(g.size(), RandomVariable(1));
 

@@ -30,6 +30,7 @@
 #include <ql/models/parameter.hpp>
 #include <ql/option.hpp>
 #include <ql/patterns/observable.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

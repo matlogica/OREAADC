@@ -24,6 +24,7 @@
 // take the loss model to a different file and avoid this inclusion
 //#include <ql/experimental/credit/defaultlossmodel.hpp>
 #include <qle/models/defaultlossmodel.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

@@ -26,6 +26,7 @@
 
 #include <qle/models/fxbsparametrization.hpp>
 #include <qle/models/piecewiseconstanthelper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! FX Black Scholes constant parametrization

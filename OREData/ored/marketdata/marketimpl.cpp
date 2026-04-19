@@ -205,13 +205,13 @@ Handle<QuantExt::FxIndex> MarketImpl::fxIndexImpl(const string& fxIndex, const s
 Handle<Quote> MarketImpl::fxRateImpl(const string& ccypair, const string& configuration) const {
     // if rate requested for a currency against itself, return 1.0
     if (ccypair.substr(0,3) == ccypair.substr(3))
-        return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
     return fxIndex(ccypair, configuration)->fxQuote();
 }
 
 Handle<Quote> MarketImpl::fxSpotImpl(const string& ccypair, const string& configuration) const {
     if (ccypair.substr(0, 3) == ccypair.substr(3))
-        return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+        return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
     return fxIndex(ccypair, configuration)->fxQuote(true);
 }
 

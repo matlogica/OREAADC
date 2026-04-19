@@ -44,7 +44,7 @@ void interpolateVariatesWithBrownianBridge(const std::vector<QuantLib::Real>& ti
     // check inputs
 
     for (Size i = 1; i < times.size(); ++i) {
-        QL_REQUIRE(times[i] > times[i - 1] && !QuantLib::close_enough(times[i], times[i - 1]),
+        QL_REQUIRE(AAD_BRANCH(times[i] > times[i - 1]) && !QuantLib::close_enough(times[i], times[i - 1]),
                    "interpolateVariatesWithBrownianBridge():: times must be ascending, got "
                        << times[i - 1] << " at " << i - 1 << " and " << times[i] << " at " << i);
     }
@@ -104,7 +104,7 @@ void interpolateVariatesWithBrownianBridge(const std::vector<QuantLib::Real>& ti
     MersenneTwisterUniformRng mt(seed);
 
     for (Size i = 0; i < times.size(); ++i) {
-        if (initialised[i])
+        if (bool(bool(initialised[i])))
             continue;
         // we interpolate between time indices l and r
         Size l = i + 1, r = i;
@@ -168,7 +168,7 @@ void interpolateVariatesWithBrownianBridge(const std::vector<QuantLib::Real>& ti
     // in order to get the desired N(0,1) variates on the refined time grid
 
     for (Size i = 0; i < times.size(); ++i) {
-        RandomVariable scaling(p, std::sqrt(1.0 / (standardisedTimes[i] - (i == 0 ? 0.0 : standardisedTimes[i - 1]))));
+        RandomVariable scaling(p, std::sqrt(1.0 / (standardisedTimes[i] - (i == 0 ? Real(0.0) : standardisedTimes[i - 1]))));
         if (variates[i].empty())
             variates[i] = std::vector<RandomVariable>(d, RandomVariable(p));
         for (Size j = 0; j < d; ++j) {

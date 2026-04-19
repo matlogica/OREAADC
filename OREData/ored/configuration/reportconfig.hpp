@@ -28,6 +28,7 @@
 #include <ql/time/date.hpp>
 
 #include <ql/optional.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

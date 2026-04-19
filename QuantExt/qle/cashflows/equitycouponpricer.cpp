@@ -43,8 +43,8 @@ Rate EquityCouponPricer::swapletRate() {
     
     // fx rates at start and end, at start we only convert if the initial price is not already in target ccy
     additionalResultCache_.currentPeriodStartFxFixing =
-        fxIndex_ && !coupon_->initialPriceIsInTargetCcy() ? fxIndex_->fixing(coupon_->fixingStartDate()) : 1.0;
-    additionalResultCache_.currentPeriodEndFxFixing = fxIndex_ ? fxIndex_->fixing(coupon_->fixingEndDate()) : 1.0;
+        fxIndex_ && !coupon_->initialPriceIsInTargetCcy() ? fxIndex_->fixing(coupon_->fixingStartDate()) : Real(1.0);
+    additionalResultCache_.currentPeriodEndFxFixing = fxIndex_ ? fxIndex_->fixing(coupon_->fixingEndDate()) : Real(1.0);
 
     additionalResultCache_.dividendFactor = coupon_->dividendFactor();
 
@@ -71,7 +71,7 @@ Rate EquityCouponPricer::swapletRate() {
 
     if (returnType_ == EquityReturnType::Dividend)
         return dividends; 
-    else if (additionalResultCache_.currentPeriodStartPrice == 0)
+    else if (AAD_BRANCH(additionalResultCache_.currentPeriodStartPrice == 0.0))
         return (additionalResultCache_.endFixing + dividends * dividendFactor_) *
                additionalResultCache_.currentPeriodEndFxFixing;
     else if (returnType_ == EquityReturnType::Absolute)

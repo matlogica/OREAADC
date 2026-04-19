@@ -18,6 +18,7 @@
 
 #include <ored/marketdata/clonedloader.hpp>
 #include <orea/scenario/cvascenario.hpp>
+#include <ql/types.hpp>
 
 #pragma once
 

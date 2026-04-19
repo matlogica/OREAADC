@@ -33,6 +33,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -50,31 +51,31 @@ struct YieldCurveCalibrationInfo {
 
     // these are all curve pillar dates used for interpolation or overwritten by report config date list
     std::vector<QuantLib::Date> pillarDates;
-    std::vector<double> zeroRates;
-    std::vector<double> discountFactors;
-    std::vector<double> times;
+    std::vector<Real> zeroRates;
+    std::vector<Real> discountFactors;
+    std::vector<Real> times;
 
     // a rate helper can have 0...n pillar dates associated to it in general
     std::vector<std::set<QuantLib::Date>> rateHelperPillarDates;
     std::vector<std::string> mdQuoteLabels;
-    std::vector<double> mdQuoteValues;
+    std::vector<Real> mdQuoteValues;
     std::vector<std::string> rateHelperTypes;
     std::vector<std::vector<TradeCashflowReportData>> rateHelperCashflows;
-    std::vector<double> rateHelperQuoteErrors;
+    std::vector<Real> rateHelperQuoteErrors;
 };
 
 struct FittedBondCurveCalibrationInfo : public YieldCurveCalibrationInfo {
     std::string fittingMethod;
-    std::vector<double> solution;
+    std::vector<Real> solution;
     int iterations = 0;
-    double costValue = QuantLib::Null<QuantLib::Real>();
-    double tolerance = QuantLib::Null<QuantLib::Real>();
+    Real costValue = QuantLib::Null<QuantLib::Real>();
+    Real tolerance = QuantLib::Null<QuantLib::Real>();
     std::vector<std::string> securities;
     std::vector<QuantLib::Date> securityMaturityDates;
-    std::vector<double> marketPrices;
-    std::vector<double> modelPrices;
-    std::vector<double> marketYields;
-    std::vector<double> modelYields;
+    std::vector<Real> marketPrices;
+    std::vector<Real> modelPrices;
+    std::vector<Real> marketYields;
+    std::vector<Real> modelYields;
 };
 
 // inflation curves
@@ -85,21 +86,21 @@ struct InflationCurveCalibrationInfo {
     std::string calendar;
     QuantLib::Date baseDate;
     std::vector<QuantLib::Date> pillarDates;
-    std::vector<double> times;
+    std::vector<Real> times;
     std::vector<std::string> mdQuoteLabels;
-    std::vector<double> mdQuoteValues;
+    std::vector<Real> mdQuoteValues;
     std::vector<std::string> rateHelperTypes;
     std::vector<std::vector<TradeCashflowReportData>> rateHelperCashflows;
 };
 
 struct ZeroInflationCurveCalibrationInfo : public InflationCurveCalibrationInfo {
-    double baseCpi = 0.0;
-    std::vector<double> zeroRates;
-    std::vector<double> forwardCpis;
+    Real baseCpi = 0.0;
+    std::vector<Real> zeroRates;
+    std::vector<Real> forwardCpis;
 };
 
 struct YoYInflationCurveCalibrationInfo : public InflationCurveCalibrationInfo {
-    std::vector<double> yoyRates;
+    std::vector<Real> yoyRates;
 };
 
 // commodity curves
@@ -130,20 +131,20 @@ struct FxEqCommVolCalibrationInfo {
     std::string butterflyStyle;
     bool isArbitrageFree;
     std::vector<QuantLib::Date> expiryDates;
-    std::vector<double> times;
+    std::vector<Real> times;
     std::vector<std::string> deltas;
-    std::vector<double> moneyness;
-    std::vector<double> forwards;
-    std::vector<std::vector<double>> moneynessGridStrikes;
-    std::vector<std::vector<double>> moneynessGridProb;
-    std::vector<std::vector<double>> moneynessGridImpliedVolatility;
-    std::vector<std::vector<double>> deltaGridStrikes;
-    std::vector<std::vector<double>> deltaGridProb;
-    std::vector<std::vector<double>> deltaGridImpliedVolatility;
-    std::vector<std::vector<double>> deltaCallPrices;
-    std::vector<std::vector<double>> deltaPutPrices;
-    std::vector<std::vector<double>> moneynessCallPrices;
-    std::vector<std::vector<double>> moneynessPutPrices;
+    std::vector<Real> moneyness;
+    std::vector<Real> forwards;
+    std::vector<std::vector<Real>> moneynessGridStrikes;
+    std::vector<std::vector<Real>> moneynessGridProb;
+    std::vector<std::vector<Real>> moneynessGridImpliedVolatility;
+    std::vector<std::vector<Real>> deltaGridStrikes;
+    std::vector<std::vector<Real>> deltaGridProb;
+    std::vector<std::vector<Real>> deltaGridImpliedVolatility;
+    std::vector<std::vector<Real>> deltaCallPrices;
+    std::vector<std::vector<Real>> deltaPutPrices;
+    std::vector<std::vector<Real>> moneynessCallPrices;
+    std::vector<std::vector<Real>> moneynessPutPrices;
     std::vector<std::vector<bool>> moneynessGridCallSpreadArbitrage;
     std::vector<std::vector<bool>> moneynessGridButterflyArbitrage;
     std::vector<std::vector<bool>> moneynessGridCalendarArbitrage;
@@ -162,16 +163,16 @@ struct IrVolCalibrationInfo {
     std::vector<QuantLib::Date> expiryDates;
     std::vector<QuantLib::Period> underlyingTenors;
     std::string volatilityType;
-    std::vector<double> times;
-    std::vector<double> strikeSpreads;
-    std::vector<double> strikes;
-    std::vector<std::vector<double>> forwards;
-    std::vector<std::vector<std::vector<double>>> strikeSpreadGridStrikes;
-    std::vector<std::vector<std::vector<double>>> strikeSpreadGridProb;
-    std::vector<std::vector<std::vector<double>>> strikeSpreadGridImpliedVolatility;
-    std::vector<std::vector<std::vector<double>>> strikeGridStrikes;
-    std::vector<std::vector<std::vector<double>>> strikeGridProb;
-    std::vector<std::vector<std::vector<double>>> strikeGridImpliedVolatility;
+    std::vector<Real> times;
+    std::vector<Real> strikeSpreads;
+    std::vector<Real> strikes;
+    std::vector<std::vector<Real>> forwards;
+    std::vector<std::vector<std::vector<Real>>> strikeSpreadGridStrikes;
+    std::vector<std::vector<std::vector<Real>>> strikeSpreadGridProb;
+    std::vector<std::vector<std::vector<Real>>> strikeSpreadGridImpliedVolatility;
+    std::vector<std::vector<std::vector<Real>>> strikeGridStrikes;
+    std::vector<std::vector<std::vector<Real>>> strikeGridProb;
+    std::vector<std::vector<std::vector<Real>>> strikeGridImpliedVolatility;
     std::vector<std::vector<std::vector<bool>>> strikeSpreadGridCallSpreadArbitrage;
     std::vector<std::vector<std::vector<bool>>> strikeSpreadGridButterflyArbitrage;
     std::vector<std::vector<std::vector<bool>>> strikeGridCallSpreadArbitrage;
@@ -187,16 +188,16 @@ struct CpiVolCalibrationInfo {
     bool isArbitrageFree;
     std::vector<QuantLib::Date> expiryDates;
     std::vector<QuantLib::Date> optionObservationDates;
-    std::vector<double> times;
-    std::vector<double> optionLifeTimes;
-    std::vector<double> forwards;
-    std::vector<double> strikes;
-    std::vector<std::vector<double>> strikeGridProb;
-    std::vector<std::vector<double>> strikeGridImpliedVolatility;
+    std::vector<Real> times;
+    std::vector<Real> optionLifeTimes;
+    std::vector<Real> forwards;
+    std::vector<Real> strikes;
+    std::vector<std::vector<Real>> strikeGridProb;
+    std::vector<std::vector<Real>> strikeGridImpliedVolatility;
     std::vector<std::vector<bool>> strikeGridCallSpreadArbitrage;
     std::vector<std::vector<bool>> strikeGridButterflyArbitrage;
-    std::vector<double> forwardCPI;
-    std::vector<std::vector<double>> strikeCPI;
+    std::vector<Real> forwardCPI;
+    std::vector<std::vector<Real>> strikeCPI;
 };
 
 // main container

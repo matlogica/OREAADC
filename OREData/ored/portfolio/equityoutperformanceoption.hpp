@@ -26,6 +26,7 @@
 #include <ored/portfolio/equityderivative.hpp>
 
 #include <ored/portfolio/optiondata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

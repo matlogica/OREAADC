@@ -25,6 +25,7 @@
 #define quantext_cashposition_hpp
 
 #include <ql/instrument.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

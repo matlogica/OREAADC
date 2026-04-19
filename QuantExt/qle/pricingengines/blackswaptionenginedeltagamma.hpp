@@ -40,6 +40,7 @@
 #include <ql/time/calendars/nullcalendar.hpp>
 
 #include <boost/make_shared.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class Quote;
@@ -368,7 +369,7 @@ template <class Spec> void BlackStyleSwaptionEngineDeltaGamma<Spec>::calculate()
     Real vol = vol_->volatility(exerciseDate, swapLength, strike);
     Real atmVol = vol_->volatility(exerciseDate, swapLength, Null<Real>());
     Real stdDev = std::sqrt(variance);
-    Real displacement = vol_->volatilityType() == ShiftedLognormal ? vol_->shift(exerciseDate, swapLength) : 0.0;
+    Real displacement = vol_->volatilityType() == ShiftedLognormal ? vol_->shift(exerciseDate, swapLength) : Real(0.0);
     results_.additionalResults["stdDev"] = stdDev;
     Option::Type w = arguments_.payer[fixedLegIndex] ? Option::Call : Option::Put;
     results_.value = Spec().value(w, strike, atmForward, stdDev, annuity, displacement);
@@ -430,7 +431,7 @@ template <class Spec> void BlackStyleSwaptionEngineDeltaGamma<Spec>::calculate()
         // delta
         Real mu = swapFloatLeg.NPV();
         Real black = results_.value / annuity;
-        Real blackDelta = Spec().delta(w, strike, atmForward, stdDev, 1.0, displacement);
+        Real blackDelta = Spec().delta(w, strike, atmForward, stdDev, Real(1.0), displacement);
         std::vector<Real> A_s_1 = swapFixedLeg.result<std::vector<std::vector<Real>>>("deltaBPS")[0];
         Array A_s(A_s_1.begin(), A_s_1.end());
         std::vector<Real> mu_sd_1 = swapFloatLeg.result<std::vector<Real>>("deltaDiscount");
@@ -451,7 +452,7 @@ template <class Spec> void BlackStyleSwaptionEngineDeltaGamma<Spec>::calculate()
         if (computeGamma_) {
             // gamma
             Size n = bucketTimesDeltaGamma_.size();
-            Real blackGamma = Spec().gamma(strike, atmForward, stdDev, 1.0, displacement);
+            Real blackGamma = Spec().gamma(strike, atmForward, stdDev, Real(1.0), displacement);
             Matrix A_ss = swapFixedLeg.result<std::vector<Matrix>>("gammaBPS")[0];
             Matrix mu_ss = swapFloatLeg.result<Matrix>("gamma");
             Matrix result(2 * n, 2 * n, 0.0);

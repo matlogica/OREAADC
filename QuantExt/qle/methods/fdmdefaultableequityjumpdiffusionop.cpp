@@ -83,7 +83,7 @@ void FdmDefaultableEquityJumpDiffusionOp::setTime(Time t1, Time t2) {
 
     for (Size i = 0; i < n; ++i) {
         Real S = std::exp(mesher_->locations(direction_)[i]);
-        Real cr = conversionRatio_ ? conversionRatio_(S) : Null<Real>();
+        Real cr = conversionRatio_ ? conversionRatio_(S) : Real(Null<Real>());
         recoveryTerm_[i] = 0.0;
         if (recovery_) {
             recoveryTerm_[i] += recovery_(t1, S, cr) * h[i];

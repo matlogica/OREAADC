@@ -27,6 +27,7 @@
 
 #include <ql/errors.hpp>
 #include <ql/instruments/payoffs.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace std;
@@ -42,13 +43,13 @@ using namespace QuantLib;
 
 class Distributionpair {
 public:
-    Distributionpair(Real x = 0, Real y = 0) : x_(x), y_(y) {}
+    Distributionpair(Real x = 0.0, Real y = 0.0) : x_(x), y_(y) {}
     Real x_, y_;
 };
 
-inline bool operator<(const Distributionpair& p1, const Distributionpair& p2) { return p1.x_ < p2.x_; }
+inline bool operator<(const Distributionpair& p1, const Distributionpair& p2) { return AAD_BRANCH(p1.x_ < p2.x_); }
 
-inline bool operator>(const Distributionpair& p1, const Distributionpair& p2) { return p1.x_ > p2.x_; }
+inline bool operator>(const Distributionpair& p1, const Distributionpair& p2) { return AAD_BRANCH(p1.x_ > p2.x_); }
 
 class MDD;
 //! Discrete Distribution

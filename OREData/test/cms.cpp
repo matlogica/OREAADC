@@ -105,10 +105,10 @@ struct CommonVars {
     string index;
     int fixingdays;
     bool isinarrears;
-    double notional;
+    Real notional;
     string longShort;
-    vector<double> notionals;
-    vector<double> spread;
+    vector<Real> notionals;
+    vector<Real> spread;
     vector<string> spreadDates;
 
     // utilities
@@ -117,7 +117,7 @@ struct CommonVars {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         // build CMSSwap
-        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate)), !isPayer, ccy,
+        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate)), !isPayer, ccy,
                              fixedSchedule, fixDC, notionals);
         LegData cmsLegData(QuantLib::ext::make_shared<CMSLegData>(index, fixingdays, isinarrears, spread), isPayer, ccy,
                            cmsSchedule, fixDC, notionals);
@@ -132,7 +132,7 @@ struct CommonVars {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         // build CMSSwap
-        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate_)), !isPayer, ccy,
+        LegData fixedLegData(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate_)), !isPayer, ccy,
                              fixedSchedule, fixDC, notionals);
         LegData cmsLegData(QuantLib::ext::make_shared<CMSLegData>(index, fixingdays, isinarrears, spread), isPayer, ccy,
                            cmsSchedule, fixDC, notionals);
@@ -156,7 +156,7 @@ struct CommonVars {
         return swap;
     }
 
-    QuantLib::ext::shared_ptr<ore::data::Swap> makeCappedCmsLegSwap(vector<double> caps,
+    QuantLib::ext::shared_ptr<ore::data::Swap> makeCappedCmsLegSwap(vector<Real> caps,
                                                             vector<string> capDates = vector<string>()) {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
@@ -171,7 +171,7 @@ struct CommonVars {
         return swap;
     }
 
-    QuantLib::ext::shared_ptr<ore::data::CapFloor> makeCap(vector<double> caps) {
+    QuantLib::ext::shared_ptr<ore::data::CapFloor> makeCap(vector<Real> caps) {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         LegData cmsLegData(QuantLib::ext::make_shared<CMSLegData>(index, fixingdays, isinarrears, spread, spreadDates), isPayer,
@@ -179,17 +179,17 @@ struct CommonVars {
 
         Envelope env("CP1");
         QuantLib::ext::shared_ptr<ore::data::CapFloor> capfloor(
-            new ore::data::CapFloor(env, longShort, cmsLegData, caps, vector<double>()));
+            new ore::data::CapFloor(env, longShort, cmsLegData, caps, vector<Real>()));
         return capfloor;
     }
 
-    QuantLib::ext::shared_ptr<ore::data::Swap> makeFlooredCmsLegSwap(vector<double> floors,
+    QuantLib::ext::shared_ptr<ore::data::Swap> makeFlooredCmsLegSwap(vector<Real> floors,
                                                              vector<string> floorDates = vector<string>()) {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         vector<LegData> legData;
         LegData cmsLegData(QuantLib::ext::make_shared<CMSLegData>(index, fixingdays, isinarrears, spread, spreadDates,
-                                                          vector<double>(), vector<string>(), floors, floorDates),
+                                                          vector<Real>(), vector<string>(), floors, floorDates),
                            isPayer, ccy, cmsSchedule, fixDC, notionals);
         legData.push_back(cmsLegData);
 
@@ -198,7 +198,7 @@ struct CommonVars {
         return swap;
     }
 
-    QuantLib::ext::shared_ptr<ore::data::CapFloor> makeFloor(vector<double> floors) {
+    QuantLib::ext::shared_ptr<ore::data::CapFloor> makeFloor(vector<Real> floors) {
         ScheduleData cmsSchedule(ScheduleRules(start, end, cmstenor, calStr, conv, conv, rule));
 
         LegData cmsLegData(QuantLib::ext::make_shared<CMSLegData>(index, fixingdays, isinarrears, spread, spreadDates), isPayer,
@@ -206,7 +206,7 @@ struct CommonVars {
 
         Envelope env("CP1");
         QuantLib::ext::shared_ptr<ore::data::CapFloor> capfloor(
-            new ore::data::CapFloor(env, longShort, cmsLegData, vector<double>(), floors));
+            new ore::data::CapFloor(env, longShort, cmsLegData, vector<Real>(), floors));
         return capfloor;
     }
 
@@ -222,8 +222,8 @@ struct CommonVars {
         index = "EUR-CMS-30Y";
         fixingdays = 2;
         isinarrears = false;
-        notional = 10000000;
-        notionals.push_back(10000000);
+        notional = 10000000.0;
+        notionals.push_back(10000000.0);
         spread.push_back(0.0);
     }
 };
@@ -273,7 +273,7 @@ BOOST_AUTO_TEST_CASE(testCMSAnalyticHagan) {
     BOOST_TEST_MESSAGE("Hagan Analytic price is " << npv);
     outputCoupons(cmsSwap);
 
-    BOOST_CHECK_CLOSE(npv, expectedNPV, 1.0);
+    BOOST_CHECK_CLOSE(npv, expectedNPV, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testCMSNumericalHagan) {
@@ -311,7 +311,7 @@ BOOST_AUTO_TEST_CASE(testCMSNumericalHagan) {
     BOOST_TEST_MESSAGE("Hagan Numerical price is " << npv);
     outputCoupons(cmsSwap);
 
-    BOOST_CHECK_CLOSE(npv, expectedNPV, 1.0);
+    BOOST_CHECK_CLOSE(npv, expectedNPV, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testCMSLinearTsr) {
@@ -348,7 +348,7 @@ BOOST_AUTO_TEST_CASE(testCMSLinearTsr) {
     BOOST_TEST_MESSAGE("Linear TSR price is " << npv);
     outputCoupons(cmsSwap);
 
-    BOOST_CHECK_CLOSE(npv, expectedNPV, 1.0);
+    BOOST_CHECK_CLOSE(npv, expectedNPV, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(cmsCapFloor) {
@@ -374,7 +374,7 @@ BOOST_AUTO_TEST_CASE(cmsCapFloor) {
 
     BOOST_TEST_MESSAGE(
         "Comparing CMS Cap price to replication by a Single Legged CMS Swap and a Single Leg Capped CMS Swap...");
-    vector<double> capRate(1, 0.021);
+    vector<Real> capRate(1, 0.021);
     QuantLib::ext::shared_ptr<ore::data::Swap> cmsLegSwap = vars.makeCmsLegSwap();
     QuantLib::ext::shared_ptr<ore::data::Swap> cappedCmsLegSwap = vars.makeCappedCmsLegSwap(capRate);
     QuantLib::ext::shared_ptr<ore::data::CapFloor> cap = vars.makeCap(capRate);
@@ -393,37 +393,37 @@ BOOST_AUTO_TEST_CASE(cmsCapFloor) {
     BOOST_TEST_MESSAGE("CMS Capped Leg swap NPV is " << cappedCmsLegNpv);
     BOOST_TEST_MESSAGE("CMS Cap NPV is " << capNpv);
     BOOST_TEST_MESSAGE("CMS Cap NPV from Swap replication is " << capBySwaps);
-    BOOST_CHECK_CLOSE(capNpv, capBySwaps, 1.0);
+    BOOST_CHECK_CLOSE(capNpv, capBySwaps, Real(1.0));
 
     BOOST_TEST_MESSAGE("Checking CMS Cap with high Cap is zero...");
-    vector<double> capHigh(1, 1.0);
+    vector<Real> capHigh(1, 1.0);
 
     cap = vars.makeCap(capHigh);
     cap->build(engineFactory);
     capNpv = cap->instrument()->NPV();
     BOOST_TEST_MESSAGE("CMS Cap (Cap of 100%) NPV is " << capNpv);
-    BOOST_CHECK_SMALL(capNpv, 0.01);
+    BOOST_CHECK_SMALL(capNpv, Real(0.01));
 
     BOOST_TEST_MESSAGE("Checking CMS Cap with low Cap is equal to single leg swap...");
-    vector<double> capLow(1, -1.0);
+    vector<Real> capLow(1, -1.0);
 
     cap = vars.makeCap(capLow);
     cap->build(engineFactory);
     capNpv = cap->instrument()->NPV();
     BOOST_TEST_MESSAGE("CMS Cap (Cap of -100%) NPV is " << capNpv);
-    BOOST_CHECK_CLOSE(capNpv, cmsLegNpv, 1.0);
+    BOOST_CHECK_CLOSE(capNpv, cmsLegNpv, Real(1.0));
 
     BOOST_TEST_MESSAGE("Checking CMS Floor with low Cap is equal to zero...");
-    vector<double> floorLow(1, -1.0);
+    vector<Real> floorLow(1, -1.0);
 
     QuantLib::ext::shared_ptr<ore::data::CapFloor> floor = vars.makeFloor(floorLow);
     floor->build(engineFactory);
     Real floorNpv = floor->instrument()->NPV();
     BOOST_TEST_MESSAGE("CMS Floor (Floor of -100%) NPV is " << floorNpv);
-    BOOST_CHECK_SMALL(floorNpv, 0.01);
+    BOOST_CHECK_SMALL(floorNpv, Real(0.01));
 
     BOOST_TEST_MESSAGE("Checking CMS Cap + CMS Floor = Swap...");
-    vector<double> floorRate(1, 0.021);
+    vector<Real> floorRate(1, 0.021);
 
     cap = vars.makeCap(capRate);
     floor = vars.makeFloor(floorRate);
@@ -439,7 +439,7 @@ BOOST_AUTO_TEST_CASE(cmsCapFloor) {
     BOOST_TEST_MESSAGE("CMS Floor NPV is " << floorNpv);
     BOOST_TEST_MESSAGE("CMS Cap + Floor NPV is " << capFloorNpv);
     BOOST_TEST_MESSAGE("CMS Swap NPV is " << swapNpv);
-    BOOST_CHECK_CLOSE(capFloorNpv, swapNpv, 1.0);
+    BOOST_CHECK_CLOSE(capFloorNpv, swapNpv, Real(1.0));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

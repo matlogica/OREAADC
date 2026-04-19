@@ -42,6 +42,7 @@
 #include <boost/accumulators/statistics/variance.hpp>
 #include <boost/accumulators/statistics/covariance.hpp>
 #include <boost/accumulators/statistics/variates/covariate.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

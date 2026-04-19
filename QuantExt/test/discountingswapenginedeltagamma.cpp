@@ -42,9 +42,9 @@ struct TestData {
     TestData() : refDate(Date(22, Aug, 2016)) {
         Settings::instance().evaluationDate() = refDate;
         baseDiscount = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), Actual365Fixed()));
         baseForward = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
         pillarDates.push_back(refDate + 1 * Years);
         pillarDates.push_back(refDate + 2 * Years);
         pillarDates.push_back(refDate + 3 * Years);
@@ -54,8 +54,8 @@ struct TestData {
         pillarDates.push_back(refDate + 10 * Years);
         std::vector<Handle<Quote>> tmpDiscSpr, tmpFwdSpr;
         for (Size i = 0; i < pillarDates.size(); ++i) {
-            QuantLib::ext::shared_ptr<SimpleQuote> qd = QuantLib::ext::make_shared<SimpleQuote>(0.0);
-            QuantLib::ext::shared_ptr<SimpleQuote> qf = QuantLib::ext::make_shared<SimpleQuote>(0.0);
+            QuantLib::ext::shared_ptr<SimpleQuote> qd = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
+            QuantLib::ext::shared_ptr<SimpleQuote> qf = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
             discountSpreads.push_back(qd);
             forwardSpreads.push_back(qf);
             tmpDiscSpr.push_back(Handle<Quote>(qd));
@@ -81,21 +81,21 @@ struct TestData {
 }; // TestData
 
 bool check(const Real reference, const Real value) {
-    if (std::fabs(reference) >= 1E-4) {
-        return std::fabs((reference - value) / reference) < 1E-3;
+    if (AAD_BRANCH(std::fabs(reference) >= 1E-4)) {
+        return AAD_BRANCH(std::fabs((reference - value) / reference) < 1E-3);
     } else {
-        return std::fabs(reference - value) < 5E-5;
+        return AAD_BRANCH(std::fabs(reference - value) < 5E-5);
     }
 }
 
 class Timer {
     boost::timer::cpu_timer timer_;
-    double elapsed_;
+    Real elapsed_;
 
 public:
     void start() { timer_ = boost::timer::cpu_timer(); }
     void stop() { elapsed_ = timer_.elapsed().wall * 1e-9; }
-    double elapsed() const { return elapsed_; }
+    Real elapsed() const { return elapsed_; }
 };
 
 void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngine>& engine0,
@@ -127,13 +127,13 @@ void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngin
     Real bps2 = swap.legBPS(1);
 
     const Real tol0 = 1E-10;
-    if (std::fabs(npv - npvRef) > tol0)
+    if (AAD_BRANCH(std::fabs(npv - npvRef) > tol0))
         BOOST_ERROR("npv (" << npv << ") is inconsistent to expected value (" << npvRef << "), difference is "
                             << npv - npvRef << ", tolerance is " << tol0);
-    if (std::fabs(bps1 - bps1Ref) > tol0)
+    if (AAD_BRANCH(std::fabs(bps1 - bps1Ref) > tol0))
         BOOST_ERROR("bps leg #1 (" << bps1 << ") is inconsistent to expected value (" << bps1Ref << "), difference is "
                                    << bps1 - bps1Ref << ", tolerance is " << tol0);
-    if (std::fabs(bps2 - bps2Ref) > tol0)
+    if (AAD_BRANCH(std::fabs(bps2 - bps2Ref) > tol0))
         BOOST_ERROR("bps leg #2 (" << bps2 << ") is inconsistent to expected value (" << bps2Ref << "), difference is "
                                    << bps2 - bps2Ref << ", tolerance is " << tol0);
 

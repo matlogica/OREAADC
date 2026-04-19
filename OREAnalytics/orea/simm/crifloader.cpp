@@ -392,7 +392,7 @@ bool StringStreamCrifLoader::process(const vector<string>& entries, Size maxInde
         } else{
             const std::string& value = entries[columnIndex_[column]];
 
-            return value.empty() || value == nullString_ ? QuantLib::Null<QuantLib::Real>()
+            return value.empty() || value == nullString_ ? Real(QuantLib::Null<QuantLib::Real>())
                                                          : parseReal(value);
         }
     };

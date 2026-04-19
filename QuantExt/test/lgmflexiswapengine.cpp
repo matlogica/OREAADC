@@ -63,7 +63,7 @@ struct TestData : qle::test::TopLevelFixture {
         yts = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(evalDate, rateLevel, Actual365Fixed()));
         euribor6m = QuantLib::ext::make_shared<Euribor>(6 * Months, yts);
         vanillaSwap = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, nominal, fixedSchedule, strike,
-                                                      Thirty360(Thirty360::BondBasis), floatingSchedule, euribor6m, 0.0, Actual360());
+                                                      Thirty360(Thirty360::BondBasis), floatingSchedule, euribor6m, Real(0.0), Actual360());
         for (Size i = 0; i < vanillaSwap->floatingLeg().size(); ++i) {
             auto cpn = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(vanillaSwap->floatingLeg()[i]);
             BOOST_REQUIRE(cpn != nullptr);
@@ -77,7 +77,7 @@ struct TestData : qle::test::TopLevelFixture {
         }
         sigmas = Array(stepDates.size() + 1);
         for (Size i = 0; i < sigmas.size(); ++i) {
-            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<double>(i));
+            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i));
         }
         reversion = 0.03;
         lgmParam = QuantLib::ext::make_shared<IrLgm1fPiecewiseConstantHullWhiteAdaptor>(
@@ -119,7 +119,7 @@ BOOST_AUTO_TEST_CASE(testSingleSwaption) {
     QuantLib::ext::shared_ptr<Swaption> swaption = QuantLib::ext::make_shared<Swaption>(vanillaSwap, exercise);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngine =
-        QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, 7.0, 16, 7.0, 32);
+        QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, Real(7.0), 16, Real(7.0), 32);
 
     swaption->setPricingEngine(swaptionEngine);
     boost::timer::cpu_timer timer;
@@ -147,9 +147,9 @@ BOOST_AUTO_TEST_CASE(testSingleSwaption) {
         std::vector<Real>(nFloat, Null<Real>()), Actual360(), std::vector<Real>(nFixed, 0.0), Position::Short);
 
     auto flexiEngine = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SwaptionArray);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SwaptionArray);
     auto flexiEngine2 = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
 
     flexiSwap->setPricingEngine(dscSwapEngine);
     flexiSwap2->setPricingEngine(dscSwapEngine);
@@ -239,9 +239,9 @@ BOOST_AUTO_TEST_CASE(testMultipleSwaptions) {
         Position::Long);
 
     auto flexiEngine = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SwaptionArray);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SwaptionArray);
     auto flexiEngine2 = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
 
     flexiSwap->setPricingEngine(flexiEngine);
     boost::timer::cpu_timer timer;
@@ -269,8 +269,8 @@ BOOST_AUTO_TEST_CASE(testMultipleSwaptions) {
                             DateGeneration::Forward, false);
     Schedule floatingSchedule1(floatingSchedule[4], floatingSchedule[6], 6 * Months, cal, ModifiedFollowing,
                                ModifiedFollowing, DateGeneration::Forward, false);
-    auto swap1 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, 200.0, fixedSchedule1, strike, Thirty360(Thirty360::BondBasis),
-                                                 floatingSchedule1, euribor6m, 0.0, Actual360());
+    auto swap1 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, Real(200.0), fixedSchedule1, strike, Thirty360(Thirty360::BondBasis),
+                                                 floatingSchedule1, euribor6m, Real(0.0), Actual360());
     std::vector<Date> exerciseDates1(exerciseDates.begin() + 1, exerciseDates.begin() + 2);
     auto exercise1 = QuantLib::ext::make_shared<BermudanExercise>(exerciseDates1, false);
     auto swaption1 = QuantLib::ext::make_shared<Swaption>(swap1, exercise1);
@@ -280,8 +280,8 @@ BOOST_AUTO_TEST_CASE(testMultipleSwaptions) {
                             DateGeneration::Forward, false);
     Schedule floatingSchedule2(floatingSchedule[4], floatingSchedule[8], 6 * Months, cal, ModifiedFollowing,
                                ModifiedFollowing, DateGeneration::Forward, false);
-    auto swap2 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, 50.0, fixedSchedule2, strike, Thirty360(Thirty360::BondBasis),
-                                                 floatingSchedule2, euribor6m, 0.0, Actual360());
+    auto swap2 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, Real(50.0), fixedSchedule2, strike, Thirty360(Thirty360::BondBasis),
+                                                 floatingSchedule2, euribor6m, Real(0.0), Actual360());
     std::vector<Date> exerciseDates2(exerciseDates.begin() + 1, exerciseDates.begin() + 3);
     auto exercise2 = QuantLib::ext::make_shared<BermudanExercise>(exerciseDates2, false);
     auto swaption2 = QuantLib::ext::make_shared<Swaption>(swap2, exercise2);
@@ -291,8 +291,8 @@ BOOST_AUTO_TEST_CASE(testMultipleSwaptions) {
                             DateGeneration::Forward, false);
     Schedule floatingSchedule3(floatingSchedule[6], floatingSchedule[8], 6 * Months, cal, ModifiedFollowing,
                                ModifiedFollowing, DateGeneration::Forward, false);
-    auto swap3 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, 150.0, fixedSchedule3, strike, Thirty360(Thirty360::BondBasis),
-                                                 floatingSchedule3, euribor6m, 0.0, Actual360());
+    auto swap3 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, Real(150.0), fixedSchedule3, strike, Thirty360(Thirty360::BondBasis),
+                                                 floatingSchedule3, euribor6m, Real(0.0), Actual360());
     std::vector<Date> exerciseDates3(exerciseDates.begin() + 2, exerciseDates.begin() + 3);
     auto exercise3 = QuantLib::ext::make_shared<BermudanExercise>(exerciseDates3, false);
     auto swaption3 = QuantLib::ext::make_shared<Swaption>(swap3, exercise3);
@@ -302,8 +302,8 @@ BOOST_AUTO_TEST_CASE(testMultipleSwaptions) {
                             DateGeneration::Forward, false);
     Schedule floatingSchedule4(floatingSchedule[8], floatingSchedule[20], 6 * Months, cal, ModifiedFollowing,
                                ModifiedFollowing, DateGeneration::Forward, false);
-    auto swap4 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, 250.0, fixedSchedule4, strike, Thirty360(Thirty360::BondBasis),
-                                                 floatingSchedule4, euribor6m, 0.0, Actual360());
+    auto swap4 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, Real(250.0), fixedSchedule4, strike, Thirty360(Thirty360::BondBasis),
+                                                 floatingSchedule4, euribor6m, Real(0.0), Actual360());
     std::vector<Date> exerciseDates4(exerciseDates.begin() + 3, exerciseDates.begin() + 9);
     auto exercise4 = QuantLib::ext::make_shared<BermudanExercise>(exerciseDates4, false);
     auto swaption4 = QuantLib::ext::make_shared<Swaption>(swap4, exercise4);
@@ -313,14 +313,14 @@ BOOST_AUTO_TEST_CASE(testMultipleSwaptions) {
                             DateGeneration::Forward, false);
     Schedule floatingSchedule5(floatingSchedule[10], floatingSchedule[20], 6 * Months, cal, ModifiedFollowing,
                                ModifiedFollowing, DateGeneration::Forward, false);
-    auto swap5 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, 250.0, fixedSchedule5, strike, Thirty360(Thirty360::BondBasis),
-                                                 floatingSchedule5, euribor6m, 0.0, Actual360());
+    auto swap5 = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, Real(250.0), fixedSchedule5, strike, Thirty360(Thirty360::BondBasis),
+                                                 floatingSchedule5, euribor6m, Real(0.0), Actual360());
     std::vector<Date> exerciseDates5(exerciseDates.begin() + 4, exerciseDates.begin() + 9);
     auto exercise5 = QuantLib::ext::make_shared<BermudanExercise>(exerciseDates5, false);
     auto swaption5 = QuantLib::ext::make_shared<Swaption>(swap5, exercise5);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngine =
-        QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, 7.0, 16, 7.0, 32);
+        QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, Real(7.0), 16, Real(7.0), 32);
     swaption1->setPricingEngine(swaptionEngine);
     swaption2->setPricingEngine(swaptionEngine);
     swaption3->setPricingEngine(swaptionEngine);
@@ -346,11 +346,11 @@ BOOST_AUTO_TEST_CASE(testMultipleSwaptions) {
 
     BOOST_CHECK_SMALL(std::abs(flexiOptionNpv - swaptionNpv), tol);
     BOOST_CHECK_SMALL(std::abs(flexiUnderlyingNpv - flexiUnderlyingNpvAnalytical), tol);
-    BOOST_CHECK_SMALL(std::abs(flexiNpv - flexiUnderlyingNpv - flexiOptionNpv), 1E-10);
+    BOOST_CHECK_SMALL(std::abs(flexiNpv - flexiUnderlyingNpv - flexiOptionNpv), Real(1E-10));
 
     BOOST_CHECK_SMALL(std::abs(flexiOptionNpv2 - swaptionNpv), tol);
     BOOST_CHECK_SMALL(std::abs(flexiUnderlyingNpv2 - flexiUnderlyingNpvAnalytical), tol);
-    BOOST_CHECK_SMALL(std::abs(flexiNpv2 - flexiUnderlyingNpv2 - flexiOptionNpv2), 1E-10);
+    BOOST_CHECK_SMALL(std::abs(flexiNpv2 - flexiUnderlyingNpv2 - flexiOptionNpv2), Real(1E-10));
 }
 
 BOOST_AUTO_TEST_CASE(testDeterministicCase) {
@@ -373,11 +373,11 @@ BOOST_AUTO_TEST_CASE(testDeterministicCase) {
         std::vector<Real>(nFloat, Null<Real>()), Actual360(), std::vector<Real>(nFixed, nominal), Position::Long);
 
     auto flexiEngine = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SwaptionArray);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SwaptionArray);
     auto flexiEngine2 = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
     auto flexiEngine3 = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::Automatic);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::Automatic);
 
     flexiSwap->setPricingEngine(flexiEngine);
     Real flexiNpv = flexiSwap->NPV();

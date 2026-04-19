@@ -39,8 +39,8 @@ Rate SubPeriodsCouponPricer1::swapletRate() const {
 
     std::vector<Time> accrualFractions = coupon_->accrualFractions();
     Size numPeriods = accrualFractions.size();
-    Spread incSpread = includeSpread_ ? spread_ : 0.0;
-    Spread excSpread = includeSpread_ ? 0.0 : spread_;
+    Spread incSpread = includeSpread_ ? spread_ : Real(0.0);
+    Spread excSpread = includeSpread_ ? Real(0.0) : spread_;
     Real accumulatedRate;
     Rate rate;
 

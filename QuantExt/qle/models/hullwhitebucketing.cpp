@@ -39,8 +39,8 @@ Bucketing::Bucketing(const Real lowerBound, const Real upperBound, const Size n)
 
 Size Bucketing::index(const Real x) const {
     if (uniformBuckets_) {
-        return static_cast<Size>(std::min(static_cast<double>(buckets_.size()) - 1.0,
-                                          std::max(0.0, std::floor((x - lowerBound_) / h_) + 1)));
+        return static_cast<Size>(std::min(static_cast<Real>(buckets_.size()) - 1.0,
+                                          std::max(0.0, std::floor((x - lowerBound_) / h_) + 1.0)));
     } else {
         return std::upper_bound(buckets_.begin(), buckets_.end(), x) - buckets_.begin();
     }
@@ -50,14 +50,14 @@ void Bucketing::initBuckets() {
     QL_REQUIRE(!buckets_.empty(), "Bucketing::initBuckets() no buckets given");
     QL_REQUIRE(std::is_sorted(buckets_.begin(), buckets_.end()), "buckets must be sorted");
     if (!close_enough(buckets_.back(), QL_MAX_REAL)) {
-        buckets_.insert(buckets_.end(), QL_MAX_REAL);
+        buckets_.insert(buckets_.end(), Real(QL_MAX_REAL));
     }
 }
 
 void HullWhiteBucketing::init_p_A() {
     Size N = buckets_.size();
-    p_ = Array(N, 0);
-    A_ = Array(N, 0);
+    p_ = Array(N, 0.0);
+    A_ = Array(N, 0.0);
     Size zeroIdx = index(0.0);
     p_[zeroIdx] = 1.0;
     A_[zeroIdx] = 0.0;

@@ -130,9 +130,9 @@ NPVCubeWithMetaData loadCube(const std::string& filename) {
 
     QuantLib::ext::shared_ptr<NPVCube> cube;
     if (useDoublePrecision) {
-        cube = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(asof, ids, dates, samples, depth, 0.0);
+        cube = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(asof, ids, dates, samples, depth, Real(0.0));
     } else {
-        cube = QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, depth, 0.0);
+        cube = QuantLib::ext::make_shared<InMemoryCubeOpt<float>>(asof, ids, dates, samples, depth, float(0.0));
     }
     result.cube = cube;
 
@@ -148,7 +148,7 @@ NPVCubeWithMetaData loadCube(const std::string& filename) {
         Size date = ore::data::parseInteger(tokens[1]);
         Size sample = ore::data::parseInteger(tokens[2]);
         Size depth = ore::data::parseInteger(tokens[3]);
-        double value = ore::data::parseReal(tokens[4]);
+        Real value = ore::data::parseReal(tokens[4]);
         if (date == 0)
             cube->setT0(value, id, depth);
         else
@@ -210,7 +210,7 @@ void saveCube(const std::string& filename, const NPVCubeWithMetaData& cube) {
 
     // set precision
 
-    out << std::setprecision(cube.cube->usesDoublePrecision() ? std::numeric_limits<double>::max_digits10
+    out << std::setprecision(cube.cube->usesDoublePrecision() ? std::numeric_limits<Real>::max_digits10
                                                               : std::numeric_limits<float>::max_digits10);
 
     // write cube data
@@ -228,8 +228,8 @@ void saveCube(const std::string& filename, const NPVCubeWithMetaData& cube) {
             for (Size k = 0; k < cube.cube->samples(); ++k) {
                 len2 = snprintf(buf + len0 + len1, maxLen, "%u,", (unsigned int)k);
                 for (Size d = 0; d < cube.cube->depth(); ++d) {
-                    double value = cube.cube->get(i, j, k, d);
-                    if (value != 0.0) {
+                    Real value = cube.cube->get(i, j, k, d);
+                    if (AAD_BRANCH(value != 0.0)) {
                         snprintf(buf + len0 + len1 + len2, maxLen, "%u,", (unsigned int)d);
                         out << buf << value << "\n";
                     }
@@ -292,7 +292,7 @@ QuantLib::ext::shared_ptr<AggregationScenarioData> loadAggregationScenarioData(c
         Size date = ore::data::parseInteger(tokens[0]);
         Size sample = ore::data::parseInteger(tokens[1]);
         Size key = ore::data::parseInteger(tokens[2]);
-        double value = ore::data::parseReal(tokens[3]);
+        Real value = ore::data::parseReal(tokens[3]);
         QL_REQUIRE(key < keys.size(), "loadAggregationScenarioData(): invalid data line '" << line << "', key (" << key
                                                                                            << ") is out of range 0..."
                                                                                            << (keys.size() - 1));
@@ -334,7 +334,7 @@ void saveAggregationScenarioData(const std::string& filename, const AggregationS
 
     // set precision
 
-    out << std::setprecision(std::numeric_limits<double>::max_digits10);
+    out << std::setprecision(std::numeric_limits<Real>::max_digits10);
 
     // write data
 

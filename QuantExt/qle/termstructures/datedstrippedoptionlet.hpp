@@ -28,6 +28,7 @@
 #include <ql/indexes/iborindex.hpp>
 #include <ql/quote.hpp>
 #include <ql/termstructures/volatility/optionlet/strippedoptionletbase.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! Stripped Optionlet Surface

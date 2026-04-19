@@ -79,14 +79,14 @@ struct CommonVars {
         fixedDayCount = Actual360();
         usdNominal = 10000000.0;
 
-        rate = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.25));
-        spotFx = QuantLib::ext::make_shared<SimpleQuote>(6.4304);
-        spread = QuantLib::ext::make_shared<SimpleQuote>(0.0);
+        rate = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.25)));
+        spotFx = QuantLib::ext::make_shared<SimpleQuote>(Real(6.4304));
+        spread = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
         liborProjCurve =
-            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.029773, Actual365Fixed()));
+            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.029773), Actual365Fixed()));
         index = QuantLib::ext::make_shared<USDLibor>(3 * Months, liborProjCurve);
         usdDiscCurve =
-            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.026727, Actual365Fixed()));
+            Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.026727), Actual365Fixed()));
     }
 };
 

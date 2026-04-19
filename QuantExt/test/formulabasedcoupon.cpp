@@ -59,44 +59,44 @@ struct TestData {
         samples = 100000;
         Settings::instance().evaluationDate() = refDate;
 
-        yts2 = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, 0.02, Actual365Fixed()));
+        yts2 = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(refDate, Real(0.02), Actual365Fixed()));
 
         ovtLn = Handle<OptionletVolatilityStructure>(QuantLib::ext::make_shared<ConstantOptionletVolatility>(
-            refDate, TARGET(), Following, 0.20, Actual365Fixed(), ShiftedLognormal, 0.0));
+            refDate, TARGET(), Following, Real(0.20), Actual365Fixed(), ShiftedLognormal, Real(0.0)));
         ovtSln = Handle<OptionletVolatilityStructure>(QuantLib::ext::make_shared<ConstantOptionletVolatility>(
-            refDate, TARGET(), Following, 0.10, Actual365Fixed(), ShiftedLognormal, 0.01));
+            refDate, TARGET(), Following, Real(0.10), Actual365Fixed(), ShiftedLognormal, Real(0.01)));
         ovtN = Handle<OptionletVolatilityStructure>(QuantLib::ext::make_shared<ConstantOptionletVolatility>(
-            refDate, TARGET(), Following, 0.0075, Actual365Fixed(), Normal, 0.0));
+            refDate, TARGET(), Following, Real(0.0075), Actual365Fixed(), Normal, Real(0.0)));
 
         swLn = Handle<SwaptionVolatilityStructure>(QuantLib::ext::make_shared<ConstantSwaptionVolatility>(
-            refDate, TARGET(), Following, 0.20, Actual365Fixed(), ShiftedLognormal, 0.0));
+            refDate, TARGET(), Following, Real(0.20), Actual365Fixed(), ShiftedLognormal, Real(0.0)));
         swSln = Handle<SwaptionVolatilityStructure>(QuantLib::ext::make_shared<ConstantSwaptionVolatility>(
-            refDate, TARGET(), Following, 0.10, Actual365Fixed(), ShiftedLognormal, 0.01));
+            refDate, TARGET(), Following, Real(0.10), Actual365Fixed(), ShiftedLognormal, Real(0.01)));
         swN = Handle<SwaptionVolatilityStructure>(QuantLib::ext::make_shared<ConstantSwaptionVolatility>(
-            refDate, TARGET(), Following, 0.0075, Actual365Fixed(), Normal, 0.01));
+            refDate, TARGET(), Following, Real(0.0075), Actual365Fixed(), Normal, Real(0.01)));
 
         fxVol = Handle<BlackVolTermStructure>(
-            QuantLib::ext::make_shared<BlackConstantVol>(refDate, TARGET(), 0.20, Actual365Fixed()));
+            QuantLib::ext::make_shared<BlackConstantVol>(refDate, TARGET(), Real(0.20), Actual365Fixed()));
 
         blackPricerLn = QuantLib::ext::make_shared<BlackIborCouponPricer>(ovtLn);
         blackPricerSln = QuantLib::ext::make_shared<BlackIborCouponPricer>(ovtSln);
         blackPricerN = QuantLib::ext::make_shared<BlackIborCouponPricer>(ovtN);
 
-        reversion = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+        reversion = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
         cmsPricerLn = QuantLib::ext::make_shared<LinearTsrPricer>(swLn, reversion, yts2);
         cmsPricerSln = QuantLib::ext::make_shared<LinearTsrPricer>(swSln, reversion, yts2);
         cmsPricerN = QuantLib::ext::make_shared<LinearTsrPricer>(swN, reversion, yts2);
 
-        correlation = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.6));
+        correlation = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.6)));
         correlationTS = Handle<QuantExt::CorrelationTermStructure>(QuantLib::ext::make_shared<FlatCorrelation>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.6)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.6))), Actual365Fixed()));
         cmsspPricerLn = QuantLib::ext::make_shared<LognormalCmsSpreadPricer>(cmsPricerLn, correlation, yts2, 32);
         cmsspPricerSln = QuantLib::ext::make_shared<LognormalCmsSpreadPricer>(cmsPricerSln, correlation, yts2, 32);
         cmsspPricerN = QuantLib::ext::make_shared<LognormalCmsSpreadPricer>(cmsPricerN, correlation, yts2, 32);
 
-        quantoCorrelation = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.8));
+        quantoCorrelation = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.8)));
         quantoCorrelationTS = Handle<QuantExt::CorrelationTermStructure>(QuantLib::ext::make_shared<FlatCorrelation>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.8)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.8))), Actual365Fixed()));
         blackQuantoPricerLn =
             QuantLib::ext::make_shared<QuantExt::BlackIborQuantoCouponPricer>(fxVol, quantoCorrelation, ovtLn);
         blackQuantoPricerSln =
@@ -193,7 +193,7 @@ BOOST_AUTO_TEST_CASE(testCappedLiborCoupon) {
     auto euribor6m = QuantLib::ext::make_shared<Euribor>(6 * Months, d.yts2);
 
     CompiledFormula formulaPlain = CompiledFormula(Size(0));                              // plain payoff
-    CompiledFormula formulaCapped = min(CompiledFormula(Size(0)), CompiledFormula(0.03)); // capped ibor coupon, at 0.03
+    CompiledFormula formulaCapped = min(CompiledFormula(Size(0)), CompiledFormula(Real(0.03))); // capped ibor coupon, at 0.03
 
     auto indexPlain = QuantLib::ext::make_shared<FormulaBasedIndex>(
         "libor-family", std::vector<QuantLib::ext::shared_ptr<InterestRateIndex>>{euribor6m}, formulaPlain,
@@ -202,10 +202,10 @@ BOOST_AUTO_TEST_CASE(testCappedLiborCoupon) {
         "libor-family", std::vector<QuantLib::ext::shared_ptr<InterestRateIndex>>{euribor6m}, formulaCapped,
         euribor6m->fixingCalendar());
 
-    auto undRef = QuantLib::ext::make_shared<IborCoupon>(Date(23, February, 2029), 10000.0, Date(23, February, 2028),
-                                                 Date(23, February, 2029), 2, euribor6m, 1.0, 0.0, Date(), Date(),
+    auto undRef = QuantLib::ext::make_shared<IborCoupon>(Date(23, February, 2029), Real(10000.0), Date(23, February, 2028),
+                                                 Date(23, February, 2029), 2, euribor6m, Real(1.0), Real(0.0), Date(), Date(),
                                                  Actual360(), false);
-    auto cappedRef = QuantLib::ext::make_shared<CappedFlooredCoupon>(undRef, 0.03);
+    auto cappedRef = QuantLib::ext::make_shared<CappedFlooredCoupon>(undRef, Real(0.03));
 
     QuantLib::ext::shared_ptr<QuantExt::FormulaBasedCoupon> und(
         new QuantExt::FormulaBasedCoupon(EURCurrency(), Date(23, February, 2029), 10000.0, Date(23, February, 2028),
@@ -232,7 +232,7 @@ BOOST_AUTO_TEST_CASE(testCappedCmsCoupon) {
     auto cms10y = QuantLib::ext::make_shared<EuriborSwapIsdaFixA>(10 * Years, d.yts2, d.yts2);
 
     CompiledFormula formulaPlain = CompiledFormula(Size(0));                              // plain payoff
-    CompiledFormula formulaCapped = min(CompiledFormula(Size(0)), CompiledFormula(0.03)); // capped cms coupon, at 0.03
+    CompiledFormula formulaCapped = min(CompiledFormula(Size(0)), CompiledFormula(Real(0.03))); // capped cms coupon, at 0.03
 
     auto indexPlain =
         QuantLib::ext::make_shared<FormulaBasedIndex>("cms-family", std::vector<QuantLib::ext::shared_ptr<InterestRateIndex>>{cms10y},
@@ -241,10 +241,10 @@ BOOST_AUTO_TEST_CASE(testCappedCmsCoupon) {
         QuantLib::ext::make_shared<FormulaBasedIndex>("cms-family", std::vector<QuantLib::ext::shared_ptr<InterestRateIndex>>{cms10y},
                                               formulaCapped, cms10y->fixingCalendar());
 
-    auto undRef = QuantLib::ext::make_shared<CmsCoupon>(Date(23, February, 2029), 10000.0, Date(23, February, 2028),
-                                                Date(23, February, 2029), 2, cms10y, 1.0, 0.0, Date(), Date(),
+    auto undRef = QuantLib::ext::make_shared<CmsCoupon>(Date(23, February, 2029), Real(10000.0), Date(23, February, 2028),
+                                                Date(23, February, 2029), 2, cms10y, Real(1.0), Real(0.0), Date(), Date(),
                                                 Actual360(), false);
-    auto cappedRef = QuantLib::ext::make_shared<CappedFlooredCoupon>(undRef, 0.03);
+    auto cappedRef = QuantLib::ext::make_shared<CappedFlooredCoupon>(undRef, Real(0.03));
 
     QuantLib::ext::shared_ptr<QuantExt::FormulaBasedCoupon> und(
         new QuantExt::FormulaBasedCoupon(EURCurrency(), Date(23, February, 2029), 10000.0, Date(23, February, 2028),
@@ -277,7 +277,7 @@ BOOST_AUTO_TEST_CASE(testCappedCmsSpreadCoupon) {
 
     CompiledFormula formulaPlain = CompiledFormula(Size(1)) - CompiledFormula(Size(0)); // plain payoff
     CompiledFormula formulaCapped = min(CompiledFormula(Size(1)) - CompiledFormula(Size(0)),
-                                        CompiledFormula(0.03)); // capped cms sp coupon, at 0.03
+                                        CompiledFormula(Real(0.03))); // capped cms sp coupon, at 0.03
 
     auto indexPlain = QuantLib::ext::make_shared<FormulaBasedIndex>(
         "cmssp-family", std::vector<QuantLib::ext::shared_ptr<InterestRateIndex>>{cms2y, cms10y}, formulaPlain,
@@ -286,10 +286,10 @@ BOOST_AUTO_TEST_CASE(testCappedCmsSpreadCoupon) {
         "cmssp-family", std::vector<QuantLib::ext::shared_ptr<InterestRateIndex>>{cms2y, cms10y}, formulaCapped,
         cms10y2y->fixingCalendar());
 
-    auto undRef = QuantLib::ext::make_shared<CmsSpreadCoupon>(Date(23, February, 2029), 10000.0, Date(23, February, 2028),
-                                                      Date(23, February, 2029), 2, cms10y2y, 1.0, 0.0, Date(), Date(),
+    auto undRef = QuantLib::ext::make_shared<CmsSpreadCoupon>(Date(23, February, 2029), Real(10000.0), Date(23, February, 2028),
+                                                      Date(23, February, 2029), 2, cms10y2y, Real(1.0), Real(0.0), Date(), Date(),
                                                       Actual360(), false);
-    auto cappedRef = QuantLib::ext::make_shared<CappedFlooredCoupon>(undRef, 0.03);
+    auto cappedRef = QuantLib::ext::make_shared<CappedFlooredCoupon>(undRef, Real(0.03));
 
     QuantLib::ext::shared_ptr<QuantExt::FormulaBasedCoupon> und(
         new QuantExt::FormulaBasedCoupon(EURCurrency(), Date(23, February, 2029), 10000.0, Date(23, February, 2028),
@@ -316,7 +316,7 @@ BOOST_AUTO_TEST_CASE(testQuantoLiborCoupon) {
     auto euribor6m = QuantLib::ext::make_shared<Euribor>(6 * Months, d.yts2);
 
     CompiledFormula formulaPlain = CompiledFormula(Size(0));                              // plain payoff
-    CompiledFormula formulaCapped = min(CompiledFormula(Size(0)), CompiledFormula(0.03)); // capped ibor coupon, at 0.03
+    CompiledFormula formulaCapped = min(CompiledFormula(Size(0)), CompiledFormula(Real(0.03))); // capped ibor coupon, at 0.03
 
     auto indexPlain = QuantLib::ext::make_shared<FormulaBasedIndex>(
         "libor-family", std::vector<QuantLib::ext::shared_ptr<InterestRateIndex>>{euribor6m}, formulaPlain,
@@ -325,10 +325,10 @@ BOOST_AUTO_TEST_CASE(testQuantoLiborCoupon) {
         "libor-family", std::vector<QuantLib::ext::shared_ptr<InterestRateIndex>>{euribor6m}, formulaCapped,
         euribor6m->fixingCalendar());
 
-    auto undRef = QuantLib::ext::make_shared<IborCoupon>(Date(23, February, 2029), 10000.0, Date(23, February, 2028),
-                                                 Date(23, February, 2029), 2, euribor6m, 1.0, 0.0, Date(), Date(),
+    auto undRef = QuantLib::ext::make_shared<IborCoupon>(Date(23, February, 2029), Real(10000.0), Date(23, February, 2028),
+                                                 Date(23, February, 2029), 2, euribor6m, Real(1.0), Real(0.0), Date(), Date(),
                                                  Actual360(), false);
-    auto cappedRef = QuantLib::ext::make_shared<CappedFlooredCoupon>(undRef, 0.03);
+    auto cappedRef = QuantLib::ext::make_shared<CappedFlooredCoupon>(undRef, Real(0.03));
 
     QuantLib::ext::shared_ptr<QuantExt::FormulaBasedCoupon> und(
         new QuantExt::FormulaBasedCoupon(USDCurrency(), Date(23, February, 2029), 10000.0, Date(23, February, 2028),

@@ -32,6 +32,7 @@
 #include <ql/time/daycounter.hpp>
 #include <qle/indexes/fxindex.hpp>
 #include <optional>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

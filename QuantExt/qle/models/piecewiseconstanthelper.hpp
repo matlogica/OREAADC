@@ -30,6 +30,7 @@
 #include <ql/math/array.hpp>
 #include <ql/math/comparison.hpp>
 #include <ql/time/date.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -184,7 +185,7 @@ inline void PiecewiseConstantHelper1::update() const {
     Real sum = 0.0;
     b_.resize(t_.size());
     for (Size i = 0; i < t_.size(); ++i) {
-        sum += direct(y_->params()[i]) * direct(y_->params()[i]) * (t_[i] - (i == 0 ? 0.0 : t_[i - 1]));
+        sum += direct(y_->params()[i]) * direct(y_->params()[i]) * (t_[i] - (i == 0 ? Real(0.0) : t_[i - 1]));
         b_[i] = sum;
     }
 }
@@ -206,11 +207,11 @@ inline void PiecewiseConstantHelper2::update() const {
     b_.resize(t_.size());
     c_.resize(t_.size());
     for (Size i = 0; i < t_.size(); ++i) {
-        Real t0 = (i == 0 ? 0.0 : t_[i - 1]);
+        Real t0 = (i == 0 ? Real(0.0) : t_[i - 1]);
         sum += direct(y_->params()[i]) * (t_[i] - t0);
         b_[i] = sum;
-        Real b2Tmp = (i == 0 ? 0.0 : b_[i - 1]);
-        if (std::fabs(direct(y_->params()[i])) < zeroCutoff_) {
+        Real b2Tmp = (i == 0 ? Real(0.0) : b_[i - 1]);
+        if (AAD_BRANCH(std::fabs(direct(y_->params()[i])) < zeroCutoff_)) {
             sum2 += (t_[i] - t0) * std::exp(-b2Tmp);
         } else {
             sum2 += (std::exp(-b2Tmp) - std::exp(-b2Tmp - direct(y_->params()[i]) * (t_[i] - t0))) /
@@ -248,8 +249,8 @@ inline void PiecewiseConstantHelper3::update() const {
     y2Union_ = Array(tUnion_.size() + 1);
     for (Size i = 0; i < tUnion_.size() + 1; ++i) {
         // choose a safe t for y1 and y2 evaluation
-        Real t = (i == tUnion_.size() ? (tUnion_.size() == 0 ? 1.0 : tUnion_.back() + 1.0)
-                                      : (0.5 * (tUnion_[i] + (i > 0 ? tUnion_[i - 1] : 0.0))));
+        Real t = (i == tUnion_.size() ? (tUnion_.size() == 0 ? Real(1.0) : tUnion_.back() + 1.0)
+                                      : (0.5 * (tUnion_[i] + (i > 0 ? tUnion_[i - 1] : Real(0.0)))));
         y1Union_[i] = QL_PIECEWISE_FUNCTION(t1_, y1_->params(), t);
         y2Union_[i] = QL_PIECEWISE_FUNCTION(t2_, y2_->params(), t);
     }
@@ -257,11 +258,11 @@ inline void PiecewiseConstantHelper3::update() const {
     b_.resize(tUnion_.size());
     c_.resize(tUnion_.size());
     for (Size i = 0; i < tUnion_.size(); ++i) {
-        Real t0 = (i == 0 ? 0.0 : tUnion_[i - 1]);
+        Real t0 = (i == 0 ? Real(0.0) : tUnion_[i - 1]);
         sum += direct2(y2Union_[i]) * (tUnion_[i] - t0);
         b_[i] = sum;
-        Real b2Tmp = (i == 0 ? 0.0 : b_[i - 1]);
-        if (std::fabs(direct2(y2Union_[i])) < zeroCutoff_) {
+        Real b2Tmp = (i == 0 ? Real(0.0) : b_[i - 1]);
+        if (AAD_BRANCH(std::fabs(direct2(y2Union_[i])) < zeroCutoff_)) {
             sum2 += direct1(y1Union_[i]) * direct1(y1Union_[i]) * (tUnion_[i] - t0) * std::exp(2.0 * b2Tmp);
         } else {
             sum2 += direct1(y1Union_[i]) * direct1(y1Union_[i]) *
@@ -289,40 +290,40 @@ inline Real PiecewiseConstantHelper3::y2(const Time t) const {
 }
 
 inline Real PiecewiseConstantHelper1::int_y_sqr(const Time t) const {
-    if (t < 0.0)
+    if (AAD_BRANCH(t < 0.0))
         return 0.0;
     Size i = std::upper_bound(t_.begin(), t_.end(), t) - t_.begin();
     Real res = 0.0;
     if (i >= 1)
         res += b_[std::min(i - 1, b_.size() - 1)];
     Real a = direct(y_->params()[std::min(i, y_->size() - 1)]);
-    res += a * a * (t - (i == 0 ? 0.0 : t_[i - 1]));
+    res += a * a * (t - (i == 0 ? Real(0.0) : t_[i - 1]));
     return res;
 }
 
 inline Real PiecewiseConstantHelper2::exp_m_int_y(const Time t) const {
-    if (t < 0.0)
+    if (AAD_BRANCH(t < 0.0))
         return 1.0;
     Size i = std::upper_bound(t_.begin(), t_.end(), t) - t_.begin();
     Real res = 0.0;
     if (i >= 1)
         res += b_[std::min(i - 1, b_.size() - 1)];
     Real a = y_->params()[std::min(i, y_->size() - 1)];
-    res += a * (t - (i == 0 ? 0.0 : t_[i - 1]));
+    res += a * (t - (i == 0 ? Real(0.0) : t_[i - 1]));
     return std::exp(-res);
 }
 
 inline Real PiecewiseConstantHelper2::int_exp_m_int_y(const Time t) const {
-    if (t < 0.0)
+    if (AAD_BRANCH(t < 0.0))
         return 0.0;
     Size i = std::upper_bound(t_.begin(), t_.end(), t) - t_.begin();
     Real res = 0.0;
     if (i >= 1)
         res += c_[std::min(i - 1, c_.size() - 1)];
     Real a = direct(y_->params()[std::min(i, y_->size() - 1)]);
-    Real t0 = (i == 0 ? 0.0 : t_[i - 1]);
-    Real b2Tmp = (i == 0 ? 0.0 : b_[i - 1]);
-    if (std::fabs(a) < zeroCutoff_) {
+    Real t0 = (i == 0 ? Real(0.0) : t_[i - 1]);
+    Real b2Tmp = (i == 0 ? Real(0.0) : b_[i - 1]);
+    if (AAD_BRANCH(std::fabs(a) < zeroCutoff_)) {
         res += std::exp(-b2Tmp) * (t - t0);
     } else {
         res += (std::exp(-b2Tmp) - std::exp(-b2Tmp - a * (t - t0))) / a;
@@ -331,7 +332,7 @@ inline Real PiecewiseConstantHelper2::int_exp_m_int_y(const Time t) const {
 }
 
 inline Real PiecewiseConstantHelper3::int_y1_sqr_exp_2_int_y2(const Time t) const {
-    if (t < 0.0)
+    if (AAD_BRANCH(t < 0.0))
         return 0.0;
     Size i = std::upper_bound(tUnion_.begin(), tUnion_.end(), t) - tUnion_.begin();
     Real res = 0.0;
@@ -339,9 +340,9 @@ inline Real PiecewiseConstantHelper3::int_y1_sqr_exp_2_int_y2(const Time t) cons
         res += c_[std::min(i - 1, c_.size() - 1)];
     Real a = direct2(y2Union_[std::min(i, y2Union_.size() - 1)]);
     Real b = direct1(y1Union_[std::min(i, y1Union_.size() - 1)]);
-    Real t0 = (i == 0 ? 0.0 : tUnion_[i - 1]);
-    Real b2Tmp = (i == 0 ? 0.0 : b_[i - 1]);
-    if (std::fabs(a) < zeroCutoff_) {
+    Real t0 = (i == 0 ? Real(0.0) : tUnion_[i - 1]);
+    Real b2Tmp = (i == 0 ? Real(0.0) : b_[i - 1]);
+    if (AAD_BRANCH(std::fabs(a) < zeroCutoff_)) {
         res += b * b * std::exp(2.0 * b2Tmp) * (t - t0);
     } else {
         res += b * b * (std::exp(2.0 * b2Tmp + 2.0 * a * (t - t0)) - std::exp(2.0 * b2Tmp)) / (2.0 * a);

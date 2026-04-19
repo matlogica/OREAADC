@@ -25,6 +25,7 @@
 
 #include <orea/engine/marketriskreport.hpp>
 #include <ored/report/report.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

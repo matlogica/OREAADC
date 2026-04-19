@@ -107,7 +107,7 @@ Real NonStandardYoYInflationCouponPricer::optionletRate(Option::Type optionType,
 
 Rate NonStandardYoYInflationCouponPricer::adjustedFixing(Rate fixing) const {
 
-    if (fixing == Null<Rate>())
+    if (AAD_BRANCH(fixing == Null<Rate>()))
         fixing = coupon_->indexFixing();
 
     // no adjustment

@@ -34,6 +34,7 @@
 #include <ored/utilities/timeperiod.hpp>
 
 #include <ql/math/randomnumbers/rngtraits.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -55,16 +56,16 @@ public:
         Date scenarioDate1;
         Date scenarioDate2;
         RiskFactorKey key;
-        double baseValue;
-        double adjustmentFactor1;
-        double adjustmentFactor2;
-        double scenarioValue1;
-        double scenarioValue2;
+        Real baseValue;
+        Real adjustmentFactor1;
+        Real adjustmentFactor2;
+        Real scenarioValue1;
+        Real scenarioValue2;
         ReturnConfiguration::ReturnType returnType;
-        double displacement;
-        double scaling;
-        double returnValue;
-        double scenarioValue;
+        Real displacement;
+        Real scaling;
+        Real returnValue;
+        Real scenarioValue;
     };
 
     //! Default constructor
@@ -121,7 +122,7 @@ public:
     const QuantLib::ext::shared_ptr<ReturnConfiguration>& returnConfiguration() const { return returnConfiguration_; }
 
     //! Scaling
-    virtual QuantLib::Real scaling(const RiskFactorKey& key, const QuantLib::Real& keyReturn) { return 1; };
+    virtual QuantLib::Real scaling(const RiskFactorKey& key, const QuantLib::Real& keyReturn) { return 1.0; };
 
     //! Return the next scenario for the given date.
     /*! Date should be asof or asof+mporDays, this class only checks that date is >= the asof date.

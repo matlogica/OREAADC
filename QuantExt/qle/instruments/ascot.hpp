@@ -31,6 +31,7 @@
 #include <ql/quote.hpp>
 #include <ql/time/daycounter.hpp>
 #include <ql/time/schedule.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class IborIndex;

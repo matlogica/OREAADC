@@ -10,11 +10,11 @@ makeCommodityCashflowForBasisFuture(const QuantLib::Date& start, const QuantLib:
                                     const QuantLib::Date& paymentDate) {
     if (baseIsAveraging == true) {
         return QuantLib::ext::make_shared<CommodityIndexedAverageCashFlow>(
-            1.0, start, end, paymentDate, baseIndex, QuantLib::Calendar(), 0.0, 1.0, true, 0, 0, baseFec);
+            Real(1.0), start, end, paymentDate, baseIndex, QuantLib::Calendar(), Real(0.0), Real(1.0), true, 0, 0, baseFec);
     } else {
         return QuantLib::ext::make_shared<CommodityIndexedCashFlow>(
-            1.0, start, end, baseIndex, 0, QuantLib::NullCalendar(), QuantLib::Unadjusted, 0,
-            QuantLib::NullCalendar(), 0.0, 1.0, CommodityIndexedCashFlow::PaymentTiming::InArrears, true, true, true, 0,
+            Real(1.0), start, end, baseIndex, 0, QuantLib::NullCalendar(), QuantLib::Unadjusted, 0,
+            QuantLib::NullCalendar(), Real(0.0), Real(1.0), CommodityIndexedCashFlow::PaymentTiming::InArrears, true, true, true, 0,
             baseFec, paymentDate);
     }
 }

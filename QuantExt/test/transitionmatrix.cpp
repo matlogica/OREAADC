@@ -102,10 +102,10 @@ BOOST_AUTO_TEST_CASE(testGenerator) {
         Real sum = 0.0;
         for (Size j = 0; j < transSan.columns(); ++j) {
             if (i != j)
-                BOOST_CHECK_CLOSE(trans[i][j], transSan[i][j], 1E-8);
+                BOOST_CHECK_CLOSE(trans[i][j], transSan[i][j], Real(1E-8));
             sum += transSan[i][j];
         }
-        BOOST_CHECK_CLOSE(sum, 1.0, 1E-8);
+        BOOST_CHECK_CLOSE(sum, Real(1.0), Real(1E-8));
     }
     BOOST_CHECK_NO_THROW(checkTransitionMatrix(transSan));
 
@@ -133,18 +133,18 @@ BOOST_AUTO_TEST_CASE(testGenerator) {
         Real dist = normEucl(diff1.row_begin(i), diff1.row_end(i));
         BOOST_TEST_MESSAGE("row " << i << " reference result " << rowDist[i] << " actual result " << dist);
         if (QuantLib::close_enough(rowDist[i], 0.0)) {
-            BOOST_CHECK(dist < 100 * QL_EPSILON);
+            BOOST_CHECK(dist < 100.0 * QL_EPSILON);
         } else
             // 2% rel. diff. to value in paper
-            BOOST_CHECK_CLOSE(dist, rowDist[i], 2.0);
+            BOOST_CHECK_CLOSE(dist, rowDist[i], Real(2.0));
     }
 
     // check results from table 7
 
     Matrix diff2 = approx1y - transSan;
     // 1% rel. diff. to value in paper
-    BOOST_CHECK_CLOSE(normMax(diff2.begin(), diff2.end()), 4.599E-4, 1.0);
-    BOOST_CHECK_CLOSE(normMad(diff2.begin(), diff2.end()), 0.382E-4, 1.0);
+    BOOST_CHECK_CLOSE(normMax(diff2.begin(), diff2.end()), Real(4.599E-4), Real(1.0));
+    BOOST_CHECK_CLOSE(normMad(diff2.begin(), diff2.end()), Real(0.382E-4), Real(1.0));
 
 } // testGenerator
 

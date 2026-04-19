@@ -24,6 +24,7 @@
 #pragma once
 
 #include <qle/pricingengines/discountingriskybondengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

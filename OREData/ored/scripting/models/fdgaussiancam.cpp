@@ -147,7 +147,7 @@ RandomVariable FdGaussianCam::fwdCompAvg(const bool isAvg, const std::string& in
     QL_REQUIRE(on, "FdGaussianCam::fwdCompAvg(): expected on index for " << indexInput);
     // only used to extract fixing and value dates
     auto coupon = QuantLib::ext::make_shared<QuantExt::OvernightIndexedCoupon>(
-        end, 1.0, start, end, on, gearing, spread, Date(), Date(), DayCounter(), false, includeSpread, lookback * Days,
+        end, Real(1.0), start, end, on, gearing, spread, Date(), Date(), DayCounter(), false, includeSpread, lookback * Days,
         rateCutoff, fixingDays);
     // get model time and state
     Date effobsdate = std::max(referenceDate(), obsdate);

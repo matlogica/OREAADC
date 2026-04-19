@@ -65,12 +65,12 @@ void addFixings(const std::map<Date, Rate> fixings, ZeroInflationIndex& index) {
 };
 
 QuantLib::ext::shared_ptr<Seasonality> buildSeasonalityCurve() {
-    std::vector<double> factors{0.99, 1.01, 0.98, 1.02, 0.97, 1.03, 0.96, 1.04, 0.95, 1.05, 0.94, 1.06};
+    std::vector<Real> factors{0.99, 1.01, 0.98, 1.02, 0.97, 1.03, 0.96, 1.04, 0.95, 1.05, 0.94, 1.06};
     Date seasonalityBaseDate(1, Jan, 2022);
     return QuantLib::ext::make_shared<MultiplicativePriceSeasonality>(seasonalityBaseDate, Monthly, factors);
 }
 
-QuantLib::ext::shared_ptr<YieldTermStructure> buildYts(double flatZeroRate, const DayCounter& dc) {
+QuantLib::ext::shared_ptr<YieldTermStructure> buildYts(Real flatZeroRate, const DayCounter& dc) {
     return  QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Handle<Quote>(ext::make_shared<SimpleQuote>(flatZeroRate)), dc);
 }
 
@@ -79,7 +79,7 @@ QuantLib::ext::shared_ptr<ZeroInflationCurve>
 buildZeroInflationCurve(CommonData& cd, bool useLastKnownFixing, const QuantLib::ext::shared_ptr<ZeroInflationIndex>& index,
                         const bool isInterpolated, const QuantLib::ext::shared_ptr<Seasonality>& seasonality = nullptr) {
     Date today = Settings::instance().evaluationDate();
-    double flatZero = 0.01;
+    Real flatZero = 0.01;
     DayCounter dc = cd.dayCounter;
     Calendar fixingCalendar = NullCalendar();
     BusinessDayConvention bdc = ModifiedFollowing;
@@ -100,7 +100,7 @@ buildZeroInflationCurve(CommonData& cd, bool useLastKnownFixing, const QuantLib:
         QuantExt::ZeroInflation::curveBaseDate(useLastKnownFixing, today, cd.obsLag, index->frequency(), index);
     QuantLib::ext::shared_ptr<ZeroInflationCurve> curve =
         QuantLib::ext::make_shared<QuantLib::PiecewiseZeroInflationCurve<Linear>>(today, baseDate, cd.obsLag, index->frequency(),
-                                                                                  dc, helpers, seasonality, 1e-10);
+                                                                                  dc, helpers, seasonality, Real(1e-10));
     if (seasonality) {
         curve->setSeasonality(seasonality);
     }
@@ -124,7 +124,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveNonInterpolatedLastMonthFixingUnknown
     addFixings(cd.cpiFixings, *curveBuildIndex);
     auto curve = buildZeroInflationCurve(cd, useLastKnownFixingDateAsBaseDate, curveBuildIndex, isInterpolated);
 
-    BOOST_CHECK_NO_THROW(curve->zeroRate(1.0));
+    BOOST_CHECK_NO_THROW(curve->zeroRate(Real(1.0)));
 
     auto index = curveBuildIndex->clone(Handle<ZeroInflationTermStructure>(curve));
 
@@ -163,7 +163,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveNonInterpolatedLastMonthFixing) {
     addFixings(cd.cpiFixings, *curveBuildIndex);
     auto curve = buildZeroInflationCurve(cd, useLastKnownFixingDateAsBaseDate, curveBuildIndex, isInterpolated);
 
-    BOOST_CHECK_NO_THROW(curve->zeroRate(1.0));
+    BOOST_CHECK_NO_THROW(curve->zeroRate(Real(1.0)));
 
     auto index = curveBuildIndex->clone(Handle<ZeroInflationTermStructure>(curve));
 
@@ -172,7 +172,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveNonInterpolatedLastMonthFixing) {
 
     std::vector<Real> expectedZeroRates{0.02097086546, 0.02097086546, 0.02068868041, 0.01710609424437, 0.01223686945};
 
-    std::vector<Real> expectedCPIs{104, 106., 108.171622850024, 109.281549591561, 110.414070537467};
+    std::vector<Real> expectedCPIs{104.0, 106., 108.171622850024, 109.281549591561, 110.414070537467};
 
     BOOST_CHECK_EQUAL(curve->baseDate(), expectedPillarDates.front());
 
@@ -202,7 +202,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveInterpolatedLastMonthFixing) {
     addFixings(cd.cpiFixings, *curveBuildIndex);
     auto curve = buildZeroInflationCurve(cd, useLastKnownFixingDateAsBaseDate, curveBuildIndex, isInterpolated);
 
-    BOOST_CHECK_NO_THROW(curve->zeroRate(1.0));
+    BOOST_CHECK_NO_THROW(curve->zeroRate(Real(1.0)));
 
     auto index = curveBuildIndex->clone(Handle<ZeroInflationTermStructure>(curve));
 
@@ -224,7 +224,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveInterpolatedLastMonthFixing) {
 
     for (size_t i = 0; i < expectedPillarDates.size(); ++i) {
         BOOST_CHECK_EQUAL(curve->dates().at(i), expectedPillarDates.at(i));
-        BOOST_CHECK_CLOSE(curve->zeroRate(curve->dates().at(i), 0 * Days), expectedZeroRates.at(i), 1e-6);
+        BOOST_CHECK_CLOSE(curve->zeroRate(curve->dates().at(i), 0 * Days), expectedZeroRates.at(i), Real(1e-6));
     }
 
     // Check index fixing forecasts
@@ -234,7 +234,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveInterpolatedLastMonthFixing) {
         Date fixDate2 = inflationPeriod(fixingDates.at(i), index->frequency()).second + 1 * Days;
         Rate cpi1 = index->fixing(fixDate1);
         Rate cpi2 = index->fixing(fixDate2);
-        auto forwardCPI = cpi1 + (cpi2 - cpi1) * 14 / 31;
+        auto forwardCPI = cpi1 + (cpi2 - cpi1) * 14.0 / 31.0;
         BOOST_CHECK_CLOSE(forwardCPI, expectedCPIs.at(i), cd.tolerance);
     }
 }
@@ -251,7 +251,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveNonInterpolatedLastMonthFixingUnknown
     auto seasonalityCurve = buildSeasonalityCurve();
     auto curve = buildZeroInflationCurve(cd, useLastKnownFixingDateAsBaseDate, curveBuildIndex, isInterpolated,
                                          seasonalityCurve);
-    BOOST_CHECK_NO_THROW(curve->zeroRate(1.0));
+    BOOST_CHECK_NO_THROW(curve->zeroRate(Real(1.0)));
 
     auto index = curveBuildIndex->clone(Handle<ZeroInflationTermStructure>(curve));
 
@@ -293,7 +293,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveNonInterpolatedLastMonthFixingWithSea
     auto curve = buildZeroInflationCurve(cd, useLastKnownFixingDateAsBaseDate, curveBuildIndex, isInterpolated,
                                          seasonalityCurve);
 
-    BOOST_CHECK_NO_THROW(curve->zeroRate(1.0));
+    BOOST_CHECK_NO_THROW(curve->zeroRate(Real(1.0)));
 
     auto index = curveBuildIndex->clone(Handle<ZeroInflationTermStructure>(curve));
 
@@ -303,7 +303,7 @@ BOOST_AUTO_TEST_CASE(testZeroInflationCurveNonInterpolatedLastMonthFixingWithSea
     std::vector<Real> expectedZeroRates{-0.0543942497, 0.02097086546, 0.02068868041, 0.01710609424437, 0.01223686945};
     std::vector<Real> expectedZeroRatesWithoutSeasonality{-0.0543942497, -0.0543942497, -0.01603861959, -0.00711164972,
                                                           -0.00213855283};
-    std::vector<Real> expectedCPIs{104, 106., 108.171622850024, 109.281549591561, 110.414070537467};
+    std::vector<Real> expectedCPIs{104.0, 106., 108.171622850024, 109.281549591561, 110.414070537467};
 
     BOOST_CHECK_EQUAL(curve->baseDate(), expectedPillarDates.front());
 
@@ -335,7 +335,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseInterpolatedCPICurve) {
     Date to(1, July, 2007);
     Schedule rpiSchedule = MakeSchedule().from(from).to(to).withFrequency(Monthly);
 
-    std::vector<double> fixData{189.9, 189.9, 189.6, 190.5, 191.6, 192.0, 192.2, 192.2, 192.6, 193.1, 193.3,
+    std::vector<Real> fixData{189.9, 189.9, 189.6, 190.5, 191.6, 192.0, 192.2, 192.2, 192.6, 193.1, 193.3,
                                 193.6, 194.1, 193.4, 194.2, 195.0, 196.5, 197.7, 198.5, 198.5, 199.2, 200.1,
                                 200.4, 201.1, 202.7, 201.6, 203.1, 204.4, 205.4, 206.2, 207.3};
 
@@ -348,7 +348,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseInterpolatedCPICurve) {
     Handle<YieldTermStructure> nominalTS{buildYts(0.01, Actual365Fixed())};
 
     // now build the zero inflation curve
-    std::vector<std::pair<Date, double>> zcData = {
+    std::vector<std::pair<Date, Real>> zcData = {
         {Date(13, August, 2008), 2.93},  {Date(13, August, 2009), 2.95},  {Date(13, August, 2010), 2.965},
         {Date(15, August, 2011), 2.98},  {Date(13, August, 2012), 3.0},   {Date(13, August, 2014), 3.06},
         {Date(13, August, 2017), 3.175}, {Date(13, August, 2019), 3.243}, {Date(15, August, 2022), 3.293},
@@ -412,10 +412,10 @@ BOOST_AUTO_TEST_CASE(testPiecewiseInterpolatedCPICurve) {
     for (const auto& d : testIndex) {
         Real z = hz->zeroRate(d, Period(0, Days));
         Real t = hz->dayCounter().yearFraction(bd, inflationPeriod(d, ii->frequency()).first);
-        Real calc = bf * std::pow(1 + z, t);
-        if (t <= 0)
+        Real calc = bf * std::pow(1.0 + z, t);
+        if (AAD_BRANCH(t <= 0.0))
             calc = ii->fixing(d, false); // still historical
-        if (std::fabs(calc - ii->fixing(d, true)) > eps)
+        if (AAD_BRANCH(std::fabs(calc - ii->fixing(d, true)) > eps))
             BOOST_ERROR("inflation index does not forecast correctly"
                         << "\n    date:        " << d << "\n    base date:   " << bd << "\n    base fixing: " << bf
                         << "\n    expected:    " << calc << "\n    forecast:    " << ii->fixing(d, true));
@@ -437,10 +437,10 @@ BOOST_AUTO_TEST_CASE(testPiecewiseInterpolatedCPICurve) {
     for (const auto& d : testIndex) {
         Real z = hz->zeroRate(d, Period(0, Days));
         Real t = hz->dayCounter().yearFraction(bd, inflationPeriod(d, ii->frequency()).first);
-        Real calc = bf * std::pow(1 + z, t);
-        if (t <= 0)
+        Real calc = bf * std::pow(1.0 + z, t);
+        if (AAD_BRANCH(t <= 0.0))
             calc = ii->fixing(d, false); // still historical
-        if (std::fabs(calc - ii->fixing(d, true)) > eps)
+        if (AAD_BRANCH(std::fabs(calc - ii->fixing(d, true)) > eps))
             BOOST_ERROR("inflation index does not forecast correctly"
                         << "\n    date:        " << d << "\n    base date:   " << bd << "\n    base fixing: " << bf
                         << "\n    expected:    " << calc << "\n    forecast:    " << ii->fixing(d, true));

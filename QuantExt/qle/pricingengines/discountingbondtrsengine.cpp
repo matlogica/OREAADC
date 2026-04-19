@@ -63,10 +63,10 @@ void DiscountingBondTRSEngine::calculate() const {
                                  arguments_.bondIndex->discountCurve(), bondSpread));
     QuantLib::ext::shared_ptr<DefaultProbabilityTermStructure> bondDefaultCurve =
         arguments_.bondIndex->defaultCurve().empty()
-            ? QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(today, 0.0, Actual365Fixed())
+            ? QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(today, Real(0.0), Actual365Fixed())
             : arguments_.bondIndex->defaultCurve().currentLink();
     Rate recoveryVal =
-        arguments_.bondIndex->recoveryRate().empty() ? 0.0 : arguments_.bondIndex->recoveryRate()->value();
+        arguments_.bondIndex->recoveryRate().empty() ? Real(0.0) : arguments_.bondIndex->recoveryRate()->value();
 
     // 1 initialise additional result vectors
 
@@ -101,7 +101,7 @@ void DiscountingBondTRSEngine::calculate() const {
             if (survivalWeightedFundingReturnCashflows_) {
                 S = (treatSecuritySpreadAsCreditSpread_ ? exp(-bondSpread->value() / (1.0 - recoveryVal) *
                                                               discountCurve_->timeFromReference(c->date()))
-                                                        : 1.0) *
+                                                        : Real(1.0)) *
                     bondDefaultCurve->survivalProbability(c->date());
             }
 
@@ -148,7 +148,7 @@ void DiscountingBondTRSEngine::calculate() const {
         if (survivalWeightedFundingReturnCashflows_) {
             S = (treatSecuritySpreadAsCreditSpread_
                      ? exp(-bondSpread->value() / (1.0 - recoveryVal) * discountCurve_->timeFromReference(c->date()))
-                     : 1.0) *
+                     : Real(1.0)) *
                 bondDefaultCurve->survivalProbability(c->date());
         }
 
@@ -249,11 +249,11 @@ void DiscountingBondTRSEngine::calculate() const {
         Date fxFixingDate = bondFlowValuationDate;
         if (arguments_.fxIndex)
             fxFixingDate = arguments_.fxIndex->fixingCalendar().adjust(fxFixingDate, Preceding);
-        Real fx = arguments_.fxIndex ? arguments_.fxIndex->fixing(fxFixingDate) : 1.0;
+        Real fx = arguments_.fxIndex ? arguments_.fxIndex->fixing(fxFixingDate) : Real(1.0);
         Real S =
             (treatSecuritySpreadAsCreditSpread_
                  ? exp(-bondSpread->value() / (1.0 - recoveryVal) * discountCurve_->timeFromReference(bondFlowPayDate))
-                 : 1.0) *
+                 : Real(1.0)) *
             bondDefaultCurve->survivalProbability(bondFlowPayDate);
 
         // 5e set bond cashflow and additional results

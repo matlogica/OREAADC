@@ -119,7 +119,7 @@ CapFloorVolCurve::CapFloorVolCurve(
         }
 
         // force bootstrap so that errors are thrown during the build, not later
-        capletVol_->volatility(QL_EPSILON, capletVol_->minStrike());
+        capletVol_->volatility(Real(QL_EPSILON), capletVol_->minStrike());
 
         if (buildCalibrationInfo) {
             this->buildCalibrationInfo(asof, curveConfigs, config, iborIndex);
@@ -1200,7 +1200,7 @@ CapFloorVolCurve::capSurface(const Date& asof, CapFloorVolatilityCurveConfig& co
     // Map to store the quote values that we load with key (period, strike) where strike
     // needs a custom comparator to avoid == with double
     auto comp = [](const pair<Period, Rate>& a, const pair<Period, Rate>& b) {
-        return (a.first < b.first) || (!(b.first < a.first) && (a.second < b.second && !close(a.second, b.second)));
+        return (a.first < b.first) || (!(b.first < a.first) && (AAD_BRANCH(a.second < b.second) && !close(a.second, b.second)));
     };
     map<pair<Period, Rate>, Real, decltype(comp)> volQuotes(comp);
 
@@ -1477,7 +1477,7 @@ vector<Date> CapFloorVolCurve::populateFixingDates(const QuantLib::Date& asof, C
     vector<Date> fixingDates;
     bool isOis = QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(iborIndex) != nullptr;
     QuantLib::ext::shared_ptr<BlackCapFloorEngine> dummyEngine =
-        QuantLib::ext::make_shared<BlackCapFloorEngine>(iborIndex->forwardingTermStructure(), 0.20, config.dayCounter());
+        QuantLib::ext::make_shared<BlackCapFloorEngine>(iborIndex->forwardingTermStructure(), Real(0.20), config.dayCounter());
     for (Size i = 0; i < configTenors.size(); i++) {
         if (isOis) {
             Leg dummyCap =
@@ -1588,14 +1588,14 @@ void CapFloorVolCurve::buildCalibrationInfo(const Date& asof, const CurveConfigu
             TLOG("Underlying tenor " << underlyingTenorsReport[u]);
             for (Size i = 0; i < times.size(); ++i) {
                 Real t = times[i];
-                Real shift = capletVol_->volatilityType() == Normal ? 0.0 : capletVol_->displacement();
+                Real shift = capletVol_->volatilityType() == Normal ? Real(0.0) : capletVol_->displacement();
                 bool validSlice = true;
                 for (Size j = 0; j < strikes.size(); ++j) {
                     try {
                         Real stddev = 0.0;
                         if (capletVol_->volatilityType() == ShiftedLognormal) {
-                            if ((strikes[j] > -shift || close_enough(strikes[j], -shift)) &&
-                                (forwards[i][u] > -shift || close_enough(forwards[i][u], -shift))) {
+                            if ((AAD_BRANCH(strikes[j] > -shift) || close_enough(strikes[j], -shift)) &&
+                                (AAD_BRANCH(forwards[i][u] > -shift) || close_enough(forwards[i][u], -shift))) {
                                 stddev =
                                     std::sqrt(capletVol_->blackVariance(t, strikes[j]));
                                 callPricesStrike[i][u][j] =
@@ -1659,15 +1659,15 @@ void CapFloorVolCurve::buildCalibrationInfo(const Date& asof, const CurveConfigu
             TLOG("Underlying tenor " << underlyingTenorsReport[u]);
             for (Size i = 0; i < times.size(); ++i) {
                 Real t = times[i];
-                Real shift = capletVol_->volatilityType() == Normal ? 0.0 : capletVol_->displacement();
+                Real shift = capletVol_->volatilityType() == Normal ? Real(0.0) : capletVol_->displacement();
                 bool validSlice = true;
                 for (Size j = 0; j < strikeSpreads.size(); ++j) {
                     Real strike = forwards[i][u] + strikeSpreads[j];
                     try {
                         Real stddev = 0.0;
                         if (capletVol_->volatilityType() == ShiftedLognormal) {
-                            if ((strike > -shift || close_enough(strike, -shift)) &&
-                                (forwards[i][u] > -shift || close_enough(forwards[i][u], -shift))) {
+                            if ((AAD_BRANCH(strike > -shift) || close_enough(strike, -shift)) &&
+                                (AAD_BRANCH(forwards[i][u] > -shift) || close_enough(forwards[i][u], -shift))) {
                                 stddev = std::sqrt(capletVol_->blackVariance(t, strike));
                                 callPricesStrikeSpread[i][u][j] =
                                     blackFormula(Option::Type::Call, strike, forwards[i][u], stddev);
@@ -1750,7 +1750,7 @@ void CapFloorVolCurve::logSABRParameters() const {
              "accepted");
         for (auto const& c : p->calibrationResults()) {
             for (std::size_t i = 0; i < c.strikes.size(); ++i) {
-                DLOG(c.timeToExpiry << "," << (c.underlyingLength == Null<Real>() ? 0.0 : c.underlyingLength) << ","
+                DLOG(c.timeToExpiry << "," << (AAD_BRANCH(c.underlyingLength == Null<Real>()) ? Real(0.0) : c.underlyingLength) << ","
                                     << c.forward << "," << c.strikes[i] << "," << c.marketInput[i] << ","
                                     << c.calibrationTarget[i] << "," << c.calibrationResult[i] << "," << c.error << ","
                                     << std::boolalpha << c.accepted);

@@ -91,7 +91,7 @@ void PnlExplainAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore::da
 
     analytic()->addReport(label_, "sensitivity", sensireport);
     QuantLib::ext::shared_ptr<SensitivityStream> ss = ext::make_shared<SensitivityReportStream>(sensireport);
-    ss = QuantLib::ext::make_shared<FilteredSensitivityStream>(ss, 1e-6);
+    ss = QuantLib::ext::make_shared<FilteredSensitivityStream>(ss, Real(1e-6));
 
     auto sensiReports = sensiAnalytic->reports();
 

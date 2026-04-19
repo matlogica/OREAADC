@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ql/quote.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

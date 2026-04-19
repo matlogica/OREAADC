@@ -76,35 +76,35 @@ private:
 MockLoader::MockLoader() {
     Date asof(5, Feb, 2016);
     data_ = {
-        QuantLib::ext::make_shared<CommodityOptionQuote>(0.11, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD/USD/1Y/ATM/AtmFwd",
+        QuantLib::ext::make_shared<CommodityOptionQuote>(Real(0.11), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD/USD/1Y/ATM/AtmFwd",
                                                  MarketDatum::QuoteType::RATE_LNVOL, "GOLD", "USD",
                                                  QuantLib::ext::make_shared<ExpiryPeriod>(1 * Years),
                                                  QuantLib::ext::make_shared<AtmStrike>(DeltaVolQuote::AtmFwd)),
-        QuantLib::ext::make_shared<CommodityOptionQuote>(0.10, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD/USD/2Y/ATM/AtmFwd",
+        QuantLib::ext::make_shared<CommodityOptionQuote>(Real(0.10), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD/USD/2Y/ATM/AtmFwd",
                                                  MarketDatum::QuoteType::RATE_LNVOL, "GOLD", "USD",
                                                  QuantLib::ext::make_shared<ExpiryPeriod>(2 * Years),
                                                  QuantLib::ext::make_shared<AtmStrike>(DeltaVolQuote::AtmFwd)),
-        QuantLib::ext::make_shared<CommodityOptionQuote>(0.09, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD/USD/5Y/ATM/AtmFwd",
+        QuantLib::ext::make_shared<CommodityOptionQuote>(Real(0.09), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD/USD/5Y/ATM/AtmFwd",
                                                  MarketDatum::QuoteType::RATE_LNVOL, "GOLD", "USD",
                                                  QuantLib::ext::make_shared<ExpiryPeriod>(5 * Years),
                                                  QuantLib::ext::make_shared<AtmStrike>(DeltaVolQuote::AtmFwd)),
         QuantLib::ext::make_shared<CommodityOptionQuote>(
-            0.105, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/1Y/1150", MarketDatum::QuoteType::RATE_LNVOL,
+            Real(0.105), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/1Y/1150", MarketDatum::QuoteType::RATE_LNVOL,
             "GOLD", "USD", QuantLib::ext::make_shared<ExpiryPeriod>(1 * Years), QuantLib::ext::make_shared<AbsoluteStrike>(1150)),
         QuantLib::ext::make_shared<CommodityOptionQuote>(
-            0.115, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/1Y/1190", MarketDatum::QuoteType::RATE_LNVOL,
+            Real(0.115), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/1Y/1190", MarketDatum::QuoteType::RATE_LNVOL,
             "GOLD", "USD", QuantLib::ext::make_shared<ExpiryPeriod>(1 * Years), QuantLib::ext::make_shared<AbsoluteStrike>(1190)),
         QuantLib::ext::make_shared<CommodityOptionQuote>(
-            0.095, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/2Y/1150", MarketDatum::QuoteType::RATE_LNVOL,
+            Real(0.095), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/2Y/1150", MarketDatum::QuoteType::RATE_LNVOL,
             "GOLD", "USD", QuantLib::ext::make_shared<ExpiryPeriod>(2 * Years), QuantLib::ext::make_shared<AbsoluteStrike>(1150)),
         QuantLib::ext::make_shared<CommodityOptionQuote>(
-            0.105, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/2Y/1190", MarketDatum::QuoteType::RATE_LNVOL,
+            Real(0.105), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/2Y/1190", MarketDatum::QuoteType::RATE_LNVOL,
             "GOLD", "USD", QuantLib::ext::make_shared<ExpiryPeriod>(2 * Years), QuantLib::ext::make_shared<AbsoluteStrike>(1190)),
         QuantLib::ext::make_shared<CommodityOptionQuote>(
-            0.085, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/5Y/1150", MarketDatum::QuoteType::RATE_LNVOL,
+            Real(0.085), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/5Y/1150", MarketDatum::QuoteType::RATE_LNVOL,
             "GOLD", "USD", QuantLib::ext::make_shared<ExpiryPeriod>(5 * Years), QuantLib::ext::make_shared<AbsoluteStrike>(1150)),
         QuantLib::ext::make_shared<CommodityOptionQuote>(
-            0.095, asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/5Y/1190", MarketDatum::QuoteType::RATE_LNVOL,
+            Real(0.095), asof, "COMMODITY_OPTION/RATE_LNVOL/GOLD_USD_VOLS/USD/5Y/1190", MarketDatum::QuoteType::RATE_LNVOL,
             "GOLD", "USD", QuantLib::ext::make_shared<ExpiryPeriod>(5 * Years), QuantLib::ext::make_shared<AbsoluteStrike>(1190))};
 }
 
@@ -141,9 +141,9 @@ struct NymexVolatilityData {
     NymexVolatilityData() {
         expiries = { Date(17, Oct, 2019), Date(16, Dec, 2019), Date(17, Mar, 2020) };
         strikes = {
-            { Date(17, Oct, 2019), { 60, 61, 62 } },
-            { Date(16, Dec, 2019), { 59, 60, 61 } },
-            { Date(17, Mar, 2020), { 57, 58, 59 } }
+            { Date(17, Oct, 2019), { 60.0, 61.0, 62.0 } },
+            { Date(16, Dec, 2019), { 59.0, 60.0, 61.0 } },
+            { Date(17, Mar, 2020), { 57.0, 58.0, 59.0 } }
         };
         volatilities = {
             { Date(17, Oct, 2019), { 0.4516, 0.4558, 0.4598 } },
@@ -201,12 +201,12 @@ BOOST_AUTO_TEST_CASE(testCommodityVolCurveTypeConstant) {
     // Check volatilities are all equal to the configured volatility regardless of strike and expiry
     Real configuredVolatility = 0.10;
     QuantLib::ext::shared_ptr<BlackVolTermStructure> volatility = curve->volatility();
-    BOOST_CHECK_CLOSE(volatility->blackVol(0.25, 1000.0), configuredVolatility, testTolerance);
-    BOOST_CHECK_CLOSE(volatility->blackVol(0.25, 1200.0), configuredVolatility, testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(Real(0.25), 1000.0), configuredVolatility, testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(Real(0.25), 1200.0), configuredVolatility, testTolerance);
     BOOST_CHECK_CLOSE(volatility->blackVol(asof + 3 * Months, 1000.0), configuredVolatility, testTolerance);
     BOOST_CHECK_CLOSE(volatility->blackVol(asof + 3 * Months, 1200.0), configuredVolatility, testTolerance);
-    BOOST_CHECK_CLOSE(volatility->blackVol(50.0, 1000.0), configuredVolatility, testTolerance);
-    BOOST_CHECK_CLOSE(volatility->blackVol(50.0, 1200.0), configuredVolatility, testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(Real(50.0), 1000.0), configuredVolatility, testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(Real(50.0), 1200.0), configuredVolatility, testTolerance);
     BOOST_CHECK_CLOSE(volatility->blackVol(asof + 50 * Years, 1000.0), configuredVolatility, testTolerance);
     BOOST_CHECK_CLOSE(volatility->blackVol(asof + 50 * Years, 1200.0), configuredVolatility, testTolerance);
 }
@@ -322,12 +322,12 @@ BOOST_AUTO_TEST_CASE(testCommodityVolCurveTypeSurface) {
     QuantLib::ext::shared_ptr<BlackVolTermStructure> volatility = curve->volatility();
 
     // Check configured pillar points
-    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 1 * Years, 1150.0), 0.105, testTolerance);
-    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 1 * Years, 1190.0), 0.115, testTolerance);
-    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 2 * Years, 1150.0), 0.095, testTolerance);
-    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 2 * Years, 1190.0), 0.105, testTolerance);
-    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 5 * Years, 1150.0), 0.085, testTolerance);
-    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 5 * Years, 1190.0), 0.095, testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 1 * Years, 1150.0), Real(0.105), testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 1 * Years, 1190.0), Real(0.115), testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 2 * Years, 1150.0), Real(0.095), testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 2 * Years, 1190.0), Real(0.105), testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 5 * Years, 1150.0), Real(0.085), testTolerance);
+    BOOST_CHECK_CLOSE(volatility->blackVol(asof + 5 * Years, 1190.0), Real(0.095), testTolerance);
 }
 
 BOOST_AUTO_TEST_CASE(testCommodityVolSurfaceWildcardExpiriesWildcardStrikes) {
@@ -369,13 +369,13 @@ BOOST_AUTO_TEST_CASE(testCommodityVolSurfaceWildcardExpiriesWildcardStrikes) {
         Date e = expData.expiries[i];
         BOOST_REQUIRE_EQUAL(surface->strikes()[i + 1].size(), expData.strikes[e].size());
         for (Size j = 0; j < surface->strikes()[i + 1].size(); j++) {
-            BOOST_CHECK_CLOSE(expData.strikes[e][j], surface->strikes()[i + 1][j], 1e-12);
+            BOOST_CHECK_CLOSE(expData.strikes[e][j], surface->strikes()[i + 1][j], Real(1e-12));
         }
 
         // Check the volatilities against the input
         BOOST_REQUIRE_EQUAL(surface->values()[i + 1].size(), expData.volatilities[e].size());
         for (Size j = 0; j < surface->values()[i + 1].size(); j++) {
-            BOOST_CHECK_CLOSE(expData.volatilities[e][j], surface->blackVol(e, surface->strikes()[i + 1][j]), 1e-12);
+            BOOST_CHECK_CLOSE(expData.volatilities[e][j], surface->blackVol(e, surface->strikes()[i + 1][j]), Real(1e-12));
         }
     }
 }
@@ -412,14 +412,14 @@ BOOST_AUTO_TEST_CASE(testCommodityVolSurfaceWildcardExpiriesExplicitStrikes) {
     }
 
     // The explicit strikes in the config are 60 and 61
-    vector<Real> expStrikes{60, 61};
+    vector<Real> expStrikes{60.0, 61.0};
     BOOST_REQUIRE_EQUAL(surface->strikes().size() - 1, expExpiries.size());
     for (Size i = 0; i < expExpiries.size(); i++) {
 
         // Check the strikes against the expected explicit strikes
         BOOST_REQUIRE_EQUAL(surface->strikes()[i + 1].size(), expStrikes.size());
         for (Size j = 0; j < surface->strikes()[i + 1].size(); j++) {
-            BOOST_CHECK_CLOSE(expStrikes[j], surface->strikes()[i + 1][j], 1e-12);
+            BOOST_CHECK_CLOSE(expStrikes[j], surface->strikes()[i + 1][j], Real(1e-12));
         }
 
         // Check the volatilities against the input
@@ -433,7 +433,7 @@ BOOST_AUTO_TEST_CASE(testCommodityVolSurfaceWildcardExpiriesExplicitStrikes) {
             BOOST_REQUIRE_MESSAGE(it != expData.strikes[e].end(), "Strike not found in input strikes");
             auto idx = distance(expData.strikes[e].begin(), it);
 
-            BOOST_CHECK_CLOSE(expData.volatilities[e][idx], surface->blackVol(e, surface->strikes()[i + 1][j]), 1e-12);
+            BOOST_CHECK_CLOSE(expData.volatilities[e][idx], surface->blackVol(e, surface->strikes()[i + 1][j]), Real(1e-12));
         }
     }
 }
@@ -476,13 +476,13 @@ BOOST_AUTO_TEST_CASE(testCommodityVolSurfaceExplicitExpiriesWildcardStrikes) {
         Date e = expExpiries[i];
         BOOST_REQUIRE_EQUAL(surface->strikes()[i + 1].size(), expData.strikes[e].size());
         for (Size j = 0; j < surface->strikes()[i + 1].size(); j++) {
-            BOOST_CHECK_CLOSE(expData.strikes[e][j], surface->strikes()[i + 1][j], 1e-12);
+            BOOST_CHECK_CLOSE(expData.strikes[e][j], surface->strikes()[i + 1][j], Real(1e-12));
         }
 
         // Check the volatilities against the input
         BOOST_REQUIRE_EQUAL(surface->values()[i + 1].size(), expData.volatilities[e].size());
         for (Size j = 0; j < surface->values()[i + 1].size(); j++) {
-            BOOST_CHECK_CLOSE(expData.volatilities[e][j], surface->blackVol(e, surface->strikes()[i + 1][j]), 1e-12);
+            BOOST_CHECK_CLOSE(expData.volatilities[e][j], surface->blackVol(e, surface->strikes()[i + 1][j]), Real(1e-12));
         }
     }
 }
@@ -503,7 +503,7 @@ BOOST_AUTO_TEST_CASE(testCommodityVolSurfaceExplicitExpiriesExplicitStrikes) {
     // We have provided two explicit expiries, 2019-10-17 and 2019-12-16, and two explicit strikes, 60 and 61.
     // We check the volatility term structure at these 4 points against the input data
     vector<Date> expExpiries{Date(17, Oct, 2019), Date(16, Dec, 2019)};
-    vector<Real> expStrikes{60, 61};
+    vector<Real> expStrikes{60.0, 61.0};
     for (const Date& e : expExpiries) {
         for (Real s : expStrikes) {
             // Find the index of the explicit strike in the input data
@@ -513,7 +513,7 @@ BOOST_AUTO_TEST_CASE(testCommodityVolSurfaceExplicitExpiriesExplicitStrikes) {
             auto idx = distance(expData.strikes[e].begin(), it);
 
             Real inputVol = expData.volatilities[e][idx];
-            BOOST_CHECK_CLOSE(inputVol, vts->blackVol(e, s), 1e-12);
+            BOOST_CHECK_CLOSE(inputVol, vts->blackVol(e, s), Real(1e-12));
         }
     }
 }
@@ -725,7 +725,7 @@ BOOST_AUTO_TEST_CASE(testCommodityVolSurfaceMyrCrudePalmOil) {
     auto vts = todaysMarket->commodityVolatility("XKLS:FCPO");
 
     // Check that it built ok i.e. can query a volatility.
-    BOOST_CHECK_NO_THROW(vts->blackVol(1.0, 2800));
+    BOOST_CHECK_NO_THROW(vts->blackVol(Real(1.0), 2800.0));
 
     // Cast to expected type and check that it succeeds
     // For some reason, todaysmarket wraps the surface built in CommodityVolCurve in a BlackVolatilityWithATM.

@@ -343,12 +343,12 @@ void PostProcess::updateNettingSetKVA() {
         QL_REQUIRE(!cvaDts.empty(), "Default curve missing for counterparty " << cid);
         Real cvaRR = market_->recoveryRate(cid, configuration_)->value();
         Real PD1 = std::max(cvaDts->defaultProbability(today + 1 * Years), 0.000000000001);
-        Real LGD1 = (1 - cvaRR);
+        Real LGD1 = (1.0 - cvaRR);
 
         // FIXME: if flipViewXVA is sufficient, then all code for their KVA-CCR could be discarded here...
         Handle<DefaultProbabilityTermStructure> dvaDts;
         Real dvaRR = 0.0;
-        Real PD2 = 0;
+        Real PD2 = 0.0;
         if (analytics_["flipViewXVA"]) {
             dvaName_ = nettedExposureCalculator_->counterparty(nettingSetId);
         }
@@ -359,20 +359,20 @@ void PostProcess::updateNettingSetKVA() {
         } else {
             ALOG("dvaName not specified, own PD set to zero for their KVA calculation");
         }
-        Real LGD2 = (1 - dvaRR);
+        Real LGD2 = (1.0 - dvaRR);
 
         // Granularity adjustment, Gordy (2004):
-        Real rho1 = 0.12 * (1 - std::exp(-50 * PD1)) / (1 - std::exp(-50)) +
-                    0.24 * (1 - (1 - std::exp(-50 * PD1)) / (1 - std::exp(-50)));
-        Real rho2 = 0.12 * (1 - std::exp(-50 * PD2)) / (1 - std::exp(-50)) +
-                    0.24 * (1 - (1 - std::exp(-50 * PD2)) / (1 - std::exp(-50)));
+        Real rho1 = 0.12 * (1.0 - std::exp(-50.0 * PD1)) / (1.0 - std::exp(-50)) +
+                    0.24 * (1.0 - (1.0 - std::exp(-50.0 * PD1)) / (1.0 - std::exp(-50)));
+        Real rho2 = 0.12 * (1.0 - std::exp(-50.0 * PD2)) / (1.0 - std::exp(-50)) +
+                    0.24 * (1.0 - (1.0 - std::exp(-50.0 * PD2)) / (1.0 - std::exp(-50)));
 
         // Basel II internal rating based (IRB) estimate of worst case PD:
         // Large homogeneous pool (LHP) approximation of Vasicek (1997)
         InverseCumulativeNormal icn;
         CumulativeNormalDistribution cnd;
-        Real PD99_1 = cnd((icn(PD1) + std::sqrt(rho1) * icn(0.999)) / (std::sqrt(1 - rho1))) - PD1;
-        Real PD99_2 = cnd((icn(PD2) + std::sqrt(rho2) * icn(0.999)) / (std::sqrt(1 - rho2))) - PD2;
+        Real PD99_1 = cnd((icn(PD1) + std::sqrt(rho1) * icn(0.999)) / (std::sqrt(1.0 - rho1))) - PD1;
+        Real PD99_2 = cnd((icn(PD2) + std::sqrt(rho2) * icn(0.999)) / (std::sqrt(1.0 - rho2))) - PD2;
 
         // KVA regulatory PD, worst case PD, floored at 0.03 for corporates and banks, not floored for sovereigns
         Real kva99PD1 = std::max(PD99_1, kvaTheirPdFloor_);
@@ -410,7 +410,7 @@ void PostProcess::updateNettingSetKVA() {
             Real eee_kva_1 = 0.0, eee_kva_2 = 0.0;
             Real effMatNumer1 = 0.0, effMatNumer2 = 0.0;
             Real effMatDenom1 = 0.0, effMatDenom2 = 0.0;
-            Real eepe_kva_1 = 0, eepe_kva_2 = 0.0;
+            Real eepe_kva_1 = 0.0, eepe_kva_2 = 0.0;
             Size kmax = j, count = 0;
             // Cut off index for EEPE/EENE calculation: One year ahead
             while (dateVector[kmax] < dateVector[j] + 1 * Years + 4 * Days && kmax < dates - 1)
@@ -424,11 +424,11 @@ void PostProcess::updateNettingSetKVA() {
                 eee_kva_2 = std::max(eee_kva_2, ene[k + 1]);
 
                 // Components of the KVA maturity adjustment MA as of time j
-                if (dc.yearFraction(d1, d2) > 1.0) {
+                if (AAD_BRANCH(dc.yearFraction(d1, d2) > 1.0)) {
                     effMatNumer1 += epe[k + 1] * dc.yearFraction(prevDate, d2);
                     effMatNumer2 += ene[k + 1] * dc.yearFraction(prevDate, d2);
                 }
-                if (dc.yearFraction(d1, d2) <= 1.0) {
+                if (AAD_BRANCH(dc.yearFraction(d1, d2) <= 1.0)) {
                     effMatDenom1 += eee_kva_1 * dc.yearFraction(prevDate, d2);
                     effMatDenom2 += eee_kva_2 * dc.yearFraction(prevDate, d2);
                 }
@@ -447,13 +447,13 @@ void PostProcess::updateNettingSetKVA() {
             }
 
             // Normalize EEPE/EENE calculation
-            eepe_kva_1 = count > 0 ? eepe_kva_1 / sumdt : 0.0;
-            eepe_kva_2 = count > 0 ? eepe_kva_2 / sumdt : 0.0;
+            eepe_kva_1 = count > 0 ? eepe_kva_1 / sumdt : Real(0.0);
+            eepe_kva_2 = count > 0 ? eepe_kva_2 / sumdt : Real(0.0);
 
             // KVA CCR using the IRB risk weighted asset method and IMM:
             // KVA effective maturity of the nettingSet, capped at 5
-            Real kvaNWMaturity1 = std::min(1.0 + (effMatDenom1 == 0.0 ? 0.0 : effMatNumer1 / effMatDenom1), 5.0);
-            Real kvaNWMaturity2 = std::min(1.0 + (effMatDenom2 == 0.0 ? 0.0 : effMatNumer2 / effMatDenom2), 5.0);
+            Real kvaNWMaturity1 = std::min(1.0 + (AAD_BRANCH(effMatDenom1 == 0.0) ? Real(0.0) : effMatNumer1 / effMatDenom1), 5.0);
+            Real kvaNWMaturity2 = std::min(1.0 + (AAD_BRANCH(effMatDenom2 == 0.0) ? Real(0.0) : effMatNumer2 / effMatDenom2), 5.0);
 
             // Maturity adjustment factor for the RWA method:
             // MA(PD, M) = (1 + (M - 2.5) * B(PD)) / (1 - 1.5 * B(PD)), capped at 5, floored at 1, M = effective
@@ -468,7 +468,7 @@ void PostProcess::updateNettingSetKVA() {
             Real kvaRC2 = kvaAlpha_ * eepe_kva_2 * LGD2 * kva99PD2 * kvaMatAdj2;
 
             // Expected risk capital discounted at capital discount rate
-            Real kvaCapitalDiscount = 1 / std::pow(1 + kvaCapitalDiscountRate_, dc.yearFraction(today, d0));
+            Real kvaCapitalDiscount = 1.0 / std::pow(1.0 + kvaCapitalDiscountRate_, dc.yearFraction(today, d0));
             Real kvaCCRIncrement1 =
                 kvaRC1 * kvaCapitalDiscount * dc.yearFraction(d0, d1) * kvaCapitalHurdle_ * kvaRegAdjustment_;
             Real kvaCCRIncrement2 =
@@ -489,8 +489,8 @@ void PostProcess::updateNettingSetKVA() {
             // CVA Capital
             // effective maturity without cap at 5, DF set to 1 for IMM banks
             // TODO: Set MA in CCR capital calculation to 1
-            Real kvaCvaMaturity1 = 1.0 + (effMatDenom1 == 0.0 ? 0.0 : effMatNumer1 / effMatDenom1);
-            Real kvaCvaMaturity2 = 1.0 + (effMatDenom2 == 0.0 ? 0.0 : effMatNumer2 / effMatDenom2);
+            Real kvaCvaMaturity1 = 1.0 + (AAD_BRANCH(effMatDenom1 == 0.0) ? Real(0.0) : effMatNumer1 / effMatDenom1);
+            Real kvaCvaMaturity2 = 1.0 + (AAD_BRANCH(effMatDenom2 == 0.0) ? Real(0.0) : effMatNumer2 / effMatDenom2);
             Real scva1 = kvaTheirCvaRiskWeight_ * kvaCvaMaturity1 * eepe_kva_1;
             Real scva2 = kvaOurCvaRiskWeight_ * kvaCvaMaturity2 * eepe_kva_2;
             Real kvaCVAIncrement1 =

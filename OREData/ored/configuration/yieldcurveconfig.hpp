@@ -435,7 +435,7 @@ public:
 
 private:
     string referenceCurveID1_, referenceCurveID2_;
-    double weight1_, weight2_;
+    Real weight1_, weight2_;
 };
 
 //! Yield plus default curves segment

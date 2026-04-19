@@ -87,7 +87,7 @@ void CrossCcyFixFloatMtMResetSwapHelper::initializeDates() {
 
     // build an FX index for forward rate projection (TODO - review settlement and calendar)
     Natural paymentLag = 0;
-    Spread floatSpread = spread_.empty() ? 0.0 : spread_->value();
+    Spread floatSpread = spread_.empty() ? Real(0.0) : spread_->value();
     QuantLib::ext::shared_ptr<FxIndex> fxIdx;
     if (resetsOnFloatLeg_) {
         auto m = [](Real x) { return 1.0 / x; };
@@ -100,7 +100,7 @@ void CrossCcyFixFloatMtMResetSwapHelper::initializeDates() {
     }
 
     swap_ = QuantLib::ext::make_shared<CrossCcyFixFloatMtMResetSwap>(
-        nominal, fixedCurrency_, fixedSchedule, quote().empty() || !quote()->isValid() ? 0.0 : quote()->value(),
+        nominal, fixedCurrency_, fixedSchedule, quote().empty() || !quote()->isValid() ? Real(0.0) : quote()->value(),
         fixedDayCount_, paymentConvention_, paymentLag, paymentCalendar_, index_->currency(), floatSchedule, index_,
         floatSpread, paymentConvention_, paymentLag, paymentCalendar_, fxIdx, resetsOnFloatLeg_, true, includeSpread_,
         lookback_, fixingDays_, rateCutoff_, isAveraged_);

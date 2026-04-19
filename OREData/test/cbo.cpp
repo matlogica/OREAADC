@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE(testSimpleCBO) {
     BOOST_CHECK_NO_THROW(p.build(factory));
 
     // Pricing comparison
-    double expectedNpv = 3013120.939;
+    Real expectedNpv = 3013120.939;
     const Real tol = 0.01;
 
     BOOST_CHECK_NO_THROW(p.get("CBO-Constellation")->instrument()->NPV());

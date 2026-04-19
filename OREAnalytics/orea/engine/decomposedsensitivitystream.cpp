@@ -40,7 +40,7 @@ DecomposedSensitivityStream::DecomposedSensitivityStream(
     reset();
     for (const auto& [tradeId, trade] : portfolio->trades()) {
         bool decomposeCredit = false;
-        std::map<string, double> sensitivityDecompositionWeights;
+        std::map<string, Real> sensitivityDecompositionWeights;
         const map<string, string>& additionalFields = trade->envelope().additionalFields();
         auto itAddFields = additionalFields.find("index_decomposition");
         bool decomposeEquityCommodities = false;
@@ -61,10 +61,10 @@ DecomposedSensitivityStream::DecomposedSensitivityStream(
         }
         if (decomposeEquityCommodities &&
             (trade->tradeType() == "TotalReturnSwap" || trade->tradeType() == "ContractForDifference")) {
-            std::map<std::string, double> decompositionIndexQuanities;
+            std::map<std::string, Real> decompositionIndexQuanities;
             for (const auto& [datum, value] : trade->additionalData()) {
                 if (value.has_value() && boost::starts_with(datum, "underlying_quantity_")) {
-                    decompositionIndexQuanities[datum.substr(20)] = QuantLib::ext::any_cast<double>(value);
+                    decompositionIndexQuanities[datum.substr(20)] = QuantLib::ext::any_cast<Real>(value);
                 }
             }
             if (!decompositionIndexQuanities.empty()) {
@@ -175,20 +175,20 @@ DecomposedSensitivityStream::decomposeSurvivalProbability(const SensitivityRecor
 }
 
 //! Decompose
-std::map<std::string, double> DecomposedSensitivityStream::constituentSpotRiskFromDecomposition(
-    const double spotDelta, const std::map<std::string, double>& indexWeights) const {
-    std::map<std::string, double> results;
+std::map<std::string, Real> DecomposedSensitivityStream::constituentSpotRiskFromDecomposition(
+    const Real spotDelta, const std::map<std::string, Real>& indexWeights) const {
+    std::map<std::string, Real> results;
     for (const auto& [constituent, weight] : indexWeights) {
         results[constituent] = weight * spotDelta;
     }
     return results;
 }
 
-std::map<std::string, double> DecomposedSensitivityStream::fxRiskFromDecomposition(
-    const std::map<std::string, double>& spotRisk,
+std::map<std::string, Real> DecomposedSensitivityStream::fxRiskFromDecomposition(
+    const std::map<std::string, Real>& spotRisk,
     const std::map<std::string, std::vector<std::string>>& constituentCurrencies,
-    const std::map<std::string, double>& fxSpotShiftSize, const double eqShiftSize) const {
-    std::map<std::string, double> results;
+    const std::map<std::string, Real>& fxSpotShiftSize, const Real eqShiftSize) const {
+    std::map<std::string, Real> results;
     for (const auto& [currency, constituents] : constituentCurrencies) {
         if (currency != baseCurrency_) {
             QL_REQUIRE(fxSpotShiftSize.count(currency) == 1, "Can not find fxSpotShiftSize for currency " << currency);
@@ -201,7 +201,7 @@ std::map<std::string, double> DecomposedSensitivityStream::fxRiskFromDecompositi
     return results;
 }
 
-double DecomposedSensitivityStream::fxRiskShiftSize(const std::string ccy) const {
+Real DecomposedSensitivityStream::fxRiskShiftSize(const std::string ccy) const {
     auto fxpair = ccy + baseCurrency_;
     auto fxShiftSizeIt = ssd_->fxShiftData().find(fxpair);
     QL_REQUIRE(fxShiftSizeIt != ssd_->fxShiftData().end(), "Couldn't find shiftsize for " << fxpair);
@@ -210,19 +210,19 @@ double DecomposedSensitivityStream::fxRiskShiftSize(const std::string ccy) const
     return fxShiftSizeIt->second->shiftSize;
 }
 
-std::map<std::string, double>
+std::map<std::string, Real>
 DecomposedSensitivityStream::fxRiskShiftSizes(const std::map<std::string, std::vector<std::string>>& currencies) const {
-    std::map<std::string, double> results;
+    std::map<std::string, Real> results;
     for (const auto& [ccy,_] : currencies) {
         if (ccy != baseCurrency_) {
-            double shiftSize = fxRiskShiftSize(ccy);
+            Real shiftSize = fxRiskShiftSize(ccy);
             results[ccy] = shiftSize;
         }
     }
     return results;
 }
 
-double DecomposedSensitivityStream::equitySpotShiftSize(const std::string name) const {
+Real DecomposedSensitivityStream::equitySpotShiftSize(const std::string name) const {
     auto eqShiftSizeIt = ssd_->equityShiftData().find(name);
     QL_REQUIRE(eqShiftSizeIt != ssd_->equityShiftData().end(), "Couldn't find a equity shift size for " << name);
     QL_REQUIRE(eqShiftSizeIt->second->shiftType == ore::analytics::ShiftType::Relative,
@@ -230,7 +230,7 @@ double DecomposedSensitivityStream::equitySpotShiftSize(const std::string name) 
     return eqShiftSizeIt->second->shiftSize;
 }
 
-double DecomposedSensitivityStream::assetSpotShiftSize(const std::string indexName,
+Real DecomposedSensitivityStream::assetSpotShiftSize(const std::string indexName,
                                                        const ore::data::CurveSpec::CurveType curveType) const {
     if (curveType == ore::data::CurveSpec::CurveType::Equity) {
         return equitySpotShiftSize(indexName);
@@ -242,7 +242,7 @@ double DecomposedSensitivityStream::assetSpotShiftSize(const std::string indexNa
     }
 }
 
-double DecomposedSensitivityStream::commoditySpotShiftSize(const std::string name) const {
+Real DecomposedSensitivityStream::commoditySpotShiftSize(const std::string name) const {
     auto commShiftSizeIt = ssd_->commodityCurveShiftData().find(name);
     if (commShiftSizeIt != ssd_->commodityCurveShiftData().end()) {
         QL_REQUIRE(commShiftSizeIt->second->shiftType == ore::analytics::ShiftType::Relative,
@@ -256,7 +256,7 @@ double DecomposedSensitivityStream::commoditySpotShiftSize(const std::string nam
 }
 
 std::map<std::string, std::vector<std::string>>
-DecomposedSensitivityStream::getConstituentCurrencies(const std::map<std::string, double>& constituents,
+DecomposedSensitivityStream::getConstituentCurrencies(const std::map<std::string, Real>& constituents,
                                                       const std::string& indexCurrency,
                                                       const ore::data::CurveSpec::CurveType curveType) const {
     std::map<std::string, std::vector<std::string>> results;
@@ -279,7 +279,7 @@ DecomposedSensitivityStream::getConstituentCurrencies(const std::map<std::string
 }
 
 DecomposedSensitivityStream::IndexDecompositionResult
-DecomposedSensitivityStream::indexDecomposition(double delta, const std::string& indexName,
+DecomposedSensitivityStream::indexDecomposition(Real delta, const std::string& indexName,
                                                 const ore::data::CurveSpec::CurveType curveType) const {
     IndexDecompositionResult result;
     std::string refDataType = curveType == ore::data::CurveSpec::CurveType::Equity ? "EquityIndex" : "CommodityIndex";
@@ -291,11 +291,11 @@ DecomposedSensitivityStream::indexDecomposition(double delta, const std::string&
     auto refDatum = refDataManager_->getData(refDataType, indexName);
     auto indexRefDatum = QuantLib::ext::dynamic_pointer_cast<ore::data::IndexReferenceDatum>(refDatum);
     std::string indexCurrency = curveCurrency(indexName, curveType);
-    std::map<string, double> indexWeights = indexRefDatum->underlyings();
+    std::map<string, Real> indexWeights = indexRefDatum->underlyings();
     auto spotRisk = constituentSpotRiskFromDecomposition(delta, indexWeights);
     auto currencies = getConstituentCurrencies(spotRisk, indexCurrency, curveType);
     auto fxShifts = fxRiskShiftSizes(currencies);
-    double spotShift = assetSpotShiftSize(indexName, curveType);    
+    Real spotShift = assetSpotShiftSize(indexName, curveType);    
     auto fxRisk = fxRiskFromDecomposition(spotRisk, currencies, fxShifts, spotShift);
     result.spotRisk = spotRisk;
     result.fxRisk = fxRisk;
@@ -327,17 +327,17 @@ DecomposedSensitivityStream::decomposeCurrencyHedgedIndexRisk(const SensitivityR
 
         auto quantity = currencyHedgedIndexQuantities_.at(sr.tradeId).find("EQ-" + indexName)->second;
 
-        QL_REQUIRE(quantity != QuantLib::Null<double>(),
+        QL_REQUIRE(quantity != QuantLib::Null<Real>(),
                    "CurrencyHedgedIndexDecomposition failed, index quantity cannot be NULL.");
 
-        double assetSensiShift = assetSpotShiftSize(indexName, ore::data::CurveSpec::CurveType::Equity);
+        Real assetSensiShift = assetSpotShiftSize(indexName, ore::data::CurveSpec::CurveType::Equity);
 
-        double hedgedExposure = sr.delta / assetSensiShift;
+        Real hedgedExposure = sr.delta / assetSensiShift;
 
-        double unhedgedExposure =
+        Real unhedgedExposure =
             decomposeCurrencyHedgedIndexHelper->unhedgedSpotExposure(hedgedExposure, quantity, today, todaysMarket_);
 
-        double unhedgedDelta = unhedgedExposure * assetSensiShift;
+        Real unhedgedDelta = unhedgedExposure * assetSensiShift;
 
         auto decompResults =
             indexDecomposition(unhedgedDelta, decomposeCurrencyHedgedIndexHelper->underlyingIndexName(),
@@ -368,8 +368,8 @@ void DecomposedSensitivityStream::reset() {
 }
 
 std::vector<SensitivityRecord>
-DecomposedSensitivityStream::sensitivityRecords(const std::map<std::string, double>& eqDeltas,
-                                                const std::map<std::string, double>& fxDeltas,
+DecomposedSensitivityStream::sensitivityRecords(const std::map<std::string, Real>& eqDeltas,
+                                                const std::map<std::string, Real>& fxDeltas,
                                                 const std::string indexCurrency, const SensitivityRecord& sr) const {
     std::vector<SensitivityRecord> records;
     for (auto [underlying, delta] : eqDeltas) {

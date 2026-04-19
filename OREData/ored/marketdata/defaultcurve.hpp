@@ -30,6 +30,7 @@
 #include <ql/termstructures/credit/interpolatedhazardratecurve.hpp>
 #include <ql/termstructures/credit/piecewisedefaultcurve.hpp>
 #include <qle/termstructures/creditcurve.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

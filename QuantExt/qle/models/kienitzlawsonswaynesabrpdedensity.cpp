@@ -31,9 +31,9 @@ KienitzLawsonSwayneSabrPdeDensity::KienitzLawsonSwayneSabrPdeDensity(const Real 
       displacement_(displacement), zSteps_(zSteps), tSteps_(tSteps), nStdDev_(nStdDev) {
 
     QL_REQUIRE(alpha > 0.0, "KienitzLawsonSwayneSabrPdeDensity: alpha (" << alpha << ") must be positive");
-    QL_REQUIRE(beta >= 0.0 && beta < 1.0, "KienitzLawsonSwayneSabrPdeDensity: beta (" << beta << ") must be in [0,1)");
+    QL_REQUIRE(AAD_BRANCH(beta >= 0.0) && AAD_BRANCH(beta < 1.0), "KienitzLawsonSwayneSabrPdeDensity: beta (" << beta << ") must be in [0,1)");
     QL_REQUIRE(nu > 0.0, "KienitzLawsonSwayneSabrPdeDensity: nu (" << nu << ") must be positive");
-    QL_REQUIRE(rho > -1.0 && rho < 1.0, "KienitzLawsonSwayneSabrPdeDensity: rho (" << rho << ") must be in (-1,1)");
+    QL_REQUIRE(AAD_BRANCH(rho > -1.0) && AAD_BRANCH(rho < 1.0), "KienitzLawsonSwayneSabrPdeDensity: rho (" << rho << ") must be in (-1,1)");
     QL_REQUIRE(expiryTime > 0.0,
                "KienitzLawsonSwayneSabrPdeDensity: expiryTime (" << expiryTime << ") must be positve");
     QL_REQUIRE(zSteps > 1, "KienitzLawsonSwayneSabrPdeDensity: zSteps (" << zSteps << ") must be >1");
@@ -51,7 +51,7 @@ Real KienitzLawsonSwayneSabrPdeDensity::yf(const Real f) const {
 Real KienitzLawsonSwayneSabrPdeDensity::fy(const Real y) const {
     Real betam = 1.0 - beta_;
     Real par = std::pow(forward_ + displacement_, betam) + betam * y;
-    if (beta_ > 0) {
+    if (AAD_BRANCH(beta_ > 0.0)) {
         par = std::max(par, 0.0);
         return std::pow(par, 1.0 / betam) - displacement_;
     } else {
@@ -73,11 +73,11 @@ void KienitzLawsonSwayneSabrPdeDensity::tridag(const Array& a, const Array& b, c
                                                const Size n, bool firstLastRZero) {
     Array gam(n);
     if (QuantLib::close_enough(b[0], 0.0)) {
-        std::fill(u.begin(), u.end(), 0.0); // ???
+        std::fill(u.begin(), u.end(), Real(0.0)); // ???
         return;
     }
     Real bet = b[0];
-    u[0] = firstLastRZero ? 0.0 : (R[0] / bet);
+    u[0] = firstLastRZero ? Real(0.0) : (R[0] / bet);
     for (Size j = 1; j < n; ++j) {
         gam[j] = c[j - 1] / bet;
         bet = b[j] - a[j] * gam[j];
@@ -126,7 +126,7 @@ void KienitzLawsonSwayneSabrPdeDensity::PDE_method(const Array& fm, const Array&
                                                    const Real dt, const Size Nj) {
 
     Array Emdt1_vec(Nj), Emdt2_vec(Nj), PP1(Nj), PP2(Nj), Em(Nj, 1.0), EmO(Nj);
-    constexpr Real b = 1.0 - M_SQRT_2;
+    constexpr double b = 1.0 - M_SQRT_2;
     Real dt1 = dt * b;
     Real dt2 = dt * (1.0 - 2.0 * b);
     for (Size i = 1; i < Nj - 1; ++i) {
@@ -169,7 +169,7 @@ void KienitzLawsonSwayneSabrPdeDensity::calculate() {
     zMin_ = -nStdDev_ * std::sqrt(expiryTime_);
     zMax_ = -zMin_;
 
-    if (beta_ > 0.0) {
+    if (AAD_BRANCH(beta_ > 0.0)) {
         zMin_ = std::max(zMin_, zy(yf(-displacement_)));
     }
 
@@ -192,8 +192,8 @@ void KienitzLawsonSwayneSabrPdeDensity::calculate() {
     Real fmax = fy(ymax);
     Real fmin = fy(ymin);
 
-    fm[0] = 2 * fmin - fm[1];
-    fm[zSteps_ - 1] = 2 * fmax - fm[zSteps_ - 2];
+    fm[0] = 2.0 * fmin - fm[1];
+    fm[zSteps_ - 1] = 2.0 * fmax - fm[zSteps_ - 2];
 
     for (Size i = 1; i < zSteps_ - 1; ++i) {
         CCm[i] = std::sqrt(alpha_ * alpha_ + 2.0 * rho_ * alpha_ * nu_ * ym[i] + nu_ * nu_ * ym[i] * ym[i]) *
@@ -243,9 +243,9 @@ std::vector<Real> KienitzLawsonSwayneSabrPdeDensity::callPrices(const std::vecto
     std::vector<Real> result;
     for (auto const& strike : strikes) {
         Real zstrike = zy(yf(strike));
-        if (zstrike <= zMin())
+        if (AAD_BRANCH(zstrike <= zMin()))
             result.push_back(forward() - strike);
-        else if (zstrike >= zMax())
+        else if (AAD_BRANCH(zstrike >= zMax()))
             result.push_back(0.0);
         else {
             Real fmax = fy(yz(zMax()));
@@ -260,7 +260,7 @@ std::vector<Real> KienitzLawsonSwayneSabrPdeDensity::callPrices(const std::vecto
             for (; k >= 1; --k) {
                 Real zm1 = zMin() + (static_cast<Real>(k) - 0.5) * hh();
                 ft1 = fy(yz(zm1));
-                if (ft1 > strike)
+                if (AAD_BRANCH(ft1 > strike))
                     p += (ft1 - strike) * sabrProb()[k] * hh();
                 else
                     break;
@@ -287,9 +287,9 @@ std::vector<Real> KienitzLawsonSwayneSabrPdeDensity::putPrices(const std::vector
     std::vector<Real> result;
     for (auto const& strike : strikes) {
         Real zstrike = zy(yf(strike));
-        if (zstrike <= zMin())
+        if (AAD_BRANCH(zstrike <= zMin()))
             result.push_back(0.0);
-        else if (zstrike >= zMax())
+        else if (AAD_BRANCH(zstrike >= zMax()))
             result.push_back(strike - forward()); // wrong in VBA ???
         else {
             Real fmin = fy(yz(zMin()));
@@ -300,7 +300,7 @@ std::vector<Real> KienitzLawsonSwayneSabrPdeDensity::putPrices(const std::vector
             for (; k <= zSteps() - 2; ++k) {
                 Real zm1 = zMin() + (static_cast<Real>(k) - 0.5) * hh();
                 ft1 = fy(yz(zm1));
-                if (strike >= ft1)
+                if (AAD_BRANCH(strike >= ft1))
                     p += (strike - ft1) * sabrProb()[k] * hh();
                 else
                     break;

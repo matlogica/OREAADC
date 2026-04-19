@@ -152,7 +152,7 @@ void Swap::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory) 
             Schedule schedule = makeSchedule(legData_[notionalTakenFromLeg_].schedule());
             auto notional =
                 buildScheduledVectorNormalised(legData_[notionalTakenFromLeg_].notionals(),
-                                               legData_[notionalTakenFromLeg_].notionalDates(), schedule, 0.0);
+                                               legData_[notionalTakenFromLeg_].notionalDates(), schedule, Real(0.0));
             Date today = Settings::instance().evaluationDate();
             auto d = std::upper_bound(schedule.dates().begin(), schedule.dates().end(), today);
             // forward starting => take first notional
@@ -285,8 +285,8 @@ const std::map<std::string,QuantLib::ext::any>& Swap::additionalData() const {
         else {
             if (cswap) {
                 // The currency swap has more legs than the swap wrapper (additional notional legs), so aggregate by currency
-                Real legNpv = 0;
-                Real legNpvInCcy = 0;
+                Real legNpv = 0.0;
+                Real legNpvInCcy = 0.0;
                 for (Size j = 0; j < cswap->legs().size(); ++j) {
                     if (cswap->legCurrency(j).code() == legData_[i].currency()) {
                         legNpv += cswap->legNPV(j);
@@ -301,7 +301,7 @@ const std::map<std::string,QuantLib::ext::any>& Swap::additionalData() const {
         }
         setLegBasedAdditionalData(i);
     }
-    if (swap && allLegsAreSimmPlainVanillaIrLegs_ && fixedBps != 0.0) {
+    if (swap && allLegsAreSimmPlainVanillaIrLegs_ && AAD_BRANCH(fixedBps != 0.0)) {
         additionalData_["atmForward"] = (-floatingNpv / fixedBps) / 1E4;
     }
     return additionalData_;
@@ -316,7 +316,7 @@ QuantLib::Real Swap::notional() const {
         // Try getting current notional from coupons
         if (notionalTakenFromLeg_ < legs_.size()) {
             Real n = currentNotional(legs_[notionalTakenFromLeg_]);
-            if (fabs(n) > QL_EPSILON) {
+            if (AAD_BRANCH(fabs(n) > QL_EPSILON)) {
                 return n;
             }
         }

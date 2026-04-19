@@ -89,7 +89,7 @@ PseudoCurrencyMarketParameters buildPseudoCurrencyMarketParameters(const std::ma
             } else {
                 LOG("Default Correlation is \"" << it->second << "\"");
                 params.defaultCorrelation = parseReal(it->second);
-                QL_REQUIRE(-1.0 <= params.defaultCorrelation && params.defaultCorrelation <= 1.0,
+                QL_REQUIRE(AAD_BRANCH(-1.0 <= params.defaultCorrelation) && AAD_BRANCH(params.defaultCorrelation <= 1.0),
                            "Invalid DefaultCorrelation value " << it->second);
             }
         } catch (std::exception& e) {
@@ -229,7 +229,7 @@ Handle<Quote> Market::fxRate(const string& pair, const string& config) const {
             auto forBaseSpot = getFxBaseQuote(pair.substr(0, 3), config);
             auto domBaseSpot = getFxBaseQuote(pair.substr(3), config);
             auto fx = Handle<Quote>(QuantLib::ext::make_shared<CompositeQuote<std::function<Real(Real, Real)>>>(
-                forBaseSpot, domBaseSpot, [](Real a, Real b) { return b > 0.0 ? a / b : 0.0; }));
+                forBaseSpot, domBaseSpot, [](Real a, Real b) { return AAD_BRANCH(b > 0.0) ? a / b : Real(0.0); }));
             DLOG("Market returning " << fx->value() << " for " << pair << ".");
             fxRateCache_[pair] = fx;
         }
@@ -254,7 +254,7 @@ Handle<Quote> Market::fxSpot(const string& pair, const string& config) const {
             auto forBaseSpot = getFxSpotBaseQuote(pair.substr(0, 3), config);
             auto domBaseSpot = getFxSpotBaseQuote(pair.substr(3), config);
             auto fx = Handle<Quote>(QuantLib::ext::make_shared<CompositeQuote<std::function<Real(Real, Real)>>>(
-                forBaseSpot, domBaseSpot, [](Real a, Real b) { return b > 0.0 ? a / b : 0.0; }));
+                forBaseSpot, domBaseSpot, [](Real a, Real b) { return AAD_BRANCH(b > 0.0) ? a / b : Real(0.0); }));
             DLOG("Market returning " << fx->value() << " for " << pair << ".");
             spotCache_[pair] = fx;
         }

@@ -29,6 +29,7 @@
 #include <ql/time/schedule.hpp>
 
 #include <qle/instruments/crossccyswap.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

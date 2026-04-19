@@ -78,13 +78,13 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceCurve) {
 
     // Check that bvcTest returns the expected values
     for (Size i = 0; i < times.size(); ++i) {
-        BOOST_CHECK_CLOSE(bvcTest.blackVol(times[i], strike), vols[i], 1e-12);
-        BOOST_CHECK_CLOSE(bvcTest.blackVol(dates[i], strike), vols[i], 1e-12);
+        BOOST_CHECK_CLOSE(bvcTest.blackVol(times[i], strike), vols[i], Real(1e-12));
+        BOOST_CHECK_CLOSE(bvcTest.blackVol(dates[i], strike), vols[i], Real(1e-12));
     }
 
     // Now check that they give the same vols (including extrapolation)
-    for (Time t = 0.1; t < numYears + 10.0; t += 0.1) {
-        BOOST_CHECK_CLOSE(bvcBase.blackVol(t, strike), bvcTest.blackVol(t, strike), 1e-12);
+    for (Time t = 0.1; AAD_BRANCH(t < numYears + 10.0); t += 0.1) {
+        BOOST_CHECK_CLOSE(bvcBase.blackVol(t, strike), bvcTest.blackVol(t, strike), Real(1e-12));
     }
 
     // Now double the quotes
@@ -92,8 +92,8 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceCurve) {
         simpleQuotes[i]->setValue(simpleQuotes[i]->value() * 2.0);
     }
     // and check again
-    for (Time t = 0.1; t < numYears + 10.0; t += 0.1) {
-        BOOST_CHECK_CLOSE(bvcBase.blackVol(t, strike), 0.5 * bvcTest.blackVol(t, strike), 1e-12);
+    for (Time t = 0.1; AAD_BRANCH(t < numYears + 10.0); t += 0.1) {
+        BOOST_CHECK_CLOSE(bvcBase.blackVol(t, strike), 0.5 * bvcTest.blackVol(t, strike), Real(1e-12));
     }
 }
 

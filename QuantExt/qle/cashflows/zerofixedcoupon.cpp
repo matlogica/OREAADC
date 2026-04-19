@@ -21,8 +21,8 @@
 namespace QuantExt {
 
  ZeroFixedCoupon::ZeroFixedCoupon(  const Date& paymentDate,
-                                    double notional,
-                                    double rate,
+                                    Real notional,
+                                    Real rate,
                                     const DayCounter& dc,
                                     const std::vector<Date>& dates,
                                     const Compounding& comp,
@@ -55,8 +55,8 @@ Real ZeroFixedCoupon::accruedAmount(const Date& accrualEnd) const {
     if(dates_.front() > accrualEnd || dates_.back() < accrualEnd)
         return 0.0;
 
-    double totalDCF = 0.0;
-    double compoundFactor = 1.0;
+    Real totalDCF = 0.0;
+    Real compoundFactor = 1.0;
 
     // we loop over the dates in the schedule, computing the compound factor.
     // For the Compounded rule:
@@ -76,10 +76,10 @@ Real ZeroFixedCoupon::accruedAmount(const Date& accrualEnd) const {
         if(endDate > accrualEnd)
             endDate = accrualEnd;
 
-        double dcf = dc_.yearFraction(startDate, endDate);
+        Real dcf = dc_.yearFraction(startDate, endDate);
 
         if (comp_ == QuantLib::Simple)
-            compoundFactor *= (1 + rate_ * dcf);
+            compoundFactor *= (1.0 + rate_ * dcf);
 
         totalDCF += dcf;
     }

@@ -66,12 +66,12 @@ void BlackBondOptionEngine::calculate() const {
         cfRes.type = "Underlying_Bond__" + cfRes.type;
     }
 
-    Real knockOutProbability = defaultCurve_.empty() ? 0.0 : 1.0 - defaultCurve_->survivalProbability(exerciseDate);
+    Real knockOutProbability = defaultCurve_.empty() ? Real(0.0) : 1.0 - defaultCurve_->survivalProbability(exerciseDate);
 
     // adjust forward if option does not knock out (option is on the recovery value if bond defaults before expiry)
     if (!arguments_.knocksOutOnDefault) {
         fwdNpv = (1.0 - knockOutProbability) * fwdNpv + knockOutProbability *
-                                                            (recoveryRate_.empty() ? 0.0 : recoveryRate_->value()) *
+                                                            (recoveryRate_.empty() ? Real(0.0) : recoveryRate_->value()) *
                                                             arguments_.underlying->notional(exerciseDate);
     }
 
@@ -95,7 +95,7 @@ void BlackBondOptionEngine::calculate() const {
         fwdPriceVol = yieldVol * fwdDur;
     else {
         if (close_enough(volatility_->shift(exerciseDate, underlyingLength), 0.0)) {
-            QL_REQUIRE(fwdYtm > 0, "BlackBondOptionEngine: input yield vols are lognormal, but yield is not positive ("
+            QL_REQUIRE(fwdYtm > 0.0, "BlackBondOptionEngine: input yield vols are lognormal, but yield is not positive ("
                                        << fwdYtm << ")");
             fwdPriceVol = yieldVol * fwdDur * fwdYtm;
         } else {
@@ -111,7 +111,7 @@ void BlackBondOptionEngine::calculate() const {
                                        << fwdPriceVol << "), yieldVol=" << yieldVol << ", fwdDur=" << fwdDur
                                        << ", fwdYtm=" << fwdYtm << ", shift="
                                        << (volatility_->volatilityType() == VolatilityType::Normal
-                                               ? 0.0
+                                               ? Real(0.0)
                                                : volatility_->shift(exerciseDate, underlyingLength)));
 
     // strike could be a price or yield
@@ -121,7 +121,7 @@ void BlackBondOptionEngine::calculate() const {
         // note that the accruedAmount is on the basis of notional 100, as cleanPrice and dirtyPrice
         cashStrike = arguments_.putCallSchedule.front()->price().amount();
         if (arguments_.putCallSchedule.front()->price().type() == QuantLib::Bond::Price::Clean)
-            cashStrike += arguments_.underlying->accruedAmount(exerciseDate) / 100;
+            cashStrike += arguments_.underlying->accruedAmount(exerciseDate) / 100.0;
     } else {
         // for a yield get the strike using npv calculation, yield should always be dirty price
         // so no adjustment needed
@@ -159,12 +159,12 @@ void BlackBondOptionEngine::calculate() const {
     results_.additionalResults["fwdDuration"] = fwdDur;
     results_.additionalResults["fwdYieldToMaturity"] = fwdYtm;
 
-    results_.additionalResults["AccruedAtExercise"] = arguments_.underlying->accruedAmount(exerciseDate)/100;
+    results_.additionalResults["AccruedAtExercise"] = arguments_.underlying->accruedAmount(exerciseDate)/100.0;
     // results_.additionalResults["CleanBondPrice"] = arguments_.underlying->cleanPrice();
     // results_.additionalResults["DirtyBondPrice"] = arguments_.underlying->dirtyPrice();
     if (!arguments_.knocksOutOnDefault) {
         results_.additionalResults["ExpectedBondRecovery"] = knockOutProbability *
-                                                             (recoveryRate_.empty() ? 0.0 : recoveryRate_->value()) *
+                                                             (recoveryRate_.empty() ? Real(0.0) : recoveryRate_->value()) *
                                                              arguments_.underlying->notional(exerciseDate);
     }
     results_.value = optionValue;

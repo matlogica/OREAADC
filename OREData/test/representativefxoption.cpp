@@ -46,10 +46,10 @@ struct RepresentativeFxOptionFixture : public ore::test::TopLevelFixture {
 public:
     RepresentativeFxOptionFixture() { Settings::instance().evaluationDate() = today; }
     Date today = Date(20, Apr, 2021);
-    Handle<Quote> eurUsdSpot = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.2));
+    Handle<Quote> eurUsdSpot = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
     Actual365Fixed dc;
-    Handle<YieldTermStructure> eurCurve = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.01, dc));
-    Handle<YieldTermStructure> usdCurve = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, 0.03, dc));
+    Handle<YieldTermStructure> eurCurve = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.01), dc));
+    Handle<YieldTermStructure> usdCurve = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(today, Real(0.03), dc));
 };
 
 BOOST_AUTO_TEST_SUITE(OREDataTestSuite)
@@ -174,7 +174,7 @@ BOOST_AUTO_TEST_CASE(testFxLinkedFloatingRateCoupon) {
     auto iborIndex = QuantLib::ext::make_shared<IborIndex>("dummyIbor", 6 * Months, 2, EURCurrency(), TARGET(), Following,
                                                    false, Actual360(), eurCurve);
     Date start(refDate - 6 * Months), end(refDate);
-    auto iborCoupon = QuantLib::ext::make_shared<IborCoupon>(refDate, 1.0, start, end, 2, iborIndex, 1.0, 0.0);
+    auto iborCoupon = QuantLib::ext::make_shared<IborCoupon>(refDate, Real(1.0), start, end, 2, iborIndex, Real(1.0), Real(0.0));
     iborCoupon->setPricer(QuantLib::ext::make_shared<BlackIborCouponPricer>());
 
     Leg leg = {QuantLib::ext::make_shared<FloatingRateFXLinkedNotionalCoupon>(fixDate, forAmount, fxIndex, iborCoupon)};

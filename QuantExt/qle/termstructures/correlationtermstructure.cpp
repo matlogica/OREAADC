@@ -35,7 +35,7 @@ Real CorrelationTermStructure::correlation(Time t, Real strike, bool extrapolate
 
     // Fail if correlation is negative
     Real correlation = correlationImpl(t, strike);
-    QL_REQUIRE(correlation >= -1 && correlation <= 1,
+    QL_REQUIRE(AAD_BRANCH(correlation >= -1.0) && AAD_BRANCH(correlation <= 1.0),
                "Correlation returned from CorrelationTermStructure must be between -1 and 1 (" << correlation << ")");
 
     return correlation;
@@ -51,7 +51,7 @@ Time CorrelationTermStructure::minTime() const {
 }
 
 void CorrelationTermStructure::checkRange(Time t, Real strike,  bool extrapolate) const {
-    QL_REQUIRE(extrapolate || allowsExtrapolation() || t >= minTime() || close_enough(t, minTime()),
+    QL_REQUIRE(extrapolate || allowsExtrapolation() || AAD_BRANCH(t >= minTime()) || close_enough(t, minTime()),
                "time (" << t << ") is before min curve time (" << minTime() << ")");
 
     // Now, do the usual TermStructure checks

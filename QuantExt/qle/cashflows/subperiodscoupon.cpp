@@ -180,8 +180,8 @@ SubPeriodsLeg1::operator Leg() const {
         try {
             QuantLib::ext::shared_ptr<SubPeriodsCoupon1> cashflow(
                 new SubPeriodsCoupon1(paymentDate, detail::get(notionals_, i, notionals_.back()), startDate, endDate,
-                                     index_, type_, paymentAdjustment_, detail::get(spreads_, i, 0.0),
-                                     paymentDayCounter_, includeSpread_, detail::get(gearings_, i, 1.0)));
+                                     index_, type_, paymentAdjustment_, detail::get(spreads_, i, Real(0.0)),
+                                     paymentDayCounter_, includeSpread_, detail::get(gearings_, i, Real(1.0))));
 
             cashflows.push_back(cashflow);
             startDate = endDate;

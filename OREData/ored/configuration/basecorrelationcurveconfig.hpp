@@ -66,8 +66,8 @@ public:
         const std::vector<MarketDatum::QuoteType>& quoteTypes = {MarketDatum::QuoteType::BASE_CORRELATION},
         const Real indexSpread = QuantLib::Null<Real>(), const std::string& currency = "",
         bool calibrateConstituentsToIndexSpread = false, const bool useAssumedRecovery = false,
-        const std::map<std::string, std::vector<double>>& rrGrids = {},
-        const std::map<std::string, std::vector<double>>& rrProbs = {},
+        const std::map<std::string, std::vector<Real>>& rrGrids = {},
+        const std::map<std::string, std::vector<Real>>& rrProbs = {},
         const QuantLib::ext::shared_ptr<ReferenceDataManager>& refDataManager = nullptr);
     //@}
 
@@ -96,17 +96,17 @@ public:
     const bool hasQuoteTypePrice() const {
         return std::find(quoteTypes_.begin(), quoteTypes_.end(), MarketDatum::QuoteType::PRICE) != quoteTypes_.end();
     }
-    const double indexSpread() const { return indexSpread_; }
+    const Real indexSpread() const { return indexSpread_; }
     const std::string currency() const { return currency_; }
     const bool calibrateConstituentsToIndexSpread() const { return calibrateConstituentsToIndexSpread_; }
     const bool useAssumedRecovery() const { return useAssumedRecovery_; }
     //! Returns the recovery rate grid for the given seniority or returns an empty vector if not found
-    std::vector<double> rrGrid(const std::string& seniority) const;
+    std::vector<Real> rrGrid(const std::string& seniority) const;
     //! Returns the recovery rate grid for the given seniority or returns an empty vector if not found
-    std::vector<double> rrProb(const std::string& seniority) const;
+    std::vector<Real> rrProb(const std::string& seniority) const;
     //! Compute the assumed (mean) recovery rate for the given credit name using the configured recovery rate grids and
     //! probabilities
-    double assumedRecovery(const std::string& creditName) const;
+    Real assumedRecovery(const std::string& creditName) const;
     //@}
 
     //! \name Setters
@@ -137,12 +137,12 @@ private:
     QuantLib::ext::optional<QuantLib::DateGeneration::Rule> rule_;
     bool adjustForLosses_;
     std::vector<MarketDatum::QuoteType> quoteTypes_;
-    double indexSpread_;
+    Real indexSpread_;
     std::string currency_;
     bool calibrateConstituentsToIndexSpread_;
     bool useAssumedRecovery_;
-    std::map<std::string, std::vector<double>> rrGrids_;
-    std::map<std::string, std::vector<double>> rrProbs_;
+    std::map<std::string, std::vector<Real>> rrGrids_;
+    std::map<std::string, std::vector<Real>> rrProbs_;
 
     QuantLib::ext::shared_ptr<ReferenceDataManager> refDataManager_;
 };

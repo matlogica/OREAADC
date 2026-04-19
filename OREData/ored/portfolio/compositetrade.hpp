@@ -26,6 +26,7 @@
 #include <ored/portfolio/tradefactory.hpp>
 #include <ored/portfolio/referencedata.hpp>
 #include <ostream>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -60,7 +61,7 @@ public:
     //! Fully-specified Constructor
     CompositeTrade(const string currency, const vector<QuantLib::ext::shared_ptr<Trade>>& trades,
                    const string notionalCalculation = "", const Real notionalOverride = 0.0,
-                   const Envelope& env = Envelope(), const TradeActions& ta = TradeActions(), const double indexQuantity=Null<Real>())
+                   const Envelope& env = Envelope(), const TradeActions& ta = TradeActions(), const Real indexQuantity=Null<Real>())
         : Trade("CompositeTrade", env, ta), currency_(currency), notionalOverride_(notionalOverride),
           notionalCalculation_(notionalCalculation), trades_(trades), indexQuantity_(indexQuantity) {}
 
@@ -115,7 +116,7 @@ private:
     vector<Handle<Quote>> fxRates_, fxRatesNotional_;
     string portfolioId_;
     bool portfolioBasket_;
-    double indexQuantity_;
+    Real indexQuantity_;
 };
 
 } // namespace data

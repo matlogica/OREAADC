@@ -33,6 +33,7 @@
 #include <qle/pricingengines/paymentdiscountingengine.hpp>
 #include <string>
 #include <map>
+#include <ql/types.hpp>
 
 using ore::data::XMLUtils;
 

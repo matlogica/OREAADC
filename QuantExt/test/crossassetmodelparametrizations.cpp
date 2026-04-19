@@ -78,7 +78,7 @@ void check(const std::string& s, const Real x, const Real y, const Real e, const
 
 // check for expected result up to truncation errors with absolute tolerance
 void check2(const std::string& s, const Real x, const Real y, const Real e, const Real tol) {
-    if (std::abs(y - e) > tol) {
+    if (AAD_BRANCH(std::abs(y - e) > tol)) {
         BOOST_ERROR("failed to verify " << s << "(" << x << ") = " << e << ", it is " << y << " instead (difference is "
                                         << (y - e) << ", abs tol=" << tol << ")");
     }
@@ -261,7 +261,7 @@ BOOST_AUTO_TEST_CASE(testParametrizationBaseClasses) {
 
     check("helper23.int_exp_m_int_y", 0.0, helper23.int_exp_m_int_y(0.0), 0.0);
     Real h = 1.0E-5, x0 = 0.0, sum = 0.0;
-    while (x0 < 5.0) {
+    while (AAD_BRANCH(x0 < 5.0)) {
         sum += h * helper23.exp_m_int_y(x0 + h / 2.0);
         x0 += h;
         check2("helper23.int_exp_m_int_y2", x0, helper23.int_exp_m_int_y(x0), sum, 1.0E-10);
@@ -282,7 +282,7 @@ BOOST_AUTO_TEST_CASE(testParametrizationBaseClasses) {
 
     // check dates based constructor
 
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0), Actual365Fixed()));
     std::vector<Date> dates;
     dates.push_back(yts->referenceDate() + 100);
     dates.push_back(yts->referenceDate() + 200);
@@ -317,29 +317,29 @@ BOOST_AUTO_TEST_CASE(testIrLgm1fParametrizations) {
 
     Real h = 1.0E-6, h2 = 1.0E-4;
 
-    check("irlgm1f_1.alpha", 0.0, irlgm1f_1.alpha(0.0), std::sqrt((irlgm1f_1.zeta(h) - irlgm1f_1.zeta(0.0)) / h));
-    check("irlgm1f_1.alpha", 0.3E-8, irlgm1f_1.alpha(0.3E-8), std::sqrt((irlgm1f_1.zeta(h) - irlgm1f_1.zeta(0.0)) / h));
-    check("irlgm1f_1.alpha", 1.0, irlgm1f_1.alpha(1.0),
+    check("irlgm1f_1.alpha", 0.0, irlgm1f_1.alpha(Real(0.0)), std::sqrt((irlgm1f_1.zeta(h) - irlgm1f_1.zeta(0.0)) / h));
+    check("irlgm1f_1.alpha", 0.3E-8, irlgm1f_1.alpha(Real(0.3E-8)), std::sqrt((irlgm1f_1.zeta(h) - irlgm1f_1.zeta(0.0)) / h));
+    check("irlgm1f_1.alpha", 1.0, irlgm1f_1.alpha(Real(1.0)),
           std::sqrt((irlgm1f_1.zeta(1.0 + h / 2.0) - irlgm1f_1.zeta(1.0 - h / 2.0)) / h));
 
-    check("irlgm1f_1.Hprime", 0.0, irlgm1f_1.Hprime(0.0), (irlgm1f_1.H(h) - irlgm1f_1.H(0.0)) / h);
-    check("irlgm1f_1.Hprime", 0.3E-8, irlgm1f_1.Hprime(0.3E-8), (irlgm1f_1.H(h) - irlgm1f_1.H(0.0)) / h);
-    check("irlgm1f_1.Hprime", 1.0, irlgm1f_1.Hprime(1.0),
+    check("irlgm1f_1.Hprime", 0.0, irlgm1f_1.Hprime(Real(0.0)), (irlgm1f_1.H(h) - irlgm1f_1.H(0.0)) / h);
+    check("irlgm1f_1.Hprime", 0.3E-8, irlgm1f_1.Hprime(Real(0.3E-8)), (irlgm1f_1.H(h) - irlgm1f_1.H(0.0)) / h);
+    check("irlgm1f_1.Hprime", 1.0, irlgm1f_1.Hprime(Real(1.0)),
           (irlgm1f_1.H(1.0 + h / 2.0) - irlgm1f_1.H(1.0 - h / 2.0)) / h);
 
-    check("irlgm1f_1.Hprime2", 0.0, irlgm1f_1.Hprime2(0.0),
+    check("irlgm1f_1.Hprime2", 0.0, irlgm1f_1.Hprime2(Real(0.0)),
           (irlgm1f_1.H(2.0 * h2) - 2.0 * irlgm1f_1.H(h2) + irlgm1f_1.H(0.0)) / (h2 * h2));
-    check("irlgm1f_1.Hprime2", 0.3E-4, irlgm1f_1.Hprime2(0.3E-4),
+    check("irlgm1f_1.Hprime2", 0.3E-4, irlgm1f_1.Hprime2(Real(0.3E-4)),
           (irlgm1f_1.H(2.0 * h2) - 2.0 * irlgm1f_1.H(h2) + irlgm1f_1.H(0.0)) / (h2 * h2));
-    check("irlgm1f_1.Hprime2", 1.0, irlgm1f_1.Hprime2(1.0),
+    check("irlgm1f_1.Hprime2", 1.0, irlgm1f_1.Hprime2(Real(1.0)),
           (irlgm1f_1.H(1.0 + h2) - 2.0 * irlgm1f_1.H(1.0) + irlgm1f_1.H(1.0 - h2)) / (h2 * h2));
 
-    check("irlgm1f_1.hullWhiteSigma", 1.5, irlgm1f_1.hullWhiteSigma(1.5), irlgm1f_1.Hprime(1.5) * irlgm1f_1.alpha(1.5));
-    check("irlgm1f_1.kappa", 1.5, irlgm1f_1.kappa(1.5), -irlgm1f_1.Hprime2(1.5) / irlgm1f_1.Hprime(1.5));
+    check("irlgm1f_1.hullWhiteSigma", 1.5, irlgm1f_1.hullWhiteSigma(Real(1.5)), irlgm1f_1.Hprime(Real(1.5)) * irlgm1f_1.alpha(Real(1.5)));
+    check("irlgm1f_1.kappa", 1.5, irlgm1f_1.kappa(Real(1.5)), -irlgm1f_1.Hprime2(Real(1.5)) / irlgm1f_1.Hprime(Real(1.5)));
 
     // check the irlgm1f parametrizations
 
-    Handle<YieldTermStructure> flatYts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> flatYts(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
 
     IrLgm1fConstantParametrization irlgm1f_2(EURCurrency(), flatYts, 0.01, 0.01);
     IrLgm1fConstantParametrization irlgm1f_3(EURCurrency(), flatYts, 0.01, 0.00);
@@ -362,7 +362,7 @@ BOOST_AUTO_TEST_CASE(testIrLgm1fParametrizations) {
     IrLgm1fPiecewiseConstantHullWhiteAdaptor irlgm1f_5(EURCurrency(), flatYts, alphaTimes, sigma, alphaTimes, kappa);
 
     Real t = 0.0, step = 1.0E-3;
-    while (t < 100.0) {
+    while (AAD_BRANCH(t < 100.0)) {
 
         // check irlgm1f parametrization (piecewise constant and constant)
         // for consistency with sqrt(zeta') = alpha and -H'' / H' = kappa
@@ -373,7 +373,7 @@ BOOST_AUTO_TEST_CASE(testIrLgm1fParametrizations) {
         Real zetaPrime2, zetaPrime3, zetaPrime4, zetaPrime5;
         Real Hprime2, Hprime3, Hprime4, Hprime5;
         Real Hprimeprime2, Hprimeprime3, Hprimeprime4, Hprimeprime5;
-        if (t < h / 2.0) {
+        if (AAD_BRANCH(t < h / 2.0)) {
             zetaPrime2 = (irlgm1f_2.zeta(t + h) - irlgm1f_2.zeta(t)) / h;
             zetaPrime3 = (irlgm1f_3.zeta(t + h) - irlgm1f_3.zeta(t)) / h;
             zetaPrime4 = (irlgm1f_4.zeta(t + h) - irlgm1f_4.zeta(t)) / h;
@@ -392,11 +392,11 @@ BOOST_AUTO_TEST_CASE(testIrLgm1fParametrizations) {
             Hprime4 = (irlgm1f_4.H(t + h / 2.0) - irlgm1f_4.H(t - h / 2.0)) / h;
             Hprime5 = (irlgm1f_5.H(t + h / 2.0) - irlgm1f_5.H(t - h / 2.0)) / h;
         }
-        if (t < h2) {
-            Hprimeprime2 = (irlgm1f_2.H(2.0 * h2) - 2.0 * irlgm1f_2.H(h2) + irlgm1f_2.H(0.0)) / (h2 * h2);
-            Hprimeprime3 = (irlgm1f_3.H(2.0 * h2) - 2.0 * irlgm1f_3.H(h2) + irlgm1f_3.H(0.0)) / (h2 * h2);
-            Hprimeprime4 = (irlgm1f_4.H(2.0 * h2) - 2.0 * irlgm1f_4.H(h2) + irlgm1f_4.H(0.0)) / (h2 * h2);
-            Hprimeprime5 = (irlgm1f_5.H(2.0 * h2) - 2.0 * irlgm1f_5.H(h2) + irlgm1f_5.H(0.0)) / (h2 * h2);
+        if (AAD_BRANCH(t < h2)) {
+            Hprimeprime2 = (irlgm1f_2.H(2.0 * h2) - 2.0 * irlgm1f_2.H(h2) + irlgm1f_2.H(Real(0.0))) / (h2 * h2);
+            Hprimeprime3 = (irlgm1f_3.H(2.0 * h2) - 2.0 * irlgm1f_3.H(h2) + irlgm1f_3.H(Real(0.0))) / (h2 * h2);
+            Hprimeprime4 = (irlgm1f_4.H(2.0 * h2) - 2.0 * irlgm1f_4.H(h2) + irlgm1f_4.H(Real(0.0))) / (h2 * h2);
+            Hprimeprime5 = (irlgm1f_5.H(2.0 * h2) - 2.0 * irlgm1f_5.H(h2) + irlgm1f_5.H(Real(0.0))) / (h2 * h2);
         } else {
             Hprimeprime2 = (irlgm1f_2.H(t + h2) - 2.0 * irlgm1f_2.H(t) + irlgm1f_2.H(t - h2)) / (h2 * h2);
             Hprimeprime3 = (irlgm1f_3.H(t + h2) - 2.0 * irlgm1f_3.H(t) + irlgm1f_3.H(t - h2)) / (h2 * h2);
@@ -405,7 +405,7 @@ BOOST_AUTO_TEST_CASE(testIrLgm1fParametrizations) {
         }
         check2("sqrt(d/dt irlgm1f_2.zeta)", t, sqrt(zetaPrime2), 0.01, 1.0E-7);
         check2("sqrt(d/dt irlgm1f_3.zeta)", t, sqrt(zetaPrime3), 0.01, 1.0E-7);
-        if (std::fabs(t - static_cast<int>(t + 0.5)) > h) {
+        if (AAD_BRANCH(std::fabs(t - static_cast<int>(t + 0.5)) > h)) {
             // we can not expect this test to work when the numerical
             // differentiation is going over a grid point where
             // alpha (or sigma) jumps
@@ -416,7 +416,7 @@ BOOST_AUTO_TEST_CASE(testIrLgm1fParametrizations) {
         }
         check2("irlgm1f_2.(-H''/H')", t, -Hprimeprime2 / Hprime2, 0.01, 2.0E-5);
         check2("irlgm1f_3.(-H''/H')", t, -Hprimeprime3 / Hprime3, 0.00, 2.0E-5);
-        if (std::fabs(t - static_cast<int>(t + 0.5)) > h2) {
+        if (AAD_BRANCH(std::fabs(t - static_cast<int>(t + 0.5)) > h2)) {
             // same as above, we avoid to test the grid points
             check2("irlgm1f_4.(-H''/H')", t, -Hprimeprime4 / Hprime4, QL_PIECEWISE_FUNCTION(kappaTimes, kappa, t),
                    5.0E-5);
@@ -438,7 +438,7 @@ BOOST_AUTO_TEST_CASE(testIrLgm1fParametrizations) {
 
         check2("irlgm1f_2.Hprime", t, irlgm1f_2.Hprime(t), Hprime2, 1.0E-6);
         check2("irlgm1f_3.Hprime", t, irlgm1f_3.Hprime(t), Hprime3, 1.0E-6);
-        if (std::fabs(t - static_cast<int>(t + 0.5)) > h) {
+        if (AAD_BRANCH(std::fabs(t - static_cast<int>(t + 0.5)) > h)) {
             // same as above, we avoid to test the grid points
             check2("irlgm1f_4.Hprime", t, irlgm1f_4.Hprime(t), Hprime4, 1.0E-6);
             check2("irlgm1f_5.Hprime", t, irlgm1f_5.Hprime(t), Hprime5, 1.0E-6);
@@ -448,7 +448,7 @@ BOOST_AUTO_TEST_CASE(testIrLgm1fParametrizations) {
 
         check2("irlgm1f_2.Hprime2", t, irlgm1f_2.Hprime2(t), Hprimeprime2, 2.0E-5);
         check2("irlgm1f_3.Hprime2", t, irlgm1f_3.Hprime2(t), Hprimeprime3, 2.0E-5);
-        if (std::fabs(t - static_cast<int>(t + 0.5)) > h) {
+        if (AAD_BRANCH(std::fabs(t - static_cast<int>(t + 0.5)) > h)) {
             // same as above, we avoid to test the grid points
             check2("irlgm1f_4.Hprime2", t, irlgm1f_4.Hprime2(t), Hprimeprime4, 2.0E-3);
             check2("irlgm1f_5.Hprime2", t, irlgm1f_5.Hprime2(t), Hprimeprime5, 2.0E-3);
@@ -468,7 +468,7 @@ BOOST_AUTO_TEST_CASE(testFxBsParametrizations) {
 
     BOOST_TEST_MESSAGE("Testing CrossAssetModel parametrizations (fxbs)...");
 
-    FxBsConstantParametrization fxbs_0(USDCurrency(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.10)), 0.10);
+    FxBsConstantParametrization fxbs_0(USDCurrency(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.10))), 0.10);
 
     check("fxbs_0.variance", 0.0, fxbs_0.variance(0.0), 0.0);
     check("fxbs_0.variance", 1.0, fxbs_0.variance(1.0), 0.01 * 1.0);
@@ -492,7 +492,7 @@ BOOST_AUTO_TEST_CASE(testFxBsParametrizations) {
     sigma[2] = 0.0;
     sigma[3] = 0.15;
 
-    FxBsPiecewiseConstantParametrization fxbs_1(USDCurrency(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.10)),
+    FxBsPiecewiseConstantParametrization fxbs_1(USDCurrency(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.10))),
                                                 times, sigma);
 
     check("fxbs_1.variance", 0.0, fxbs_1.variance(0.0), 0.0);
@@ -502,7 +502,7 @@ BOOST_AUTO_TEST_CASE(testFxBsParametrizations) {
     check("fxbs_1.variance", 2.0, fxbs_1.variance(2.0), 0.10 * 0.10 + 0.20 * 0.20);
     check("fxbs_1.variance", 2.2, fxbs_1.variance(2.2), 0.10 * 0.10 + 0.20 * 0.20);
     check("fxbs_1.variance", 3.0, fxbs_1.variance(3.0), 0.10 * 0.10 + 0.20 * 0.20);
-    check("fxbs_1.variance", 5.0, fxbs_1.variance(5.0), 0.10 * 0.10 + 0.20 * 0.20 + 2 * 0.15 * 0.15);
+    check("fxbs_1.variance", 5.0, fxbs_1.variance(5.0), 0.10 * 0.10 + 0.20 * 0.20 + 2.0 * 0.15 * 0.15);
 
     check("fxbs_1.stdDeviation", 0.0, fxbs_1.stdDeviation(0.0), std::sqrt(0.0));
     check("fxbs_1.stdDeviation", 0.5, fxbs_1.stdDeviation(0.5), std::sqrt(0.10 * 0.10 * 0.5));
@@ -511,7 +511,7 @@ BOOST_AUTO_TEST_CASE(testFxBsParametrizations) {
     check("fxbs_1.stdDeviation", 2.0, fxbs_1.stdDeviation(2.0), std::sqrt(0.10 * 0.10 + 0.20 * 0.20));
     check("fxbs_1.stdDeviation", 2.2, fxbs_1.stdDeviation(2.2), std::sqrt(0.10 * 0.10 + 0.20 * 0.20));
     check("fxbs_1.stdDeviation", 3.0, fxbs_1.stdDeviation(3.0), std::sqrt(0.10 * 0.10 + 0.20 * 0.20));
-    check("fxbs_1.stdDeviation", 5.0, fxbs_1.stdDeviation(5.0), std::sqrt(0.10 * 0.10 + 0.20 * 0.20 + 2 * 0.15 * 0.15));
+    check("fxbs_1.stdDeviation", 5.0, fxbs_1.stdDeviation(5.0), std::sqrt(0.10 * 0.10 + 0.20 * 0.20 + 2.0 * 0.15 * 0.15));
 
     check("fxb2_1.sigma", 0.0, fxbs_1.sigma(0.0), 0.10);
     check("fxb2_1.sigma", 0.5, fxbs_1.sigma(0.5), 0.10);

@@ -125,7 +125,7 @@ void HistoricalPnlGenerator::generateCube(const QuantLib::ext::shared_ptr<Scenar
                 }
                 hisScenGen_->setCurrentKey(key);
                 hisScenGen_->setIterator(0);
-                ext::shared_ptr<NPVCube> newCube = ext::make_shared<InMemoryCubeOpt<double>>(simMarket_->asofDate(), portfolio_->ids(),
+                ext::shared_ptr<NPVCube> newCube = ext::make_shared<InMemoryCubeOpt<Real>>(simMarket_->asofDate(), portfolio_->ids(),
                     vector<Date>(1, simMarket_->asofDate()), hisScenGen_->numScenarios());
 
                 valuationEngine_->buildCube(portfolio_, newCube, npvCalculator_(), ValuationEngine::ErrorPolicy::RemoveAll, true,
@@ -280,7 +280,7 @@ RiskFactorPnLSeries HistoricalPnlGenerator::riskFactorLevelPnlSeries(const ore::
             for (Size i = 0; i < tradeCount; ++i) {
                 Real v = rfCube->get(i, dateIdx, s) - rfCube->getT0(i);
                 pnlVec[i] = v;
-                anyNonZero = anyNonZero || (v != 0.0);
+                anyNonZero = anyNonZero || AAD_BRANCH((v != 0.0));
             }
             if (!anyNonZero)
                 continue;
@@ -290,7 +290,7 @@ RiskFactorPnLSeries HistoricalPnlGenerator::riskFactorLevelPnlSeries(const ore::
             } else {
                 auto& aggVec = it->second.second;
                 if (aggVec.size() < pnlVec.size())
-                    aggVec.resize(pnlVec.size(), 0.0);
+                    aggVec.resize(pnlVec.size(), Real(0.0));
                 for (Size i = 0; i < pnlVec.size(); ++i)
                     aggVec[i] += pnlVec[i];
             }

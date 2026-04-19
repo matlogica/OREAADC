@@ -27,6 +27,7 @@
 #include <ql/instrument.hpp>
 #include <ql/position.hpp>
 #include <ql/pricingengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

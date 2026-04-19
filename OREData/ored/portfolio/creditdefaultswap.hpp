@@ -25,6 +25,7 @@
 
 #include <ored/portfolio/creditdefaultswapdata.hpp>
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 //! Serializable Credit Default Swap
 /*!

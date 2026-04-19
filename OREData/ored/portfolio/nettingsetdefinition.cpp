@@ -76,7 +76,7 @@ void CSA::invertCSA() {
     std::swap(collatSpreadPay_, collatSpreadRcv_);
     std::swap(thresholdPay_, thresholdRcv_);
     std::swap(mtaPay_, mtaRcv_);
-    iaHeld_ *= -1;
+    iaHeld_ *= -1.0;
     std::swap(marginCallFreq_, marginPostFreq_);
 }
 
@@ -84,10 +84,10 @@ void CSA::validate() {
     QL_REQUIRE(csaCurrency_.size() == 3, "NettingSetDefinition build error;"
                                              << " CSA currency should be a three-letter ISO code");
 
-    QL_REQUIRE(thresholdPay_ >= 0, "NettingSetDefinition build error; negative thresholdPay");
-    QL_REQUIRE(thresholdRcv_ >= 0, "NettingSetDefinition build error; negative thresholdRcv");
-    QL_REQUIRE(mtaPay_ >= 0, "NettingSetDefinition build error; negative mtaPay");
-    QL_REQUIRE(mtaRcv_ >= 0, "NettingSetDefinition build error; negative mtaRcv");
+    QL_REQUIRE(thresholdPay_ >= 0.0, "NettingSetDefinition build error; negative thresholdPay");
+    QL_REQUIRE(thresholdRcv_ >= 0.0, "NettingSetDefinition build error; negative thresholdRcv");
+    QL_REQUIRE(mtaPay_ >= 0.0, "NettingSetDefinition build error; negative mtaPay");
+    QL_REQUIRE(mtaRcv_ >= 0.0, "NettingSetDefinition build error; negative mtaRcv");
     QL_REQUIRE(iaType_ == "FIXED", "NettingSetDefinition build error;"
                                        << " unsupported independent amount type; " << iaType_);
 
@@ -110,11 +110,11 @@ void CSA::validate() {
     // unilateral CSA - set threshold near infinity to disable margining
     switch (type_) {
     case CallOnly: {
-        thresholdPay_ = std::numeric_limits<double>::max();
+        thresholdPay_ = std::numeric_limits<Real>::max();
         break;
     }
     case PostOnly: {
-        thresholdRcv_ = std::numeric_limits<double>::max();
+        thresholdRcv_ = std::numeric_limits<Real>::max();
     }
     default:
         break;

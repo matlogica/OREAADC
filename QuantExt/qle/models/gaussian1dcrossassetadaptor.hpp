@@ -27,6 +27,7 @@
 #include <ql/models/shortrate/onefactormodels/gaussian1dmodel.hpp>
 #include <qle/models/crossassetmodel.hpp>
 #include <qle/models/gaussian1dcrossassetadaptor.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -66,7 +67,7 @@ private:
 
 inline Real Gaussian1dCrossAssetAdaptor::numeraireImpl(const Time t, const Real y,
                                                        const Handle<YieldTermStructure>& yts) const {
-    Real d = yts.empty() ? 1.0 : x_->parametrization()->termStructure()->discount(t) / yts->discount(t);
+    Real d = yts.empty() ? Real(1.0) : x_->parametrization()->termStructure()->discount(t) / yts->discount(t);
     Real x = y * std::sqrt(x_->parametrization()->zeta(t));
     return d * x_->numeraire(t, x);
 }
@@ -74,7 +75,7 @@ inline Real Gaussian1dCrossAssetAdaptor::numeraireImpl(const Time t, const Real 
 inline Real Gaussian1dCrossAssetAdaptor::zerobondImpl(const Time T, const Time t, const Real y,
                                                       const Handle<YieldTermStructure>& yts) const {
     Real d = yts.empty()
-                 ? 1.0
+                 ? Real(1.0)
                  : x_->parametrization()->termStructure()->discount(t) /
                        x_->parametrization()->termStructure()->discount(T) * yts->discount(T) / yts->discount(t);
     Real x = y * std::sqrt(x_->parametrization()->zeta(t));

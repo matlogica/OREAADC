@@ -26,6 +26,7 @@
 #include <orea/simm/crifrecord.hpp>
 #include <ored/marketdata/market.hpp>
 #include <ored/utilities/timer.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -66,14 +67,14 @@ public:
 
         bool missingPVData() {
             return presentValueCcy.empty()
-                || presentValue == QuantLib::Null<QuantLib::Real>()
-                || presentValueUsd == QuantLib::Null<QuantLib::Real>();
+                || AAD_BRANCH(presentValue == QuantLib::Null<QuantLib::Real>())
+                || AAD_BRANCH(presentValueUsd == QuantLib::Null<QuantLib::Real>());
         }
 
         bool missingNotionalData() {
             return notionalCcy.empty()
-                || notional == QuantLib::Null<QuantLib::Real>()
-                || notionalUsd == QuantLib::Null<QuantLib::Real>();
+                || AAD_BRANCH(notional == QuantLib::Null<QuantLib::Real>())
+                || AAD_BRANCH(notionalUsd == QuantLib::Null<QuantLib::Real>());
         }
 
         bool incomplete() {

@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_SUITE(ValueTypeTest)
 BOOST_AUTO_TEST_CASE(testValueRandomVariableBinaryOps) {
     BOOST_TEST_MESSAGE("Testing Value RandomVariable binary ops...");
     constexpr Size n = 1;
-    RandomVariable a(n, 23), b(n, -10);
+    RandomVariable a(n, 23.0), b(n, -10.0);
     ValueType x(a), y(b);
     BOOST_REQUIRE_EQUAL(x.which(), 0);
     BOOST_REQUIRE_EQUAL(y.which(), 0);
@@ -142,7 +142,7 @@ BOOST_AUTO_TEST_CASE(testValueIllegalOps) {
 BOOST_AUTO_TEST_CASE(testAssignments) {
     BOOST_TEST_MESSAGE("Testing Value assignments...");
     constexpr Size n = 1;
-    RandomVariable a(n, 10);
+    RandomVariable a(n, 10.0);
     EventVec c{n, Date(2, Jan, 2017)};
     CurrencyVec d{n, "EUR"};
     IndexVec e{n, "EUR-EURIBOR-6M"};
@@ -169,7 +169,7 @@ BOOST_AUTO_TEST_CASE(testAssignments) {
 BOOST_AUTO_TEST_CASE(testIllegalAssignments) {
     BOOST_TEST_MESSAGE("Testing Value illegal assignments...");
     constexpr Size n = 1;
-    RandomVariable a(n, 10);
+    RandomVariable a(n, 10.0);
     EventVec c{n, Date(2, Jan, 2017)};
     CurrencyVec d{n, "EUR"};
     IndexVec e{n, "EUR-EURIBOR-6M"};

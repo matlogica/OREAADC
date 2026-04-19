@@ -72,7 +72,7 @@ public:
                                   const std::string& proxyTargetIndex,
                                   const QuantLib::Period& proxySourceRateComputationPeriod = 0 * Days,
                                   const QuantLib::Period& proxyTargetRateComputationPeriod = 0 * Days,
-                                  double proxyScalingFactor = 1.0);
+                                  Real proxyScalingFactor = 1.0);
 
     //! \name XMLSerializable interface
     //@{
@@ -117,7 +117,7 @@ public:
     const std::string& proxyTargetIndex() const { return proxyTargetIndex_; };
     const QuantLib::Period& proxySourceRateComputationPeriod() const { return proxySourceRateComputationPeriod_; }
     const QuantLib::Period& proxyTargetRateComputationPeriod() const { return proxyTargetRateComputationPeriod_; }
-    double proxyScalingFactor() const { return proxyScalingFactor_; }
+    Real proxyScalingFactor() const { return proxyScalingFactor_; }
     //
     const QuantLib::ext::optional<ParametricSmileConfiguration> parametricSmileConfiguration() const {
         return parametricSmileConfiguration_;
@@ -164,7 +164,7 @@ private:
     std::string proxyTargetIndex_;
     QuantLib::Period proxySourceRateComputationPeriod_;
     QuantLib::Period proxyTargetRateComputationPeriod_;
-    double proxyScalingFactor_ = 1.0;
+    Real proxyScalingFactor_ = 1.0;
     //
     QuantLib::ext::optional<ParametricSmileConfiguration> parametricSmileConfiguration_;
     //

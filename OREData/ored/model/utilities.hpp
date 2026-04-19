@@ -39,6 +39,7 @@
 #include <boost/variant.hpp>
 
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

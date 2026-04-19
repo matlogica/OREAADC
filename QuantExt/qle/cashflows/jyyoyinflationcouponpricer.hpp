@@ -25,6 +25,7 @@
 #include <qle/models/crossassetmodel.hpp>
 #include <ql/cashflows/inflationcouponpricer.hpp>
 #include <ql/cashflows/yoyinflationcoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

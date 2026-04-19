@@ -29,6 +29,7 @@
 #include <qle/models/commoditymodel.hpp>
 
 #include <ql/math/comparison.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

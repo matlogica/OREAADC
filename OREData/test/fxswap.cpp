@@ -66,9 +66,9 @@ public:
 
         // add fx rates
 	std::map<std::string, Handle<Quote>> quotes;
-	quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.2));
-	quotes["EURGBP"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.4));
-	quotes["EURCHF"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.3));
+	quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
+	quotes["EURGBP"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.4)));
+	quotes["EURCHF"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.3)));
 	fx_ = QuantLib::ext::make_shared<FXTriangulation>(quotes);
 
         // build fx vols
@@ -91,8 +91,8 @@ private:
 
 namespace {
 
-void test(string nearDate, string farDate, string nearBoughtCurrency, double nearBoughtAmount, string nearSoldCurrency,
-          double nearSoldAmount, double farBoughtAmount, double farSoldAmount, const QuantLib::ext::shared_ptr<Market>& market) {
+void test(string nearDate, string farDate, string nearBoughtCurrency, Real nearBoughtAmount, string nearSoldCurrency,
+          Real nearSoldAmount, Real farBoughtAmount, Real farSoldAmount, const QuantLib::ext::shared_ptr<Market>& market) {
 
     // build market
     Settings::instance().evaluationDate() = market->asofDate();
@@ -126,7 +126,7 @@ void test(string nearDate, string farDate, string nearBoughtCurrency, double nea
     Real fx1 = fxFor1.instrument()->NPV();
     Real fx2 = fxFor2.instrument()->NPV();
     Real npvForward = fx2 - fx1;
-    if (fxswap.instrument()->NPV() != npvForward)
+    if (AAD_BRANCH(fxswap.instrument()->NPV() != npvForward))
         BOOST_FAIL("The FxSwap has NPV: " << fxswap.instrument()->NPV()
                                           << ", which does not equal the sum of two Fxforwards: " << npvForward);
 }
@@ -157,7 +157,7 @@ BOOST_AUTO_TEST_CASE(testFXSwap) {
     nearDate = "2015-07-14";
     farDate = "2015-11-16";
     nearBoughtCurrency = "CHF";
-    nearBoughtAmount = 97000000;
+    nearBoughtAmount = 97000000.0;
     nearSoldCurrency = "USD";
     nearSoldAmount = 103718911.06;
     farBoughtAmount = 103923787.150000;
@@ -171,7 +171,7 @@ BOOST_AUTO_TEST_CASE(testFXSwap) {
     nearBoughtCurrency = "GBP";
     nearBoughtAmount = 100227439.19;
     nearSoldCurrency = "USD";
-    nearSoldAmount = 156000000;
+    nearSoldAmount = 156000000.0;
     farBoughtAmount = 156148000.000000;
     farSoldAmount = 100400372.110000;
 

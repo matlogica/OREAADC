@@ -27,6 +27,7 @@ FITNESS FOR A PARTICULAR PURPOSE. See the license for more details.
 
 #include <ql/instruments/bond.hpp>
 #include <ql/quotes/simplequote.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

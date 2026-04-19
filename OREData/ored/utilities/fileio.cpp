@@ -38,7 +38,7 @@ using QuantLib::Size;
 // Defaults
 static Size _s_maxRetries = 7;
 static Real _s_backoff = 0.5;
-static Real _s_maxBackoff = 30;
+static Real _s_maxBackoff = 30.0;
 
 Size FileIO::maxRetries() { return _s_maxRetries; }
 
@@ -69,14 +69,14 @@ FILE* FileIO::fopen(const char* filename, const char* mode) {
         if (i > 0) {
             auto em = EventMessage("Error opening file '" + std::string(filename) + "'. Retrying...", "exception_message");
             em.set("retry_count", i);
-            Real backoffMillis = currentBackoff * 1000;
+            Real backoffMillis = currentBackoff * 1000.0;
             em.set("retry_interval", backoffMillis);
             em.set("errno", errno);
             em.set("strerror", std::string(std::strerror(errno)));
             em.log();
-            std::this_thread::sleep_for(std::chrono::duration<Real>(currentBackoff));
-            Real nextBackoff = currentBackoff * 2;
-            currentBackoff = (nextBackoff >= maxBackoff()) ? maxBackoff() : nextBackoff;
+            std::this_thread::sleep_for(std::chrono::duration<Real>(AAD_PASSIVE(currentBackoff)));
+            Real nextBackoff = currentBackoff * 2.0;
+            currentBackoff = AAD_BRANCH((nextBackoff >= maxBackoff())) ? maxBackoff() : nextBackoff;
         }
 
         fp = std::fopen(filename, mode);
@@ -95,12 +95,12 @@ bool FileIO::create_directories(const path& p) {
         if (i > 0) {
             auto em = EventMessage("Error creating directory '" + p.string() + "'. Retrying...", "exception_message");
             em.set("retry_count", i);
-            Real backoffMillis = currentBackoff * 1000;
+            Real backoffMillis = currentBackoff * 1000.0;
             em.set("retry_interval", backoffMillis);
             em.log();
-            std::this_thread::sleep_for(std::chrono::duration<Real>(currentBackoff));
-            Real nextBackoff = currentBackoff * 2;
-            currentBackoff = (nextBackoff >= maxBackoff()) ? maxBackoff() : nextBackoff;
+            std::this_thread::sleep_for(std::chrono::duration<Real>(AAD_PASSIVE(currentBackoff)));
+            Real nextBackoff = currentBackoff * 2.0;
+            currentBackoff = AAD_BRANCH((nextBackoff >= maxBackoff())) ? maxBackoff() : nextBackoff;
         }
 
         try {
@@ -122,12 +122,12 @@ bool FileIO::remove_all(const path& p) {
         if (i > 0) {
             auto em = EventMessage("Error emptying directory '" + p.string() + "'. Retrying...", "exception_message");
             em.set("retry_count", i);
-            Real backoffMillis = currentBackoff * 1000;
+            Real backoffMillis = currentBackoff * 1000.0;
             em.set("retry_interval", backoffMillis);
             em.log();
-            std::this_thread::sleep_for(std::chrono::duration<Real>(currentBackoff));
-            Real nextBackoff = currentBackoff * 2;
-            currentBackoff = (nextBackoff >= maxBackoff()) ? maxBackoff() : nextBackoff;
+            std::this_thread::sleep_for(std::chrono::duration<Real>(AAD_PASSIVE(currentBackoff)));
+            Real nextBackoff = currentBackoff * 2.0;
+            currentBackoff = AAD_BRANCH((nextBackoff >= maxBackoff())) ? maxBackoff() : nextBackoff;
         }
 
         try {

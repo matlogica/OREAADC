@@ -152,7 +152,7 @@ bool AssetModelBuilderBase::calibrationPointsChanged(const bool updateCache) con
         for (Size j = 0; j < volTimesStrikes[i].size(); ++j) {
             Real k = volTimesStrikes[i][j].second;
             // check for null = ATM
-            if (k == Null<Real>())
+            if (AAD_BRANCH(k == Null<Real>()))
                 k = atmForward(processes_[i]->x0(), processes_[i]->riskFreeRate(), processes_[i]->dividendYield(),
                                volTimesStrikes[i][j].first);
             volData.back().push_back(vols_[i]->blackVol(volTimesStrikes[i][j].first, k));

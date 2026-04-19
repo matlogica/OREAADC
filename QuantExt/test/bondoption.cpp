@@ -55,13 +55,13 @@ BOOST_AUTO_TEST_CASE(testBondOption) {
     Settings::instance().includeReferenceDateEvents() = true;
 
     // bond market data
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.1));
-    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
-    Handle<Quote> recRate(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.1)));
+    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
+    Handle<Quote> recRate(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     DayCounter dc = Actual365Fixed();
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Semiannual));
     Handle<DefaultProbabilityTermStructure> dpts(QuantLib::ext::make_shared<FlatHazardRate>(today, issuerSpreadQuote, dc));
-    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     Handle<Quote> recovery;
 
     // build the underlying fixed rate bond
@@ -77,12 +77,12 @@ BOOST_AUTO_TEST_CASE(testBondOption) {
     Schedule schedule(startDate, endDate, tenor, calendar, bdc, bdcEnd, rule, endOfMonth, firstDate, lastDate);
 
     Real redemption = 100.0;
-    Real notional = 1000;
+    Real notional = 1000.0;
     Real couponRate = 0.1;
 
     // bond option market data
     // discount curve
-    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(0.1));
+    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.1)));
     Handle<YieldTermStructure> discountTS(
         QuantLib::ext::make_shared<FlatForward>(today, discountQuote, dc, Compounded, Semiannual));
 
@@ -118,7 +118,7 @@ BOOST_AUTO_TEST_CASE(testBondOption) {
     bondOption->setPricingEngine(bondOptionEngine);
 
     // build tief OTM bond option
-    Real otmStrikePrice = notional * 2;
+    Real otmStrikePrice = notional * 2.0;
     QuantLib::Bond::Price otmCallabilityPrice = QuantLib::Bond::Price(otmStrikePrice, QuantLib::Bond::Price::Dirty);
     QuantLib::ext::shared_ptr<Callability> otmCallability(new Callability(otmCallabilityPrice, callabilityType, exerciseDate));
     CallabilitySchedule otmCallabilitySchedule = std::vector<QuantLib::ext::shared_ptr<Callability>>(1, otmCallability);
@@ -127,7 +127,7 @@ BOOST_AUTO_TEST_CASE(testBondOption) {
     otmBondOption->setPricingEngine(bondOptionEngine);
 
     // build tief ITM bond option
-    Real itmStrikePrice = notional / 2;
+    Real itmStrikePrice = notional / 2.0;
     QuantLib::Bond::Price itmCallabilityPrice = QuantLib::Bond::Price(itmStrikePrice, QuantLib::Bond::Price::Dirty);
     QuantLib::ext::shared_ptr<Callability> itmCallability(new Callability(itmCallabilityPrice, callabilityType, exerciseDate));
     CallabilitySchedule itmCallabilitySchedule = std::vector<QuantLib::ext::shared_ptr<Callability>>(1, itmCallability);
@@ -146,19 +146,19 @@ BOOST_AUTO_TEST_CASE(testBondOption) {
     zeroBondOption->setPricingEngine(bondOptionEngine);
 
     BOOST_TEST_MESSAGE("normal bond option price = " << bondOption->NPV());
-    BOOST_CHECK_CLOSE(bondOption->NPV(), 36.807084974664029, 0.000001);
+    BOOST_CHECK_CLOSE(bondOption->NPV(), Real(36.807084974664029), Real(0.000001));
 
     BOOST_TEST_MESSAGE("tief otm bond option price = " << otmBondOption->NPV());
-    BOOST_CHECK_CLOSE(otmBondOption->NPV(), 3.265760328263273e-45, 0.000001);
+    BOOST_CHECK_CLOSE(otmBondOption->NPV(), Real(3.265760328263273e-45), Real(0.000001));
 
     BOOST_TEST_MESSAGE("tief itm bond option price = " << itmBondOption->NPV());
-    BOOST_CHECK_CLOSE(itmBondOption->NPV(), 491.52718033161705, 0.000001);
+    BOOST_CHECK_CLOSE(itmBondOption->NPV(), Real(491.52718033161705), Real(0.000001));
 
     BOOST_TEST_MESSAGE("zero bond option price = " << zeroBondOption->NPV());
-    BOOST_CHECK_CLOSE(zeroBondOption->NPV(), 0.15813283326518543, 0.000001);
+    BOOST_CHECK_CLOSE(zeroBondOption->NPV(), Real(0.15813283326518543), Real(0.000001));
 
     // test put-call parity
-    Real putCallStrikePrice = 1000;
+    Real putCallStrikePrice = 1000.0;
     QuantLib::Bond::Price putCallCallabilityPrice =
         QuantLib::Bond::Price(putCallStrikePrice, QuantLib::Bond::Price::Dirty);
 
@@ -187,7 +187,7 @@ BOOST_AUTO_TEST_CASE(testBondOption) {
 
     BOOST_TEST_MESSAGE("right side of put-call parity (call + K*df) = " << right);
     BOOST_TEST_MESSAGE("left side of put-call parity (put + Fwd*df) = " << left);
-    BOOST_CHECK_CLOSE(right, left, 0.000001);
+    BOOST_CHECK_CLOSE(right, left, Real(0.000001));
 
     // test put-call parity with normal yield vola
     // normal yield vola
@@ -209,7 +209,7 @@ BOOST_AUTO_TEST_CASE(testBondOption) {
 
     BOOST_TEST_MESSAGE("right side of put-call parity (call + K*df) = " << right);
     BOOST_TEST_MESSAGE("left side of put-call parity (put + Fwd*df) = " << left);
-    BOOST_CHECK_CLOSE(right, left, 0.000001);
+    BOOST_CHECK_CLOSE(right, left, Real(0.000001));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

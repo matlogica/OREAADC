@@ -370,7 +370,7 @@ BOOST_AUTO_TEST_CASE(regression) {
                                           << std::get<1>(*cached) << "," << std::get<2>(*cached));
         BOOST_CHECK_EQUAL(std::get<0>(*calc), std::get<0>(*cached));
         BOOST_CHECK_EQUAL(std::get<1>(*calc), std::get<1>(*cached));
-        BOOST_CHECK_CLOSE(std::get<2>(*calc), std::get<2>(*cached), 1.0);
+        BOOST_CHECK_CLOSE(std::get<2>(*calc), std::get<2>(*cached), Real(1.0));
     }
 
     // BOOST_CHECK(calc == calculatedResults.end());

@@ -28,6 +28,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 
 #include <boost/make_shared.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -54,7 +55,7 @@ public:
     Natural settlementDays() const override;
 
     void makeThisCurveSpreaded(const std::vector<Handle<YieldTermStructure>>& bases,
-                               const std::vector<double>& multiplier);
+                               const std::vector<Real>& multiplier);
 
 protected:
     void performCalculations() const override;
@@ -69,7 +70,7 @@ private:
     mutable std::vector<Real> data_;
     QuantLib::ext::shared_ptr<QuantLib::Interpolation> dataInterpolation_;
     std::vector<Handle<YieldTermStructure>> bases_;
-    std::vector<double> multiplier_;
+    std::vector<Real> multiplier_;
     std::vector<std::vector<Real>> basesOffset_;
 };
 

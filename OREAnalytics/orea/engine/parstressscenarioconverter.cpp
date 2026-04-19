@@ -35,8 +35,8 @@ const static std::set<RiskFactorKey::KeyType> supportedCurveShiftTypes = {
     RiskFactorKey::KeyType::SurvivalProbability};
 
 
-double computeTargetRate(const double fairRate, const double shift, const ShiftType shiftType) {
-    double shiftedRate = fairRate;
+Real computeTargetRate(const Real fairRate, const Real shift, const ShiftType shiftType) {
+    Real shiftedRate = fairRate;
     if (shiftType == ShiftType::Absolute) {
         shiftedRate += shift;
     } else {
@@ -52,9 +52,9 @@ QuantLib::Period getYieldCurvePeriod(const RiskFactorKey& rfKey,
 }
 
 //! Compute the
-double getCurveStressShift(const RiskFactorKey& key, const StressTestScenarioData::StressTestData& stressScenario) {
-    const std::vector<double>* shifts = nullptr;
-    double shift = 0.0;
+Real getCurveStressShift(const RiskFactorKey& key, const StressTestScenarioData::StressTestData& stressScenario) {
+    const std::vector<Real>* shifts = nullptr;
+    Real shift = 0.0;
     switch (key.keytype) {
     case RiskFactorKey::KeyType::DiscountCurve: {
         auto it = stressScenario.discountCurveShifts.find(key.name);
@@ -94,9 +94,9 @@ double getCurveStressShift(const RiskFactorKey& key, const StressTestScenarioDat
     return shift;
 }
 
-double getCapFloorStressShift(const RiskFactorKey& key, const StressTestScenarioData::StressTestData& stressScenario,
+Real getCapFloorStressShift(const RiskFactorKey& key, const StressTestScenarioData::StressTestData& stressScenario,
                               const QuantLib::ext::shared_ptr<ScenarioSimMarketParameters>& params) {
-    double shift = 0.0;
+    Real shift = 0.0;
     auto it = stressScenario.capVolShifts.find(key.name);
     if (it != stressScenario.capVolShifts.end()) {
         const auto& cfData = it->second;
@@ -253,7 +253,7 @@ bool checkCapFloorShiftData(const std::string& name, const ext::shared_ptr<Stres
             return false;
         }
         for (size_t i = 0; i < nParStrikes; ++i) {
-            if (parShiftData->shiftStrikes[i] != stressShiftData->shiftStrikes[i]) {
+            if (AAD_BRANCH(parShiftData->shiftStrikes[i] != stressShiftData->shiftStrikes[i])) {
                 StructuredConfigurationWarningMessage(
                     "StressScenario", name, "Par Shift to zero conversion",
                     "CapFloor expiries are not aligned, " + to_string(i) + " CapFloor strike is " +
@@ -356,21 +356,21 @@ ParStressScenarioConverter::convertScenario(const StressTestScenarioData::Stress
 
     // Derive t0 (unshifted) fair Rates
     std::vector<RiskFactorKey> relevantParKeys;
-    std::map<RiskFactorKey, double> fairRates;
-    std::map<RiskFactorKey, double> baseScenarioValues;
-    std::map<RiskFactorKey, double> targets;
+    std::map<RiskFactorKey, Real> fairRates;
+    std::map<RiskFactorKey, Real> baseScenarioValues;
+    std::map<RiskFactorKey, Real> targets;
     LOG("ParStressConverter: Compute fair rate and target rate for all ParInstruments");
     for (const auto& rfKey : sortedParInstrumentRiskFactorKeys_) {
         if (excludedParRates.count(rfKey.keytype) == 0 &&
             (supportedCurveShiftTypes.count(rfKey.keytype) == 1 ||
              rfKey.keytype == RiskFactorKey::KeyType::OptionletVolatility)) {
             relevantParKeys.push_back(rfKey);
-            const double fairRate = impliedParRate(rfKey);
+            const Real fairRate = impliedParRate(rfKey);
             // TODO get shift type;
-            const double target =
+            const Real target =
                 computeTargetRate(fairRate, getStressShift(rfKey, parStressScenario), ShiftType::Absolute);
-            const double baseScenarioValue = simMarket_->baseScenario()->get(rfKey);
-            const double baseScenarioAbsoluteValue = simMarket_->baseScenarioAbsolute()->get(rfKey);
+            const Real baseScenarioValue = simMarket_->baseScenario()->get(rfKey);
+            const Real baseScenarioAbsoluteValue = simMarket_->baseScenarioAbsolute()->get(rfKey);
             DLOG("ParStressConverter:  ParInstrument "
                  << rfKey << ", fair rate = " << fairRate << ", target rate = " << target << ", baseScenarioValue  = "
                  << baseScenarioValue << ", baseScenarioAbsoluteValue = " << baseScenarioAbsoluteValue);
@@ -383,16 +383,16 @@ ParStressScenarioConverter::convertScenario(const StressTestScenarioData::Stress
     }
     // Optimize IR curves and Credit curves
     LOG("ParStressConverter: Imply zero shifts");
-    std::map<RiskFactorKey, double> shifts;
+    std::map<RiskFactorKey, Real> shifts;
     for (const auto& rfKey : relevantParKeys) {
         DLOG("Imply zero shifts for parInstrument " << rfKey);
-        const double target = targets[rfKey];
-        auto targetFunction = [this, &target, &rfKey, &zeroSimMarketScenario](double x) {
+        const Real target = targets[rfKey];
+        auto targetFunction = [this, &target, &rfKey, &zeroSimMarketScenario](Real x) {
             zeroSimMarketScenario->add(rfKey, x);
             simMarket_->applyScenario(zeroSimMarketScenario);
             return (impliedParRate(rfKey) - target) * 1e6;
         };
-        double targetValue;
+        Real targetValue;
         Brent brent;
         try {
             DLOG("ParStressConverter: Try to imply zero rate" << rfKey << " with bounds << " << lowerBound(rfKey) << ","
@@ -414,7 +414,7 @@ ParStressScenarioConverter::convertScenario(const StressTestScenarioData::Stress
     
     results.updatedScenario = zeroStressScenario;
     for (const auto& rfKey : relevantParKeys) {
-        double shiftedParRate = impliedParRate(rfKey);
+        Real shiftedParRate = impliedParRate(rfKey);
         results.parRateScenarioData.push_back({rfKey, fairRates[rfKey], shiftedParRate});
         DLOG(rfKey << ";" << shiftedParRate << ";" << targets[rfKey] << ";" << baseScenarioValues[rfKey] << ";"
                    << shifts[rfKey]);
@@ -423,7 +423,7 @@ ParStressScenarioConverter::convertScenario(const StressTestScenarioData::Stress
     return results;
 }
 
-double ParStressScenarioConverter::maturityTime(const RiskFactorKey& rfKey) const {
+Real ParStressScenarioConverter::maturityTime(const RiskFactorKey& rfKey) const {
     QuantLib::ext::shared_ptr<QuantLib::TermStructure> ts;
     QuantLib::Period tenor;
     switch (rfKey.keytype) {
@@ -468,16 +468,16 @@ std::pair<size_t, size_t> ParStressScenarioConverter::getCapFloorTenorAndStrikeI
     return {tenorId, strikeId};
 }
 
-double ParStressScenarioConverter::shiftsSizeForScenario(const RiskFactorKey rfKey, double targetValue,
-                                                         double baseValue) const {
+Real ParStressScenarioConverter::shiftsSizeForScenario(const RiskFactorKey rfKey, Real targetValue,
+                                                         Real baseValue) const {
     DLOG("compute shift for" << rfKey << " targetZeroValue " << targetValue << " baseValue " << baseValue);
-    double shift = 0.0;
+    Real shift = 0.0;
     switch (rfKey.keytype) {
     case RiskFactorKey::KeyType::DiscountCurve:
     case RiskFactorKey::KeyType::YieldCurve:
     case RiskFactorKey::KeyType::IndexCurve:
     case RiskFactorKey::KeyType::SurvivalProbability: {
-        double ttm = maturityTime(rfKey);
+        Real ttm = maturityTime(rfKey);
         DLOG("TTM " << ttm);
         if (!useSpreadedTermStructure_) {
             shift = -std::log(targetValue / baseValue) / ttm;
@@ -500,7 +500,7 @@ double ParStressScenarioConverter::shiftsSizeForScenario(const RiskFactorKey rfK
     return shift;
 }
 
-double ParStressScenarioConverter::impliedParRate(const RiskFactorKey& key) const {
+Real ParStressScenarioConverter::impliedParRate(const RiskFactorKey& key) const {
     if (key.keytype == RiskFactorKey::KeyType::OptionletVolatility) {
         return impliedVolatility(key, parInstruments_);
     } else if (supportedCurveShiftTypes.count(key.keytype) == 1) {
@@ -513,7 +513,7 @@ double ParStressScenarioConverter::impliedParRate(const RiskFactorKey& key) cons
     }
 }
 
-double ParStressScenarioConverter::getStressShift(const RiskFactorKey& key,
+Real ParStressScenarioConverter::getStressShift(const RiskFactorKey& key,
                                                   const StressTestScenarioData::StressTestData& stressScenario) const {
     if (key.keytype == RiskFactorKey::KeyType::OptionletVolatility) {
         return getCapFloorStressShift(key, stressScenario, simMarketParams_);
@@ -523,13 +523,13 @@ double ParStressScenarioConverter::getStressShift(const RiskFactorKey& key,
 }
 
 void ParStressScenarioConverter::updateTargetStressTestScenarioData(
-    StressTestScenarioData::StressTestData& stressScenario, const RiskFactorKey& key, const double zeroShift) const {
+    StressTestScenarioData::StressTestData& stressScenario, const RiskFactorKey& key, const Real zeroShift) const {
     if (key.keytype == RiskFactorKey::KeyType::DiscountCurve) {
         if (stressScenario.discountCurveShifts.count(key.name) == 0) {
             StressTestScenarioData::CurveShiftData newData;
             newData.shiftType = ShiftType::Absolute;
             newData.shiftTenors = simMarketParams_->yieldCurveTenors(key.name);
-            newData.shifts = std::vector<double>(newData.shiftTenors.size(), 0.0);
+            newData.shifts = std::vector<Real>(newData.shiftTenors.size(), 0.0);
             newData.shifts[key.index] = zeroShift;
             stressScenario.discountCurveShifts.insert(
                 {key.name, ext::make_shared<StressTestScenarioData::CurveShiftData>(newData)});
@@ -541,7 +541,7 @@ void ParStressScenarioConverter::updateTargetStressTestScenarioData(
             StressTestScenarioData::CurveShiftData newData;
             newData.shiftType = ShiftType::Absolute;
             newData.shiftTenors = simMarketParams_->yieldCurveTenors(key.name);
-            newData.shifts = std::vector<double>(newData.shiftTenors.size(), 0.0);
+            newData.shifts = std::vector<Real>(newData.shiftTenors.size(), 0.0);
             newData.shifts[key.index] = zeroShift;
             stressScenario.indexCurveShifts.insert({key.name, ext::make_shared<StressTestScenarioData::CurveShiftData>(newData)});
         } else {
@@ -552,7 +552,7 @@ void ParStressScenarioConverter::updateTargetStressTestScenarioData(
             StressTestScenarioData::CurveShiftData newData;
             newData.shiftType = ShiftType::Absolute;
             newData.shiftTenors = simMarketParams_->defaultTenors(key.name);
-            newData.shifts = std::vector<double>(newData.shiftTenors.size(), 0.0);
+            newData.shifts = std::vector<Real>(newData.shiftTenors.size(), 0.0);
             newData.shifts[key.index] = zeroShift;
             stressScenario.survivalProbabilityShifts.insert(
                 {key.name, ext::make_shared<StressTestScenarioData::CurveShiftData>(newData)});
@@ -566,7 +566,7 @@ void ParStressScenarioConverter::updateTargetStressTestScenarioData(
             newData.shiftExpiries = simMarketParams_->capFloorVolExpiries(key.name);
             newData.shiftStrikes = simMarketParams_->capFloorVolStrikes(key.name);
             for (size_t i = 0; i < newData.shiftExpiries.size(); ++i) {
-                newData.shifts[newData.shiftExpiries[i]] = std::vector<double>(newData.shiftStrikes.size(), 0.0);
+                newData.shifts[newData.shiftExpiries[i]] = std::vector<Real>(newData.shiftStrikes.size(), 0.0);
             }
             const auto& [expiryId, strikeId] = getCapFloorTenorAndStrikeIds(key);
             newData.shifts[newData.shiftExpiries[expiryId]][strikeId] = zeroShift;
@@ -580,7 +580,7 @@ void ParStressScenarioConverter::updateTargetStressTestScenarioData(
     }
 }
 
-double ParStressScenarioConverter::lowerBound(const RiskFactorKey key) const {
+Real ParStressScenarioConverter::lowerBound(const RiskFactorKey key) const {
     if (useSpreadedTermStructure_ && key.keytype == RiskFactorKey::KeyType::OptionletVolatility) {
         return minVol_ - simMarket_->baseScenarioAbsolute()->get(key);
     } else if (key.keytype == RiskFactorKey::KeyType::OptionletVolatility) {
@@ -595,7 +595,7 @@ double ParStressScenarioConverter::lowerBound(const RiskFactorKey key) const {
     }
 }
 
-double ParStressScenarioConverter::upperBound(const RiskFactorKey key) const {
+Real ParStressScenarioConverter::upperBound(const RiskFactorKey key) const {
     if (useSpreadedTermStructure_ && key.keytype == RiskFactorKey::KeyType::OptionletVolatility) {
         return maxVol_ * simMarket_->baseScenarioAbsolute()->get(key);
     } else if (key.keytype == RiskFactorKey::KeyType::OptionletVolatility) {

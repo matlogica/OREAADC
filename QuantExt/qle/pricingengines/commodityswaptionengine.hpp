@@ -28,6 +28,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/methods/multipathgeneratorbase.hpp>
 #include <qle/instruments/genericswaption.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

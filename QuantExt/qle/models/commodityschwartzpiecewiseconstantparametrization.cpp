@@ -41,7 +41,7 @@ CommoditySchwartzPiecewiseConstantParametrization::CommoditySchwartzPiecewiseCon
 Real CommoditySchwartzPiecewiseConstantParametrization::VtT(Real t, Real T) {
     Real sig = sigmaParameter();
     Real kap = kappaParameter();
-    if (fabs(kap) < QL_EPSILON)
+    if (AAD_BRANCH(fabs(kap) < QL_EPSILON))
         return sig * sig *  m(T) * m(T) * (T-t);
     else
         return sig * sig * m(T) * m(T) * (1.0 - std::exp(-2.0 * kap * (T-t))) / (2.0 * kap);

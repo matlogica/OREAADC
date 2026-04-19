@@ -25,6 +25,7 @@
 #include <qle/termstructures/parametricvolatility.hpp>
 
 #include <ql/math/interpolations/interpolation2d.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

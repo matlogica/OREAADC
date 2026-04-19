@@ -39,7 +39,7 @@ OptionletStripper1::OptionletStripper1(const shared_ptr<QuantExt::CapFloorTermVo
     : OptionletStripper(termVolSurface, index, discount, targetVolatilityType ? *targetVolatilityType : type,
                         targetDisplacement ? *targetDisplacement : displacement),
       volQuotes_(nOptionletTenors_, std::vector<shared_ptr<SimpleQuote> >(nStrikes_)),
-      floatingSwitchStrike_(switchStrike == Null<Rate>() ? true : false), capFlooMatrixNotInitialized_(true),
+      floatingSwitchStrike_(AAD_BRANCH(switchStrike == Null<Rate>()) ? true : false), capFlooMatrixNotInitialized_(true),
       switchStrike_(switchStrike), accuracy_(accuracy), maxIter_(maxIter), inputVolatilityType_(type),
       inputDisplacement_(displacement) {
 
@@ -100,7 +100,7 @@ void OptionletStripper1::performCalculations() const {
     for (Size j = 0; j < nStrikes_; ++j) {
         // using out-of-the-money options - but these are not always out of the money, for different tenors we may need
         // to switch
-        CapFloor::Type capFloorType = strikes[j] < switchStrike_ ? CapFloor::Floor : CapFloor::Cap;
+        CapFloor::Type capFloorType = AAD_BRANCH(strikes[j] < switchStrike_) ? CapFloor::Floor : CapFloor::Cap;
 
         // we do this with the above to keep the variables capFloors_ etc consistent, but really its the
         // optionletStdDevs_ below that we want.

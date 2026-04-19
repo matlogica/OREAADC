@@ -24,6 +24,7 @@
 
 #include <ql/math/array.hpp>
 #include <ql/patterns/observable.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class YieldTermStructure;

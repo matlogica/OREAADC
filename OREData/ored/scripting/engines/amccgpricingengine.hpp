@@ -28,6 +28,7 @@
 
 #include <set>
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -83,7 +84,7 @@ struct TradeExposure {
     std::size_t targetConditionalExpectationDerivative = QuantExt::ComputationGraph::nan;
     std::vector<std::size_t> targetConditionalExpDerivativeNpvNodes;
 
-    double multiplier = 1.0;
+    Real multiplier = 1.0;
 };
 
 struct TradeExposureMetaInfo {

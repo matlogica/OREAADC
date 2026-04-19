@@ -111,11 +111,11 @@ void EquityForwardCurveStripper::performCalculations() const {
         // where (C-P) goes from positive to negative
         Real forward = strikes.back();
         for (Size k = 0; k < strikes.size(); k++) {
-            if (callSurface_->price(expiry, strikes[k]) <= putSurface_->price(expiry, strikes[k])) {
+            if (AAD_BRANCH(callSurface_->price(expiry, strikes[k]) <= putSurface_->price(expiry, strikes[k]))) {
                 if (k == 0)
                     forward = strikes.front();
                 else
-                    forward = (strikes[k] + strikes[k - 1]) / 2;
+                    forward = (strikes[k] + strikes[k - 1]) / 2.0;
                 break;
             }
         }
@@ -153,7 +153,7 @@ void EquityForwardCurveStripper::performCalculations() const {
                 Real q = forecastCurve_->zeroRate(t, Continuous) - log(forward / equitySpot_->value()) / t;
 
                 // term structures needed to get implied vol
-                QuantLib::ext::shared_ptr<SimpleQuote> volQuote = QuantLib::ext::make_shared<SimpleQuote>(0.1);
+                QuantLib::ext::shared_ptr<SimpleQuote> volQuote = QuantLib::ext::make_shared<SimpleQuote>(Real(0.1));
                 Handle<BlackVolTermStructure> volTs(
                     QuantLib::ext::make_shared<BlackConstantVol>(asof, cal, Handle<Quote>(volQuote), dc));
                 Handle<YieldTermStructure> divTs(QuantLib::ext::make_shared<FlatForward>(asof, q, dc));
@@ -186,7 +186,7 @@ void EquityForwardCurveStripper::performCalculations() const {
                             PriceError f(option, *volQuote, targetPrice);
                             Brent solver;
                             solver.setMaxEvaluations(100);
-                            solver.setLowerBound(0.0001);
+                            solver.setLowerBound(Real(0.0001));
                             vols[l][k] = solver.solve(f, 0.0001, 0.2, 0.01);
                         } catch (...) {
                             vols[l][k] = 0.0;
@@ -199,14 +199,14 @@ void EquityForwardCurveStripper::performCalculations() const {
                 vector<Real> callPremiums, putPremiums;
 
                 for (Size k = 0; k < amerStrikes.size(); k++) {
-                    if (vols[0][k] != 0.0 && vols[1][k] != 0.0) {
+                    if (AAD_BRANCH(vols[0][k] != 0.0) && AAD_BRANCH(vols[1][k] != 0.0)) {
                         // get the european option prices for each strike
                         Real call = blackFormula(Option::Call, amerStrikes[k], forward, vols[0][k] * sqrt(t),
                                                  forecastCurve_->discount(t));
                         Real put = blackFormula(Option::Put, amerStrikes[k], forward, vols[1][k] * sqrt(t),
                                                 forecastCurve_->discount(t));
 
-                        if (call != 0.0 && put != 0.0) {
+                        if (AAD_BRANCH(call != 0.0) && AAD_BRANCH(put != 0.0)) {
                             newStrikes.push_back(amerStrikes[k]);
                             dates.push_back(expiry);
                             callPremiums.push_back(call);
@@ -225,19 +225,19 @@ void EquityForwardCurveStripper::performCalculations() const {
 
             Real newForward = 0.0;
             // if our guess is below the first strike or after the last strike we just take the relevant strike
-            if (forward <= strikes.front()) {
+            if (AAD_BRANCH(forward <= strikes.front())) {
                 newForward = forwardFromPutCallParity(expiry, strikes.front(), *callSurface, *putSurface);
                 // if forward is still less than first strike we accept this
-                isForward = newForward <= strikes.front();
-            } else if (forward >= strikes.back()) {
+                isForward = AAD_BRANCH(newForward <= strikes.front());
+            } else if (AAD_BRANCH(forward >= strikes.back())) {
                 newForward = forwardFromPutCallParity(expiry, strikes.back(), *callSurface, *putSurface);
                 // if forward is still greater than last strike we accept this
-                isForward = newForward >= strikes.back();
+                isForward = AAD_BRANCH(newForward >= strikes.back());
             } else {
                 newForward = forwardFromPutCallParity(expiry, forward, *callSurface, *putSurface);
 
                 // check - has it moved by less that 0.1%
-                isForward = fabs((newForward - forward) / forward) < 0.001;
+                isForward = AAD_BRANCH(fabs((newForward - forward) / forward) < 0.001);
             }
             forward = newForward;
             j++;

@@ -28,6 +28,7 @@
 #include <ql/instruments/vanillaoption.hpp>
 #include <qle/indexes/fxindex.hpp>
 #include <optional>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

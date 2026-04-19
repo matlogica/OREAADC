@@ -27,6 +27,7 @@
 #include <qle/termstructures/iterativebootstrap.hpp>
 #include <qle/termstructures/piecewiseoptionletcurve.hpp>
 #include <qle/termstructures/oiscapfloorhelper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -174,7 +175,7 @@ PiecewiseAtmOptionletCurve<Interpolator, Bootstrap>::PiecewiseAtmOptionletCurve(
       cftvc_(cftvc), flatFirstPeriod_(flatFirstPeriod), capFloorVolType_(capFloorVolType),
       capFloorVolDisplacement_(capFloorVolDisplacement),
       volatilityType_(optionletVolType ? *optionletVolType : capFloorVolType),
-      displacement_(optionletVolDisplacement ? *optionletVolDisplacement : 0.0),
+      displacement_(optionletVolDisplacement ? *optionletVolDisplacement : Real(0.0)),
       interpOnOptionlets_(interpOnOptionlets), interpolator_(i), bootstrap_(bootstrap),
       rateComputationPeriod_(rateComputationPeriod), onCapSettlementDays_(onCapSettlementDays),
       tenors_(cftvc_->optionTenors()), helpers_(tenors_.size()), quotes_(tenors_.size()) {
@@ -200,7 +201,7 @@ PiecewiseAtmOptionletCurve<Interpolator, Bootstrap>::PiecewiseAtmOptionletCurve(
       cftvc_(cftvc), flatFirstPeriod_(flatFirstPeriod), capFloorVolType_(capFloorVolType),
       capFloorVolDisplacement_(capFloorVolDisplacement),
       volatilityType_(optionletVolType ? *optionletVolType : capFloorVolType),
-      displacement_(optionletVolDisplacement ? *optionletVolDisplacement : 0.0),
+      displacement_(optionletVolDisplacement ? *optionletVolDisplacement : Real(0.0)),
       interpOnOptionlets_(interpOnOptionlets), interpolator_(i), bootstrap_(bootstrap),
       rateComputationPeriod_(rateComputationPeriod), onCapSettlementDays_(onCapSettlementDays),
       tenors_(cftvc_->optionTenors()), helpers_(tenors_.size()), quotes_(tenors_.size()) {

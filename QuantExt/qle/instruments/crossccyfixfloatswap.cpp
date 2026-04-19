@@ -160,11 +160,11 @@ void CrossCcyFixFloatSwap::fetchResults(const PricingEngine::results* r) const {
     static Spread basisPoint = 1.0e-4;
 
     Size idxFixed = type_ == Payer ? 0 : 1;
-    if (fairFixedRate_ == Null<Rate>() && legBPS_[idxFixed] != Null<Real>())
+    if (AAD_BRANCH(fairFixedRate_ == Null<Rate>()) && legBPS_[idxFixed] != Null<Real>())
         fairFixedRate_ = fixedRate_ - NPV_ / (legBPS_[idxFixed] / basisPoint);
 
     Size idxFloat = type_ == Payer ? 1 : 0;
-    if (fairSpread_ == Null<Spread>() && legBPS_[idxFloat] != Null<Real>())
+    if (AAD_BRANCH(fairSpread_ == Null<Spread>()) && legBPS_[idxFloat] != Null<Real>())
         fairSpread_ = floatSpread_ - NPV_ / (legBPS_[idxFloat] / basisPoint);
 }
 

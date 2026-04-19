@@ -27,6 +27,7 @@
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/tradestrike.hpp>
 #include <ored/utilities/parsers.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -52,16 +53,16 @@ public:
     const string& asset() const { return assetName_; }
     const string& currency() const { return currency_; }
     TradeStrike strike() const { return strike_; }
-    double quantity() const { return quantity_; }
+    Real quantity() const { return quantity_; }
     const QuantLib::Date forwardDate() const { return forwardDate_; }
     const QuantLib::Date paymentDate() const { return paymentDate_; }
     //@}
 
 protected:
     VanillaOptionTrade(AssetClass assetClassUnderlying)
-        : Trade("VanillaOption"), assetClassUnderlying_(assetClassUnderlying), quantity_(0) {}
+        : Trade("VanillaOption"), assetClassUnderlying_(assetClassUnderlying), quantity_(0.0) {}
     VanillaOptionTrade(const Envelope& env, AssetClass assetClassUnderlying, OptionData option, string assetName,
-                       string currency, double quantity, TradeStrike strike,
+                       string currency, Real quantity, TradeStrike strike,
                        const QuantLib::ext::shared_ptr<QuantLib::Index>& index = nullptr, const std::string& indexName = "",
                        QuantLib::Date forwardDate = QuantLib::Date())
         : Trade("VanillaOption", env), assetClassUnderlying_(assetClassUnderlying), option_(option),
@@ -73,7 +74,7 @@ protected:
     string assetName_;
     string currency_;
     Currency underlyingCurrency_;
-    double quantity_;
+    Real quantity_;
     TradeStrike strike_;
 
     //! An index is needed if the option is to be automatically exercised on expiry.

@@ -32,7 +32,7 @@ BondIndex::BondIndex(const std::string& securityName, const bool dirty, const bo
                      const Handle<DefaultProbabilityTermStructure>& defaultCurve, const Handle<Quote>& recoveryRate,
                      const Handle<Quote>& securitySpread, const Handle<YieldTermStructure>& incomeCurve,
                      const bool conditionalOnSurvival, const Date& issueDate, const PriceQuoteMethod priceQuoteMethod,
-                     const double priceQuoteBaseValue, const bool isInflationLinked, const double bidAskAdjustment,
+                     const Real priceQuoteBaseValue, const bool isInflationLinked, const Real bidAskAdjustment,
                      const bool bondIssueDateFallback,
                      const std::optional<QuantLib::Bond::Price::Type>& quotedDirtyPrices)
     : securityName_(securityName), dirty_(dirty), relative_(relative), fixingCalendar_(fixingCalendar), bond_(bond),
@@ -68,7 +68,7 @@ Real BondIndex::fixing(const Date& fixingDate, bool forecastTodaysFixing) const 
     Date today = Settings::instance().evaluationDate();
     if (fixingDate > today || (fixingDate == today && forecastTodaysFixing))
         return forecastFixing(fixingDate);
-    Real adj = priceQuoteMethod_ == PriceQuoteMethod::CurrencyPerUnit ? 1.0 / priceQuoteBaseValue_ : 1.0;
+    Real adj = priceQuoteMethod_ == PriceQuoteMethod::CurrencyPerUnit ? 1.0 / priceQuoteBaseValue_ : Real(1.0);
     if (fixingDate < today || Settings::instance().enforcesTodaysHistoricFixings()) {
         // must have been fixed
         // do not catch exceptions
@@ -107,7 +107,7 @@ Rate BondIndex::forecastFixing(const Date& fixingDate) const {
 
     // beyond that we need a forward enabled engine
 
-    if (price == Null<Real>()) {
+    if (AAD_BRANCH(price == Null<Real>())) {
         price = forwardPrice(bond_, fixingDate, bond_->settlementDate(fixingDate), conditionalOnSurvival_).second;
     }
 
@@ -135,7 +135,7 @@ Real BondIndex::pastFixing(const Date& fixingDate) const {
     Date fd = (bondIssueDateFallback_ && fixingDate < issueDate_) ? issueDate_ : fixingDate;
 
     Real price = timeSeries()[fd] + bidAskAdjustment_;
-    if (price == Null<Real>())
+    if (AAD_BRANCH(price == Null<Real>()))
         return price;
 
     // If the quoted prices are clean (or assume clean if it was not explicitly set) and return is dirty, then include
@@ -168,7 +168,7 @@ Real BondIndex::pastFixing(const Date& fixingDate) const {
 }
 
 BondFuturesIndex::BondFuturesIndex(const std::string& futureContract, const Date& futureExpiryDate,
-                                   const QuantLib::ext::shared_ptr<QuantLib::Bond>& ctd, const double conversionFactor,
+                                   const QuantLib::ext::shared_ptr<QuantLib::Bond>& ctd, const Real conversionFactor,
                                    const bool dirty)
     : futureContract_(futureContract), futureExpiryDate_(futureExpiryDate), ctd_(ctd),
       conversionFactor_(conversionFactor), dirty_(dirty) {

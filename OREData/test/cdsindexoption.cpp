@@ -97,7 +97,7 @@ void checkNpvs(const QuantLib::ext::shared_ptr<Portfolio>& portfolio, Real tol, 
             Real relDiff = npv / expNpv;
             BOOST_TEST_CONTEXT("trade_id,npv,expNpv,relDiff:" << tradeId << fixed << setprecision(2) <<
                 "," << npv << "," << expNpv << "," << setprecision(6) << relDiff) {
-                BOOST_CHECK(std::abs(npv) < tol || std::abs(relDiff) < relTol);
+                BOOST_CHECK(AAD_BRANCH(std::abs(npv) < tol) || AAD_BRANCH(std::abs(relDiff) < relTol));
             }
         } else {
             BOOST_TEST_CONTEXT("trade_id,npv:" << tradeId << fixed << setprecision(2) << "," << npv) {
@@ -136,14 +136,14 @@ BOOST_AUTO_TEST_CASE(testSpreadStrikeNoDefaultsUnderlyingCurves) {
 
 BOOST_AUTO_TEST_CASE(testPriceStrikeNoDefaultsIndexCurve) {
     BOOST_TEST_MESSAGE("Testing pricing for price strike, no existing defaults, using index curve ...");
-    checkNpvs(buildPortfolio(Date(22, Apr, 2021), "cdx_hy_36_v1_2021-04-22_index"), 10, 0.105);
+    checkNpvs(buildPortfolio(Date(22, Apr, 2021), "cdx_hy_36_v1_2021-04-22_index"), 10.0, 0.105);
 }
 
 // Large relative tolerance used here. We see large differences with Markit due to a difference in the front end 
 // adjusted forward price that we calculate vs. the forward price that they use.
 BOOST_AUTO_TEST_CASE(testPriceStrikeNoDefaultsUnderlyingCurves) {
     BOOST_TEST_MESSAGE("Testing pricing for price strike, no existing defaults, using underlying curves ...");
-    checkNpvs(buildPortfolio(Date(22, Apr, 2021), "cdx_hy_36_v1_2021-04-22_underlyings"), 20, 0.25);
+    checkNpvs(buildPortfolio(Date(22, Apr, 2021), "cdx_hy_36_v1_2021-04-22_underlyings"), 20.0, 0.25);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

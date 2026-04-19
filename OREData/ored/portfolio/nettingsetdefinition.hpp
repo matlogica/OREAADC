@@ -28,6 +28,7 @@
 #include <ored/utilities/xmlutils.hpp>
 #include <ql/time/period.hpp>
 #include <ql/utilities/null.hpp>
+#include <ql/types.hpp>
 
 using ore::data::NettingSetDetails;
 

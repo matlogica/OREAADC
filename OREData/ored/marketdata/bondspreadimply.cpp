@@ -151,7 +151,7 @@ BondSpreadImply::implyBondSpreads(const std::map<std::string, QuantLib::ext::sha
             } catch (const std::exception& e) {
                 StructuredCurveErrorMessage(
                     sec.first,
-                    "bond spread imply failed (target price = " + std::to_string(sec.second->price()->value()) +
+                    "bond spread imply failed (target price = " + std::to_string(AAD_PASSIVE(sec.second->price()->value())) +
                         "). Will continue the calculations with a zero security spread.",
                     e.what()).log();
             }
@@ -212,7 +212,7 @@ Real BondSpreadImply::implySpread(const std::string& securityId, const Real pric
 
     Real adj = b.priceQuoteMethod == QuantExt::BondIndex::PriceQuoteMethod::CurrencyPerUnit
                    ? 1.0 / b.priceQuoteBaseValue
-                   : 1.0;
+                   : Real(1.0);
 
     Real inflationFactor = b.inflationFactor();
 
@@ -251,7 +251,7 @@ Real BondSpreadImply::implySpread(const std::string& securityId, const Real pric
     // solve for spread and return result
 
     Brent brent;
-    Real s = brent.solve(targetFunction, 1E-8, 0.0, 0.001);
+    Real s = brent.solve(targetFunction, Real(1E-8), Real(0.0), Real(0.001));
 
     DLOG("theoretical pricing     = " << getPrice(b, expiry));
     return s;

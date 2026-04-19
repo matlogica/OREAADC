@@ -53,7 +53,7 @@ public:
         cal = TARGET();
 
         // Add EUR notional curve
-        Handle<YieldTermStructure> nominalTs(QuantLib::ext::make_shared<FlatForward>(0, cal, 0.005, dc));
+        Handle<YieldTermStructure> nominalTs(QuantLib::ext::make_shared<FlatForward>(0, cal, Real(0.005), dc));
         yieldCurves_[make_tuple(Market::defaultConfiguration, YieldCurveType::Discount, "EUR")] = nominalTs;
 
         // Add EUHICPXT YoY Inflation Curve
@@ -68,7 +68,7 @@ public:
 
         std::vector<QuantLib::ext::shared_ptr<YoYInflationTraits::helper>> instruments;
         for (Size i = 0; i < datesZCII.size(); i++) {
-            Handle<Quote> quote(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(ratesZCII[i] / 100)));
+            Handle<Quote> quote(QuantLib::ext::shared_ptr<Quote>(new SimpleQuote(ratesZCII[i] / 100.0)));
             QuantLib::ext::shared_ptr<YoYInflationTraits::helper> anInstrument =
                 QuantLib::ext::make_shared<YearOnYearInflationSwapHelper>(quote, Period(3, Months), asof, datesZCII[i], cal, bdc, dc,
                                                                   index, CPI::Flat, nominalTs);
@@ -78,7 +78,7 @@ public:
             QuantExt::ZeroInflation::curveBaseDate(false, asof, Period(3, Months), Monthly, index);
         QuantLib::ext::shared_ptr<YoYInflationTermStructure> yoyTs =
             QuantLib::ext::make_shared<PiecewiseYoYInflationCurve<Linear>>(
-                asof, baseDate, ratesZCII[0] / 100, Period(3, Months), Monthly, index->interpolated(), Actual365Fixed(),
+                asof, baseDate, ratesZCII[0] / 100.0, Period(3, Months), Monthly, index->interpolated(), Actual365Fixed(),
                 instruments);
 
         yoyInflationIndices_[make_pair(Market::defaultConfiguration, "EUHICPXT")] =
@@ -87,8 +87,8 @@ public:
 
         // Add EUHICPXT yoy volatility term structure
         QuantLib::ext::shared_ptr<QuantLib::ConstantYoYOptionletVolatility> volSurface =
-            QuantLib::ext::make_shared<QuantLib::ConstantYoYOptionletVolatility>(0.01, 0, cal, bdc, dc, Period(3, Months),
-                                                                         Monthly, index->interpolated(), -1.0, 100.0,
+            QuantLib::ext::make_shared<QuantLib::ConstantYoYOptionletVolatility>(Real(0.01), 0, cal, bdc, dc, Period(3, Months),
+                                                                         Monthly, index->interpolated(), Real(-1.0), Real(100.0),
                                                                          VolatilityType::Normal);
 
         yoyCapFloorVolSurfaces_[make_pair(Market::defaultConfiguration, "EUHICPXT")] =
@@ -140,7 +140,7 @@ BOOST_AUTO_TEST_CASE(testYoYCapFloor) {
 
     // Leg variables
     string dc = "ACT/ACT";
-    vector<Real> notional(1, 10000000);
+    vector<Real> notional(1, 10000000.0);
     string paymentConvention = "F";
 
     // EUR YoY Leg
@@ -150,9 +150,9 @@ BOOST_AUTO_TEST_CASE(testYoYCapFloor) {
     LegData legYY(QuantLib::ext::make_shared<YoYLegData>(indexYY, lag, 0), isPayerYY, "EUR", scheduleYY, dc, notional,
                   vector<string>(), paymentConvention, false, true);
 
-    std::vector<double> caps(1, 0.009);
+    std::vector<Real> caps(1, 0.009);
     // Build capfloor trades
-    QuantLib::ext::shared_ptr<Trade> yyCap(new ore::data::CapFloor(env, "Long", legYY, caps, std::vector<double>()));
+    QuantLib::ext::shared_ptr<Trade> yyCap(new ore::data::CapFloor(env, "Long", legYY, caps, std::vector<Real>()));
 
     // engine data and factory
     QuantLib::ext::shared_ptr<EngineData> engineData = QuantLib::ext::make_shared<EngineData>();
@@ -172,7 +172,7 @@ BOOST_AUTO_TEST_CASE(testYoYCapFloor) {
     Handle<YieldTermStructure> nominalTs = market->discountCurve("EUR");
     Leg yyLeg =
         yoyInflationLeg(schedule, TARGET(), market->yoyInflationIndex("EUHICPXT").currentLink(), Period(3, Months), CPI::AsIndex)
-            .withNotionals(10000000)
+            .withNotionals(10000000.0)
             .withPaymentDayCounter(ActualActual(ActualActual::ISDA))
             .withPaymentAdjustment(Following)
             .withRateCurve(nominalTs);
@@ -182,7 +182,7 @@ BOOST_AUTO_TEST_CASE(testYoYCapFloor) {
     auto dscEngine = QuantLib::ext::make_shared<YoYInflationBachelierCapFloorEngine>(
         market->yoyInflationIndex("EUHICPXT").currentLink(), hovs, nominalTs);
     qlCap->setPricingEngine(dscEngine);
-    BOOST_CHECK_CLOSE(yyCap->instrument()->NPV(), qlCap->NPV(), 1E-8); // this is 1E-10 rel diff
+    BOOST_CHECK_CLOSE(yyCap->instrument()->NPV(), qlCap->NPV(), Real(1E-8)); // this is 1E-10 rel diff
     BOOST_CHECK_NO_THROW(yyCap->additionalData());
 }
 

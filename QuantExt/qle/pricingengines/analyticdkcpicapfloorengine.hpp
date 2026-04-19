@@ -26,6 +26,7 @@
 
 #include <ql/instruments/cpicapfloor.hpp>
 #include <qle/models/crossassetmodel.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! Analytic dk cpi cap floor engine

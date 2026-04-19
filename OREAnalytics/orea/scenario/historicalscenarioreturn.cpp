@@ -97,7 +97,7 @@ Real ReturnConfiguration::returnValue(const RiskFactorKey& key, const Real v1, c
         return v2 - v1;
         break;
     case ReturnConfiguration::ReturnType::Relative:
-        if (!close(v1 + rt.displacement, 0)) {
+        if (!close(v1 + rt.displacement, 0.0)) {
             return (v2 + rt.displacement) / (v1 + rt.displacement) - 1.0;
         } else {
             ALOG("Cannot calculate the relative return for key " << key << " so just returning 0: (" << d1 << "," << v1
@@ -106,7 +106,7 @@ Real ReturnConfiguration::returnValue(const RiskFactorKey& key, const Real v1, c
         }
         break;
     case ReturnConfiguration::ReturnType::Log:
-        if (!close(v1 + rt.displacement, 0) && (v2 + rt.displacement) / (v1 + rt.displacement) > 0) {
+        if (!close(v1 + rt.displacement, 0.0) && AAD_BRANCH((v2 + rt.displacement) / (v1 + rt.displacement) > 0.0)) {
             return std::log((v2 + rt.displacement) / (v1 + rt.displacement));
         } else {
             ALOG("Cannot calculate the relative return for key " << key << " so just returning 0: (" << d1 << "," << v1
@@ -142,14 +142,14 @@ Real ReturnConfiguration::applyReturn(const RiskFactorKey& key, const Real baseV
     const auto keyType = key.keytype;
     // Apply cap / floors to guarantee admissable values
     if ((keyType == RiskFactorKey::KeyType::BaseCorrelation || keyType == RiskFactorKey::KeyType::Correlation) &&
-        (value > 1.0 || value < -1.0)) {
+        (AAD_BRANCH(value > 1.0) || AAD_BRANCH(value < -1.0))) {
         DLOG("Base correlation value, " << value << ", is not in range [-1.0, 1.0]");
         value = std::max(std::min(value, 1.0), -1.0);
         DLOG("Base correlation value amended to " << value);
     }
 
     if ((keyType == RiskFactorKey::KeyType::RecoveryRate || keyType == RiskFactorKey::KeyType::SurvivalProbability) &&
-        (value > 1.0 || value < 0.0)) {
+        (AAD_BRANCH(value > 1.0) || AAD_BRANCH(value < 0.0))) {
         DLOG("Value of risk factor " << key << ", " << value << ", is not in range [0.0, 1.0]");
         value = std::max(std::min(value, 1.0), 0.0);
         DLOG("Value of risk factor " << key << " amended to " << value);

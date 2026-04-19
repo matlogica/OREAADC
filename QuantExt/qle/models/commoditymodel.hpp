@@ -28,6 +28,7 @@
 #include <qle/models/linkablecalibratedmodel.hpp>
 #include <qle/models/parametrization.hpp>
 #include <qle/termstructures/pricetermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

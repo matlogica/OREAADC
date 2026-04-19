@@ -98,7 +98,7 @@ Real CommodityIndex::fixing(const Date& fixingDate, bool forecastTodaysFixing) c
         } catch (Error&) {
             ; // fall through and forecast
         }
-        if (result == Null<Real>())
+        if (AAD_BRANCH(result == Null<Real>()))
             return forecastFixing(fixingDate);
     }
 

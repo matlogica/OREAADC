@@ -60,11 +60,11 @@ struct TestData {
         refVol->enableExtrapolation();
 
         // set up floating spot and term structures
-        spot = QuantLib::ext::make_shared<SimpleQuote>(1.00);
+        spot = QuantLib::ext::make_shared<SimpleQuote>(Real(1.00));
         spot_q = Handle<Quote>(spot);
-        rate = QuantLib::ext::make_shared<SimpleQuote>(0.02);
+        rate = QuantLib::ext::make_shared<SimpleQuote>(Real(0.02));
         rate_q = Handle<Quote>(rate);
-        div = QuantLib::ext::make_shared<SimpleQuote>(0.02);
+        div = QuantLib::ext::make_shared<SimpleQuote>(Real(0.02));
         div_q = Handle<Quote>(div);
 
         riskfreeTs = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, TARGET(), rate_q, Actual365Fixed()));
@@ -105,50 +105,50 @@ BOOST_AUTO_TEST_CASE(testConstantVarianceStickyStrike) {
 
     // initially we should get the same volatilities
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.80), d.refVol->blackVol(0.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.90), d.refVol->blackVol(0.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.95), d.refVol->blackVol(0.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 1.15), d.refVol->blackVol(0.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.80), d.refVol->blackVol(Real(0.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.90), d.refVol->blackVol(Real(0.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.95), d.refVol->blackVol(Real(0.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 1.15), d.refVol->blackVol(Real(0.5), 1.15), tol);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.80), d.refVol->blackVol(1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.90), d.refVol->blackVol(1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.95), d.refVol->blackVol(1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 1.15), d.refVol->blackVol(1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackVol(Real(1.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackVol(Real(1.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackVol(Real(1.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackVol(Real(1.5), 1.15), tol);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.80), d.refVol->blackVol(5.0, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.90), d.refVol->blackVol(5.0, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.95), d.refVol->blackVol(5.0, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 1.15), d.refVol->blackVol(5.0, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.80), d.refVol->blackVol(Real(5.0), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.90), d.refVol->blackVol(Real(5.0), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.95), d.refVol->blackVol(Real(5.0), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 1.15), d.refVol->blackVol(Real(5.0), 1.15), tol);
 
     // check atm vol retrieval via null strike (atm is spot here)
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, Null<Real>()), d.refVol->blackVol(0.5, d.spot->value()), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, Null<Real>()), d.refVol->blackVol(1.5, d.spot->value()), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, Null<Real>()), d.refVol->blackVol(5.0, d.spot->value()), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), Null<Real>()), d.refVol->blackVol(0.5, d.spot->value()), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), Null<Real>()), d.refVol->blackVol(1.5, d.spot->value()), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), Null<Real>()), d.refVol->blackVol(5.0, d.spot->value()), tol);
 
     // move forward in time, we expect a constant surface in every respect
     // even when atm is changing via spot or rates
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 6 * Months);
     d.spot->setValue(0.9);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.7, 0.80), d.refVol->blackVol(0.7, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.7, 0.90), d.refVol->blackVol(0.7, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.7, 0.95), d.refVol->blackVol(0.7, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.7, 1.15), d.refVol->blackVol(0.7, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.7), 0.80), d.refVol->blackVol(Real(0.7), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.7), 0.90), d.refVol->blackVol(Real(0.7), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.7), 0.95), d.refVol->blackVol(Real(0.7), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.7), 1.15), d.refVol->blackVol(Real(0.7), 1.15), tol);
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 18 * Months);
     d.rate->setValue(0.01);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.7, 0.80), d.refVol->blackVol(1.7, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.7, 0.90), d.refVol->blackVol(1.7, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.7, 0.95), d.refVol->blackVol(1.7, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.7, 1.15), d.refVol->blackVol(1.7, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.7), 0.80), d.refVol->blackVol(Real(1.7), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.7), 0.90), d.refVol->blackVol(Real(1.7), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.7), 0.95), d.refVol->blackVol(Real(1.7), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.7), 1.15), d.refVol->blackVol(Real(1.7), 1.15), tol);
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 3 * Years);
     d.div->setValue(0.03);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.71, 0.80), d.refVol->blackVol(1.71, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.71, 0.90), d.refVol->blackVol(1.71, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.71, 0.95), d.refVol->blackVol(1.71, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.71, 1.15), d.refVol->blackVol(1.71, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.71), 0.80), d.refVol->blackVol(Real(1.71), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.71), 0.90), d.refVol->blackVol(Real(1.71), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.71), 0.95), d.refVol->blackVol(Real(1.71), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.71), 1.15), d.refVol->blackVol(Real(1.71), 1.15), tol);
 
 } // testConstantVarianceStickyStrike
 
@@ -169,20 +169,20 @@ BOOST_AUTO_TEST_CASE(testConstantVarianceStickyLogMoneyness) {
 
     // initially we should get the same volatilities
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.80), d.refVol->blackVol(0.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.90), d.refVol->blackVol(0.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.95), d.refVol->blackVol(0.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 1.15), d.refVol->blackVol(0.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.80), d.refVol->blackVol(Real(0.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.90), d.refVol->blackVol(Real(0.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.95), d.refVol->blackVol(Real(0.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 1.15), d.refVol->blackVol(Real(0.5), 1.15), tol);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.80), d.refVol->blackVol(1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.90), d.refVol->blackVol(1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.95), d.refVol->blackVol(1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 1.15), d.refVol->blackVol(1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackVol(Real(1.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackVol(Real(1.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackVol(Real(1.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackVol(Real(1.5), 1.15), tol);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.80), d.refVol->blackVol(5.0, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.90), d.refVol->blackVol(5.0, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.95), d.refVol->blackVol(5.0, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 1.15), d.refVol->blackVol(5.0, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.80), d.refVol->blackVol(Real(5.0), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.90), d.refVol->blackVol(Real(5.0), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.95), d.refVol->blackVol(Real(5.0), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 1.15), d.refVol->blackVol(Real(5.0), 1.15), tol);
 
     // move forward in time, in time direction we expect a constant
     // surface, but the strike range is constant in log money now
@@ -209,7 +209,7 @@ BOOST_AUTO_TEST_CASE(testConstantVarianceStickyLogMoneyness) {
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 18 * Months);
     d.rate->setValue(0.01);
     // new atm for t=1.8
-    atm = d.spot->value() / d.riskfreeTs->discount(1.8) * d.dividendTs->discount(1.8);
+    atm = d.spot->value() / d.riskfreeTs->discount(Real(1.8)) * d.dividendTs->discount(Real(1.8));
 
     BOOST_CHECK_CLOSE(dyn->blackVol(1.8, atm * std::exp(-0.25)), d.refVol->blackVol(1.8, atm0 * std::exp(-0.25)), tol);
     BOOST_CHECK_CLOSE(dyn->blackVol(1.8, atm * std::exp(0.00)), d.refVol->blackVol(1.8, atm0 * std::exp(0.00)), tol);
@@ -218,7 +218,7 @@ BOOST_AUTO_TEST_CASE(testConstantVarianceStickyLogMoneyness) {
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 3 * Years);
     d.div->setValue(0.03);
     // new atm for t=3.5
-    atm = d.spot->value() / d.riskfreeTs->discount(3.5) * d.dividendTs->discount(3.5);
+    atm = d.spot->value() / d.riskfreeTs->discount(Real(3.5)) * d.dividendTs->discount(Real(3.5));
 
     BOOST_CHECK_CLOSE(dyn->blackVol(3.5, atm * std::exp(-0.25)), d.refVol->blackVol(3.5, atm0 * std::exp(-0.25)), tol);
     BOOST_CHECK_CLOSE(dyn->blackVol(3.5, atm * std::exp(0.00)), d.refVol->blackVol(3.5, atm0 * std::exp(0.00)), tol);
@@ -243,20 +243,20 @@ BOOST_AUTO_TEST_CASE(testForwardVarianceStickyStrike) {
 
     // initially we should get the same volatilities
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.80), d.refVol->blackVol(0.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.90), d.refVol->blackVol(0.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.95), d.refVol->blackVol(0.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 1.15), d.refVol->blackVol(0.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.80), d.refVol->blackVol(Real(0.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.90), d.refVol->blackVol(Real(0.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.95), d.refVol->blackVol(Real(0.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 1.15), d.refVol->blackVol(Real(0.5), 1.15), tol);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.80), d.refVol->blackVol(1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.90), d.refVol->blackVol(1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.95), d.refVol->blackVol(1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 1.15), d.refVol->blackVol(1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackVol(Real(1.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackVol(Real(1.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackVol(Real(1.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackVol(Real(1.5), 1.15), tol);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.80), d.refVol->blackVol(5.0, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.90), d.refVol->blackVol(5.0, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.95), d.refVol->blackVol(5.0, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 1.15), d.refVol->blackVol(5.0, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.80), d.refVol->blackVol(Real(5.0), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.90), d.refVol->blackVol(Real(5.0), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.95), d.refVol->blackVol(Real(5.0), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 1.15), d.refVol->blackVol(Real(5.0), 1.15), tol);
 
     // move forward in time, in time direction we expect to roll
     // down the curve (i.e. forward vols from the original vol ts
@@ -266,28 +266,28 @@ BOOST_AUTO_TEST_CASE(testForwardVarianceStickyStrike) {
     Real t = d.refVol->timeFromReference(Settings::instance().evaluationDate());
     d.spot->setValue(0.9);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 18 * Months);
     t = d.refVol->timeFromReference(Settings::instance().evaluationDate());
     d.rate->setValue(0.01);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
 
     Settings::instance().evaluationDate() = TARGET().advance(d.origRefDate, 3 * Years);
     t = d.refVol->timeFromReference(Settings::instance().evaluationDate());
     d.div->setValue(0.03);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackForwardVol(t, t + 1.5, 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackForwardVol(t, t + 1.5, 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackForwardVol(t, t + 1.5, 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackForwardVol(t, t + 1.5, 1.15), tol);
 
 } // testForwardVarianceStickyLogMoneyness
 
@@ -308,20 +308,20 @@ BOOST_AUTO_TEST_CASE(testForwardVarianceStickyLogMoneyness) {
 
     // initially we should get the same volatilities
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.80), d.refVol->blackVol(0.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.90), d.refVol->blackVol(0.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 0.95), d.refVol->blackVol(0.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(0.5, 1.15), d.refVol->blackVol(0.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.80), d.refVol->blackVol(Real(0.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.90), d.refVol->blackVol(Real(0.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 0.95), d.refVol->blackVol(Real(0.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(0.5), 1.15), d.refVol->blackVol(Real(0.5), 1.15), tol);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.80), d.refVol->blackVol(1.5, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.90), d.refVol->blackVol(1.5, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 0.95), d.refVol->blackVol(1.5, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(1.5, 1.15), d.refVol->blackVol(1.5, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.80), d.refVol->blackVol(Real(1.5), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.90), d.refVol->blackVol(Real(1.5), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 0.95), d.refVol->blackVol(Real(1.5), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(1.5), 1.15), d.refVol->blackVol(Real(1.5), 1.15), tol);
 
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.80), d.refVol->blackVol(5.0, 0.80), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.90), d.refVol->blackVol(5.0, 0.90), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 0.95), d.refVol->blackVol(5.0, 0.95), tol);
-    BOOST_CHECK_CLOSE(dyn->blackVol(5.0, 1.15), d.refVol->blackVol(5.0, 1.15), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.80), d.refVol->blackVol(Real(5.0), 0.80), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.90), d.refVol->blackVol(Real(5.0), 0.90), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 0.95), d.refVol->blackVol(Real(5.0), 0.95), tol);
+    BOOST_CHECK_CLOSE(dyn->blackVol(Real(5.0), 1.15), d.refVol->blackVol(Real(5.0), 1.15), tol);
 
     // move forward in time, in time direction we expect to roll down
     // the curve with the forward variance being taken at strikes

@@ -28,6 +28,7 @@
 #include <ql/termstructures/defaulttermstructure.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/models/parametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

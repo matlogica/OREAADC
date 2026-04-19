@@ -24,6 +24,7 @@
 
 #include <qle/instruments/balanceguaranteedswap.hpp>
 #include <qle/pricingengines/numericlgmflexiswapengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

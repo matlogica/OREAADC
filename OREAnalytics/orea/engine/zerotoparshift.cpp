@@ -73,7 +73,7 @@ private:
     ext::shared_ptr<ScenarioSimMarket> simMarket_;
 };
 
-std::unordered_map<RiskFactorKey, double>
+std::unordered_map<RiskFactorKey, Real>
 ZeroToParShiftConverter::parShifts(QuantLib::ext::shared_ptr<Scenario> scenario) const {
     QL_REQUIRE(simMarket_ != nullptr, "ZeroToParShiftConverter: need a simmarket");
     SimMarketReseter market(simMarket_);
@@ -96,15 +96,15 @@ ZeroToParShiftConverter::parShifts(QuantLib::ext::shared_ptr<Scenario> scenario)
     bool sameKeys = std::equal(baseValues_.begin(), baseValues_.end(), scenarioValues.begin(),
                                [](const auto& a, const auto& b) { return a.first == b.first; });
     QL_REQUIRE(sameKeys, "ZeroToParShiftConverter: internal error, both maps should have the same entries");
-    std::unordered_map<RiskFactorKey, double> shifts;
+    std::unordered_map<RiskFactorKey, Real> shifts;
     for (const auto& [key, amount] : baseValues_) {
         shifts[key] = scenarioValues[key] - amount;
     }
     return shifts;
 }
 
-std::unordered_map<RiskFactorKey, double> ZeroToParShiftConverter::parRates() const {
-    std::unordered_map<RiskFactorKey, double> results;
+std::unordered_map<RiskFactorKey, Real> ZeroToParShiftConverter::parRates() const {
+    std::unordered_map<RiskFactorKey, Real> results;
     for (const auto& [key, parInstrument] : instruments_.parHelpers_) {
         results[key] = impliedQuote(parInstrument);
     }

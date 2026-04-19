@@ -68,11 +68,11 @@ string memoryString(unsigned long long m) {
     if (m < 1024)
         oss << m << "B";
     else if (m < 1024 * 1024)
-        oss << m / (double)1024 << "kB";
+        oss << m / 1024.0 << "kB";
     else if (m < 1024 * 1024 * 1024)
-        oss << m / (double)(1024 * 1024) << "MB";
+        oss << m / (1024.0 * 1024.0) << "MB";
     else
-        oss << m / (double)(1024 * 1024 * 1024) << "GB";
+        oss << m / (1024.0 * 1024.0 * 1024.0) << "GB";
     return oss.str();
 }
 } // namespace

@@ -53,7 +53,7 @@ Volatility BlackVolatilitySurfaceProxy::blackVolImpl(Time t, Real strike) const 
         Volatility proxyAtmVol = proxySurface_->blackVol(t, proxyIndex_->forecastFixing(t));
         
         // Convert the atm vol for this surface using sqrt( sigma^2 + sigma_X^2 + 2 rho sigma sigma_X)
-        Volatility atmVol = sqrt(proxyAtmVol * proxyAtmVol + fxVol * fxVol + 2 * correlation_->correlation(t) * proxyAtmVol * fxVol);
+        Volatility atmVol = sqrt(proxyAtmVol * proxyAtmVol + fxVol * fxVol + 2.0 * correlation_->correlation(t) * proxyAtmVol * fxVol);
 
         // Get the moneyness in this surface of the strike requested
         Real forward = index_->forecastFixing(t);
@@ -65,7 +65,7 @@ Volatility BlackVolatilitySurfaceProxy::blackVolImpl(Time t, Real strike) const 
 
         // Look up the vol in the proxy surface for the proxyStrike and convert using sqrt( sigma^2 + sigma_X^2 + 2 rho sigma sigma_X)
         Volatility proxyVol = proxySurface_->blackVol(t, proxyStrike);        
-        vol = sqrt(proxyVol * proxyVol + fxVol * fxVol + 2 * correlation_->correlation(t) * proxyVol * fxVol);
+        vol = sqrt(proxyVol * proxyVol + fxVol * fxVol + 2.0 * correlation_->correlation(t) * proxyVol * fxVol);
         
     } else {
         Real adjustedStrike = strike * proxyIndex_->forecastFixing(t) / index_->forecastFixing(t);

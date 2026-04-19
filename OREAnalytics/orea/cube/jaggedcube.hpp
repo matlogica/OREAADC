@@ -32,6 +32,7 @@
 #include <ored/portfolio/portfolio.hpp>
 #include <ored/portfolio/trade.hpp>
 #include <qle/utilities/serializationdate.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -75,15 +76,15 @@ public:
         if (this->isValidT0(dep)) {
             return static_cast<Real>(this->data_[indexT0(dep)]);
         } else {
-            return 0;
+            return 0.0;
         }
     }
 
     void setT0(Real value, Size dep) {
         if (this->isValidT0(dep)) {
-            this->data_[indexT0(dep)] = static_cast<T>(value);
+            this->data_[indexT0(dep)] = static_cast<T>(AAD_PASSIVE(value));
         } else {
-            QL_REQUIRE(value == 0, "Cannot set nonzero value for T0 dep = " << dep);
+            QL_REQUIRE(value == 0.0, "Cannot set nonzero value for T0 dep = " << dep);
         }
     }
 
@@ -92,16 +93,16 @@ public:
         if (this->isValid(date, dep, sample)) {
             return static_cast<Real>(this->data_[index(date, dep, sample)]);
         } else {
-            return 0;
+            return 0.0;
         }
     }
 
     void set(Real value, Size date, Size sample, Size dep) {
         // if isValid set in the buffer
         if (this->isValid(date, dep, sample)) {
-            this->data_[index(date, dep, sample)] = static_cast<T>(value);
+            this->data_[index(date, dep, sample)] = static_cast<T>(AAD_PASSIVE(value));
         } else {
-            QL_REQUIRE(value == 0,
+            QL_REQUIRE(value == 0.0,
                        "Cannot set nonzero value for date: " << date << ", depth: " << dep << ", sample: " << sample);
         }
     }
@@ -271,6 +272,6 @@ private:
 using SinglePrecisionJaggedCube = JaggedCube<float>;
 
 //! Jagged cube with double precision floating point numbers.
-using DoublePrecisionJaggedCube = JaggedCube<double>;
+using DoublePrecisionJaggedCube = JaggedCube<Real>;
 } // namespace analytics
 } // namespace ore

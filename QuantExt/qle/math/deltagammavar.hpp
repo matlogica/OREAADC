@@ -41,6 +41,7 @@
 #include <boost/accumulators/statistics/stats.hpp>
 #include <boost/accumulators/statistics/tail_quantile.hpp>
 #include <boost/foreach.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -82,7 +83,7 @@ void check(const Matrix& omega, const Array& delta, const Matrix& gamma);
 template <typename A> Real absMax(const A& a) {
     Real tmp = 0.0;
     BOOST_FOREACH (Real x, a) {
-        if (std::abs(x) > tmp)
+        if (AAD_BRANCH(std::abs(x) > tmp))
             tmp = std::abs(x);
     }
     return tmp;
@@ -112,9 +113,9 @@ std::vector<Real> deltaGammaVarMc(const Matrix& omega, const Array& delta, const
     Real pmin = QL_MAX_REAL;
     BOOST_FOREACH (Real q, p) { pmin = std::min(pmin, q); }
 
-    Size cache = Size(std::floor(static_cast<double>(paths) * (1.0 - pmin) + 0.5)) + 2;
+    Size cache = Size(std::floor(static_cast<Real>(paths) * (1.0 - pmin) + 0.5)) + 2;
     boost::accumulators::accumulator_set<
-        double, boost::accumulators::stats<boost::accumulators::tag::tail_quantile<boost::accumulators::right> > >
+        Real, boost::accumulators::stats<boost::accumulators::tag::tail_quantile<boost::accumulators::right> > >
         acc(boost::accumulators::tag::tail<boost::accumulators::right>::cache_size = cache);
 
     typename RNG::rsg_type rng = RNG::make_sequence_generator(delta.size(), seed);

@@ -33,6 +33,7 @@
 #include <ql/time/schedule.hpp>
 
 #include <qle/cashflows/averageonindexedcouponpricer.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

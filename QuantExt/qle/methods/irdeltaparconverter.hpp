@@ -24,6 +24,7 @@
 
 #include <ql/indexes/swapindex.hpp>
 #include <ql/math/matrix.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

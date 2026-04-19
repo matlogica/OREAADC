@@ -26,6 +26,7 @@
 
 #include <ql/cashflow.hpp>
 #include <qle/cashflows/floatingannuitycoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

@@ -50,18 +50,18 @@ BOOST_AUTO_TEST_CASE(testStandardCurves) {
 
     // Base curve with fixed reference date of 15th Aug 2018
     vector<Date> baseDates = list_of(today)(today + 1 * Years);
-    vector<Real> baseDfs = list_of(1.0)(0.98);
+    vector<Real> baseDfs = list_of(Real(1.0))(0.98);
     Handle<YieldTermStructure> baseCurve(QuantLib::ext::make_shared<DiscountCurve>(baseDates, baseDfs, dc));
     baseCurve->enableExtrapolation();
 
     // Numerator curve with fixed reference date of 15th Aug 2018
     vector<Date> numDates = list_of(today)(today + 1 * Years)(today + 2 * Years);
-    vector<Real> numZeroes = list_of(0.025)(0.025)(0.026);
+    vector<Real> numZeroes = list_of(Real(0.025))(0.025)(0.026);
     Handle<YieldTermStructure> numCurve(QuantLib::ext::make_shared<ZeroCurve>(numDates, numZeroes, dc));
     numCurve->enableExtrapolation();
 
     // Denominator curve with floating reference date
-    Handle<YieldTermStructure> denCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0255, dc));
+    Handle<YieldTermStructure> denCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0255), dc));
 
     DiscountRatioModifiedCurve curve(baseCurve, numCurve, denCurve);
 
@@ -102,16 +102,16 @@ BOOST_AUTO_TEST_CASE(testExtrapolationSettings) {
 
     // Base curve with fixed reference date of 15th Aug 2018
     vector<Date> baseDates = list_of(today)(Date(15, Aug, 2019));
-    vector<Real> baseDfs = list_of(1.0)(0.98);
+    vector<Real> baseDfs = list_of(Real(1.0))(0.98);
     Handle<YieldTermStructure> baseCurve(QuantLib::ext::make_shared<DiscountCurve>(baseDates, baseDfs, dc));
 
     // Numerator curve with fixed reference date of 15th Aug 2018
     vector<Date> numDates = list_of(today)(Date(15, Aug, 2019))(Date(15, Aug, 2020));
-    vector<Real> numZeroes = list_of(0.025)(0.025)(0.026);
+    vector<Real> numZeroes = list_of(Real(0.025))(0.025)(0.026);
     Handle<YieldTermStructure> numCurve(QuantLib::ext::make_shared<ZeroCurve>(numDates, numZeroes, dc));
 
     // Denominator curve with floating reference date
-    Handle<YieldTermStructure> denCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0255, dc));
+    Handle<YieldTermStructure> denCurve(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0255), dc));
 
     // Create the discount ratio curve
     DiscountRatioModifiedCurve curve(baseCurve, numCurve, denCurve);
@@ -147,17 +147,17 @@ BOOST_AUTO_TEST_CASE(testConstructionNullUnderlyingCurvesThrow) {
 
     // Numerator and denominator empty handles throw
     Handle<YieldTermStructure> baseCurve_1(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0255, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0255), Actual365Fixed()));
     BOOST_CHECK_THROW(curve = QuantLib::ext::make_shared<DiscountRatioModifiedCurve>(baseCurve_1, numCurve, denCurve),
                       QuantLib::Error);
 
     // Denominator empty handles throw
-    Handle<YieldTermStructure> numCurve_1(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0255, Actual365Fixed()));
+    Handle<YieldTermStructure> numCurve_1(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0255), Actual365Fixed()));
     BOOST_CHECK_THROW(curve = QuantLib::ext::make_shared<DiscountRatioModifiedCurve>(baseCurve_1, numCurve_1, denCurve),
                       QuantLib::Error);
 
     // No empty handles succeeds
-    Handle<YieldTermStructure> denCurve_1(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0255, Actual365Fixed()));
+    Handle<YieldTermStructure> denCurve_1(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0255), Actual365Fixed()));
     BOOST_CHECK_NO_THROW(curve = QuantLib::ext::make_shared<DiscountRatioModifiedCurve>(baseCurve_1, numCurve_1, denCurve_1));
 }
 
@@ -169,11 +169,11 @@ BOOST_AUTO_TEST_CASE(testLinkingNullUnderlyingCurvesThrow) {
 
     // All empty handles throw
     RelinkableHandle<YieldTermStructure> baseCurve(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0255, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0255), Actual365Fixed()));
     RelinkableHandle<YieldTermStructure> numCurve(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0255, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0255), Actual365Fixed()));
     RelinkableHandle<YieldTermStructure> denCurve(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0255, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0255), Actual365Fixed()));
 
     // Curve building succeeds since no empty handles
     BOOST_CHECK_NO_THROW(curve = QuantLib::ext::make_shared<DiscountRatioModifiedCurve>(baseCurve, numCurve, denCurve));

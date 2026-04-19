@@ -25,6 +25,7 @@
 #define quantext_constant_eqbs_parametrization_hpp
 
 #include <qle/models/eqbsparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! EQ Black Scholes parametrization

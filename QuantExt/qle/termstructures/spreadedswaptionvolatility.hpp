@@ -30,6 +30,7 @@
 #include <ql/termstructures/volatility/swaption/swaptionvoldiscrete.hpp>
 
 #include <ql/shared_ptr.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

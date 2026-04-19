@@ -78,7 +78,7 @@ map<Date, Real> DkImpliedYoYInflationTermStructure::yoyRates(const vector<Date>&
                     Real I2 = II2.first * II2.second;
                     discount = model_->discountBond(model_->ccyIndex(model_->infdk(index_)->currency()), relativeTime_,
                         relativeTime_ + t2, state_[2]);
-                    swapletPrice = discount * ((I2 / I1) - 1);
+                    swapletPrice = discount * ((I2 / I1) - 1.0);
                 } else {
                     Time t1 = dc.yearFraction(baseDate(), schedule.dates()[i - 1]);
                     Time t2 = dc.yearFraction(baseDate(), schedule.dates()[i]);

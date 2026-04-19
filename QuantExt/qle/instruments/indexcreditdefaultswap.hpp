@@ -30,6 +30,7 @@
 #include <ql/instrument.hpp>
 #include <ql/termstructures/defaulttermstructure.hpp>
 #include <ql/time/schedule.hpp>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class YieldTermStructure;

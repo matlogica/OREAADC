@@ -25,6 +25,7 @@
 #pragma once
 
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

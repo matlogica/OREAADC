@@ -49,6 +49,7 @@
 
 #include <boost/enable_shared_from_this.hpp>
 #include <boost/unordered_map.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -487,8 +488,8 @@ protected:
     // cache for infdkI, crlgm1fS method
     struct cache_key {
         Size i, ccy;
-        double t, T;
-        bool operator==(const cache_key& o) const { return (i == o.i) && (ccy == o.ccy) && (t == o.t) && (T == o.T); }
+        Real t, T;
+        bool operator==(const cache_key& o) const { return (i == o.i) && (ccy == o.ccy) && AAD_BRANCH((t == o.t)) && AAD_BRANCH((T == o.T)); }
     };
 
     struct cache_hasher {

@@ -15,6 +15,7 @@
 
 #include <map>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

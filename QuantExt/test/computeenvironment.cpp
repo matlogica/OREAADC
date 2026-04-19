@@ -54,15 +54,15 @@ struct ComputeEnvironmentFixture {
 namespace {
 void outputTimings(const ComputeContext& c) {
     BOOST_TEST_MESSAGE("  " << c.debugInfo().numberOfOperations << " ops");
-    BOOST_TEST_MESSAGE("  " << (double)c.debugInfo().nanoSecondsCalculation / 1.0E3 << " mus (calc)");
-    BOOST_TEST_MESSAGE("  " << (double)c.debugInfo().nanoSecondsDataCopy / 1.0E3 << " mus (data copy)");
-    BOOST_TEST_MESSAGE("  " << (double)c.debugInfo().nanoSecondsProgramBuild / 1.0E3 << " mus (build)");
-    BOOST_TEST_MESSAGE("  " << (double)c.debugInfo().numberOfOperations / c.debugInfo().nanoSecondsCalculation * 1.0E3
+    BOOST_TEST_MESSAGE("  " << (Real)c.debugInfo().nanoSecondsCalculation / 1.0E3 << " mus (calc)");
+    BOOST_TEST_MESSAGE("  " << (Real)c.debugInfo().nanoSecondsDataCopy / 1.0E3 << " mus (data copy)");
+    BOOST_TEST_MESSAGE("  " << (Real)c.debugInfo().nanoSecondsProgramBuild / 1.0E3 << " mus (build)");
+    BOOST_TEST_MESSAGE("  " << (Real)c.debugInfo().numberOfOperations / c.debugInfo().nanoSecondsCalculation * 1.0E3
                             << " MFLOPS (raw)");
-    BOOST_TEST_MESSAGE("  " << (double)c.debugInfo().numberOfOperations /
+    BOOST_TEST_MESSAGE("  " << (Real)c.debugInfo().numberOfOperations /
                                    (c.debugInfo().nanoSecondsCalculation + c.debugInfo().nanoSecondsDataCopy) * 1.0E3
                             << " MFLOPS (raw + data copy)");
-    BOOST_TEST_MESSAGE("  " << (double)c.debugInfo().numberOfOperations /
+    BOOST_TEST_MESSAGE("  " << (Real)c.debugInfo().numberOfOperations /
                                    (c.debugInfo().nanoSecondsCalculation + c.debugInfo().nanoSecondsDataCopy +
                                     c.debugInfo().nanoSecondsProgramBuild) *
                                    1.0E3
@@ -100,28 +100,28 @@ BOOST_AUTO_TEST_CASE(testSimpleCalc) {
         BOOST_TEST_MESSAGE("  do first calc");
 
         auto [id, _] = c.initiateCalculation(n);
-        std::vector<double> rx(n, 4.0);
+        std::vector<Real> rx(n, 4.0);
         auto x = c.createInputVariable(&rx[0]);
         auto y = c.createInputVariable(3.0);
         auto z = c.applyOperation(RandomVariableOpCode::Add, {x, y});
         auto w = c.applyOperation(RandomVariableOpCode::Mult, {z, z});
         c.declareOutputVariable(w);
-        std::vector<std::vector<double>> output(1, std::vector<double>(n));
+        std::vector<std::vector<Real>> output(1, std::vector<Real>(n));
         c.finalizeCalculation(output);
         for (auto const& v : output.front()) {
-            BOOST_CHECK_CLOSE(v, 49.0, 1.0E-8);
+            BOOST_CHECK_CLOSE(v, Real(49.0), Real(1.0E-8));
         }
 
         BOOST_TEST_MESSAGE("  do second calc using same kernel");
 
         c.initiateCalculation(n, id, 0);
-        std::vector<double> rx2(n, 5.0);
+        std::vector<Real> rx2(n, 5.0);
         c.createInputVariable(&rx2[0]);
         c.createInputVariable(1.0);
-        std::vector<std::vector<double>> output2(1, std::vector<double>(n));
+        std::vector<std::vector<Real>> output2(1, std::vector<Real>(n));
         c.finalizeCalculation(output2);
         for (auto const& v : output2.front()) {
-            BOOST_CHECK_CLOSE(v, 36.0, 1.0E-8);
+            BOOST_CHECK_CLOSE(v, Real(36.0), Real(1.0E-8));
         }
     }
 }
@@ -141,33 +141,33 @@ BOOST_AUTO_TEST_CASE(testSimpleCalcWithDoublePrecision) {
 
         BOOST_TEST_MESSAGE("  do first calc");
 
-        double dblPrecNumber = 1.29382757483823819;
+        Real dblPrecNumber = 1.29382757483823819;
 
         ComputeContext::Settings settings;
         settings.useDoublePrecision = true;
         auto [id, _] = c.initiateCalculation(n, 0, 0, settings);
-        std::vector<double> rx(n, dblPrecNumber);
+        std::vector<Real> rx(n, dblPrecNumber);
         auto x = c.createInputVariable(&rx[0]);
         auto y = c.createInputVariable(dblPrecNumber);
         auto z = c.applyOperation(RandomVariableOpCode::Add, {x, y});
         auto w = c.applyOperation(RandomVariableOpCode::Mult, {z, z});
         c.declareOutputVariable(w);
-        std::vector<std::vector<double>> output(1, std::vector<double>(n));
+        std::vector<std::vector<Real>> output(1, std::vector<Real>(n));
         c.finalizeCalculation(output);
         for (auto const& v : output.front()) {
-            BOOST_CHECK_CLOSE(v, (dblPrecNumber + dblPrecNumber) * (dblPrecNumber + dblPrecNumber), 1.0E-15);
+            BOOST_CHECK_CLOSE(v, (dblPrecNumber + dblPrecNumber) * (dblPrecNumber + dblPrecNumber), Real(1.0E-15));
         }
 
         BOOST_TEST_MESSAGE("  do second calc using same kernel");
 
         c.initiateCalculation(n, id, 0, settings);
-        std::vector<double> rx2(n, dblPrecNumber);
+        std::vector<Real> rx2(n, dblPrecNumber);
         c.createInputVariable(&rx2[0]);
         c.createInputVariable(dblPrecNumber);
-        std::vector<std::vector<double>> output2(1, std::vector<double>(n));
+        std::vector<std::vector<Real>> output2(1, std::vector<Real>(n));
         c.finalizeCalculation(output2);
         for (auto const& v : output2.front()) {
-            BOOST_CHECK_CLOSE(v, (dblPrecNumber + dblPrecNumber) * (dblPrecNumber + dblPrecNumber), 1.0E-15);
+            BOOST_CHECK_CLOSE(v, (dblPrecNumber + dblPrecNumber) * (dblPrecNumber + dblPrecNumber), Real(1.0E-15));
         }
     }
 }
@@ -178,15 +178,15 @@ BOOST_AUTO_TEST_CASE(testLargeCalc) {
     const std::size_t n = 65536;
     const std::size_t m = 8192;
 
-    std::vector<double> results;
+    std::vector<Real> results;
     for (auto const& d : ComputeEnvironment::instance().getAvailableDevices()) {
         BOOST_TEST_MESSAGE("testing large calc on device '" << d << "'.");
         try {
             ComputeEnvironment::instance().selectContext(d);
             auto& c = ComputeEnvironment::instance().context();
             std::vector<std::size_t> values(m);
-            std::vector<double> data(n, 0.9f);
-            std::vector<std::vector<double>> output(1, std::vector<double>(n));
+            std::vector<Real> data(n, 0.9f);
+            std::vector<std::vector<Real>> output(1, std::vector<Real>(n));
 
             // first calc
 
@@ -241,27 +241,27 @@ BOOST_AUTO_TEST_CASE(testLargeCalc) {
     t1 = timer.elapsed().wall;
     BOOST_TEST_MESSAGE("  testing large calc locally (benchmark)");
     BOOST_TEST_MESSAGE("  result = " << res.at(0));
-    BOOST_TEST_MESSAGE("  " << 2.0 * (double)m * (double)n / (double)(t1)*1.0E3 << " MFlops, timing = " << t1 / 1E3
+    BOOST_TEST_MESSAGE("  " << 2.0 * (Real)m * (Real)n / (Real)(t1)*1.0E3 << " MFlops, timing = " << t1 / 1E3
                             << "mus");
 
     for (auto const& r : results) {
-        BOOST_CHECK_CLOSE(res.at(0), r, 1E-3);
+        BOOST_CHECK_CLOSE(res.at(0), r, Real(1E-3));
     }
 }
 
 namespace {
-void checkRngOutput(const std::vector<std::vector<double>>& output) {
+void checkRngOutput(const std::vector<std::vector<Real>>& output) {
     for (auto const& o : output) {
         boost::accumulators::accumulator_set<
-            double, boost::accumulators::stats<boost::accumulators::tag::mean, boost::accumulators::tag::variance>>
+            Real, boost::accumulators::stats<boost::accumulators::tag::mean, boost::accumulators::tag::variance>>
             acc;
         for (auto const& v : o) {
             acc(v);
         }
         BOOST_TEST_MESSAGE("  mean = " << boost::accumulators::mean(acc)
                                        << ", variance = " << boost::accumulators::variance(acc));
-        BOOST_CHECK_SMALL(boost::accumulators::mean(acc), 0.05);
-        BOOST_CHECK_CLOSE(boost::accumulators::variance(acc), 1.0, 2.0);
+        BOOST_CHECK_SMALL(boost::accumulators::mean(acc), Real(0.05));
+        BOOST_CHECK_CLOSE(boost::accumulators::variance(acc), Real(1.0), Real(2.0));
     }
 }
 } // namespace
@@ -283,7 +283,7 @@ BOOST_AUTO_TEST_CASE(testRngGeneration) {
                 c.declareOutputVariable(r);
             }
         }
-        std::vector<std::vector<double>> output(6, std::vector<double>(n));
+        std::vector<std::vector<Real>> output(6, std::vector<Real>(n));
         c.finalizeCalculation(output);
         outputTimings(c);
         checkRngOutput(output);
@@ -301,7 +301,7 @@ BOOST_AUTO_TEST_CASE(testRngGeneration) {
 BOOST_AUTO_TEST_CASE(testReplayFlowError) {
     ComputeEnvironmentFixture fixture;
     const std::size_t n = 42;
-    std::vector<std::vector<double>> output;
+    std::vector<std::vector<Real>> output;
     for (auto const& d : ComputeEnvironment::instance().getAvailableDevices()) {
         BOOST_TEST_MESSAGE("testing replay flow error on device '" << d << "'.");
         ComputeEnvironment::instance().selectContext(d);
@@ -349,23 +349,23 @@ BOOST_AUTO_TEST_CASE(testRngGenerationMt19937) {
                 c.declareOutputVariable(r);
             }
         }
-        std::vector<std::vector<double>> output(2, std::vector<double>(n));
+        std::vector<std::vector<Real>> output(2, std::vector<Real>(n));
         c.finalizeCalculation(output);
 
         auto sg = GenericPseudoRandom<MersenneTwisterUniformRng, InverseCumulativeNormal>::make_sequence_generator(
             1, settings.rngSeed);
         MersenneTwisterUniformRng mt(settings.rngSeed);
 
-        double tol = settings.useDoublePrecision ? 1E-12 : 1E-3;
+        Real tol = settings.useDoublePrecision ? 1E-12 : 1E-3;
 
         Size noErrors = 0, errorThreshold = 10;
         for (Size j = 0; j < 2; ++j) {
             for (Size i = 0; i < n; ++i) {
                 Real ref = sg.nextSequence().value[0];
                 Real err = std::abs(output[j][i] - ref);
-                if (std::abs(ref) > 1E-10)
+                if (AAD_BRANCH(std::abs(ref) > 1E-10))
                     err /= std::abs(ref);
-                if (err > tol && noErrors < errorThreshold) {
+                if (AAD_BRANCH(err > tol) && noErrors < errorThreshold) {
                     BOOST_ERROR("gpu value (" << output[j][i] << ") at j=" << j << ", i=" << i
                                               << " does not match cpu value (" << ref << "), error " << err << ", tol "
                                               << tol);
@@ -409,7 +409,7 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation) {
             }
             c.declareOutputVariable(ce);
 
-            std::vector<std::vector<double>> output(3, std::vector<double>(n));
+            std::vector<std::vector<Real>> output(3, std::vector<Real>(n));
             c.finalizeCalculation(output);
 
             RandomVariable y(output[0]);
@@ -418,14 +418,14 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation) {
                 y, {&x},
                 multiPathBasisSystem(1, settings.regressionOrder, QuantLib::LsmBasisSystem::Monomial, {}, x.size()));
 
-            double tol = settings.useDoublePrecision ? 1E-12 : 1E-3;
+            Real tol = settings.useDoublePrecision ? 1E-12 : 1E-3;
             Size noErrors = 0, errorThreshold = 10;
 
             for (Size i = 0; i < n; ++i) {
                 Real err = std::abs(output[2][i] - z[i]);
-                if (std::abs(z[i]) > 1E-10)
+                if (AAD_BRANCH(std::abs(z[i]) > 1E-10))
                     err /= std::abs(z[i]);
-                if (err > tol && noErrors < errorThreshold) {
+                if (AAD_BRANCH(err > tol) && noErrors < errorThreshold) {
                     BOOST_ERROR("gpu value (" << output[2][i] << ") at i=" << i
                                               << " does not match reference cpu value (" << z[i] << "), error " << err
                                               << ", tol " << tol);
@@ -450,7 +450,7 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation2) {
 
         c.initiateCalculation(n, 0, 0, settings);
 
-        double* filter = new double[n];
+        Real* filter = new Real[n];
         filter[0] = 1.0;
         filter[1] = 1.0;
         for (size_t i = 2; i < n; ++i) {
@@ -481,7 +481,7 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation2) {
         c.declareOutputVariable(ce2);
         c.declareOutputVariable(ce3);
 
-        std::vector<std::vector<double>> output(8, std::vector<double>(n));
+        std::vector<std::vector<Real>> output(8, std::vector<Real>(n));
         c.finalizeCalculation(output);
 
         RandomVariable y(output[0]);
@@ -502,14 +502,14 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation2) {
             y, {&x_adj2},
             multiPathBasisSystem(1, settings.regressionOrder, QuantLib::LsmBasisSystem::Monomial, {}, x_adj2.size()));
 
-        double tol = settings.useDoublePrecision ? 1E-10 : 1E-3;
+        Real tol = settings.useDoublePrecision ? 1E-10 : 1E-3;
         Size noErrors = 0, errorThreshold = 10;
 
         for (Size i = 0; i < n; ++i) {
             Real err = std::abs(output[3][i] - ex[i]);
-            if (std::abs(ex[i]) > 1E-10)
+            if (AAD_BRANCH(std::abs(ex[i]) > 1E-10))
                 err /= std::abs(ex[i]);
-            if (err > tol && noErrors < errorThreshold) {
+            if (AAD_BRANCH(err > tol) && noErrors < errorThreshold) {
                 BOOST_ERROR("gpu value (" << output[3][i] << ") at i=" << i << " does not match reference cpu value ex("
                                           << ex[i] << "), error " << err << ", tol " << tol);
                 noErrors++;
@@ -518,9 +518,9 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation2) {
 
         for (Size i = 0; i < n; ++i) {
             Real err = std::abs(output[4][i] - ex[i]);
-            if (std::abs(ex[i]) > 1E-10)
+            if (AAD_BRANCH(std::abs(ex[i]) > 1E-10))
                 err /= std::abs(ex[i]);
-            if (err > tol && noErrors < errorThreshold) {
+            if (AAD_BRANCH(err > tol) && noErrors < errorThreshold) {
                 BOOST_ERROR("gpu value (" << output[4][i] << ") at i=" << i << " does not match reference cpu value ex("
                                           << ex[i] << "), error " << err << ", tol " << tol);
                 noErrors++;
@@ -529,9 +529,9 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation2) {
 
         for (Size i = 0; i < n; ++i) {
             Real err = std::abs(output[5][i] - z1[i]);
-            if (std::abs(z1[i]) > 1E-10)
+            if (AAD_BRANCH(std::abs(z1[i]) > 1E-10))
                 err /= std::abs(z1[i]);
-            if (err > tol && noErrors < errorThreshold) {
+            if (AAD_BRANCH(err > tol) && noErrors < errorThreshold) {
                 BOOST_ERROR("gpu value (" << output[5][i] << ") at i=" << i << " does not match reference cpu value z1("
                                           << z1[i] << "), error " << err << ", tol " << tol);
                 noErrors++;
@@ -540,9 +540,9 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation2) {
 
         for (Size i = 0; i < n; ++i) {
             Real err = std::abs(output[6][i] - z2[i]);
-            if (std::abs(z2[i]) > 1E-10)
+            if (AAD_BRANCH(std::abs(z2[i]) > 1E-10))
                 err /= std::abs(z2[i]);
-            if (err > tol && noErrors < errorThreshold) {
+            if (AAD_BRANCH(err > tol) && noErrors < errorThreshold) {
                 BOOST_ERROR("gpu value (" << output[6][i] << ") at i=" << i << " does not match reference cpu value z2("
                                           << z2[i] << "), error " << err << ", tol " << tol);
                 noErrors++;
@@ -551,9 +551,9 @@ BOOST_AUTO_TEST_CASE(testConditionalExpectation2) {
 
         for (Size i = 0; i < n; ++i) {
             Real err = std::abs(output[7][i] - z3[i]);
-            if (std::abs(z3[i]) > 1E-10)
+            if (AAD_BRANCH(std::abs(z3[i]) > 1E-10))
                 err /= std::abs(z3[i]);
-            if (err > tol && noErrors < errorThreshold) {
+            if (AAD_BRANCH(err > tol) && noErrors < errorThreshold) {
                 BOOST_ERROR("gpu value (" << output[7][i] << ") at i=" << i << " does not match reference cpu value z3("
                                           << z3[i] << "), error " << err << ", tol " << tol);
                 noErrors++;

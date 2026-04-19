@@ -28,6 +28,7 @@
 #include <qle/cashflows/cashflowtable.hpp>
 #include <qle/instruments/bondbasket.hpp>
 #include <ql/time/schedule.hpp>
+#include <ql/types.hpp>
 namespace QuantExt {
 using namespace QuantLib;
 
@@ -42,9 +43,9 @@ using namespace QuantLib;
 */
 struct Tranche {
     std::string name;
-    double faceAmount;
-    double icRatio;
-    double ocRatio;
+    Real faceAmount;
+    Real icRatio;
+    Real ocRatio;
     QuantLib::Leg leg;
 };
 

@@ -30,6 +30,7 @@
 #include <ql/math/interpolations/loginterpolation.hpp>
 
 #include <boost/make_shared.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -54,17 +55,17 @@ private:
             return i_->operator()(tmp);
         }
         Real primitive(Real x) const override {
-            if (x >= i_->xMin() && x <= i_->xMax()) {
+            if (AAD_BRANCH(x >= i_->xMin()) && AAD_BRANCH(x <= i_->xMax())) {
                 return i_->primitive(x);
             }
-            if (x < i_->xMin()) {
+            if (AAD_BRANCH(x < i_->xMin())) {
                 return i_->primitive(i_->xMin()) - (i_->xMin() - x);
             } else {
                 return i_->primitive(i_->xMax()) + (x - i_->xMax());
             }
         }
         Real derivative(Real x) const override {
-            if (x > i_->xMin() && x < i_->xMax()) {
+            if (AAD_BRANCH(x > i_->xMin()) && AAD_BRANCH(x < i_->xMax())) {
                 return i_->derivative(x);
             } else {
                 // that is the left derivative for xmin and
@@ -73,7 +74,7 @@ private:
             }
         }
         Real secondDerivative(Real x) const override {
-            if (x > i_->xMin() && x < i_->xMax()) {
+            if (AAD_BRANCH(x > i_->xMin()) && AAD_BRANCH(x < i_->xMax())) {
                 return i_->secondDerivative(x);
             } else {
                 // that is the left derivative for xmin and

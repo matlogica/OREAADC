@@ -42,11 +42,11 @@ void TRSCashFlow::accept(AcyclicVisitor& v) {
 }
 
 Real TRSCashFlow::fxStart() const {
-    return fxIndex_ ? fxIndex_->fixing(fxFixingStartDate()) : 1.0;
+    return fxIndex_ ? fxIndex_->fixing(fxFixingStartDate()) : Real(1.0);
 }
 
 Real TRSCashFlow::fxEnd() const {
-    return fxIndex_ ? fxIndex_->fixing(fxFixingEndDate()) : 1.0;
+    return fxIndex_ ? fxIndex_->fixing(fxFixingEndDate()) : Real(1.0);
 }
 
 Date TRSCashFlow::fxFixingStartDate() const {
@@ -93,7 +93,7 @@ TRSLeg::operator Leg() const {
     Real initialPrice;
 
     for (Size i = 0; i < valuationDates_.size() - 1; ++i) {
-        initialPrice = i == 0 ? initialPrice_ : Null<Real>();
+        initialPrice = i == 0 ? initialPrice_ : Real(Null<Real>());
         leg.push_back(QuantLib::ext::make_shared<TRSCashFlow>(paymentDates_[i], valuationDates_[i], valuationDates_[i + 1],
                                                           notional_, index_, initialPrice, fxIndex_, applyFXIndexFixingDays_));
     }

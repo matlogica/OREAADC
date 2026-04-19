@@ -30,16 +30,16 @@ Real normalSabrVolatility(Rate strike, Rate forward, Time expiryTime, Real alpha
     // update extreme parameters
 
     alpha = std::max(alpha, 1E-5);
-    if (rho < -1 + 1E-5)
-        rho = -1 + 1E-5;
-    else if (rho > 1 - 1E-5)
-        rho = 1 - 1E-5;
+    if (AAD_BRANCH(rho < -1.0 + 1E-5))
+        rho = -1.0 + 1E-5;
+    else if (AAD_BRANCH(rho > 1.0 - 1E-5))
+        rho = 1.0 - 1E-5;
 
     // calculate result
 
     Real zeta = nu / alpha * (forward - strike);
     Real x = std::log((std::sqrt(1.0 - 2.0 * rho * zeta + zeta * zeta) - rho + zeta) / (1.0 - rho));
-    Real f = close_enough(x, 0.0) ? 1.0 : zeta / x;
+    Real f = close_enough(x, 0.0) ? Real(1.0) : zeta / x;
     Real vol = alpha * f * (1.0 + expiryTime * (2.0 - 3.0 * rho * rho) * nu * nu / 24.0);
     QL_REQUIRE(std::isfinite(vol), "normalSabrVolatility: computed invalid vol for strike="
                                        << strike << ", forward=" << forward << ", expiryTime=" << expiryTime
@@ -60,7 +60,7 @@ Real g(const Real s) { return s / std::tanh(s) - 1.0; }
 Real R(const Real t, const Real s) {
     Real s2 = s * s;
     Real s4 = s2 * s2;
-    if (s < 0.03) {
+    if (AAD_BRANCH(s < 0.03)) {
         return (3072.0 + t * (384.0 + t * (24.0 + t))) / 3072.0 - t * (2688.0 + t * (80.0 + 21.0 * t)) / 322560.0 * s2 +
                t * (2816.0 - t * (88.0 + 63.0 * t)) / 3548160.0 * s4;
     }
@@ -69,7 +69,7 @@ Real R(const Real t, const Real s) {
     Real t3 = t2 * t;
     Real gval = g(s);
     return 1.0 + 3.0 * t * gval / (8.0 * s2) - (5.0 * t2 * (-8.0 * s2 + gval * (24.0 + 3.0 * gval))) / (128.0 * s4) +
-           (35.0 * t3 * (-40.0 * s2 + gval * (120 + gval * (24.0 + 3.0 * gval)))) / (1024.0 * s6);
+           (35.0 * t3 * (-40.0 * s2 + gval * (120.0 + gval * (24.0 + 3.0 * gval)))) / (1024.0 * s6);
 }
 
 Real G(const Real t, const Real s) {
@@ -82,10 +82,10 @@ Real normalFreeBoundarySabrPrice(Rate strike, Rate forward, Time expiryTime, Rea
     // update extreme parameters
 
     nu = std::max(nu, 1E-6);
-    if (rho < -1 + 1E-5)
-        rho = -1 + 1E-5;
-    else if (rho > 1 - 1E-5)
-        rho = 1 - 1E-5;
+    if (AAD_BRANCH(rho < -1.0 + 1E-5))
+        rho = -1.0 + 1E-5;
+    else if (AAD_BRANCH(rho > 1.0 - 1E-5))
+        rho = 1.0 - 1E-5;
 
     // compute option price
 
@@ -105,7 +105,7 @@ Real normalFreeBoundarySabrPrice(Rate strike, Rate forward, Time expiryTime, Rea
 
     Real lowerBound = std::max(s0, 1E-12);
     Real upperBound = std::max(1.5 * s0, 1.0);
-    while (integrand(upperBound) > 1E-12)
+    while (AAD_BRANCH(integrand(upperBound) > 1E-12))
         upperBound *= 1.5;
 
     GaussLobattoIntegral gl(10000, 1E-8);

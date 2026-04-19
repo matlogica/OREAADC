@@ -28,6 +28,7 @@
 #include <orea/engine/historicalsensipnlcalculator.hpp>
 #include <orea/engine/historicalpnlgenerator.hpp>
 #include <ored/model/crossassetmodeldata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

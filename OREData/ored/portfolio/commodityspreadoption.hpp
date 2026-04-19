@@ -20,6 +20,7 @@
 #include <ored/portfolio/commoditylegdata.hpp>
 #include <ored/portfolio/optiondata.hpp>
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 namespace ore::data {
 

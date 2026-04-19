@@ -74,10 +74,10 @@ void TsiveriotisFernandesLattice<T>::stepback(Size i, const Array& values, const
 
         // Use blended discounting rate
         newSpreadAdjustedRate[j] = newConversionProbability[j] * this->riskFreeRate_ +
-                                   (1 - newConversionProbability[j]) * (this->riskFreeRate_ + creditSpread_);
+                                   (1.0 - newConversionProbability[j]) * (this->riskFreeRate_ + creditSpread_);
 
-        newValues[j] = (this->pd_ * values[j] / (1 + (spreadAdjustedRate[j] * this->dt_))) +
-                       (this->pu_ * values[j + 1] / (1 + (spreadAdjustedRate[j + 1] * this->dt_)));
+        newValues[j] = (this->pd_ * values[j] / (1.0 + (spreadAdjustedRate[j] * this->dt_))) +
+                       (this->pu_ * values[j + 1] / (1.0 + (spreadAdjustedRate[j + 1] * this->dt_)));
     }
 }
 

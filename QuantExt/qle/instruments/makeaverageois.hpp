@@ -26,6 +26,7 @@
 #define quantext_make_average_ois_hpp
 
 #include <qle/instruments/averageois.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

@@ -72,17 +72,17 @@ LognormalCmsSpreadPricer::LognormalCmsSpreadPricer(const QuantLib::ext::shared_p
     QL_REQUIRE(integrationPoints >= 4, "at least 4 integration points should be used (" << integrationPoints << ")");
     integrator_ = QuantLib::ext::make_shared<GaussHermiteIntegration>(integrationPoints);
 
-    cnd_ = QuantLib::ext::make_shared<CumulativeNormalDistribution>(0.0, 1.0);
+    cnd_ = QuantLib::ext::make_shared<CumulativeNormalDistribution>(Real(0.0), Real(1.0));
 
     if (volatilityType == QuantLib::ext::nullopt) {
-        QL_REQUIRE(shift1 == Null<Real>() && shift2 == Null<Real>(),
+        QL_REQUIRE(AAD_BRANCH(shift1 == Null<Real>()) && AAD_BRANCH(shift2 == Null<Real>()),
                    "if volatility type is inherited, no shifts should be "
                    "specified");
         inheritedVolatilityType_ = true;
         volType_ = cmsPricer->swaptionVolatility()->volatilityType();
     } else {
-        shift1_ = shift1 == Null<Real>() ? 0.0 : shift1;
-        shift2_ = shift2 == Null<Real>() ? 0.0 : shift2;
+        shift1_ = AAD_BRANCH(shift1 == Null<Real>()) ? Real(0.0) : shift1;
+        shift2_ = AAD_BRANCH(shift2 == Null<Real>()) ? Real(0.0) : shift2;
         inheritedVolatilityType_ = false;
         volType_ = *volatilityType;
     }
@@ -154,14 +154,14 @@ void LognormalCmsSpreadPricer::initialize(const FloatingRateCoupon& coupon) {
                                    : index_->swapIndex1()->forwardingTermStructure();
 
     discount_ =
-        paymentDate_ > couponDiscountCurve_->referenceDate() ? couponDiscountCurve_->discount(paymentDate_) : 1.0;
+        paymentDate_ > couponDiscountCurve_->referenceDate() ? couponDiscountCurve_->discount(paymentDate_) : Real(1.0);
 
     spreadLegValue_ = spread_ * coupon_->accrualPeriod() * discount_;
 
     gearing1_ = index_->gearing1();
     gearing2_ = index_->gearing2();
 
-    QL_REQUIRE(gearing1_ > 0.0 && gearing2_ < 0.0, "gearing1 (" << gearing1_ << ") should be positive while gearing2 ("
+    QL_REQUIRE(AAD_BRANCH(gearing1_ > 0.0) && AAD_BRANCH(gearing2_ < 0.0), "gearing1 (" << gearing1_ << ") should be positive while gearing2 ("
                                                                 << gearing2_ << ") should be negative");
 
     c1_ = QuantLib::ext::shared_ptr<CmsCoupon>(
@@ -244,7 +244,7 @@ Real LognormalCmsSpreadPricer::optionletPrice(Option::Type optionType, Real stri
     Real res = 0.0;
     if (volType_ == ShiftedLognormal) {
         // (shifted) lognormal volatility
-        if (strike >= 0.0) {
+        if (AAD_BRANCH(strike >= 0.0)) {
             a_ = gearing1_;
             b_ = gearing2_;
             s1_ = swapRate1_ + shift1_;

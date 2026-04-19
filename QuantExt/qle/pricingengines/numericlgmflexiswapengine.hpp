@@ -31,6 +31,7 @@
 #include <ql/indexes/iborindex.hpp>
 #include <ql/math/distributions/normaldistribution.hpp>
 #include <ql/pricingengines/genericmodelengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

@@ -37,6 +37,7 @@
 #include <qle/cashflows/overnightindexedcoupon.hpp>
 
 #include <qle/cashflows/floatingratefxlinkednotionalcoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

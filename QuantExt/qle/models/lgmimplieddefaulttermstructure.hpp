@@ -27,6 +27,7 @@
 #include <qle/models/crossassetmodel.hpp>
 
 #include <ql/termstructures/credit/survivalprobabilitystructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

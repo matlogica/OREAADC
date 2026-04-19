@@ -52,19 +52,19 @@ public:
     USDCurrency currency;
 
     CommonData() : tolerance(1e-10), priceTenors(5), priceQuotes(5) {
-        flatZero = QuantLib::ext::make_shared<SimpleQuote>(0.015);
+        flatZero = QuantLib::ext::make_shared<SimpleQuote>(Real(0.015));
         dayCounter = Actual365Fixed();
 
         priceTenors[0] = 0 * Days;
-        priceQuotes[0] = QuantLib::ext::make_shared<SimpleQuote>(14.5);
+        priceQuotes[0] = QuantLib::ext::make_shared<SimpleQuote>(Real(14.5));
         priceTenors[1] = 6 * Months;
-        priceQuotes[1] = QuantLib::ext::make_shared<SimpleQuote>(16.7);
+        priceQuotes[1] = QuantLib::ext::make_shared<SimpleQuote>(Real(16.7));
         priceTenors[2] = 1 * Years;
-        priceQuotes[2] = QuantLib::ext::make_shared<SimpleQuote>(19.9);
+        priceQuotes[2] = QuantLib::ext::make_shared<SimpleQuote>(Real(19.9));
         priceTenors[3] = 2 * Years;
-        priceQuotes[3] = QuantLib::ext::make_shared<SimpleQuote>(28.5);
+        priceQuotes[3] = QuantLib::ext::make_shared<SimpleQuote>(Real(28.5));
         priceTenors[4] = 5 * Years;
-        priceQuotes[4] = QuantLib::ext::make_shared<SimpleQuote>(38.8);
+        priceQuotes[4] = QuantLib::ext::make_shared<SimpleQuote>(Real(38.8));
     }
 };
 
@@ -102,7 +102,7 @@ BOOST_AUTO_TEST_CASE(testImpliedZeroRates) {
     PriceTermStructureAdapter priceAdapter(priceCurve, discount);
 
     // Check the implied zero rates
-    Real spot = priceCurve->price(0);
+    Real spot = priceCurve->price(Real(0.0));
     for (Size i = 1; i < times.size(); i++) {
         Real impliedZero = priceAdapter.zeroRate(times[i], Continuous);
         Real expectedZero = td.flatZero->value() - std::log(td.priceQuotes[i]->value() / spot) / times[i];
@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(testImpliedZeroRates) {
     }
 
     // Check the implied zero rates
-    spot = priceCurve->price(0);
+    spot = priceCurve->price(Real(0.0));
     for (Size i = 1; i < times.size(); i++) {
         Real impliedZero = priceAdapter.zeroRate(times[i], Continuous);
         Real expectedZero = td.flatZero->value() - std::log(td.priceQuotes[i]->value() / spot) / times[i];

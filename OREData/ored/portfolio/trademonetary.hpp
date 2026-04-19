@@ -21,6 +21,7 @@
 #include <ored/utilities/parsers.hpp>
 #include <ored/utilities/to_string.hpp>
 #include <ored/utilities/xmlutils.hpp>
+#include <ql/types.hpp>
 
 using ore::data::XMLNode;
 using ore::data::XMLSerializable;
@@ -44,7 +45,7 @@ public:
     void fromXMLNode(XMLNode* node);
     void toXMLNode(XMLDocument& doc, XMLNode* node);
 
-    bool empty() const { return value_ == QuantLib::Null<QuantLib::Real>(); };
+    bool empty() const { return AAD_BRANCH(value_ == QuantLib::Null<QuantLib::Real>()); };
     QuantLib::Real value() const;
     const string& valueString() const { return valueString_; }
     std::string currency() const;

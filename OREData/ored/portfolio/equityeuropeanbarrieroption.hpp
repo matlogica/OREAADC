@@ -27,6 +27,7 @@
 #include <ored/portfolio/optiondata.hpp>
 #include <ored/portfolio/trade.hpp>
 #include <ql/instruments/barriertype.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -42,7 +43,7 @@ public:
     EquityEuropeanBarrierOption() : EquityOption() {}
     //! Constructor
     EquityEuropeanBarrierOption(Envelope& env, OptionData option, BarrierData barrier,
-                                EquityUnderlying equityUnderlying, string currency, TradeStrike strike, double quantity)
+                                EquityUnderlying equityUnderlying, string currency, TradeStrike strike, Real quantity)
         : EquityOption(env, option, equityUnderlying, currency, quantity, strike), barrier_(barrier) {}
 
     //! Build QuantLib/QuantExt instrument, link pricing engine

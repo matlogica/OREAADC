@@ -36,7 +36,7 @@ using namespace QuantLib;
 namespace {
 
 // Utility method to create the list of options to be used at an expiry date for stripping.
-function<bool(Real,Real)> comp = [](Real a, Real b) { return !close(a, b) && a < b; };
+function<bool(Real,Real)> comp = [](Real a, Real b) { return !close(a, b) && AAD_BRANCH(a < b); };
 
 map<Real, Option::Type, decltype(comp)> createStrikes(Real forward, const vector<Real>& cStrikes,
     const vector<Real>& pStrikes, bool preferOutOfTheMoney) {
@@ -44,10 +44,10 @@ map<Real, Option::Type, decltype(comp)> createStrikes(Real forward, const vector
     // Firstly create the restricted vector of call and put strikes.
     vector<Real> rcStks;
     copy_if(cStrikes.begin(), cStrikes.end(), back_inserter(rcStks),[forward, preferOutOfTheMoney](Real stk) {
-        return (preferOutOfTheMoney && stk >= forward) || (!preferOutOfTheMoney && stk <= forward); });
+        return (preferOutOfTheMoney && AAD_BRANCH(stk >= forward)) || (!preferOutOfTheMoney && AAD_BRANCH(stk <= forward)); });
     vector<Real> rpStks;
     copy_if(pStrikes.begin(), pStrikes.end(), back_inserter(rpStks), [forward, preferOutOfTheMoney](Real stk) {
-        return (preferOutOfTheMoney && stk <= forward) || (!preferOutOfTheMoney && stk >= forward); });
+        return (preferOutOfTheMoney && AAD_BRANCH(stk <= forward)) || (!preferOutOfTheMoney && AAD_BRANCH(stk >= forward)); });
 
     // Create the empty map.
     map<Real, Option::Type, decltype(comp)> res(comp);
@@ -142,7 +142,7 @@ void OptionSurfaceStripper::performCalculations() const {
 
     // Switch based on whether surface is direct volatilities or prices to be stripped.
     QuantLib::ext::shared_ptr<PricingEngine> engine;
-    QuantLib::ext::shared_ptr<SimpleQuote> volQuote = QuantLib::ext::make_shared<SimpleQuote>(0.1);
+    QuantLib::ext::shared_ptr<SimpleQuote> volQuote = QuantLib::ext::make_shared<SimpleQuote>(Real(0.1));
     if (havePrices_) {
 
         // a black scholes process
@@ -154,7 +154,7 @@ void OptionSurfaceStripper::performCalculations() const {
                 "OptionSurfaceStripper: only LogNormal volatilities supported for American options.");
             engine = QuantLib::ext::make_shared<QuantExt::BaroneAdesiWhaleyApproximationEngine>(gbsp);
         } else if (type_ == Exercise::European) {
-            engine = QuantLib::ext::make_shared<QuantExt::AnalyticEuropeanEngine>(gbsp, DiffusionModelType::AsInputVolatilityType, 0.0);
+            engine = QuantLib::ext::make_shared<QuantExt::AnalyticEuropeanEngine>(gbsp, DiffusionModelType::AsInputVolatilityType, Real(0.0));
         } else {
             QL_FAIL("Unsupported exercise type for option stripping");
         }
@@ -318,7 +318,7 @@ QuantLib::ext::shared_ptr<GeneralizedBlackScholesProcess> EquityOptionSurfaceStr
     const QuantLib::ext::shared_ptr<QuantLib::SimpleQuote>& volatilityQuote) const {
 
     Handle<BlackVolTermStructure> vts(QuantLib::ext::make_shared<BlackConstantVol>(
-        callSurface_->referenceDate(), calendar_, Handle<Quote>(volatilityQuote), dayCounter_, ShiftedLognormal, 0.0));
+        callSurface_->referenceDate(), calendar_, Handle<Quote>(volatilityQuote), dayCounter_, ShiftedLognormal, Real(0.0)));
 
     return QuantLib::ext::make_shared<BlackScholesMertonProcess>(equityIndex_->equitySpot(),
         equityIndex_->equityDividendCurve(), equityIndex_->equityForecastCurve(), vts);

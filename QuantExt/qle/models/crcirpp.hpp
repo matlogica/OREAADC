@@ -33,6 +33,7 @@
 #include <qle/processes/crcirppstateprocess.hpp>
 
 #include <ql/math/distributions/chisquaredistribution.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

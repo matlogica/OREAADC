@@ -26,6 +26,7 @@
 #include <ored/marketdata/marketdatum.hpp>
 #include <ored/utilities/xmlutils.hpp>
 #include <ql/exercise.hpp>
+#include <ql/types.hpp>
 namespace ore {
 namespace data {
 

@@ -131,7 +131,7 @@ Real AnalyticBlackRiskParticipationAgreementEngine::protectionLegNpv() const {
         if (auto s = results_.optionRepresentation[i]) {
             Real pd = defaultCurve_->defaultProbability(std::get<1>(results_.optionRepresentationPeriods[i]),
                                                         std::get<2>(results_.optionRepresentationPeriods[i]));
-            Real swpNpv = s ? s->NPV() : 0.0; // if s = null, there are no underlying flows left => NPV = 0
+            Real swpNpv = s ? s->NPV() : Real(0.0); // if s = null, there are no underlying flows left => NPV = 0
             cva += pd * (1.0 - effectiveRecoveryRate_) * swpNpv * fxSpots_[arguments_.underlyingCcys[0]]->value();
             optionPv[i] = swpNpv;
         }

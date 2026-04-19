@@ -390,7 +390,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
         shiftSize = itr->second->shiftSize;
         if (itr->second->shiftType == ShiftType::Relative) {
             vector<Real> strikes = sensiParams.fxVolShiftData().at(pair)->shiftStrikes;
-            QL_REQUIRE(strikes.size() == 1 && close_enough(strikes[0], 0), "Only ATM FX vols supported");
+            QL_REQUIRE(strikes.size() == 1 && close_enough(strikes[0], 0.0), "Only ATM FX vols supported");
             Real atmFwd = 0.0; // hardcoded, since only ATM supported
             Size keyIdx = key.index;
             Period p = itr->second->shiftExpiries[keyIdx];
@@ -612,7 +612,7 @@ Real getShiftSize(const RiskFactorKey& key, const SensitivityScenarioData& sensi
             Size expiryIndex = key.index % it->second->shiftExpiries.size();
             Real moneyness = it->second->shiftStrikes[moneynessIndex];
             Period expiry = it->second->shiftExpiries[expiryIndex];
-            Real spotValue = simMarket->commodityPriceCurve(keylabel, marketConfiguration)->price(0);
+            Real spotValue = simMarket->commodityPriceCurve(keylabel, marketConfiguration)->price(Real(0.0));
             Handle<BlackVolTermStructure> vts = simMarket->commodityVolatility(keylabel, marketConfiguration);
             Time t = vts->dayCounter().yearFraction(asof, asof + expiry);
             Real vol = vts->blackVol(t, moneyness * spotValue);

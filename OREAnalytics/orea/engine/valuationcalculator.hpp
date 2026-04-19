@@ -28,6 +28,7 @@
 
 #include <ored/portfolio/trade.hpp>
 #include <ored/utilities/dategrid.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -112,7 +113,7 @@ protected:
     bool laxFxConversion_;
 
     std::vector<Handle<Quote>> ccyQuotes_;
-    std::vector<double> fxRates_;
+    std::vector<Real> fxRates_;
     std::vector<Size> tradeCcyIndex_;
 };
 
@@ -147,7 +148,7 @@ private:
     Size index_;
 
     std::vector<Handle<Quote>> ccyQuotes_;
-    std::vector<double> fxRates_;
+    std::vector<Real> fxRates_;
     std::vector<std::vector<Size>> tradeAndLegCcyIndex_;
 };
 
@@ -185,7 +186,7 @@ private:
     Size index_;
     bool laxFxConversion_;
 
-    std::vector<double> fxRates_;
+    std::vector<Real> fxRates_;
     std::vector<Size> tradeCcyIndex_;
 };
 

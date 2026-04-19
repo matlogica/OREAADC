@@ -38,7 +38,7 @@ namespace analytics {
 
 namespace {
 Real diffWithNull(const Real x, const Real y) {
-    if (x == Null<Real>() || y == Null<Real>())
+    if (AAD_BRANCH(x == Null<Real>()) || AAD_BRANCH(y == Null<Real>()))
         return Null<Real>();
     return x - y;
 }
@@ -50,7 +50,7 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
                    const QuantLib::ext::shared_ptr<ScenarioSimMarketParameters>& simMarketData,
                    const QuantLib::ext::shared_ptr<StressTestScenarioData>& stressData,
                    const QuantLib::ext::shared_ptr<ore::data::Report>& report,
-                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport, const double threshold,
+                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport, const Real threshold,
                    const Size precision, const bool includePastCashflows, const CurveConfigurations& curveConfigs,
                    const TodaysMarketParameters& todaysMarketParams,
                    const QuantLib::ext::shared_ptr<ScenarioFactory>& scenarioFactory,
@@ -85,7 +85,7 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
                    const QuantLib::ext::shared_ptr<ScenarioSimMarketParameters>& simMarketData,
                    const QuantLib::ext::shared_ptr<ScenarioReader>& scenarioReader,
                    const QuantLib::ext::shared_ptr<ore::data::Report>& report,
-                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport, const double threshold,
+                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport, const Real threshold,
                    const Size precision, const bool includePastCashflows,
                    const ore::data::CurveConfigurations& curveConfigs,
                    const ore::data::TodaysMarketParameters& todaysMarketParams,
@@ -117,7 +117,7 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
                    const QuantLib::ext::shared_ptr<ore::data::EngineData>& engineData, const string& baseCcy,
                    const QuantLib::ext::shared_ptr<ShiftScenarioGenerator>& scenGenerator,
                    const QuantLib::ext::shared_ptr<ore::data::Report>& report,
-                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport, const double threshold,
+                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport, const Real threshold,
                    const Size precision, const bool includePastCashflows, const CurveConfigurations& curveConfigs,
                    const TodaysMarketParameters& todaysMarketParams,
                    const QuantLib::ext::shared_ptr<ReferenceDataManager>& referenceData,
@@ -142,7 +142,7 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
     portfolio->reset();
     portfolio->build(factory, "stress analysis", true, useAtParCouponsTrades);
 
-    QuantLib::ext::shared_ptr<NPVCube> cube = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(
+    QuantLib::ext::shared_ptr<NPVCube> cube = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(
         asof, portfolio->ids(), vector<Date>(1, asof), scenGenerator->samples());
 
     std::vector<std::vector<std::vector<TradeCashflowReportData>>> cfCube;
@@ -170,23 +170,23 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
 
     report->addColumn("TradeId", string());
     report->addColumn("ScenarioLabel", string());
-    report->addColumn("Base NPV", double(), precision);
-    report->addColumn("Scenario NPV", double(), precision);
-    report->addColumn("Sensitivity", double(), precision);
+    report->addColumn("Base NPV", Real(Real()), precision);
+    report->addColumn("Scenario NPV", Real(Real()), precision);
+    report->addColumn("Sensitivity", Real(Real()), precision);
 
     for (auto const& [tradeId, trade] : portfolio->trades()) {
         auto index = cube->idsAndIndexes().find(tradeId);
         QL_REQUIRE(index != cube->idsAndIndexes().end(), "runStressTest(): tradeId not found in cube, internal error.");
-        Real npv0 = errors.t0.find(index->second) == errors.t0.end() ? cube->getT0(index->second, 0) : Null<Real>();
+        Real npv0 = errors.t0.find(index->second) == errors.t0.end() ? cube->getT0(index->second, 0) : Real(Null<Real>());
         for (Size j = 0; j < scenGenerator->samples(); ++j) {
             const string& label = scenGenerator->scenarios()[j]->label();
             TLOG("Adding stress test result for trade '" << tradeId << "' and scenario #" << j << " '" << label << "'");
             Real npv =
                 npv0 != Null<Real>() && errors.samples.find(std::make_pair(index->second, j)) == errors.samples.end()
                     ? cube->get(index->second, 0, j, 0)
-                    : Null<Real>();
-            Real sensi = npv0 == Null<Real>() || npv0 == Null<Real>() ? Null<Real>() : npv - npv0;
-            if (fabs(sensi) > threshold || QuantLib::close_enough(sensi, threshold)) {
+                    : Real(Null<Real>());
+            Real sensi = AAD_BRANCH(npv0 == Null<Real>()) || AAD_BRANCH(npv0 == Null<Real>()) ? Real(Null<Real>()) : npv - npv0;
+            if (AAD_BRANCH(fabs(sensi) > threshold) || QuantLib::close_enough(sensi, threshold)) {
                 report->next();
                 report->add(tradeId);
                 report->add(label);
@@ -210,47 +210,47 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
         cfReport->addColumn("LegNo", Size());
         cfReport->addColumn("PayDate", Date());
         cfReport->addColumn("FlowType", string());
-        cfReport->addColumn("Amount_Base", double(), precision);
-        cfReport->addColumn("Amount_Scen", double(), precision);
-        cfReport->addColumn("Amount_Diff", double(), precision);
+        cfReport->addColumn("Amount_Base", Real(Real()), precision);
+        cfReport->addColumn("Amount_Scen", Real(Real()), precision);
+        cfReport->addColumn("Amount_Diff", Real(Real()), precision);
         cfReport->addColumn("Currency", string());
-        cfReport->addColumn("Coupon_Base", double(), 10);
-        cfReport->addColumn("Coupon_Scen", double(), 10);
-        cfReport->addColumn("Coupon_Diff", double(), 10);
-        cfReport->addColumn("Accrual", double(), 10);
+        cfReport->addColumn("Coupon_Base", Real(Real()), 10);
+        cfReport->addColumn("Coupon_Scen", Real(Real()), 10);
+        cfReport->addColumn("Coupon_Diff", Real(Real()), 10);
+        cfReport->addColumn("Accrual", Real(Real()), 10);
         cfReport->addColumn("AccrualStartDate", Date(), 4);
         cfReport->addColumn("AccrualEndDate", Date(), 4);
-        cfReport->addColumn("AccruedAmount_Base", double(), 4);
-        cfReport->addColumn("AccruedAmount_Scen", double(), 4);
-        cfReport->addColumn("AccruedAmount_Diff", double(), 4);
+        cfReport->addColumn("AccruedAmount_Base", Real(Real()), 4);
+        cfReport->addColumn("AccruedAmount_Scen", Real(Real()), 4);
+        cfReport->addColumn("AccruedAmount_Diff", Real(Real()), 4);
         cfReport->addColumn("fixingDate", Date());
-        cfReport->addColumn("fixingValue_Base", double(), 10);
-        cfReport->addColumn("fixingValue_Scen", double(), 10);
-        cfReport->addColumn("fixingValue_Diff", double(), 10);
-        cfReport->addColumn("Notional_Base", double(), 4);
-        cfReport->addColumn("Notional_Scen", double(), 4);
-        cfReport->addColumn("Notional_Diff", double(), 4);
-        cfReport->addColumn("DiscountFactor_Base", double(), 10);
-        cfReport->addColumn("DiscountFactor_Scen", double(), 10);
-        cfReport->addColumn("PresentValue_Base", double(), 10);
-        cfReport->addColumn("PresentValue_Scen", double(), 10);
-        cfReport->addColumn("PresentValue_Diff", double(), 10);
-        cfReport->addColumn("FXRate(Local-Base)_Base", double(), 10);
-        cfReport->addColumn("FXRate(Local-Base)_Scen", double(), 10);
-        cfReport->addColumn("PresentValue(Base)_Base", double(), 10);
-        cfReport->addColumn("PresentValue(Base)_Scen", double(), 10);
-        cfReport->addColumn("PresentValue(Base)_Diff", double(), 10);
+        cfReport->addColumn("fixingValue_Base", Real(Real()), 10);
+        cfReport->addColumn("fixingValue_Scen", Real(Real()), 10);
+        cfReport->addColumn("fixingValue_Diff", Real(Real()), 10);
+        cfReport->addColumn("Notional_Base", Real(Real()), 4);
+        cfReport->addColumn("Notional_Scen", Real(Real()), 4);
+        cfReport->addColumn("Notional_Diff", Real(Real()), 4);
+        cfReport->addColumn("DiscountFactor_Base", Real(Real()), 10);
+        cfReport->addColumn("DiscountFactor_Scen", Real(Real()), 10);
+        cfReport->addColumn("PresentValue_Base", Real(Real()), 10);
+        cfReport->addColumn("PresentValue_Scen", Real(Real()), 10);
+        cfReport->addColumn("PresentValue_Diff", Real(Real()), 10);
+        cfReport->addColumn("FXRate(Local-Base)_Base", Real(Real()), 10);
+        cfReport->addColumn("FXRate(Local-Base)_Scen", Real(Real()), 10);
+        cfReport->addColumn("PresentValue(Base)_Base", Real(Real()), 10);
+        cfReport->addColumn("PresentValue(Base)_Scen", Real(Real()), 10);
+        cfReport->addColumn("PresentValue(Base)_Diff", Real(Real()), 10);
         cfReport->addColumn("BaseCurrency", string());
-        cfReport->addColumn("FloorStrike", double(), 6);
-        cfReport->addColumn("CapStrike", double(), 6);
-        cfReport->addColumn("FloorVolatility_Base", double(), 6);
-        cfReport->addColumn("FloorVolatility_Scen", double(), 6);
-        cfReport->addColumn("CapVolatility_Base", double(), 6);
-        cfReport->addColumn("CapVolatility_Scen", double(), 6);
-        cfReport->addColumn("EffectiveFloorVolatility_Base", double(), 6);
-        cfReport->addColumn("EffectiveFloorVolatility_Scen", double(), 6);
-        cfReport->addColumn("EffectiveCapVolatility_Base", double(), 6);
-        cfReport->addColumn("EffectiveCapVolatility_Scen", double(), 6);
+        cfReport->addColumn("FloorStrike", Real(Real()), 6);
+        cfReport->addColumn("CapStrike", Real(Real()), 6);
+        cfReport->addColumn("FloorVolatility_Base", Real(Real()), 6);
+        cfReport->addColumn("FloorVolatility_Scen", Real(Real()), 6);
+        cfReport->addColumn("CapVolatility_Base", Real(Real()), 6);
+        cfReport->addColumn("CapVolatility_Scen", Real(Real()), 6);
+        cfReport->addColumn("EffectiveFloorVolatility_Base", Real(Real()), 6);
+        cfReport->addColumn("EffectiveFloorVolatility_Scen", Real(Real()), 6);
+        cfReport->addColumn("EffectiveCapVolatility_Base", Real(Real()), 6);
+        cfReport->addColumn("EffectiveCapVolatility_Scen", Real(Real()), 6);
 
         for (auto const& [tradeId, trade] : portfolio->trades()) {
             auto index = cube->idsAndIndexes().find(tradeId);

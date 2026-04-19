@@ -19,6 +19,7 @@
 #pragma once
 #include <ored/portfolio/counterpartyinformation.hpp>
 #include <ored/portfolio/counterpartycorrelationmatrix.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

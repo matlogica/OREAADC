@@ -101,7 +101,7 @@ void CorrelationMatrixBuilder::addCorrelation(const CorrelationFactor& f_1, cons
 
     // Store the correlation.
     CorrelationKey ck = createKey(f_1, f_2);
-    QL_REQUIRE(correlation->value() >= -1.0 && correlation->value() <= 1.0, "Correlation value, " <<
+    QL_REQUIRE(AAD_BRANCH(correlation->value() >= -1.0) && AAD_BRANCH(correlation->value() <= 1.0), "Correlation value, " <<
         correlation->value() << ", for key [" << ck.first << "," << ck.second << "] should be in [-1.0,1.0]");
     corrs_[ck] = correlation;
     DLOG("Added correlation: (" << f_1 << "," << f_2 << ") = " << correlation->value() << ".");
@@ -294,7 +294,7 @@ Handle<Quote> CorrelationMatrixBuilder::getCorrelation(const CorrelationFactor& 
     }
 
     // If we still haven't found anything, return a correlation of 0.
-    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    return Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
 }
 
 const map<CorrelationKey, Handle<Quote>>& CorrelationMatrixBuilder::correlations() {
@@ -325,7 +325,7 @@ QuantLib::Matrix CorrelationMatrixBuilder::kendallCorrelation(const QuantLib::Ma
     for (int i = 0; i < col; i++) {
         mCorrelation[i][i] = 1.0;
         for (int j = 1; j < col; j++) {
-            vector<double> colI, colJ;
+            vector<Real> colI, colJ;
             for (int k = 0; k < row; k++) {
                 colI.push_back(mData[k][i]);
                 colJ.push_back(mData[k][j]);

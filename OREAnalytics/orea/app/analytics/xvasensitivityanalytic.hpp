@@ -30,6 +30,7 @@
 #include <orea/engine/parsensitivitycubestream.hpp>
 #include <orea/scenario/scenariosimmarket.hpp>
 #include <orea/engine/zerotoparcube.hpp>
+#include <ql/types.hpp>
 namespace ore {
 namespace analytics {
 
@@ -40,11 +41,11 @@ public:
 
     XvaResults(const QuantLib::ext::shared_ptr<InMemoryReport>& xvaReport);
 
-    const std::map<std::string, double>& getTradeXVAs(Adjustment adjustment) {
+    const std::map<std::string, Real>& getTradeXVAs(Adjustment adjustment) {
         return tradeValueAdjustments_[adjustment];
     }
 
-     const std::map<std::string, double>& getNettingSetXVAs(Adjustment adjustment) {
+     const std::map<std::string, Real>& getNettingSetXVAs(Adjustment adjustment) {
         return nettingSetValueAdjustments_[adjustment];
     }
 
@@ -54,8 +55,8 @@ public:
     const std::map<std::string, std::string>& tradeNettingSetMapping() const { return tradeNettingSetMapping_; }
 
 private:
-    std::map<Adjustment, std::map<std::string, double>> tradeValueAdjustments_;
-    std::map<Adjustment, std::map<std::string, double>> nettingSetValueAdjustments_;
+    std::map<Adjustment, std::map<std::string, Real>> tradeValueAdjustments_;
+    std::map<Adjustment, std::map<std::string, Real>> nettingSetValueAdjustments_;
     std::set<std::string> nettingSetIds_;
     std::set<std::string> tradeIds_;
     std::map<std::string, std::string> tradeNettingSetMapping_;

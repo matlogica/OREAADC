@@ -50,7 +50,7 @@ Real time(const Handle<CrossAssetModel>& model, const Date& d) {
 McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const Currency& payCcy, const bool payer,
                  const Size legNo, const Size cfNo, const Handle<CrossAssetModel>& model,
                  const std::vector<LgmVectorised>& lgmVectorised, const bool exerciseIntoIncludeSameDayFlows,
-                 const double tinyTime, const Size cfOnCpnMaxSimTimes, const Period cfOnCpnAddSimTimesCutoff) {
+                 const Real tinyTime, const Size cfOnCpnMaxSimTimes, const Period cfOnCpnAddSimTimesCutoff) {
 
     auto today = model->irlgm1f(0)->termStructure()->referenceDate();
     this->legNo = legNo;
@@ -63,7 +63,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
     if (cpn && cpn->accrualStartDate() < flow->date()) {
         this->exIntoCriterionTime = time(model, cpn->accrualStartDate()) + tinyTime;
     } else {
-        this->exIntoCriterionTime = this->payTime + (exerciseIntoIncludeSameDayFlows ? tinyTime : 0.0);
+        this->exIntoCriterionTime = this->payTime + (exerciseIntoIncludeSameDayFlows ? tinyTime : Real(0.0));
     }
 
     // Handle SimpleCashflow
@@ -264,7 +264,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
     }
 
     if (auto ibor = QuantLib::ext::dynamic_pointer_cast<IborCoupon>(flow)) {
-        Real fixedRate = ibor->fixingDate() <= today ? ibor->iborIndex()->fixing(ibor->fixingDate()) : Null<Real>();
+        Real fixedRate = ibor->fixingDate() <= today ? ibor->iborIndex()->fixing(ibor->fixingDate()) : Real(Null<Real>());
         Size indexCcyIdx = model->ccyIndex(ibor->index()->currency());
         Real simTime = time(model, ibor->fixingDate());
         if (ibor->fixingDate() > today) {
@@ -332,7 +332,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
                 if (effCap != Null<Real>())
                     capletRate = RandomVariable(n, ibor->gearing()) *
                                  max(fixing - RandomVariable(n, effCap), RandomVariable(n, 0.0)) *
-                                 RandomVariable(n, isNakedOption && effFloor == Null<Real>() ? -1.0 : 1.0);
+                                 RandomVariable(n, isNakedOption && AAD_BRANCH(effFloor == Null<Real>()) ? -1.0 : 1.0);
                 effectiveRate = swapletRate + floorletRate - capletRate;
             } else {
                 effectiveRate = RandomVariable(n, ibor->gearing()) * fixing + RandomVariable(n, ibor->spread());
@@ -345,7 +345,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
     }
 
     if (auto ibor = QuantLib::ext::dynamic_pointer_cast<InterpolatedIborCoupon>(flow)) {
-        Real fixedRate = ibor->fixingDate() <= today ? ibor->iborIndex()->fixing(ibor->fixingDate()) : Null<Real>();
+        Real fixedRate = ibor->fixingDate() <= today ? ibor->iborIndex()->fixing(ibor->fixingDate()) : Real(Null<Real>());
         Size indexCcyIdx = model->ccyIndex(ibor->index()->currency());
         Real simTime = time(model, ibor->fixingDate());
         if (ibor->fixingDate() > today) {
@@ -423,7 +423,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
                 if (effCap != Null<Real>())
                     capletRate = RandomVariable(n, ibor->gearing()) *
                                  max(fixing - RandomVariable(n, effCap), RandomVariable(n, 0.0)) *
-                                 RandomVariable(n, isNakedOption && effFloor == Null<Real>() ? -1.0 : 1.0);
+                                 RandomVariable(n, isNakedOption && AAD_BRANCH(effFloor == Null<Real>()) ? -1.0 : 1.0);
                 effectiveRate = swapletRate + floorletRate - capletRate;
             } else {
                 effectiveRate = RandomVariable(n, ibor->gearing()) * fixing + RandomVariable(n, ibor->spread());
@@ -436,7 +436,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
     }
 
     if (auto cms = QuantLib::ext::dynamic_pointer_cast<CmsCoupon>(flow)) {
-        Real fixedRate = cms->fixingDate() <= today ? (cms->rate() - cms->spread()) / cms->gearing() : Null<Real>();
+        Real fixedRate = cms->fixingDate() <= today ? (cms->rate() - cms->spread()) / cms->gearing() : Real(Null<Real>());
         Size indexCcyIdx = model->ccyIndex(cms->index()->currency());
         Real simTime = time(model, cms->fixingDate());
         if (cms->fixingDate() > today) {
@@ -504,7 +504,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
                 if (effCap != Null<Real>())
                     capletRate = RandomVariable(n, cms->gearing()) *
                                  max(fixing - RandomVariable(n, effCap), RandomVariable(n, 0.0)) *
-                                 RandomVariable(n, isNakedOption && effFloor == Null<Real>() ? -1.0 : 1.0);
+                                 RandomVariable(n, isNakedOption && AAD_BRANCH(effFloor == Null<Real>()) ? -1.0 : 1.0);
                 effectiveRate = swapletRate + floorletRate - capletRate;
             } else {
                 effectiveRate = RandomVariable(n, cms->gearing()) * fixing + RandomVariable(n, cms->spread());
@@ -526,12 +526,12 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
         Time cutOffTime = time(model, today + cfOnCpnAddSimTimesCutoff);
         for (Size i = 0; i < on->fixingDates().size(); ++i) {
             auto t = time(model, on->fixingDates()[i]);
-            if (t < 0.0 && i == 0 && cfOnCpnMaxSimTimes == 1) {
+            if (AAD_BRANCH(t < 0.0) && i == 0 && cfOnCpnMaxSimTimes == 1) {
                 relevantIdx.push_back(0);
                 break;
             }
-            if (t >= 0.0) {
-                if (relevantIdx.size() == 0 || t <= cutOffTime) {
+            if (AAD_BRANCH(t >= 0.0)) {
+                if (relevantIdx.size() == 0 || AAD_BRANCH(t <= cutOffTime)) {
                     relevantIdx.push_back(i);
                 }
             }
@@ -617,12 +617,12 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
         Time cutOffTime = time(model, today + cfOnCpnAddSimTimesCutoff);
         for (Size i = 0; i < cfon->underlying()->fixingDates().size(); ++i) {
             auto t = time(model, cfon->underlying()->fixingDates()[i]);
-            if (t < 0.0 && i == 0 && cfOnCpnMaxSimTimes == 1) {
+            if (AAD_BRANCH(t < 0.0) && i == 0 && cfOnCpnMaxSimTimes == 1) {
                 relevantIdx.push_back(0);
                 break;
             }
-            if (t >= 0.0) {
-                if (relevantIdx.size() == 0 || t <= cutOffTime) {
+            if (AAD_BRANCH(t >= 0.0)) {
+                if (relevantIdx.size() == 0 || AAD_BRANCH(t <= cutOffTime)) {
                     relevantIdx.push_back(i);
                 }
             }
@@ -710,12 +710,12 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
         Time cutOffTime = time(model, today + cfOnCpnAddSimTimesCutoff);
         for (Size i = 0; i < av->fixingDates().size(); ++i) {
             auto t = time(model, av->fixingDates()[i]);
-            if (t < 0.0 && i == 0 && cfOnCpnMaxSimTimes == 1) {
+            if (AAD_BRANCH(t < 0.0) && i == 0 && cfOnCpnMaxSimTimes == 1) {
                 relevantIdx.push_back(0);
                 break;
             }
-            if (t >= 0.0) {
-                if (relevantIdx.size() == 0 || t <= cutOffTime) {
+            if (AAD_BRANCH(t >= 0.0)) {
+                if (relevantIdx.size() == 0 || AAD_BRANCH(t <= cutOffTime)) {
                     relevantIdx.push_back(i);
                 }
             }
@@ -801,12 +801,12 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
         Time cutOffTime = time(model, today + cfOnCpnAddSimTimesCutoff);
         for (Size i = 0; i < cfav->underlying()->fixingDates().size(); ++i) {
             auto t = time(model, cfav->underlying()->fixingDates()[i]);
-            if (t < 0.0 && i == 0 && cfOnCpnMaxSimTimes == 1) {
+            if (AAD_BRANCH(t < 0.0) && i == 0 && cfOnCpnMaxSimTimes == 1) {
                 relevantIdx.push_back(0);
                 break;
             }
-            if (t >= 0.0) {
-                if (relevantIdx.size() == 0 || t <= cutOffTime) {
+            if (AAD_BRANCH(t >= 0.0)) {
+                if (relevantIdx.size() == 0 || AAD_BRANCH(t <= cutOffTime)) {
                     relevantIdx.push_back(i);
                 }
             }
@@ -1084,7 +1084,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
         }
         Size eqStartFixingIdx = Null<Size>();
         if (eq->fixingStartDate() != Date() && eq->fixingStartDate() > today &&
-            eq->inputInitialPrice() == Null<Real>()) {
+            AAD_BRANCH(eq->inputInitialPrice() == Null<Real>())) {
             this->simulationTimes.push_back(time(model, eq->fixingStartDate()));
             this->modelIndices.push_back(
                 {model->pIdx(CrossAssetModel::AssetType::EQ, model->eqIndex(eq->equityCurve()->name()))});
@@ -1198,7 +1198,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
                     irState = *states.at(irStartFixingIdx).at(0);
                 }
                 Real fixingStartTime =
-                    std::max(0.0, eq->fixingStartDate() == Date() ? 0.0 : time(model, eq->fixingStartDate()));
+                    std::max(0.0, eq->fixingStartDate() == Date() ? Real(0.0) : time(model, eq->fixingStartDate()));
                 Real fixingEndTime = time(model, eq->fixingEndDate());
                 // a) non-simulated dividend yield curve
                 RandomVariable divComp(n, eq->equityCurve()->equityDividendCurve()->discount(fixingEndTime) /
@@ -1216,7 +1216,7 @@ McCashflowInfo::McCashflowInfo(QuantLib::ext::shared_ptr<CashFlow> flow, const C
             RandomVariable swapletRate;
             if (eq->returnType() == EquityReturnType::Dividend) {
                 swapletRate = dividends;
-            } else if (eq->inputInitialPrice() == 0.0) {
+            } else if (AAD_BRANCH(eq->inputInitialPrice() == 0.0)) {
                 swapletRate = (endFixing + dividends * RandomVariable(n, eq->dividendFactor())) * endFxFixing;
             } else if (eq->returnType() == EquityReturnType::Absolute) {
                 swapletRate = (endFixing + dividends * RandomVariable(n, eq->dividendFactor())) * endFxFixing -

@@ -382,7 +382,7 @@ applySimmExemptions(Portfolio& portfolio, const QuantLib::ext::shared_ptr<Engine
                             if (i < swap->legs()[rsLegIdx].size() - 1) {
                                 rsAmounts.push_back(-scf->amount());
                                 rsDates.push_back(to_string(io::iso_date(scf->date())));
-                                nrsAmounts.push_back(rsAmounts.back() > 0.0 ? nrsNotional : -nrsNotional);
+                                nrsAmounts.push_back(AAD_BRANCH(rsAmounts.back() > 0.0) ? nrsNotional : -nrsNotional);
                                 nrsDates.push_back(to_string(io::iso_date(scf->date())));
                             }
                         }
@@ -394,7 +394,7 @@ applySimmExemptions(Portfolio& portfolio, const QuantLib::ext::shared_ptr<Engine
                             if (i < swap->legs()[rsLegIdx].size() - 1) {
                                 rsAmounts.push_back(-fxcf->amount());
                                 rsDates.push_back(to_string(io::iso_date(fxcf->date())));
-                                nrsAmounts.push_back(rsAmounts.back() > 0.0 ? nrsNotional : -nrsNotional);
+                                nrsAmounts.push_back(AAD_BRANCH(rsAmounts.back() > 0.0) ? nrsNotional : -nrsNotional);
                                 nrsDates.push_back(to_string(io::iso_date(fxcf->date())));
                             }
                         }

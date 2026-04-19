@@ -539,7 +539,7 @@ BOOST_FIXTURE_TEST_CASE(testAtmStrippingExceptions, CommonVars) {
     BOOST_TEST_MESSAGE("8Y vol: " << eightYearVol);
 
     // Increase the 5Y volatility to introduce an exception. Can't bootstrap the 7Y and 10Y caps as a result
-    volQuotes[2]->setValue(2 * volQuotes[2]->value());
+    volQuotes[2]->setValue(2.0 * volQuotes[2]->value());
     BOOST_CHECK_THROW(ovCurve->volatility(fiveYears, 0.01, true), Error);
 
     // Rebuild ovCurve with dontThrow set to true

@@ -28,6 +28,7 @@
 #include <ql/math/array.hpp>
 #include <ql/math/matrix.hpp>
 #include <ql/timegrid.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

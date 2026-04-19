@@ -50,7 +50,7 @@ class CommoditySchwartzData {
 public:
     //! Default constructor
     CommoditySchwartzData(bool driftFreeState = false,
-                          QuantLib::ext::shared_ptr<OptimizationMethod> optimizationMethod = QuantLib::ext::make_shared<LevenbergMarquardt>(1E-8, 1E-8, 1E-8),
+                          QuantLib::ext::shared_ptr<OptimizationMethod> optimizationMethod = QuantLib::ext::make_shared<LevenbergMarquardt>(Real(1E-8), Real(1E-8), Real(1E-8)),
                           EndCriteria endCriteria = EndCriteria(1000, 500, 1E-8, 1E-8, 1E-8),
                           Constraint constraint = Constraint(),
                           BlackCalibrationHelper::CalibrationErrorType calibrationErrorType = BlackCalibrationHelper::RelativePriceError)
@@ -67,7 +67,7 @@ public:
                           std::vector<Real> seasonalityValues = {0.0},
                           std::vector<std::string> optionExpiries = std::vector<std::string>(),
                           std::vector<std::string> optionStrikes = std::vector<std::string>(),
-                          QuantLib::ext::shared_ptr<OptimizationMethod> optimizationMethod = QuantLib::ext::make_shared<LevenbergMarquardt>(1E-8, 1E-8, 1E-8),
+                          QuantLib::ext::shared_ptr<OptimizationMethod> optimizationMethod = QuantLib::ext::make_shared<LevenbergMarquardt>(Real(1E-8), Real(1E-8), Real(1E-8)),
                           EndCriteria endCriteria = EndCriteria(1000, 500, 1E-8, 1E-8, 1E-8),
                           Constraint constraint = Constraint(),
                           BlackCalibrationHelper::CalibrationErrorType calibrationErrorType = BlackCalibrationHelper::RelativePriceError,

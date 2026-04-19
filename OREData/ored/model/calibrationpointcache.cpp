@@ -40,29 +40,29 @@ bool CalibrationPointCache::hasChanged(const std::vector<std::vector<Real>>& cur
     for (Size i = 0; i < curveTimes.size() && !dirty; ++i) {
         dirty = dirty || (curveTimes[i].size() != curveTimes_[i].size());
         for (Size j = 0; j < curveTimes[i].size() && !dirty; ++j) {
-            dirty = dirty || curveTimes[i][j] != curveTimes_[i][j];
+            dirty = dirty || AAD_BRANCH(curveTimes[i][j] != curveTimes_[i][j]);
         }
     }
 
     for (Size i = 0; i < curveData.size() && !dirty; ++i) {
         dirty = dirty || (curveData[i].size() != curveData_[i].size());
         for (Size j = 0; j < curveData[i].size() && !dirty; ++j) {
-            dirty = dirty || curveData[i][j] != curveData_[i][j];
+            dirty = dirty || AAD_BRANCH(curveData[i][j] != curveData_[i][j]);
         }
     }
 
     for (Size i = 0; i < volTimesStrikes.size() && !dirty; ++i) {
         dirty = dirty || (volTimesStrikes[i].size() != volTimesStrikes_[i].size());
         for (Size j = 0; j < volTimesStrikes[i].size() && !dirty; ++j) {
-            dirty = dirty || volTimesStrikes[i][j].first != volTimesStrikes_[i][j].first;
-            dirty = dirty || volTimesStrikes[i][j].second != volTimesStrikes_[i][j].second;
+            dirty = dirty || AAD_BRANCH(volTimesStrikes[i][j].first != volTimesStrikes_[i][j].first);
+            dirty = dirty || AAD_BRANCH(volTimesStrikes[i][j].second != volTimesStrikes_[i][j].second);
         }
     }
 
     for (Size i = 0; i < volData.size() && !dirty; ++i) {
         dirty = dirty || (volData[i].size() != volData_[i].size());
         for (Size j = 0; j < volData[i].size() && !dirty; ++j) {
-            dirty = dirty || volData[i][j] != volData_[i][j];
+            dirty = dirty || AAD_BRANCH(volData[i][j] != volData_[i][j]);
         }
     }
 

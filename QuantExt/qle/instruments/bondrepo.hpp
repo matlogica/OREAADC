@@ -25,6 +25,7 @@
 #include <ql/cashflow.hpp>
 #include <ql/instruments/bond.hpp>
 #include <ql/pricingengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

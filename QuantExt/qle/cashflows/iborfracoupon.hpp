@@ -25,13 +25,14 @@
 #pragma once
 
 #include <ql/cashflows/iborcoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 //! %Coupon paying a Forward rate aggreement payoff with and ibor-type index underlying
 class IborFraCoupon : public QuantLib::IborCoupon {
 public:
     IborFraCoupon(const QuantLib::Date& startDate, const QuantLib::Date& endDate, QuantLib::Real nominal,
-                  const QuantLib::ext::shared_ptr<QuantLib::IborIndex>& index, const double strikeRate);
+                  const QuantLib::ext::shared_ptr<QuantLib::IborIndex>& index, const Real strikeRate);
 
     QuantLib::Real amount() const override;
 };

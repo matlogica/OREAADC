@@ -158,15 +158,15 @@ Real AnalyticJyYoYCapFloorEngine::varianceLogRatio(Time S, Time T) const {
     Real z_r_S = zetay(j).eval(*model_, S);
 
     // As per section 13 of book i.e. \nu = Var \left[ \ln \frac{I(T)}{I(S)} \right]
-    Real var = integral(*model_, P(az(i), az(i), LC(H_n_T, -1.0, Hz(i)), LC(H_n_T, -1.0, Hz(i))), S, T);
-    var += integral(*model_, P(ay(j), ay(j), LC(H_r_T, -1.0, Hy(j)), LC(H_r_T, -1.0, Hy(j))), S, T);
+    Real var = integral(*model_, P(az(i), az(i), LC(H_n_T, Real(-1.0), Hz(i)), LC(H_n_T, Real(-1.0), Hz(i))), S, T);
+    var += integral(*model_, P(ay(j), ay(j), LC(H_r_T, Real(-1.0), Hy(j)), LC(H_r_T, Real(-1.0), Hy(j))), S, T);
     var += integral(*model_, P(sy(j), sy(j)), S, T);
-    var -= 2 * integral(*model_, P(rzy(i, j, 0), az(i), LC(H_n_T, -1.0, Hz(i)), ay(j), LC(H_r_T, -1.0, Hy(j))), S, T);
-    var += 2 * integral(*model_, P(rzy(i, j, 1), az(i), LC(H_n_T, -1.0, Hz(i)), sy(j)), S, T);
-    var -= 2 * integral(*model_, P(ryy(j, j, 0, 1), ay(j), LC(H_r_T, -1.0, Hy(j)), sy(j)), S, T);
+    var -= 2.0 * integral(*model_, P(rzy(i, j, 0), az(i), LC(H_n_T, Real(-1.0), Hz(i)), ay(j), LC(H_r_T, Real(-1.0), Hy(j))), S, T);
+    var += 2.0 * integral(*model_, P(rzy(i, j, 1), az(i), LC(H_n_T, Real(-1.0), Hz(i)), sy(j)), S, T);
+    var -= 2.0 * integral(*model_, P(ryy(j, j, 0, 1), ay(j), LC(H_r_T, Real(-1.0), Hy(j)), sy(j)), S, T);
     var += (H_n_T - H_n_S) * (H_n_T - H_n_S) * z_n_S;
     var += (H_r_T - H_r_S) * (H_r_T - H_r_S) * z_r_S;
-    var -= 2 * (H_n_T - H_n_S) * (H_r_T - H_r_S) * integral(*model_, P(rzy(i, j, 0), az(i), ay(j)), 0.0, S);
+    var -= 2.0 * (H_n_T - H_n_S) * (H_r_T - H_r_S) * integral(*model_, P(rzy(i, j, 0), az(i), ay(j)), Real(0.0), S);
 
     return var;
 }

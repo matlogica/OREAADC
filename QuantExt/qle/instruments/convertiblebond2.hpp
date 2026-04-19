@@ -22,6 +22,7 @@
 #include <ql/instruments/bond.hpp>
 #include <ql/pricingengine.hpp>
 #include <ql/time/daycounter.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

@@ -85,7 +85,7 @@ private:
 CdsOption::CdsOption(const QuantLib::ext::shared_ptr<CreditDefaultSwap>& swap, const QuantLib::ext::shared_ptr<Exercise>& exercise,
                      bool knocksOut, const Real strike, const StrikeType strikeType)
     : Option(QuantLib::ext::shared_ptr<Payoff>(new NullPayoff), exercise), swap_(swap), knocksOut_(knocksOut),
-      strike_(strike == Null<Real>() ? swap_->runningSpread() : strike), strikeType_(strikeType) {
+      strike_(AAD_BRANCH(strike == Null<Real>()) ? swap_->runningSpread() : strike), strikeType_(strikeType) {
     registerWith(swap_);
 }
 

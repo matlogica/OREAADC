@@ -168,7 +168,7 @@ struct RandomVariable {
     explicit RandomVariable(const Filter& f, const Real valueTrue = 1.0, const Real valueFalse = 0.0,
                             const Real time = Null<Real>());
     explicit RandomVariable(const Size n, const Real* const data, const Real time = Null<Real>());
-    explicit RandomVariable(const std::vector<double>& data, const Real time = Null<Real>());
+    explicit RandomVariable(const std::vector<Real>& data, const Real time = Null<Real>());
     // interop with ql classes
     explicit RandomVariable(const QuantLib::Array& data, const Real time = Null<Real>());
     void copyToMatrixCol(QuantLib::Matrix&, const Size j) const;
@@ -231,7 +231,7 @@ struct RandomVariable {
 
     void expand();
     // pointer to raw data, this is null for deterministic variables
-    double* data();
+    Real* data();
 
     static std::function<void(RandomVariable&)> deleter;
 
@@ -253,8 +253,8 @@ private:
          - data_ an array of size n_
     */
     Size n_;
-    double constantData_;
-    double* data_;
+    Real constantData_;
+    Real* data_;
     bool deterministic_;
     Real time_;
     // serialization
@@ -348,7 +348,7 @@ RandomVariable black(const RandomVariable& omega, const RandomVariable& t, const
                      const RandomVariable& forward, const RandomVariable& impliedVol);
 
 // derivative of indicator function 1_{x>0}
-RandomVariable indicatorDerivative(const RandomVariable& x, const double eps);
+RandomVariable indicatorDerivative(const RandomVariable& x, const Real eps);
 
 // is the given random variable deterministic and zero?
 inline bool isDeterministicAndZero(const RandomVariable& x) {
@@ -384,7 +384,7 @@ inline Real RandomVariable::at(const Size i) const {
     return operator[](i);
 }
 
-inline double* RandomVariable::data() { return data_; }
+inline Real* RandomVariable::data() { return data_; }
 
 /*! helper function that returns a LSM basis system with size restriction: the order is reduced until
   the size of the basis system is not greater than the given bound (if this is not null) or the order is 1 */

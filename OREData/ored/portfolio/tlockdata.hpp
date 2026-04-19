@@ -28,6 +28,7 @@
 #include <ored/portfolio/bondutils.hpp>
 #include <ored/portfolio/legdata.hpp>
 #include <ored/portfolio/trade.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

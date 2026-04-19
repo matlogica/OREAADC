@@ -24,6 +24,7 @@
  #include <ql/math/interpolation.hpp>
  #include <ql/math/matrix.hpp>
  #include <vector>
+#include <ql/types.hpp>
 
  namespace QuantExt {
  using namespace QuantLib;
@@ -43,8 +44,8 @@
          template <class I1, class I2>
          QuadraticInterpolation(const I1& xBegin, const I1& xEnd,
                                 const I2& yBegin,
-                                Real x_mul = 1, Real x_offset = 0,
-                                Real y_mul = 1, Real y_offset = 0,
+                                Real x_mul = 1.0, Real x_offset = 0.0,
+                                Real y_mul = 1.0, Real y_offset = 0.0,
                                 Size skip = 0) {
              impl_ = ext::shared_ptr<Interpolation::Impl>(new
                  detail::QuadraticInterpolationImpl<I1,I2>(
@@ -67,8 +68,8 @@
      /*! \ingroup interpolations */
      class Quadratic {
        public:
-         Quadratic(Real x_mul = 1, Real x_offset = 0,
-                   Real y_mul = 1, Real y_offset = 0,
+         Quadratic(Real x_mul = 1.0, Real x_offset = 0.0,
+                   Real y_mul = 1.0, Real y_offset = 0.0,
                    Size skip = 0)
          : x_mul_(x_mul), x_offset_(x_offset),
            y_mul_(y_mul), y_offset_(y_offset),
@@ -105,10 +106,10 @@
            public:
              QuadraticInterpolationImpl(const I1& xBegin, const I1& xEnd,
                                         const I2& yBegin,
-                                        Real x_mul = 1,
-                                        Real x_offset = 0,
-                                        Real y_mul = 1,
-                                        Real y_offset = 0)
+                                        Real x_mul = 1.0,
+                                        Real x_offset = 0.0,
+                                        Real y_mul = 1.0,
+                                        Real y_offset = 0.0)
              : Interpolation::templateImpl<I1,I2>(xBegin, xEnd, yBegin,
                                                   Quadratic::requiredPoints),
                n_(static_cast<int>(xEnd-xBegin)),
@@ -126,13 +127,13 @@
                      x_[i] = this->xBegin_[i] * x_mul_ + x_offset_;
                      y_[i] = this->yBegin_[i] * y_mul_ + y_offset_;
                  }
-                 y_[n_] = 0;
+                 y_[n_] = 0.0;
 
                  // Return if x <= 0 or y = 0
                  // Error will be thrown when calling value or
                  // derivative functions
                  for(Size i=0; i < n_; ++i) {
-                     if(x_[i] <= 0 || QuantLib::close_enough(y_[i], 0.0)) {
+                     if(AAD_BRANCH(x_[i] <= 0.0) || QuantLib::close_enough(y_[i], 0.0)) {
                          p_ = Null<Real>();
                          return;
                      }
@@ -157,7 +158,7 @@
                  lambdas_ = std::vector<Real>(lambdaArray.begin(),
                                               lambdaArray.end());
 
-                 p_ = 0;
+                 p_ = 0.0;
                  for(Size i=1; i < n_+1; ++i) {
                      p_ += lambdaArray[i];
                  }
@@ -166,8 +167,8 @@
                  QL_REQUIRE(p_ != Null<Real>(), "failed to calibrate lambda");
                  x = x * x_mul_ + x_offset_;
                  Real l = lambdas_[0] * x;
-                 Real b = 0;
-                 for (Size i=0; i<n_ && x_[i]<x; ++i) {
+                 Real b = 0.0;
+                 for (Size i=0; i<n_ && AAD_BRANCH(x_[i]<x); ++i) {
                      b += lambdas_[i+1] * std::pow(x - x_[i], 3);
                  }
                  l += (b - p_ * std::pow(x, 3)) / 6.0;
@@ -180,8 +181,8 @@
                  QL_REQUIRE(p_ != 0.0, "failed to calibrate lambda");
                  x = x * x_mul_ + x_offset_;
                  Real l = lambdas_[0];
-                 Real b = 0;
-                 for (Size i=0; i<n_ && x_[i]<x; ++i) {
+                 Real b = 0.0;
+                 for (Size i=0; i<n_ && AAD_BRANCH(x_[i]<x); ++i) {
                      b += lambdas_[i+1] * std::pow(x - x_[i], 2);
                  }
                  l += (b - p_ * std::pow(x, 2)) / 2.0;
@@ -190,9 +191,9 @@
              Real secondDerivative(Real x) const override {
                  QL_REQUIRE(p_ != 0.0, "failed to calibrate lambda");
                  x = x * x_mul_ + x_offset_;
-                 Real l = 0;
-                 Real b = 0;
-                 for (Size i=0; i<n_ && x_[i]<x; ++i) {
+                 Real l = 0.0;
+                 Real b = 0.0;
+                 for (Size i=0; i<n_ && AAD_BRANCH(x_[i]<x); ++i) {
                      b += lambdas_[i+1] * (x - x_[i]);
                  }
                  l += (b - p_* x);

@@ -173,8 +173,8 @@ BOOST_AUTO_TEST_CASE(testEuropeanSwaptionPrice) {
     BOOST_TEST_MESSAGE("NPV Physical          = " << npvPhysical);
     BOOST_TEST_MESSAGE("NPV Cash with premium = " << npvPremium);
 
-    BOOST_CHECK_SMALL(npvCash - expectedNpvCash, 0.01);
-    BOOST_CHECK_SMALL(npvPremium - expectedNpvPremium, 0.01);
+    BOOST_CHECK_SMALL(npvCash - expectedNpvCash, Real(0.01));
+    BOOST_CHECK_SMALL(npvPremium - expectedNpvPremium, Real(0.01));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

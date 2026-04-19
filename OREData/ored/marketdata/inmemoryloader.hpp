@@ -22,6 +22,7 @@
 #include <ored/marketdata/marketdatumparser.hpp>
 #include <qle/utilities/serializationdate.hpp>
 #include <boost/serialization/base_object.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

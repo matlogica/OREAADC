@@ -22,6 +22,7 @@
 #include <ql/termstructures/iterativebootstrap.hpp>
 #include <qle/termstructures/inflation/inflationtraits.hpp>
 #include <utility>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

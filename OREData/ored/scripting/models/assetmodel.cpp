@@ -200,7 +200,7 @@ Matrix AssetModel::getCorrelation() const {
             // EQ, FX, COMM index
             Size i1 = std::distance(indices_.begin(), ind1);
             Size i2 = std::distance(indices_.begin(), ind2);
-            correlation[i1][i2] = correlation[i2][i1] = c.second->correlation(0.0); // we assume a constant correlation!
+            correlation[i1][i2] = correlation[i2][i1] = c.second->correlation(Real(0.0)); // we assume a constant correlation!
         }
     }
     DLOG("AssetModel correlation matrix:");
@@ -211,7 +211,7 @@ Matrix AssetModel::getCorrelation() const {
 std::vector<Real> AssetModel::getCalibrationStrikes() const {
     std::vector<Real> calibrationStrikes;
     if (calibration_ == "ATM") {
-        calibrationStrikes.resize(indices_.size(), Null<Real>());
+        calibrationStrikes.resize(indices_.size(), Real(Null<Real>()));
     } else if (calibration_ == "Deal" || calibration_ == "Smile") {
         for (Size i = 0; i < indices_.size(); ++i) {
             auto f = calibrationStrikes_.find(indices_[i].name());
@@ -298,17 +298,17 @@ RandomVariable AssetModel::fwdCompAvg(const bool isAvg, const std::string& index
     auto on = QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(index->second);
     QL_REQUIRE(on, "AssetModel::fwdCompAvg(): expected on index for " << indexInput);
     // if we want to support cap / floors we need the OIS CF surface
-    QL_REQUIRE(cap > 999998.0 && floor < -999998.0,
+    QL_REQUIRE(AAD_BRANCH(cap > 999998.0) && AAD_BRANCH(floor < -999998.0),
                "AssetModel:fwdCompAvg(): cap (" << cap << ") / floor (" << floor << ") not supported");
     QuantLib::ext::shared_ptr<QuantLib::FloatingRateCoupon> coupon;
     QuantLib::ext::shared_ptr<QuantLib::FloatingRateCouponPricer> pricer;
     if (isAvg) {
         coupon = QuantLib::ext::make_shared<QuantExt::AverageONIndexedCoupon>(
-            end, 1.0, start, end, on, gearing, spread, rateCutoff, on->dayCounter(), lookback * Days, fixingDays);
+            end, Real(1.0), start, end, on, gearing, spread, rateCutoff, on->dayCounter(), lookback * Days, fixingDays);
         pricer = QuantLib::ext::make_shared<AverageONIndexedCouponPricer>();
     } else {
         coupon = QuantLib::ext::make_shared<QuantExt::OvernightIndexedCoupon>(
-            end, 1.0, start, end, on, gearing, spread, Date(), Date(), on->dayCounter(), false, includeSpread,
+            end, Real(1.0), start, end, on, gearing, spread, Date(), Date(), on->dayCounter(), false, includeSpread,
             lookback * Days, rateCutoff, fixingDays);
         pricer = QuantLib::ext::make_shared<OvernightIndexedCouponPricer>();
     }

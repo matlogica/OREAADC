@@ -25,6 +25,7 @@
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/barrierdata.hpp>
 #include <ored/portfolio/equityderivative.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -41,7 +42,7 @@ public:
         : ore::data::Trade("EquityDoubleTouchOption"), EquitySingleAssetDerivative("") {}
     //! Constructor
     EquityDoubleTouchOption(Envelope& env, OptionData option, BarrierData barrier,
-                            const EquityUnderlying& equityUnderlying, string payoffCurrency, double payoffAmount,
+                            const EquityUnderlying& equityUnderlying, string payoffCurrency, Real payoffAmount,
                             string startDate = "", string calendar = "");
 
     //! Build QuantLib/QuantExt instrument, link pricing engine
@@ -55,7 +56,7 @@ public:
     //@{
     const OptionData& option() const { return option_; }
     const BarrierData& barrier() const { return barrier_; }
-    double payoffAmount() const { return payoffAmount_; }
+    Real payoffAmount() const { return payoffAmount_; }
     const string& type() const { return type_; }
     const string& payoffCurrency() const { return payoffCurrency_; }
     const string& startDate() const { return startDate_; }

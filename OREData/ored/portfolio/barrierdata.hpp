@@ -23,6 +23,7 @@
 
 #include <ored/portfolio/schedule.hpp>
 #include <ored/portfolio/tradebarrier.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -36,7 +37,7 @@ public:
     //! Default constructor
     BarrierData() : initialized_(false), rebate_(0.0) {}
     //! Constructor
-    BarrierData(const std::string& barrierType, const std::vector<double>& levels, const double rebate,
+    BarrierData(const std::string& barrierType, const std::vector<Real>& levels, const Real rebate,
                 const std::vector<ore::data::TradeBarrier>& tradeBarriers, const std::string& style = std::string(),
                 const std::optional<string>& strictComparison = std::nullopt, const std::optional<bool>& overrideTriggered = std::nullopt)
         : initialized_(true), type_(barrierType), levels_(levels), rebate_(rebate), tradeBarriers_(tradeBarriers),
@@ -45,7 +46,7 @@ public:
     //! \name Inspectors
     //@{
     const std::string& type() const { return type_; }
-    double rebate() const { return rebate_; }
+    Real rebate() const { return rebate_; }
     const std::string& rebateCurrency() const { return rebateCurrency_; }
     const std::string& rebatePayTime() const { return rebatePayTime_; }
     const std::vector<ore::data::TradeBarrier>& levels() const { return tradeBarriers_; }
@@ -64,8 +65,8 @@ public:
 private:
     bool initialized_;
     std::string type_;
-    std::vector<double> levels_;
-    double rebate_;
+    std::vector<Real> levels_;
+    Real rebate_;
     std::vector<ore::data::TradeBarrier> tradeBarriers_;
     std::string rebateCurrency_;
     std::string rebatePayTime_;

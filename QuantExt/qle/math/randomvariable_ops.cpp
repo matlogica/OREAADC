@@ -49,7 +49,7 @@ RandomVariable randomVariableOpConditionalExpectation(const Size size, const Siz
     bool trivialRegressorGroups =
         regressorGroups.empty() || (regressorGroups.size() == 1 && regressorGroups.begin()->size() == regressor.size());
 
-    QL_REQUIRE(trivialRegressorGroups || regressionVarianceCutoff == Null<Real>(),
+    QL_REQUIRE(trivialRegressorGroups || AAD_BRANCH(regressionVarianceCutoff == Null<Real>()),
                "RandomVariableOps::conditionalExpectation(): non-trivial regressor group do not work with "
                "regressionVarianceCutoff ("
                    << regressionVarianceCutoff << ")");
@@ -79,7 +79,7 @@ RandomVariable randomVariableOpConditionalExpectation(const Size size, const Siz
 
 std::vector<RandomVariableOp>
 getRandomVariableOps(const Size size, const Size regressionOrder, QuantLib::LsmBasisSystem::PolynomialType polynomType,
-                     const double eps, QuantLib::Real regressionVarianceCutoff,
+                     const Real eps, QuantLib::Real regressionVarianceCutoff,
                      const std::map<std::size_t, std::set<std::set<std::size_t>>>& regressorGroups,
                      const bool usePythonIntegration) {
 
@@ -139,7 +139,7 @@ getRandomVariableOps(const Size size, const Size regressionOrder, QuantLib::LsmB
     });
 
     // Min = 10
-    if (eps == 0.0) {
+    if (AAD_BRANCH(eps == 0.0)) {
         ops.push_back([](const std::vector<const RandomVariable*>& args, const Size node) {
             return QuantExt::min(*args[0], *args[1]);
         });
@@ -150,7 +150,7 @@ getRandomVariableOps(const Size size, const Size regressionOrder, QuantLib::LsmB
     }
 
     // Max = 11
-    if (eps == 0.0) {
+    if (AAD_BRANCH(eps == 0.0)) {
         ops.push_back([](const std::vector<const RandomVariable*>& args, const Size node) {
             return QuantExt::max(*args[0], *args[1]);
         });
@@ -202,7 +202,7 @@ getRandomVariableOps(const Size size, const Size regressionOrder, QuantLib::LsmB
 
 std::vector<RandomVariableGrad> getRandomVariableGradients(const Size size, const Size regressionOrder,
                                                            const QuantLib::LsmBasisSystem::PolynomialType polynomType,
-                                                           const double eps, const Real regressionVarianceCutoff) {
+                                                           const Real eps, const Real regressionVarianceCutoff) {
 
     std::vector<RandomVariableGrad> grads;
 

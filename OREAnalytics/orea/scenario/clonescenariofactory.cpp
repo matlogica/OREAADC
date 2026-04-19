@@ -36,7 +36,7 @@ const QuantLib::ext::shared_ptr<Scenario> CloneScenarioFactory::buildScenario(Qu
                "unexpected asof date (" << asof << "), does not match base - " << baseScenario_->asof());
     newScen->label(label);
     QL_REQUIRE((label == newScen->label()) || (label == ""), "CloneScenarioFactory has not updated scenario label");
-    if (numeraire != 0.0)
+    if (AAD_BRANCH(numeraire != 0.0))
         newScen->setNumeraire(numeraire);
     newScen->setAbsolute(isAbsolute);
     newScen->setPar(isPar);

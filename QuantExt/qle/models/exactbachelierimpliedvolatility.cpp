@@ -28,16 +28,16 @@ using namespace QuantLib;
 
 namespace {
 
-static boost::math::normal_distribution<double> normal_dist;
-Real phi(const Real x) { return boost::math::pdf(normal_dist, x); }
-Real Phi(const Real x) { return boost::math::cdf(normal_dist, x); }
+static aadcboost::math::normal_distribution<Real> normal_dist;
+Real phi(const Real x) { return aadcaadcboost::math::pdf(normal_dist, x); }
+Real Phi(const Real x) { return aadcaadcboost::math::cdf(normal_dist, x); }
 
 Real PhiTilde(const Real x) { return Phi(x) + phi(x) / x; }
 
 Real inversePhiTilde(const Real PhiTildeStar) {
     QL_REQUIRE(PhiTildeStar < 0.0, "inversePhiTilde(" << PhiTildeStar << "): negative argument required");
     Real xbar;
-    if (PhiTildeStar < -0.001882039271) {
+    if (AAD_BRANCH(PhiTildeStar < -0.001882039271)) {
         Real g = 1.0 / (PhiTildeStar - 0.5);
         Real xibar = (0.032114372355 - g * g * (0.016969777977 - g * g * (2.6207332461E-3 - 9.6066952861E-5 * g * g))) /
                      (1.0 - g * g * (0.6635646938 - g * g * (0.14528712196 - 0.010472855461 * g * g)));
@@ -67,7 +67,7 @@ Real exactBachelierImpliedVolatility(Option::Type optionType, Real strike, Real 
 
     // handle case strike = forward
 
-    if (std::abs(strike - forward) < 1E-15) {
+    if (AAD_BRANCH(std::abs(strike - forward) < 1E-15)) {
         return bachelierPrice / (std::sqrt(tte) * phi(0.0));
     }
 
@@ -75,7 +75,7 @@ Real exactBachelierImpliedVolatility(Option::Type optionType, Real strike, Real 
 
     Real timeValue = bachelierPrice - std::max(theta * (forward - strike), 0.0);
 
-    if (std::abs(timeValue) < 1E-15)
+    if (AAD_BRANCH(std::abs(timeValue) < 1E-15))
         return 0.0;
 
     QL_REQUIRE(timeValue > 0.0, "exactBachelierImpliedVolatility(theta="

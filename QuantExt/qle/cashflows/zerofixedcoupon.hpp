@@ -31,6 +31,7 @@
 #include <ql/patterns/visitor.hpp>
 #include <ql/compounding.hpp>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -40,8 +41,8 @@ using namespace QuantLib;
 class ZeroFixedCoupon : public Coupon {
 public:
     ZeroFixedCoupon(const Date& paymentDate,
-                    double notional,
-                    double rate,
+                    Real notional,
+                    Real rate,
                     const DayCounter& dc,
                     const std::vector<Date>& dates,
                     const Compounding& comp,
@@ -63,14 +64,14 @@ public:
 
 private:
 
-    double notional_;
-    double rate_;
+    Real notional_;
+    Real rate_;
     DayCounter dc_;
     std::vector<Date> dates_;
     Compounding comp_;
     bool subtractNotional_;
 
-    double amount_;
+    Real amount_;
 };
 
 } // namespace QuantExt

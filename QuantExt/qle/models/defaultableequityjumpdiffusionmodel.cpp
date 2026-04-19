@@ -101,9 +101,9 @@ bool DefaultableEquityJumpDiffusionModelBuilder::calibrationPointsChanged(const 
     } else {
         for (Size i = 0; i < stepTimes_.size() && !changed; ++i) {
             // strict comparison is deliberate here!
-            if (cachedForwards_[i] != forwards[i])
+            if (AAD_BRANCH(cachedForwards_[i] != forwards[i]))
                 changed = true;
-            else if (cachedVariances_[i] != variances[i])
+            else if (AAD_BRANCH(cachedVariances_[i] != variances[i]))
                 changed = true;
         }
     }
@@ -189,7 +189,7 @@ const std::vector<Real>& DefaultableEquityJumpDiffusionModel::sigma() const { re
 Size DefaultableEquityJumpDiffusionModel::getTimeIndex(const Real t) const {
     Size m = std::distance(stepTimes_.begin(),
                            std::lower_bound(stepTimes_.begin(), stepTimes_.end(), t,
-                                            [](Real x, Real y) { return x < y && !close_enough(x, y); }));
+                                            [](Real x, Real y) { return AAD_BRANCH(x < y) && !close_enough(x, y); }));
     return std::min(m, stepTimes_.size() - 1);
 }
 
@@ -201,7 +201,7 @@ Real DefaultableEquityJumpDiffusionModel::sigma(const Real t) const { return sig
 
 Real DefaultableEquityJumpDiffusionModel::variance(const Real t) const {
     Size tidx = getTimeIndex(t);
-    if (t > stepTimes_.back())
+    if (AAD_BRANCH(t > stepTimes_.back()))
         return variance_.back() + (t - stepTimes_.back()) * sigma_.back() * sigma_.back();
     return variance_[tidx] - (stepTimes_[tidx] - t) * sigma_[tidx] * sigma_[tidx];
 }
@@ -211,31 +211,31 @@ Real DefaultableEquityJumpDiffusionModel::int_r_q(const Real t) const {
 }
 
 Real DefaultableEquityJumpDiffusionModel::r(const Real t) const {
-    if (t > fh_) {
-        return -std::log(equity_->equityForecastCurve()->discount(t + fh_) /
-                         equity_->equityForecastCurve()->discount(t - fh_)) /
+    if (AAD_BRANCH(t > fh_)) {
+        return -std::log(equity_->equityForecastCurve()->discount(AAD_PASSIVE(AAD_PASSIVE(t + fh_))) /
+                         equity_->equityForecastCurve()->discount(AAD_PASSIVE(AAD_PASSIVE(t - fh_)))) /
                (2.0 * fh_);
     } else {
-        return -std::log(equity_->equityForecastCurve()->discount(t + fh_) /
+        return -std::log(equity_->equityForecastCurve()->discount(AAD_PASSIVE(AAD_PASSIVE(t + fh_))) /
                          equity_->equityForecastCurve()->discount(t)) /
                (fh_);
     }
 }
 
 Real DefaultableEquityJumpDiffusionModel::q(const Real t) const {
-    if (t > fh_) {
-        return -std::log(equity_->equityDividendCurve()->discount(t + fh_) /
-                         equity_->equityDividendCurve()->discount(t - fh_)) /
+    if (AAD_BRANCH(t > fh_)) {
+        return -std::log(equity_->equityDividendCurve()->discount(AAD_PASSIVE(AAD_PASSIVE(t + fh_))) /
+                         equity_->equityDividendCurve()->discount(AAD_PASSIVE(AAD_PASSIVE(t - fh_)))) /
                (2.0 * fh_);
     } else {
-        return -std::log(equity_->equityDividendCurve()->discount(t + fh_) /
+        return -std::log(equity_->equityDividendCurve()->discount(AAD_PASSIVE(AAD_PASSIVE(t + fh_))) /
                          equity_->equityDividendCurve()->discount(t)) /
                (fh_);
     }
 }
 
 Real DefaultableEquityJumpDiffusionModel::dividendYield(const Real s, const Real t) const {
-    QL_REQUIRE(t > s || close_enough(s, t), "DefaultableEquityJumppDiffusionModel::dividendYield(): start time ("
+    QL_REQUIRE(AAD_BRANCH(t > s) || close_enough(s, t), "DefaultableEquityJumppDiffusionModel::dividendYield(): start time ("
                                                 << s << ") must be less or equal than end time (" << t << ")");
     Real tmp = t;
     if (close_enough(s, t)) {
@@ -279,8 +279,8 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
             // 1.1 the stepwise model h is just the average hazard rate over each interval
 
             h0_[i] = -std::log(creditCurve_->survivalProbability(stepTimes_[i]) /
-                               (i == 0 ? 1.0 : creditCurve_->survivalProbability(stepTimes_[i - 1]))) /
-                     (stepTimes_[i] - (i == 0 ? 0.0 : stepTimes_[i - 1]));
+                               (i == 0 ? Real(1.0) : creditCurve_->survivalProbability(stepTimes_[i - 1]))) /
+                     (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1]));
 
             // 1.2 determine the implied equity vol in our model
 
@@ -332,7 +332,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                     : std::sqrt(std::max(impliedModelVol * impliedModelVol * stepTimes_[i] - accumulatedVariance, 0.0) /
                                 (stepTimes_[i] - stepTimes_[i - 1]));
 
-            accumulatedVariance += sigma_[i] * sigma_[i] * (stepTimes_[i] - (i == 0 ? 0.0 : stepTimes_[i - 1]));
+            accumulatedVariance += sigma_[i] * sigma_[i] * (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1]));
         }
 
     } else {
@@ -413,11 +413,11 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
 
         for (Size i = 0; i < mesher_->size(); ++i) {
             if (i > 0) {
-                if ((logSpot > mesher_->location(i - 1) || close_enough(logSpot, mesher_->location(i - 1))) &&
-                    (logSpot < mesher_->location(i) && !close_enough(logSpot, mesher_->location(i)))) {
+                if ((AAD_BRANCH(logSpot > mesher_->location(i - 1)) || close_enough(logSpot, mesher_->location(i - 1))) &&
+                    (AAD_BRANCH(logSpot < mesher_->location(i)) && !close_enough(logSpot, mesher_->location(i)))) {
                     Real alpha = (mesher_->location(i) - logSpot) / mesher_->dplus(i - 1);
                     p[i - 1] = alpha / dy[i - 1];
-                    p[i] = (1 - alpha) / dy[i];
+                    p[i] = (1.0 - alpha) / dy[i];
                 }
             }
         }
@@ -425,7 +425,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
         Array guess(2);
 
         // bookkeeping to maange optimization guesses (see below)
-        constexpr Real thresholdSuccessfulOptimization = 1E-5;
+        constexpr double thresholdSuccessfulOptimization = 1E-5;
         Real lastOptimizationError = 0.0;
         Array lastValidGuess;
 
@@ -490,7 +490,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                     if (mode_ == Mode::sigma || mode_ == Mode::both) {
                         bool knockInLocation = true;
                         for (Size i = 0; i < pTmp.size(); ++i) {
-                            if (locations_[i] > std::log(strike_) && !close_enough(locations_[i], std::log(strike_))) {
+                            if (AAD_BRANCH(locations_[i] > std::log(strike_)) && !close_enough(locations_[i], std::log(strike_))) {
                                 Real dy = dy_[i];
                                 if (knockInLocation) {
                                     // TODO there are more sophisticated corrections (reference in the Andersen paper?)
@@ -538,13 +538,13 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
 
             if (i == 0) {
                 guess[0] = -std::log(creditCurve_->survivalProbability(stepTimes_[i]) /
-                                     (i == 0 ? 1.0 : creditCurve_->survivalProbability(stepTimes_[i - 1]))) /
-                           (stepTimes_[i] - (i == 0 ? 0.0 : stepTimes_[i - 1]));
+                                     (i == 0 ? Real(1.0) : creditCurve_->survivalProbability(stepTimes_[i - 1]))) /
+                           (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1]));
                 guess[1] = std::sqrt(volatility->blackVariance(stepTimes_[i], forward) /
-                                     (stepTimes_[i] - (i == 0 ? 0.0 : stepTimes_[i - 1])));
+                                     (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1])));
                 lastValidGuess = guess;
             } else {
-                if (lastOptimizationError < thresholdSuccessfulOptimization) {
+                if (AAD_BRANCH(lastOptimizationError < thresholdSuccessfulOptimization)) {
                     guess[0] = h0_[i - 1];
                     guess[1] = sigma_[i - 1];
                     lastValidGuess = guess;
@@ -560,7 +560,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
 
             // 2.2.2.5 run the optimzation for the current time step and set the model parameters to the found solution
 
-            Real t_from = stepTimes_.back() - (i == 0 ? 0.0 : stepTimes_[i - 1]);
+            Real t_from = stepTimes_.back() - (i == 0 ? Real(0.0) : stepTimes_[i - 1]);
             Real t_to = stepTimes_.back() - stepTimes_[i];
             Size steps = static_cast<Size>(0.5 + (t_from - t_to) * static_cast<Real>(timeStepsPerYear));
 
@@ -589,7 +589,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                 Real delta0 = 0.0, delta1 = 0.0;
                 Real functionValue0 = 0.0, functionValue1 = 0.0;
                 Size iteration = 0;
-                constexpr Real tol_x = 1E-8;
+                constexpr double tol_x = 1E-8;
                 do {
                     // optimize h0
                     Problem p0(target_function_h0, noConstraint, Array(1, current0));
@@ -605,7 +605,7 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
                     delta1 = std::abs(sigma_[i] - TargetFunction::sigmaToReal(current1));
                     current1 = p1.currentValue()[0];
                     functionValue1 = p1.functionValue();
-                } while (iteration++ < 50 && (delta0 > tol_x || delta1 > tol_x));
+                } while (iteration++ < 50 && (AAD_BRANCH(delta0 > tol_x) || AAD_BRANCH(delta1 > tol_x)));
                 lastOptimizationError =
                     std::sqrt(0.5 * (functionValue0 * functionValue0 + functionValue1 * functionValue1));
             }
@@ -620,9 +620,9 @@ void DefaultableEquityJumpDiffusionModel::bootstrap(
     // update accumulated variance
 
     variance_.resize(sigma_.size());
-    Real v = 0;
+    Real v = 0.0;
     for (Size i = 0; i < sigma_.size(); ++i) {
-        v += sigma_[i] * sigma_[i] * (stepTimes_[i] - (i == 0 ? 0.0 : stepTimes_[i - 1]));
+        v += sigma_[i] * sigma_[i] * (stepTimes_[i] - (i == 0 ? Real(0.0) : stepTimes_[i - 1]));
         variance_[i] = v;
     }
 }

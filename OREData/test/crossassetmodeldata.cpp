@@ -141,7 +141,7 @@ vector<QuantLib::ext::shared_ptr<InflationModelData>> infConfigsData() {
 
     vector<QuantLib::ext::shared_ptr<CalibrationInstrument>> instruments;
     vector<Period> expiries = { 1 * Years, 2 * Years, 36 * Months };
-    auto strike = QuantLib::ext::make_shared<AbsoluteStrike>(0.03);
+    auto strike = QuantLib::ext::make_shared<AbsoluteStrike>(Real(0.03));
     for (const Period& expiry : expiries) {
         instruments.push_back(QuantLib::ext::make_shared<CpiCapFloor>(CapFloor::Floor, expiry, strike));
     }

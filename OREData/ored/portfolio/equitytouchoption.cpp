@@ -42,7 +42,7 @@ namespace data {
 
 EquityTouchOption::EquityTouchOption(Envelope& env, OptionData option, BarrierData barrier,
                                      const EquityUnderlying& equityUnderlying, string payoffCurrency,
-                                     double payoffAmount, string startDate, string calendar, string eqIndex)
+                                     Real payoffAmount, string startDate, string calendar, string eqIndex)
     : ore::data::Trade("EquityTouchOption", env),
       EquitySingleAssetDerivative("", env, equityUnderlying), option_(option), barrier_(barrier),
       startDate_(startDate), calendar_(calendar), eqIndex_(eqIndex), payoffAmount_(payoffAmount),
@@ -94,7 +94,7 @@ void EquityTouchOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& en
     QL_REQUIRE(option_.exerciseDates().size() == 1, "Invalid number of exercise dates");
     QL_REQUIRE(barrier_.levels().size() == 1, "Double barriers not supported for EquityTouchOptions");
     QL_REQUIRE(barrier_.style().empty() || barrier_.style() == "American", "Only american barrier style suppported");
-    QL_REQUIRE(rebate == 0, "Rebates not supported for EquityTouchOptions");
+    QL_REQUIRE(rebate == 0.0, "Rebates not supported for EquityTouchOptions");
     QL_REQUIRE(payoffAtExpiry == true || barrierType == Barrier::Type::DownIn || barrierType == Barrier::Type::UpIn,
                "Payoff at hit not supported for EquityNoTouchOptions");
 

@@ -117,19 +117,19 @@ struct TestData {
         vector<Real> aValues = {0.08};
         irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
             "EUR", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-            ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+            ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
         hValues = {0.03};
         aValues = {0.009};
         irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
             "USD", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-            ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+            ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
         hValues = {0.04};
         aValues = {0.01};
         irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
             "GBP", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-            ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+            ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
         // Compile FX configurations
         vector<string> optionExpiries = {"1Y", "2Y", "3Y", "5Y", "7Y", "10Y"};
@@ -155,12 +155,12 @@ struct TestData {
         std::vector<QuantLib::ext::shared_ptr<CommoditySchwartzData>> comConfigs;        
 
         vector<QuantLib::ext::shared_ptr<CalibrationInstrument>> instruments = { 
-            QuantLib::ext::make_shared<CpiCapFloor>(CapFloor::Cap, 5 * Years, QuantLib::ext::make_shared<AbsoluteStrike>(0.0))
+            QuantLib::ext::make_shared<CpiCapFloor>(CapFloor::Cap, 5 * Years, QuantLib::ext::make_shared<AbsoluteStrike>(Real(0.0)))
         };
         vector<CalibrationBasket> cbUkrpi = { CalibrationBasket(instruments) };
 
         instruments = {
-            QuantLib::ext::make_shared<CpiCapFloor>(CapFloor::Floor, 5 * Years, QuantLib::ext::make_shared<AbsoluteStrike>(0.0))
+            QuantLib::ext::make_shared<CpiCapFloor>(CapFloor::Floor, 5 * Years, QuantLib::ext::make_shared<AbsoluteStrike>(Real(0.0)))
         };
         vector<CalibrationBasket> cbEuhicpxt = { CalibrationBasket(instruments) };
 
@@ -175,18 +175,18 @@ struct TestData {
             cbEuhicpxt, "EUR", "EUHICPXT", reversion, volatility));
 
         CorrelationMatrixBuilder cmb;
-        cmb.addCorrelation("IR:EUR", "IR:USD", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.6)));
-        cmb.addCorrelation("IR:EUR", "IR:GBP", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.3)));
-        cmb.addCorrelation("IR:USD", "IR:GBP", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.1)));
-        cmb.addCorrelation("FX:USDEUR", "FX:GBPEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.3)));
-        cmb.addCorrelation("IR:EUR", "FX:USDEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.2)));
-        cmb.addCorrelation("IR:EUR", "FX:GBPEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.3)));
-        cmb.addCorrelation("IR:USD", "FX:USDEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(-0.2)));
-        cmb.addCorrelation("IR:USD", "FX:GBPEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(-0.1)));
-        cmb.addCorrelation("IR:GBP", "FX:USDEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0)));
-        cmb.addCorrelation("IR:GBP", "FX:GBPEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.1)));
-        cmb.addCorrelation("INF:UKRPI", "IR:GBP", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.1)));
-        cmb.addCorrelation("INF:EUHICPXT", "IR:EUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.1)));
+        cmb.addCorrelation("IR:EUR", "IR:USD", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.6))));
+        cmb.addCorrelation("IR:EUR", "IR:GBP", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.3))));
+        cmb.addCorrelation("IR:USD", "IR:GBP", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.1))));
+        cmb.addCorrelation("FX:USDEUR", "FX:GBPEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.3))));
+        cmb.addCorrelation("IR:EUR", "FX:USDEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.2))));
+        cmb.addCorrelation("IR:EUR", "FX:GBPEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.3))));
+        cmb.addCorrelation("IR:USD", "FX:USDEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(-0.2))));
+        cmb.addCorrelation("IR:USD", "FX:GBPEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(-0.1))));
+        cmb.addCorrelation("IR:GBP", "FX:USDEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0))));
+        cmb.addCorrelation("IR:GBP", "FX:GBPEUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.1))));
+        cmb.addCorrelation("INF:UKRPI", "IR:GBP", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.1))));
+        cmb.addCorrelation("INF:EUHICPXT", "IR:EUR", Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.1))));
 
         Real tolerance = 0.0001;
         QuantLib::ext::shared_ptr<CrossAssetModelData> config(
@@ -281,10 +281,10 @@ void test_lgm(bool sobol, bool antithetic, bool brownianBridge) {
     eur2 /= samples;
 
     Real relTolerance = 0.01;
-    Real eurExpected = d.market->discountCurve("EUR")->discount(20.);
+    Real eurExpected = d.market->discountCurve("EUR")->discount(Real(20.));
     BOOST_CHECK_MESSAGE(fabs(eur - eurExpected) / eurExpected < relTolerance,
                         "EUR 20Y Discount mismatch: " << eur << " vs " << eurExpected);
-    Real eurExpected2 = d.market->discountCurve("EUR")->discount(10.);
+    Real eurExpected2 = d.market->discountCurve("EUR")->discount(Real(10.));
     BOOST_CHECK_MESSAGE(fabs(eur2 - eurExpected2) / eurExpected2 < relTolerance,
                         "EUR 10Y Discount mismatch: " << eur2 << " vs " << eurExpected2);
 
@@ -417,31 +417,31 @@ void test_crossasset(bool sobol, bool antithetic, bool brownianBridge) {
     eur3 /= samples;
 
     Real relTolerance = 0.01;
-    Real eurExpected = d.market->discountCurve("EUR")->discount(20.);
+    Real eurExpected = d.market->discountCurve("EUR")->discount(Real(20.));
     BOOST_CHECK_MESSAGE(fabs(eur - eurExpected) / eurExpected < relTolerance,
                         "EUR 20Y Discount mismatch: " << eur << " vs " << eurExpected);
-    Real gbpExpected = d.market->fxRate("GBPEUR")->value() * d.market->discountCurve("GBP")->discount(20.);
+    Real gbpExpected = d.market->fxRate("GBPEUR")->value() * d.market->discountCurve("GBP")->discount(Real(20.));
     BOOST_CHECK_MESSAGE(fabs(gbp - gbpExpected) / gbpExpected < relTolerance,
                         "GBP 20Y Discount mismatch: " << gbp << " vs " << gbpExpected);
-    Real usdExpected = d.market->fxRate("USDEUR")->value() * d.market->discountCurve("USD")->discount(20.);
+    Real usdExpected = d.market->fxRate("USDEUR")->value() * d.market->discountCurve("USD")->discount(Real(20.));
     BOOST_CHECK_MESSAGE(fabs(usd - usdExpected) / usdExpected < relTolerance,
                         "USD 20Y Discount mismatch: " << usd << " vs " << usdExpected);
 
-    Real eurExpected2 = d.market->discountCurve("EUR")->discount(10.);
+    Real eurExpected2 = d.market->discountCurve("EUR")->discount(Real(10.));
     BOOST_CHECK_MESSAGE(fabs(eur2 - eurExpected2) / eurExpected2 < relTolerance,
                         "EUR 10Y Discount mismatch: " << eur2 << " vs " << eurExpected2);
-    Real gbpExpected2 = d.market->fxRate("GBPEUR")->value() * d.market->discountCurve("GBP")->discount(10.);
+    Real gbpExpected2 = d.market->fxRate("GBPEUR")->value() * d.market->discountCurve("GBP")->discount(Real(10.));
     BOOST_CHECK_MESSAGE(fabs(gbp2 - gbpExpected2) / gbpExpected2 < relTolerance,
                         "GBP 10Y Discount mismatch: " << gbp2 << " vs " << gbpExpected2);
-    Real usdExpected2 = d.market->fxRate("USDEUR")->value() * d.market->discountCurve("USD")->discount(10.);
+    Real usdExpected2 = d.market->fxRate("USDEUR")->value() * d.market->discountCurve("USD")->discount(Real(10.));
     BOOST_CHECK_MESSAGE(fabs(usd2 - usdExpected2) / usdExpected2 < relTolerance,
                         "USD 10Y Discount mismatch: " << usd2 << " vs " << usdExpected2);
 
     Real eurExpected3 =
         d.market->zeroInflationIndex("EUHICPXT")
             ->fixing(d.market->zeroInflationIndex("EUHICPXT")->zeroInflationTermStructure()->baseDate()) *
-        pow(1 + d.market->zeroInflationIndex("EUHICPXT")->zeroInflationTermStructure()->zeroRate(10.), 10) *
-        d.market->discountCurve("EUR")->discount(10.);
+        pow(1.0 + d.market->zeroInflationIndex("EUHICPXT")->zeroInflationTermStructure()->zeroRate(Real(10.)), 10.0) *
+        d.market->discountCurve("EUR")->discount(Real(10.));
     BOOST_CHECK_MESSAGE(fabs(eur3 - eurExpected3) / eurExpected3 < relTolerance,
                         "EUHICPXT CPI Rate mismatch: " << eur3 << " vs " << eurExpected3);
 
@@ -681,17 +681,17 @@ BOOST_AUTO_TEST_CASE(testCrossAssetSimMarket2) {
     MultiPathGeneratorSobol pathGen(stateProcess, grid->timeGrid(), 42);
 
     Size samples = 10000;
-    double horizon = 10.0; // sample point for curves
+    Real horizon = 10.0; // sample point for curves
     Real tol0 = 1.0E-10;   // for numeraire, fx spot
     Real tol1 = 1.0E-4;    // for curves (different interpolation, this is 0.1bp in zero yield)
 
     // manual copy of the initial index curves with fixed reference date (in market, they have floating ref date)
     Handle<YieldTermStructure> eurIndexCurve(
-        QuantLib::ext::make_shared<FlatForward>(d.referenceDate, 0.02, ActualActual(ActualActual::ISDA)));
+        QuantLib::ext::make_shared<FlatForward>(d.referenceDate, Real(0.02), ActualActual(ActualActual::ISDA)));
     Handle<YieldTermStructure> usdIndexCurve(
-        QuantLib::ext::make_shared<FlatForward>(d.referenceDate, 0.03, ActualActual(ActualActual::ISDA)));
+        QuantLib::ext::make_shared<FlatForward>(d.referenceDate, Real(0.03), ActualActual(ActualActual::ISDA)));
     Handle<YieldTermStructure> gbpIndexCurve(
-        QuantLib::ext::make_shared<FlatForward>(d.referenceDate, 0.04, ActualActual(ActualActual::ISDA)));
+        QuantLib::ext::make_shared<FlatForward>(d.referenceDate, Real(0.04), ActualActual(ActualActual::ISDA)));
 
     cpu_timer timer;
 
@@ -960,7 +960,7 @@ BOOST_AUTO_TEST_CASE(testFxForwardExposure) {
 
     // fx forward for expsoure generation (otm) and engine
     QuantLib::ext::shared_ptr<FxForward> fxfwd =
-        QuantLib::ext::make_shared<FxForward>(1.0, EURCurrency(), 1.3, USDCurrency(), grid->dates().back() + 1, false);
+        QuantLib::ext::make_shared<FxForward>(Real(1.0), EURCurrency(), Real(1.3), USDCurrency(), grid->dates().back() + 1, false);
     QuantLib::ext::shared_ptr<PricingEngine> fxFwdEngine =
         QuantLib::ext::make_shared<DiscountingFxForwardEngine>(EURCurrency(), simMarket->discountCurve("EUR"), USDCurrency(),
                                                        simMarket->discountCurve("USD"), simMarket->fxRate("USDEUR"));
@@ -968,7 +968,7 @@ BOOST_AUTO_TEST_CASE(testFxForwardExposure) {
 
     // fx option as reference
     QuantLib::ext::shared_ptr<VanillaOption> fxOption =
-        QuantLib::ext::make_shared<VanillaOption>(QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Put, 1.0 / 1.3),
+        QuantLib::ext::make_shared<VanillaOption>(QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Put, Real(1.0 / 1.3)),
                                           QuantLib::ext::make_shared<EuropeanExercise>(grid->dates().back()));
     QuantLib::ext::shared_ptr<AnalyticCcLgmFxOptionEngine> modelEngine =
         QuantLib::ext::make_shared<AnalyticCcLgmFxOptionEngine>(model, 0);
@@ -977,7 +977,7 @@ BOOST_AUTO_TEST_CASE(testFxForwardExposure) {
 
     // fx option for simulation
     QuantLib::ext::shared_ptr<VanillaOption> fxOptionSim =
-        QuantLib::ext::make_shared<VanillaOption>(QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Put, 1.0 / 1.3),
+        QuantLib::ext::make_shared<VanillaOption>(QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Put, Real(1.0 / 1.3)),
                                           QuantLib::ext::make_shared<EuropeanExercise>(grid->dates().back() + 1));
     QuantLib::ext::shared_ptr<GeneralizedBlackScholesProcess> simGbm =
         QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(simMarket->fxRate("USDEUR"), simMarket->discountCurve("USD"),
@@ -1081,7 +1081,7 @@ BOOST_AUTO_TEST_CASE(testFxForwardExposureZeroIrVol) {
     // fx forward for expsoure generation (otm) and engine
     Date maturity = grid->dates().back() + 1; // make sure the option is live on last grid date
     QuantLib::ext::shared_ptr<FxForward> fxfwd =
-        QuantLib::ext::make_shared<FxForward>(1.0, EURCurrency(), 1.3, USDCurrency(), maturity, false);
+        QuantLib::ext::make_shared<FxForward>(Real(1.0), EURCurrency(), Real(1.3), USDCurrency(), maturity, false);
     QuantLib::ext::shared_ptr<PricingEngine> fxFwdEngine =
         QuantLib::ext::make_shared<DiscountingFxForwardEngine>(EURCurrency(), simMarket->discountCurve("EUR"), USDCurrency(),
                                                        simMarket->discountCurve("USD"), simMarket->fxRate("USDEUR"));
@@ -1209,8 +1209,8 @@ BOOST_AUTO_TEST_CASE(testCpiSwapExposure) {
 
     Schedule cpiSchedule(vector<Date>{maturity});
     Leg cpiLeg = QuantLib::CPILeg(cpiSchedule, infIndex.currentLink(), baseCPI, 2 * Months)
-                     .withFixedRates(1)
-                     .withNotionals(1)
+                     .withFixedRates(1.0)
+                     .withNotionals(1.0)
                      .withObservationInterpolation(CPI::Flat)
                      .withPaymentDayCounter(ActualActual(ActualActual::ISDA))
                      .withPaymentAdjustment(Following)
@@ -1230,8 +1230,8 @@ BOOST_AUTO_TEST_CASE(testCpiSwapExposure) {
         QuantLib::ext::make_shared<AnalyticDkCpiCapFloorEngine>(model, 1, baseCPI);
 
     QuantLib::ext::shared_ptr<CPICapFloor> cap = QuantLib::ext::make_shared<CPICapFloor>(
-        Option::Type::Call, 1.0, today, baseCPI, maturity, infIndex->fixingCalendar(), ModifiedFollowing,
-        infIndex->fixingCalendar(), ModifiedFollowing, 0.0, infIndex.currentLink(), 2 * Months, CPI::Flat);
+        Option::Type::Call, Real(1.0), today, baseCPI, maturity, infIndex->fixingCalendar(), ModifiedFollowing,
+        infIndex->fixingCalendar(), ModifiedFollowing, Real(0.0), infIndex.currentLink(), 2 * Months, CPI::Flat);
     cap->setPricingEngine(modelEngine);
     Real capNpv = cap->NPV();
 

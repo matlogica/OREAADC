@@ -137,7 +137,7 @@ struct SqrtCovCalculator : public QuantLib::LazyObject {
                 Size i1 = std::distance(indices_.begin(), ind1);
                 Size i2 = std::distance(indices_.begin(), ind2);
                 correlation[i1][i2] = correlation[i2][i1] =
-                    c.second->correlation(0.0); // we assume a constant correlation!
+                    c.second->correlation(Real(0.0)); // we assume a constant correlation!
             }
         }
         TLOG("BlackScholesBase correlation matrix:");
@@ -178,14 +178,14 @@ struct SqrtCovCalculator : public QuantLib::LazyObject {
         Array variance(indices_.size(), 0.0), discountRatio(indices_.size(), 1.0);
         Size tidx = 1; // index in the refined time grid
         for (Size i = 1; i < effectiveSimulationDates_.size(); ++i) {
-            std::fill(covariance_[i - 1].begin(), covariance_[i - 1].end(), 0.0);
+            std::fill(covariance_[i - 1].begin(), covariance_[i - 1].end(), Real(0.0));
             // covariance
             while (tidx <= positionInTimeGrid_[i]) {
                 Array d_variance(indices_.size());
                 for (Size j = 0; j < indices_.size(); ++j) {
                     Real tmp = model_->generalizedBlackScholesProcesses()[j]->blackVolatility()->blackVariance(
                         timeGrid_[tidx],
-                        calibrationStrikes_[j] == Null<Real>()
+                        AAD_BRANCH(calibrationStrikes_[j] == Null<Real>())
                             ? atmForward(model_->generalizedBlackScholesProcesses()[j]->x0(),
                                          model_->generalizedBlackScholesProcesses()[j]->riskFreeRate(),
                                          model_->generalizedBlackScholesProcesses()[j]->dividendYield(),
@@ -229,14 +229,14 @@ struct SqrtCovCalculator : public QuantLib::LazyObject {
 
                 bool needsSalvaging = false;
                 for (Size k = 0; k < covariance_[i].rows(); ++k) {
-                    if (jd.eigenvalues()[k] < -1E-16)
+                    if (AAD_BRANCH(jd.eigenvalues()[k] < -1E-16))
                         needsSalvaging = true;
                 }
 
                 if (needsSalvaging) {
                     Matrix diagonal(covariance_[i].rows(), covariance_[i].rows(), 0.0);
                     for (Size k = 0; k < jd.eigenvalues().size(); ++k) {
-                        diagonal[k][k] = std::sqrt(std::max<Real>(jd.eigenvalues()[k], 0.0));
+                        diagonal[k][k] = std::sqrt(std::max<Real>(jd.eigenvalues()[k], Real(0.0)));
                     }
                     covariance_[i] = jd.eigenvectors() * diagonal * diagonal * transpose(jd.eigenvectors());
                 }
@@ -337,7 +337,7 @@ void BlackScholesCG::performCalculations() const {
 
     std::vector<Real> calibrationStrikes;
     if (calibration_ == "ATM") {
-        calibrationStrikes.resize(indices_.size(), Null<Real>());
+        calibrationStrikes.resize(indices_.size(), Real(Null<Real>()));
     } else if (calibration_ == "Deal") {
         for (Size i = 0; i < indices_.size(); ++i) {
             auto f = calibrationStrikes_.find(indices_[i].name());
@@ -464,12 +464,12 @@ void BlackScholesCG::performCalculations() const {
 
     for (auto const& c : correlations_) {
         additionalResults_["BlackScholes.Correlation_" + c.first.first + "_" + c.first.second] =
-            c.second->correlation(0.0);
+            c.second->correlation(Real(0.0));
     }
 
     for (Size i = 0; i < calibrationStrikes.size(); ++i) {
         additionalResults_["BlackScholes.CalibrationStrike_" + indices_[i].name()] =
-            (calibrationStrikes[i] == Null<Real>() ? "ATMF" : std::to_string(calibrationStrikes[i]));
+            (AAD_BRANCH(calibrationStrikes[i] == Null<Real>()) ? "ATMF" : std::to_string(calibrationStrikes[i]));
     }
 
     for (Size i = 0; i < indices_.size(); ++i) {
@@ -481,7 +481,7 @@ void BlackScholesCG::performCalculations() const {
                                       model_->generalizedBlackScholesProcesses()[i]->dividendYield(), t);
             if (timeStep > 0) {
                 Real volatility = model_->generalizedBlackScholesProcesses()[i]->blackVolatility()->blackVol(
-                    t, calibrationStrikes[i] == Null<Real>() ? forward : calibrationStrikes[i]);
+                    t, AAD_BRANCH(calibrationStrikes[i] == Null<Real>()) ? forward : calibrationStrikes[i]);
                 additionalResults_["BlackScholes.Volatility_" + indices_[i].name() + "_" + ore::data::to_string(d)] =
                     volatility;
             }
@@ -733,17 +733,17 @@ std::size_t BlackScholesCG::fwdCompAvg(const bool isAvg, const std::string& inde
     auto on = QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(index->second);
     QL_REQUIRE(on, "BlackScholesCG::fwdCompAvg(): expected on index for " << indexInput);
     // if we want to support cap / floors we need the OIS CF surface
-    QL_REQUIRE(cap > 999998.0 && floor < -999998.0,
+    QL_REQUIRE(AAD_BRANCH(cap > 999998.0) && AAD_BRANCH(floor < -999998.0),
                "BlackScholesCG:fwdCompAvg(): cap (" << cap << ") / floor (" << floor << ") not supported");
     QuantLib::ext::shared_ptr<QuantLib::FloatingRateCoupon> coupon;
     QuantLib::ext::shared_ptr<QuantLib::FloatingRateCouponPricer> pricer;
     if (isAvg) {
         coupon = QuantLib::ext::make_shared<QuantExt::AverageONIndexedCoupon>(
-            end, 1.0, start, end, on, gearing, spread, rateCutoff, on->dayCounter(), lookback * Days, fixingDays);
+            end, Real(1.0), start, end, on, gearing, spread, rateCutoff, on->dayCounter(), lookback * Days, fixingDays);
         pricer = QuantLib::ext::make_shared<AverageONIndexedCouponPricer>();
     } else {
         coupon = QuantLib::ext::make_shared<QuantExt::OvernightIndexedCoupon>(
-            end, 1.0, start, end, on, gearing, spread, Date(), Date(), on->dayCounter(), false, includeSpread,
+            end, Real(1.0), start, end, on, gearing, spread, Date(), Date(), on->dayCounter(), false, includeSpread,
             lookback * Days, rateCutoff, fixingDays);
         pricer = QuantLib::ext::make_shared<OvernightIndexedCouponPricer>();
     }

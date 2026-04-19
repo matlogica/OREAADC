@@ -28,6 +28,7 @@
 #include <ored/marketdata/defaultcurve.hpp>
 #include <ored/marketdata/loader.hpp>
 #include <qle/termstructures/creditvolcurve.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

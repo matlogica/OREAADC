@@ -87,9 +87,9 @@ void CrossCcySwap::fetchResults(const PricingEngine::results* r) const {
 
 void CrossCcySwap::setupExpired() const {
     Swap::setupExpired();
-    std::fill(inCcyLegBPS_.begin(), inCcyLegBPS_.end(), 0.0);
-    std::fill(inCcyLegNPV_.begin(), inCcyLegNPV_.end(), 0.0);
-    std::fill(npvDateDiscounts_.begin(), npvDateDiscounts_.end(), 0.0);
+    std::fill(inCcyLegBPS_.begin(), inCcyLegBPS_.end(), Real(0.0));
+    std::fill(inCcyLegNPV_.begin(), inCcyLegNPV_.end(), Real(0.0));
+    std::fill(npvDateDiscounts_.begin(), npvDateDiscounts_.end(), Real(0.0));
 }
 
 void CrossCcySwap::arguments::validate() const {

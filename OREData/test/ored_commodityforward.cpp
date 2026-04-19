@@ -51,7 +51,7 @@ public:
         Actual365Fixed dayCounter;
 
         // Add USD discount curve, discount = 1.0 everywhere
-        Handle<YieldTermStructure> discount(QuantLib::ext::make_shared<FlatForward>(asof_, 0.0, dayCounter));
+        Handle<YieldTermStructure> discount(QuantLib::ext::make_shared<FlatForward>(asof_, Real(0.0), dayCounter));
         yieldCurves_[make_tuple(Market::defaultConfiguration, YieldCurveType::Discount, "USD")] = discount;
 
         // Add GOLD_USD price curve
@@ -106,12 +106,12 @@ BOOST_AUTO_TEST_CASE(testCommodityForwardTradeBuilding) {
     BOOST_CHECK_EQUAL(commodityForward->position(), Position::Type::Long);
     BOOST_CHECK_EQUAL(commodityForward->index()->name(), "COMM-GOLD_USD");
     BOOST_CHECK_EQUAL(commodityForward->currency(), USDCurrency());
-    BOOST_CHECK_CLOSE(commodityForward->quantity(), 100.0, testTolerance);
+    BOOST_CHECK_CLOSE(commodityForward->quantity(), Real(100.0), testTolerance);
     BOOST_CHECK_EQUAL(commodityForward->maturityDate(), Date(19, Feb, 2019));
-    BOOST_CHECK_CLOSE(commodityForward->strike(), 1340.0, testTolerance);
+    BOOST_CHECK_CLOSE(commodityForward->strike(), Real(1340.0), testTolerance);
 
     // Check the price (simple because DF = 1.0, 100 * (1348 - 1340))
-    BOOST_CHECK_CLOSE(commodityForward->NPV(), 800.0, testTolerance);
+    BOOST_CHECK_CLOSE(commodityForward->NPV(), Real(800.0), testTolerance);
 
     // Check short
     forward = QuantLib::ext::make_shared<ore::data::CommodityForward>(envelope, "Short", commodityName, currency, quantity,
@@ -121,7 +121,7 @@ BOOST_AUTO_TEST_CASE(testCommodityForwardTradeBuilding) {
     commodityForward = QuantLib::ext::dynamic_pointer_cast<QuantExt::CommodityForward>(qlInstrument);
     BOOST_CHECK(commodityForward);
     BOOST_CHECK_EQUAL(commodityForward->position(), Position::Type::Short);
-    BOOST_CHECK_CLOSE(commodityForward->NPV(), -800.0, testTolerance);
+    BOOST_CHECK_CLOSE(commodityForward->NPV(), Real(-800.0), testTolerance);
 
     // Check that build fails when commodity name does not match that in the market
     forward = QuantLib::ext::make_shared<ore::data::CommodityForward>(envelope, position, "GOLD", currency, quantity, maturity,
@@ -171,8 +171,8 @@ BOOST_AUTO_TEST_CASE(testCommodityForwardFromXml) {
     BOOST_CHECK_EQUAL(commodityForward->maturityDate(), "2021-10-31");
     BOOST_CHECK_EQUAL(commodityForward->commodityName(), "COMDTY_WTI_USD");
     BOOST_CHECK_EQUAL(commodityForward->currency(), "USD");
-    BOOST_CHECK_CLOSE(commodityForward->strike(), 49.75, testTolerance);
-    BOOST_CHECK_CLOSE(commodityForward->quantity(), 500000.0, testTolerance);
+    BOOST_CHECK_CLOSE(commodityForward->strike(), Real(49.75), testTolerance);
+    BOOST_CHECK_CLOSE(commodityForward->quantity(), Real(500000.0), testTolerance);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

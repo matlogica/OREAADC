@@ -24,6 +24,7 @@
 #pragma once
 
 #include <orea/scenario/scenariofactory.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

@@ -574,7 +574,7 @@ void CreditDefaultSwapData::fromXML(XMLNode* node) {
     }
 
     if (upfrontDate_ == Date()) {
-        QL_REQUIRE(close_enough(upfrontFee_, 0.0) || upfrontFee_ == Null<Real>(),
+        QL_REQUIRE(close_enough(upfrontFee_, 0.0) || AAD_BRANCH(upfrontFee_ == Null<Real>()),
                    "fromXML(): UpfronFee (" << upfrontFee_ << ") must be empty or zero if no upfront date is given");
         upfrontFee_ = Null<Real>();
     }

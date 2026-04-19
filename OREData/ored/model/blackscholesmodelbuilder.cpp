@@ -74,7 +74,7 @@ std::vector<std::vector<std::pair<Real, Real>>> BlackScholesModelBuilder::getVol
         if (calibration_ == "ATM") {
             strike = Null<Real>();
         } else if (calibration_ == "Deal") {
-            strike = calibrationStrikes_[i].empty() ? Null<Real>() : calibrationStrikes_[i][0];
+            strike = calibrationStrikes_[i].empty() ? Real(Null<Real>()) : calibrationStrikes_[i][0];
         } else {
             QL_FAIL("BlackScholesModelBuilder: calibration '" << calibration_ << "' not known, expected ATM or Deal");
         }

@@ -26,7 +26,7 @@ ConstantCPIVolatility::ConstantCPIVolatility(const QuantLib::Volatility v, Quant
                                              const QuantLib::DayCounter& dc, const QuantLib::Period& observationLag,
                                              QuantLib::Frequency frequency, bool indexIsInterpolated,
                                              const QuantLib::Date& capFloorStartDate, QuantLib::VolatilityType volType,
-                                             double displacement)
+                                             Real displacement)
     : QuantExt::CPIVolatilitySurface(settlementDays, cal, bdc, dc, observationLag, frequency, indexIsInterpolated,
                                      capFloorStartDate, volType, displacement),
       constantVol_(v){}

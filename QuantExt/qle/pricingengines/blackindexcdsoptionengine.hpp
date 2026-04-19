@@ -23,6 +23,7 @@
 #pragma once
 
 #include <qle/pricingengines/indexcdsoptionbaseengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

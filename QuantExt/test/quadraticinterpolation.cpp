@@ -50,11 +50,11 @@
      for (Size i = 0; i < l.size(); ++i) {
          dfs[i] = std::exp(-l[i]);
      }
-     LogQuadraticInterpolation q(t.begin(), t.end(), dfs.begin(), 1, 0, -1, 0);
+     LogQuadraticInterpolation q(t.begin(), t.end(), dfs.begin(), 1.0, 0.0, -1.0, 0.0);
 
      BOOST_TEST_MESSAGE("Interpolation should be exact at pillars");
      for (Size i = 0; i < l.size(); ++i) {
-         BOOST_CHECK_CLOSE(q(t[i]), dfs[i], 0.0001);
+         BOOST_CHECK_CLOSE(q(t[i]), dfs[i], Real(0.0001));
      }
 
      BOOST_TEST_MESSAGE("Test calculated lambdas against cached values");
@@ -62,15 +62,15 @@
          std::vector<QuantLib::Real>::iterator,
          std::vector<QuantLib::Real>::iterator>();
      for (Size i = 0; i < calculated_lambdas.size(); ++i) {
-         BOOST_CHECK_CLOSE(calculated_lambdas[i], expected_lambda[i], 0.01);
+         BOOST_CHECK_CLOSE(calculated_lambdas[i], expected_lambda[i], Real(0.01));
      }
 
      BOOST_TEST_MESSAGE("Test lambdas consistency");
-     Real expected_lambda_N = 0;
+     Real expected_lambda_N = 0.0;
      for (Size i = 1; i < calculated_lambdas.size() - 1; ++i) {
          expected_lambda_N += -calculated_lambdas[i] * t[i - 1] / t.back();
      }
-     BOOST_CHECK_CLOSE(expected_lambda_N, expected_lambda.back(), 0.1);
+     BOOST_CHECK_CLOSE(expected_lambda_N, expected_lambda.back(), Real(0.1));
 
      BOOST_TEST_MESSAGE("Test interpolated values against cached values");
      std::vector<Real> expected_df = {
@@ -88,7 +88,7 @@
 
      Time j = t.front();
      for (Size i = 0; i < expected_df.size(); ++i) {
-         BOOST_CHECK_CLOSE(q(j), expected_df[i], 1e-4);
+         BOOST_CHECK_CLOSE(q(j), expected_df[i], Real(1e-4));
          j += 0.02;
      }
 
@@ -108,7 +108,7 @@
          Date(8, Dec, 2017), Date(8, Dec, 2018)
      };
      std::vector<DiscountFactor> dfs = { 1.00, 0.99, 0.95, 0.97 };
-     std::vector<Real> params = { 1, 0.01, -1, 0.01 };
+     std::vector<Real> params = { 1.0, 0.01, -1.0, 0.01 };
 
      InterpolatedDiscountCurve<LogQuadratic> curve(dates, dfs,
          Actual365Fixed(), LogQuadratic(params[0], params[1],
@@ -122,15 +122,15 @@
 
      BOOST_TEST_MESSAGE("Interpolation should be exact at pillars");
      for (Size i = 0; i < dfs.size(); ++i) {
-         BOOST_CHECK_CLOSE(curve.discount(dates[i]), dfs[i], 0.0000001);
-         BOOST_CHECK_CLOSE(curve.discount(times[i]), dfs[i], 0.0000001);
+         BOOST_CHECK_CLOSE(curve.discount(dates[i]), dfs[i], Real(0.0000001));
+         BOOST_CHECK_CLOSE(curve.discount(times[i]), dfs[i], Real(0.0000001));
      }
 
      BOOST_TEST_MESSAGE("Test lambdas consistency between "
                         "InterpolatedDiscountCurve<LogQuadratic> "
                         "and LogQuadraticInterpolation");
-     for (Time i = 0; i < times.back(); i += 0.01) {
-         BOOST_CHECK_CLOSE(q(i, true), curve.discount(i, true), 0.0001);
+     for (Time i = 0.0; AAD_BRANCH(i < times.back()); i += 0.01) {
+         BOOST_CHECK_CLOSE(q(i, true), curve.discount(i, true), Real(0.0001));
      }
  }
  BOOST_AUTO_TEST_SUITE_END()

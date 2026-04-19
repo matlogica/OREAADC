@@ -30,6 +30,7 @@
 #include <qle/termstructures/inflation/constantcpivolatility.hpp>
 #include <qle/termstructures/inflation/cpivolatilitystructure.hpp>
 #include <qle/utilities/inflation.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -37,9 +38,9 @@ using namespace QuantLib;
 enum PriceQuotePreference { Cap, Floor, CapFloor };
 
 struct StrippedCPIVolSurfaceDefaultValues {
-    static constexpr QuantLib::Real upperVolBound = 1.0;
-    static constexpr QuantLib::Real lowerVolBound = 0.000001;
-    static constexpr QuantLib::Real solverTolerance = 1.0e-12;
+    static constexpr double upperVolBound = 1.0;
+    static constexpr double lowerVolBound = 0.000001;
+    static constexpr double solverTolerance = 1.0e-12;
 };
 
 //! Stripped zero inflation volatility structure
@@ -69,7 +70,7 @@ public:
         const QuantLib::Real& lowerVolBound = StrippedCPIVolSurfaceDefaultValues::lowerVolBound,
         const QuantLib::Real& solverTolerance = StrippedCPIVolSurfaceDefaultValues::solverTolerance,
         const Interpolator2D& interpolator2d = Interpolator2D(),
-        const QuantLib::VolatilityType& volType = QuantLib::ShiftedLognormal, const double displacement = 0.0);
+        const QuantLib::VolatilityType& volType = QuantLib::ShiftedLognormal, const Real displacement = 0.0);
 
     //! \name LazyObject interface
     //@{
@@ -152,7 +153,7 @@ StrippedCPIVolatilitySurface<Interpolator2D>::StrippedCPIVolatilitySurface(
     const QuantLib::Date& capFloorStartDate, const QuantLib::Real& upperVolBound, const QuantLib::Real& lowerVolBound,
     const QuantLib::Real& solverTolerance,
     const Interpolator2D& interpolator2d, const QuantLib::VolatilityType& volType,
-    const double displacement)
+    const Real displacement)
     : QuantExt::CPIVolatilitySurface(priceSurface->settlementDays(), priceSurface->calendar(),
                                      priceSurface->businessDayConvention(), priceSurface->dayCounter(),
                                      priceSurface->observationLag(), index->frequency(),
@@ -173,7 +174,7 @@ template <class Interpolator2D> void StrippedCPIVolatilitySurface<Interpolator2D
     QuantLib::Date startDate = capFloorStartDate();
     QuantLib::Date underlyingBaseDate =
         ZeroInflation::fixingDate(startDate, observationLag(), frequency(), indexIsInterpolated());
-    double baseCPI = ZeroInflation::cpiFixing(index_, startDate, observationLag(), indexIsInterpolated());
+    Real baseCPI = ZeroInflation::cpiFixing(index_, startDate, observationLag(), indexIsInterpolated());
     for (QuantLib::Size i = 0; i < strikes_.size(); i++) {
         for (QuantLib::Size j = 0; j < maturities_.size(); j++) {
 
@@ -183,7 +184,7 @@ template <class Interpolator2D> void StrippedCPIVolatilitySurface<Interpolator2D
             Rate I1 = ZeroInflation::cpiFixing(index_, maturityDate, observationLag(), indexIsInterpolated());
 
             Time timeToMaturity = dayCounter().yearFraction(underlyingBaseDate, fixDate);
-            QuantLib::Real atmRate = std::pow(I1 / baseCPI, 1 / timeToMaturity) - 1.0;
+            QuantLib::Real atmRate = std::pow(I1 / baseCPI, 1.0 / timeToMaturity) - 1.0;
 
             bool useFloor = chooseFloor(strikes_[i], atmRate);
 
@@ -220,14 +221,14 @@ template <class Interpolator2D> void StrippedCPIVolatilitySurface<Interpolator2D
 template <class Interpolator2D>
 bool StrippedCPIVolatilitySurface<Interpolator2D>::chooseFloor(QuantLib::Real strike, QuantLib::Real atmRate) const {
     if (preference_ == Floor) {
-        if (strike <= priceSurface_->floorStrikes().back())
+        if (AAD_BRANCH(strike <= priceSurface_->floorStrikes().back()))
             return true;
         else
             return false;
     }
 
     if (preference_ == Cap) {
-        if (strike < priceSurface_->capStrikes().front())
+        if (AAD_BRANCH(strike < priceSurface_->capStrikes().front()))
             return true;
         else
             return false;
@@ -237,23 +238,23 @@ bool StrippedCPIVolatilitySurface<Interpolator2D>::chooseFloor(QuantLib::Real st
     // and decide based on ATM where we have both cap and floor quotes
 
     // 1) strike < maxFloorStrike < minCapStrike: Floor!
-    if (strike <= priceSurface_->floorStrikes().back() && strike < priceSurface_->capStrikes().front())
+    if (AAD_BRANCH(strike <= priceSurface_->floorStrikes().back()) && AAD_BRANCH(strike < priceSurface_->capStrikes().front()))
         return true;
     // 2) strike > maxFloorStrike and strike >= minCapStrike: Cap!
-    else if (strike > priceSurface_->floorStrikes().back() && strike >= priceSurface_->capStrikes().front())
+    else if (AAD_BRANCH(strike > priceSurface_->floorStrikes().back()) && AAD_BRANCH(strike >= priceSurface_->capStrikes().front()))
         return false;
     // 3) Overlap, maxFloorStrike > minCapStrike and strike in between: Depends on atmRate which surface we pick
-    else if (strike <= priceSurface_->floorStrikes().back() && strike >= priceSurface_->capStrikes().front()) {
+    else if (AAD_BRANCH(strike <= priceSurface_->floorStrikes().back()) && AAD_BRANCH(strike >= priceSurface_->capStrikes().front())) {
         // we have overlapping strikes, decide depending on atm level
-        if (strike < atmRate)
+        if (AAD_BRANCH(strike < atmRate))
             return true;
         else
             return false;
         // 4) Gap, maxFloorStrike < minCapStrike and strike in the gap: Depends on atmRate which surface we
         // extrapolate
-    } else if (strike > priceSurface_->floorStrikes().back() && strike < priceSurface_->capStrikes().front()) {
+    } else if (AAD_BRANCH(strike > priceSurface_->floorStrikes().back()) && AAD_BRANCH(strike < priceSurface_->capStrikes().front())) {
         // there is a gap between floor end and caps begin, decide again depending on strike level
-        if (strike < atmRate)
+        if (AAD_BRANCH(strike < atmRate))
             return true;
         else
             return false;
@@ -328,10 +329,10 @@ QuantLib::Real StrippedCPIVolatilitySurface<Interpolator2D>::atmStrike(const Qua
                                                                            const QuantLib::Period& obsLag) const {
     QuantLib::Period lag = obsLag == -1 * QuantLib::Days ? observationLag() : obsLag;
     QuantLib::Date fixingDate = ZeroInflation::fixingDate(maturity, lag, frequency(), indexIsInterpolated());
-    double forwardCPI = ZeroInflation::cpiFixing(index_, maturity, lag, indexIsInterpolated());
-    double baseCPI = ZeroInflation::cpiFixing(index_, capFloorStartDate(), observationLag(), indexIsInterpolated());
-    double atm = forwardCPI / baseCPI;
-    double ttm =
+    Real forwardCPI = ZeroInflation::cpiFixing(index_, maturity, lag, indexIsInterpolated());
+    Real baseCPI = ZeroInflation::cpiFixing(index_, capFloorStartDate(), observationLag(), indexIsInterpolated());
+    Real atm = forwardCPI / baseCPI;
+    Real ttm =
         QuantLib::inflationYearFraction(frequency(), indexIsInterpolated(), dayCounter(), baseDate(), fixingDate);
     return std::pow(atm, 1.0 / ttm) - 1.0;
 }

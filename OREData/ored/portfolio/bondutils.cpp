@@ -161,7 +161,7 @@ StructuredSecurityId::StructuredSecurityId(const std::string& securityId, const 
 }
 
 std::pair<QuantLib::Date, QuantLib::Date>
-BondFutureUtils::deduceDates(const boost::shared_ptr<BondFutureReferenceDatum>& refData) {
+BondFutureUtils::deduceDates(const QuantLib::ext::shared_ptr<BondFutureReferenceDatum>& refData) {
     Date expiry, settlement;
     if (!refData->bondFutureData().lastTrading.empty())
         expiry = parseDate(refData->bondFutureData().lastTrading);
@@ -303,7 +303,7 @@ void BondFutureUtils::checkDates(const QuantLib::Date& expiry, const QuantLib::D
 }
 
 namespace {
-double conversionFactorUSD(const double coupon, const BondFutureUtils::BondFutureType type, const Date& futureExpiry,
+Real conversionFactorUSD(const Real coupon, const BondFutureUtils::BondFutureType type, const Date& futureExpiry,
                            const Date& bondMaturity) {
 
     // inspired by:
@@ -330,7 +330,7 @@ double conversionFactorUSD(const double coupon, const BondFutureUtils::BondFutur
     }
 
     // 2) calculation
-    double v;
+    Real v;
     if (z < 7) {
         v = z;
     } else {
@@ -342,24 +342,24 @@ double conversionFactorUSD(const double coupon, const BondFutureUtils::BondFutur
             QL_FAIL("FutureType '" << type << "' unkown");
     }
 
-    double a = 1.0 / std::pow(1.03, v / 6.0);
-    double b = (coupon / 2.0) * (6.0 - v) / 6.0;
-    double c;
+    Real a = 1.0 / std::pow(1.03, v / 6.0);
+    Real b = (coupon / 2.0) * (6.0 - v) / 6.0;
+    Real c;
     if (z < 7) {
         c = 1.0 / std::pow(1.03, 2.0 * n);
     } else {
         c = 1.0 / std::pow(1.03, 2.0 * n + 1.0);
     }
-    double d = (coupon / 0.06) * (1 - c);
-    double factor = a * ((coupon / 2.0) + c + d) - b;
+    Real d = (coupon / 0.06) * (1.0 - c);
+    Real factor = a * ((coupon / 2.0) + c + d) - b;
 
     // where the factor is rounded to four decimal places
-    return std::round(factor * 10000) / 10000;
+    return std::round(factor * 10000.0) / 10000.0;
 }
 } // namespace
 
-double BondFutureUtils::conversionFactor(const BondFutureUtils::BondFutureType& type, const Date& futureExpiry,
-                                         const double fixedRate, const Date bondMaturity) {
+Real BondFutureUtils::conversionFactor(const BondFutureUtils::BondFutureType& type, const Date& futureExpiry,
+                                         const Real fixedRate, const Date bondMaturity) {
 
     QL_REQUIRE(type == LongTenorUS || type == ShortTenorUS,
                "BondFutureUtils::conversionFactor(): type "
@@ -367,15 +367,15 @@ double BondFutureUtils::conversionFactor(const BondFutureUtils::BondFutureType& 
     return conversionFactorUSD(fixedRate, type, futureExpiry, bondMaturity);
 }
 
-std::pair<std::string, double> BondFutureUtils::identifyCtdBond(const ext::shared_ptr<EngineFactory>& engineFactory,
+std::pair<std::string, Real> BondFutureUtils::identifyCtdBond(const ext::shared_ptr<EngineFactory>& engineFactory,
                                                                 const std::string& futureContract,
                                                                 const bool noPricing) {
 
     DLOG("BondFutureUtils::identifyCtdBond() called.");
 
-    double lowestValue = QL_MAX_REAL;
+    Real lowestValue = QL_MAX_REAL;
     string ctdSec;
-    double ctdCf;
+    Real ctdCf;
 
     QL_REQUIRE(engineFactory->referenceData()->hasData("BondFuture", futureContract),
                "BondFutureUtils::identifyCtdBond(): no bond future reference data found for " << futureContract);
@@ -391,8 +391,8 @@ std::pair<std::string, double> BondFutureUtils::identifyCtdBond(const ext::share
             engineFactory->market()->securityPrice(StructuredSecurityId(sec, futureContract))->value();
 
         Date expiry = deduceDates(refData).first;
-        double bondPriceAtExpiry =
-            noPricing ? 1.0 : QuantExt::forwardPrice(b.bond, expiry, b.bond->settlementDate(expiry), true).second;
+        Real bondPriceAtExpiry =
+            noPricing ? Real(1.0) : QuantExt::forwardPrice(b.bond, expiry, b.bond->settlementDate(expiry), true).second;
 
         if (refData->bondFutureData().dirtyQuotation.empty() || !parseBool(refData->bondFutureData().dirtyQuotation)) {
             bondPriceAtExpiry -=
@@ -404,7 +404,7 @@ std::pair<std::string, double> BondFutureUtils::identifyCtdBond(const ext::share
         else
             bondPriceAtExpiry /= b.bond->notional(expiry);
 
-        double conversionFactor;
+        Real conversionFactor;
         try {
             conversionFactor =
                 engineFactory->market()->conversionFactor(StructuredSecurityId(sec, futureContract))->value();
@@ -427,10 +427,10 @@ std::pair<std::string, double> BondFutureUtils::identifyCtdBond(const ext::share
         }
 
         // see e.g. Hull, Options, Futures and other derivatives, 7th Edition, page 134
-        double value = bondPriceAtExpiry - settlementPriceFuture * conversionFactor;
+        Real value = bondPriceAtExpiry - settlementPriceFuture * conversionFactor;
         DLOG(sec << " bondPriceAtExpiry " << bondPriceAtExpiry << " settlementPriceFuture " << settlementPriceFuture
                  << " conversionFactor " << conversionFactor << " -> value " << value);
-        if (value < lowestValue) {
+        if (AAD_BRANCH(value < lowestValue)) {
             lowestValue = value;
             ctdSec = sec;
             ctdCf = conversionFactor;
@@ -472,7 +472,7 @@ void BondFutureUtils::modifyToForwardBond(const Date& expiry, QuantLib::ext::sha
 
     // uses old CTOR, so we can pass the notional flow deduces above, otherwise we get the notional flows twice
     QuantLib::ext::shared_ptr<QuantLib::Bond> modifiedBond = QuantLib::ext::make_shared<QuantLib::Bond>(
-        bond->settlementDays(), bond->calendar(), 1.0, bond->maturityDate(), bond->issueDate(), modifiedLeg);
+        bond->settlementDays(), bond->calendar(), Real(1.0), bond->maturityDate(), bond->issueDate(), modifiedLeg);
 
     // retrieve additional required information
     BondData data(securityId, 1.0);

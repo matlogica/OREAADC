@@ -76,8 +76,8 @@ BOOST_AUTO_TEST_CASE(testDiscountCurve) {
     QuantLib::ext::shared_ptr<YieldTermStructure> ytsTest(new QuantExt::InterpolatedDiscountCurve2(times, quotes, dc));
 
     // now check that they give the same discount factors (including extrapolation)
-    for (Time t = 0.1; t < numYears + 10.0; t += 0.1) {
-        BOOST_CHECK_CLOSE(ytsBase->discount(t), ytsTest->discount(t), 1e-12);
+    for (Time t = 0.1; AAD_BRANCH(t < numYears + 10.0); t += 0.1) {
+        BOOST_CHECK_CLOSE(ytsBase->discount(t), ytsTest->discount(t), Real(1e-12));
     }
 }
 

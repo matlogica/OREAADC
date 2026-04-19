@@ -49,12 +49,12 @@ BOOST_AUTO_TEST_CASE(testForwardBond1) { // test if bond and forwardbond comp co
     Settings::instance().includeReferenceDateEvents() = true;
 
     // bond market data
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.02));
-    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)));
+    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     DayCounter dc = Actual365Fixed();
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Semiannual));
     Handle<DefaultProbabilityTermStructure> dpts(QuantLib::ext::make_shared<FlatHazardRate>(today, issuerSpreadQuote, dc));
-    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
 
     // build the underlying fixed rate bond
     Date startDate = today;
@@ -87,10 +87,10 @@ BOOST_AUTO_TEST_CASE(testForwardBond1) { // test if bond and forwardbond comp co
     BOOST_TEST_MESSAGE("Bond price = " << price);
 
     // additional forward bond market data
-    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     Handle<YieldTermStructure> discountTS(
         QuantLib::ext::make_shared<FlatForward>(today, discountQuote, dc, Compounded, Semiannual));
-    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
     Handle<YieldTermStructure> incomeTS(
         QuantLib::ext::make_shared<FlatForward>(today, incomeQuote, dc, Compounded, Semiannual));
     // Handle<Quote> recoveryRate(QuantLib::ext::make_shared<SimpleQuote>(0.4));
@@ -106,14 +106,14 @@ BOOST_AUTO_TEST_CASE(testForwardBond1) { // test if bond and forwardbond comp co
         new QuantExt::ForwardBond(bond, strikePrice, fwdMaturityDate, fwdMaturityDate, true, false, settlementDirty,
                                   compensationPayment, compensationPaymentDate, true));
 
-    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 
     auto fwdBondEngine =
         QuantLib::ext::make_shared<QuantExt::DiscountingForwardBondEngine>(discountTS, dpts, conversionFactor);
     fwdBond->setPricingEngine(fwdBondEngine);
 
     BOOST_TEST_MESSAGE("Forward Bond price = " << fwdBond->NPV());
-    BOOST_CHECK_CLOSE(fwdBond->NPV() + strikePrice, bond->dirtyPrice(), 0.000001);
+    BOOST_CHECK_CLOSE(fwdBond->NPV() + strikePrice, bond->dirtyPrice(), Real(0.000001));
 }
 
 BOOST_AUTO_TEST_CASE(testForwardBond2) { // same testcase as above, but different setting of params
@@ -127,12 +127,12 @@ BOOST_AUTO_TEST_CASE(testForwardBond2) { // same testcase as above, but differen
     Settings::instance().includeReferenceDateEvents() = true;
 
     // bond market data
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.02));
-    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)));
+    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     DayCounter dc = Actual365Fixed();
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Semiannual));
     Handle<DefaultProbabilityTermStructure> dpts(QuantLib::ext::make_shared<FlatHazardRate>(today, issuerSpreadQuote, dc));
-    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
 
     // build the underlying fixed rate bond
     Date startDate = today;
@@ -164,10 +164,10 @@ BOOST_AUTO_TEST_CASE(testForwardBond2) { // same testcase as above, but differen
     BOOST_TEST_MESSAGE("Bond price = " << price);
 
     // additional forward bond market data
-    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     Handle<YieldTermStructure> discountTS(
         QuantLib::ext::make_shared<FlatForward>(today, discountQuote, dc, Compounded, Semiannual));
-    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
     Handle<YieldTermStructure> incomeTS(
         QuantLib::ext::make_shared<FlatForward>(today, incomeQuote, dc, Compounded, Semiannual));
 
@@ -182,14 +182,14 @@ BOOST_AUTO_TEST_CASE(testForwardBond2) { // same testcase as above, but differen
         new QuantExt::ForwardBond(bond, strikePrice, fwdMaturityDate, fwdMaturityDate, true, false, settlementDirty,
                                   compensationPayment, compensationPaymentDate, true));
 
-    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 
     auto fwdBondEngine =
         QuantLib::ext::make_shared<QuantExt::DiscountingForwardBondEngine>(discountTS, dpts, conversionFactor);
     fwdBond->setPricingEngine(fwdBondEngine);
 
     BOOST_TEST_MESSAGE("Forward Bond price = " << fwdBond->NPV());
-    BOOST_CHECK_CLOSE(fwdBond->NPV() + strikePrice, bond->NPV(), 0.000001);
+    BOOST_CHECK_CLOSE(fwdBond->NPV() + strikePrice, bond->NPV(), Real(0.000001));
 }
 
 BOOST_AUTO_TEST_CASE(testForwardBond3) { // now true forward bond, but coupon payments are excluded
@@ -203,18 +203,18 @@ BOOST_AUTO_TEST_CASE(testForwardBond3) { // now true forward bond, but coupon pa
     Settings::instance().includeReferenceDateEvents() = true;
 
     // bond market data
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.02));
-    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)));
+    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     DayCounter dc = Actual365Fixed();
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Semiannual));
     Handle<DefaultProbabilityTermStructure> dpts(QuantLib::ext::make_shared<FlatHazardRate>(today, issuerSpreadQuote, dc));
-    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(0.0050));
+    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0050)));
 
     // additional forward bond market data
-    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     Handle<YieldTermStructure> discountTS(
         QuantLib::ext::make_shared<FlatForward>(today, discountQuote, dc, Compounded, Semiannual));
-    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(0.0050));
+    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0050)));
     Handle<YieldTermStructure> incomeTS(
         QuantLib::ext::make_shared<FlatForward>(today, incomeQuote, dc, Compounded, Semiannual));
 
@@ -239,7 +239,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond3) { // now true forward bond, but coupon pa
         FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
-    Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     auto pricingEngine = QuantLib::ext::make_shared<QuantExt::DiscountingRiskyBondEngine>(
         yts, dpts, recovery, bondSpecificSpread, 2 * Months, QuantLib::ext::nullopt, false, incomeTS, false, false, false);
     bond->setPricingEngine(pricingEngine);
@@ -258,7 +258,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond3) { // now true forward bond, but coupon pa
         new QuantExt::ForwardBond(bond, strikePrice, fwdMaturityDate, fwdMaturityDate, false, false, settlementDirty,
                                   compensationPayment, compensationPaymentDate, true));
 
-    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 
     auto fwdBondEngine =
         QuantLib::ext::make_shared<QuantExt::DiscountingForwardBondEngine>(discountTS, dpts, conversionFactor);
@@ -267,7 +267,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond3) { // now true forward bond, but coupon pa
     BOOST_TEST_MESSAGE("Forward Bond price = " << fwdBond->NPV());
     BOOST_CHECK_CLOSE((fwdBond->NPV() / (discountTS->discount(fwdMaturityDate)) + strikePrice) *
                           (incomeTS->discount(fwdMaturityDate)),
-                      bond->NPV(), 0.000001); // no differnce in cfs. only check compounding factors
+                      bond->NPV(), Real(0.000001)); // no differnce in cfs. only check compounding factors
 }
 
 BOOST_AUTO_TEST_CASE(testForwardBond4) { // now true forward bond, one coupon before maturity
@@ -281,18 +281,18 @@ BOOST_AUTO_TEST_CASE(testForwardBond4) { // now true forward bond, one coupon be
     Settings::instance().includeReferenceDateEvents() = true;
 
     // bond market data
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.02));
-    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(0.00));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)));
+    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.00)));
     DayCounter dc = Actual365Fixed();
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Semiannual));
     Handle<DefaultProbabilityTermStructure> dpts(QuantLib::ext::make_shared<FlatHazardRate>(today, issuerSpreadQuote, dc));
-    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(0.000));
+    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.000)));
 
     // additional forward bond market data
-    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     Handle<YieldTermStructure> discountTS(
         QuantLib::ext::make_shared<FlatForward>(today, discountQuote, dc, Compounded, Semiannual));
-    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
     Handle<YieldTermStructure> incomeTS(
         QuantLib::ext::make_shared<FlatForward>(today, incomeQuote, dc, Compounded, Semiannual));
 
@@ -317,7 +317,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond4) { // now true forward bond, one coupon be
         FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
-    Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<PricingEngine> pricingEngine(
         QuantLib::ext::make_shared<QuantExt::DiscountingRiskyBondEngine>(
             yts, dpts, recovery, bondSpecificSpread, 2 * Months, QuantLib::ext::nullopt, false, incomeTS, false, false, false));
@@ -339,7 +339,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond4) { // now true forward bond, one coupon be
         new QuantExt::ForwardBond(bond, strikePrice, fwdMaturityDate, fwdMaturityDate, false, false, settlementDirty,
                                   compensationPayment, compensationPaymentDate, true));
 
-    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 
     auto fwdBondEngine =
         QuantLib::ext::make_shared<QuantExt::DiscountingForwardBondEngine>(discountTS, dpts, conversionFactor);
@@ -348,9 +348,9 @@ BOOST_AUTO_TEST_CASE(testForwardBond4) { // now true forward bond, one coupon be
     BOOST_TEST_MESSAGE("Forward Bond price = " << std::setprecision(12) << fwdBond->NPV());
     BOOST_CHECK_CLOSE((fwdBond->NPV() / (discountTS->discount(fwdMaturityDate)) + strikePrice) *
                           (incomeTS->discount(fwdMaturityDate)),
-                      bond->NPV() - (0.04 * 100.0 * 182 / 365 * (yts->discount(Date(8, Jun, 2017))) *
+                      bond->NPV() - (0.04 * 100.0 * 182.0 / 365.0 * (yts->discount(Date(8, Jun, 2017))) *
                                      (dpts->survivalProbability(Date(8, Jun, 2017)))),
-                      0.000001); // one cf before maturity factors; the cf occurs at today+6*Months
+                      Real(0.000001)); // one cf before maturity factors; the cf occurs at today+6*Months
     BOOST_TEST_MESSAGE("Present discount factors:");
 
     BOOST_TEST_MESSAGE("ytsDiscountFactors = " << std::setprecision(12) << yts->discount(Date(8, Jun, 2017)));
@@ -383,18 +383,18 @@ BOOST_AUTO_TEST_CASE(testForwardBond5) { // now true forward bond, one coupon be
     Settings::instance().includeReferenceDateEvents() = true;
 
     // bond market data
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.02));
-    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(0.00));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)));
+    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.00)));
     DayCounter dc = Actual365Fixed();
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Semiannual));
     Handle<DefaultProbabilityTermStructure> dpts(QuantLib::ext::make_shared<FlatHazardRate>(today, issuerSpreadQuote, dc));
-    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(0.000));
+    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.000)));
 
     // additional forward bond market data
-    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     Handle<YieldTermStructure> discountTS(
         QuantLib::ext::make_shared<FlatForward>(today, discountQuote, dc, Compounded, Semiannual));
-    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
     Handle<YieldTermStructure> incomeTS(
         QuantLib::ext::make_shared<FlatForward>(today, incomeQuote, dc, Compounded, Semiannual));
 
@@ -420,7 +420,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond5) { // now true forward bond, one coupon be
         FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
-    Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<PricingEngine> pricingEngine(
         QuantLib::ext::make_shared<QuantExt::DiscountingRiskyBondEngine>(
             yts, dpts, recovery, bondSpecificSpread, 2 * Months, QuantLib::ext::nullopt, false, incomeTS, false, false, false));
@@ -442,7 +442,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond5) { // now true forward bond, one coupon be
         new QuantExt::ForwardBond(bond, strikePrice, fwdMaturityDate, fwdMaturityDate, false, false, settlementDirty,
                                   compensationPayment, compensationPaymentDate, true));
 
-    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 
     auto fwdBondEngine =
         QuantLib::ext::make_shared<QuantExt::DiscountingForwardBondEngine>(discountTS, dpts, conversionFactor);
@@ -453,9 +453,9 @@ BOOST_AUTO_TEST_CASE(testForwardBond5) { // now true forward bond, one coupon be
                            (discountTS->discount(fwdMaturityDate)) +
                        strikePrice) *
                           (incomeTS->discount(fwdMaturityDate)),
-                      bond->NPV() - (0.04 * 100.0 * 182 / 365 * (yts->discount(Date(8, Jun, 2017))) *
+                      bond->NPV() - (0.04 * 100.0 * 182.0 / 365.0 * (yts->discount(Date(8, Jun, 2017))) *
                                      (dpts->survivalProbability(Date(8, Jun, 2017)))),
-                      0.000001); // one cf before maturity factors; the cf occurs at today+6*Months
+                      Real(0.000001)); // one cf before maturity factors; the cf occurs at today+6*Months
 }
 
 BOOST_AUTO_TEST_CASE(testForwardBond6) { // now true forward bond, but coupon payments are excluded
@@ -470,18 +470,18 @@ BOOST_AUTO_TEST_CASE(testForwardBond6) { // now true forward bond, but coupon pa
     Settings::instance().includeReferenceDateEvents() = true;
 
     // bond market data
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.02));
-    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)));
+    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     DayCounter dc = Actual365Fixed();
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Semiannual));
     Handle<DefaultProbabilityTermStructure> dpts(QuantLib::ext::make_shared<FlatHazardRate>(today, issuerSpreadQuote, dc));
-    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
 
     // additional forward bond market data
-    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> discountQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     Handle<YieldTermStructure> discountTS(
         QuantLib::ext::make_shared<FlatForward>(today, discountQuote, dc, Compounded, Semiannual));
-    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> incomeQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
     Handle<YieldTermStructure> incomeTS(
         QuantLib::ext::make_shared<FlatForward>(today, incomeQuote, dc, Compounded, Semiannual));
 
@@ -506,7 +506,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond6) { // now true forward bond, but coupon pa
         FixedRateLeg(schedule).withNotionals(redemption).withCouponRates(couponRate, dc).withPaymentAdjustment(bdc);
 
     QuantLib::ext::shared_ptr<QuantLib::Bond> bond(QuantLib::ext::make_shared<QuantLib::Bond>(0, WeekendsOnly(), today, leg));
-    Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    Handle<Quote> recovery(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<PricingEngine> pricingEngine(
         QuantLib::ext::make_shared<QuantExt::DiscountingRiskyBondEngine>(
             yts, dpts, recovery, bondSpecificSpread, 2 * Months, QuantLib::ext::nullopt, false, incomeTS, false, false, false));
@@ -526,7 +526,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond6) { // now true forward bond, but coupon pa
         new QuantExt::ForwardBond(bond, strikePrice, fwdMaturityDate, fwdMaturityDate, false, false, settlementDirty,
                                   compensationPayment, compensationPaymentDate, true));
 
-    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+    auto conversionFactor = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
 
     auto fwdBondEngine =
         QuantLib::ext::make_shared<QuantExt::DiscountingForwardBondEngine>(discountTS, dpts, conversionFactor);
@@ -543,7 +543,7 @@ BOOST_AUTO_TEST_CASE(testForwardBond6) { // now true forward bond, but coupon pa
 
     BOOST_TEST_MESSAGE("Forward Bond price short = " << fwdBond->NPV());
 
-    BOOST_CHECK_CLOSE(fwdBondNPV, (-1.0) * fwdBond->NPV(), 0.000001);
+    BOOST_CHECK_CLOSE(fwdBondNPV, (-1.0) * fwdBond->NPV(), Real(0.000001));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

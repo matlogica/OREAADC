@@ -31,6 +31,7 @@
 #include <boost/multi_index_container.hpp>
 
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

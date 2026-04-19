@@ -22,6 +22,7 @@
 
 #include <ql/termstructures/defaulttermstructure.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -58,7 +59,7 @@ inline const Date& EffectiveBondDiscountCurve::referenceDate() const { return re
 inline Real EffectiveBondDiscountCurve::discountImpl(Time t) const {
     Real d = reference_->discount(t);
     if (!credit_.empty()) {
-        Real rr = rr_.empty() ? 0.0 : rr_->value();
+        Real rr = rr_.empty() ? Real(0.0) : rr_->value();
         d *= std::pow(credit_->survivalProbability(t), (1.0 - rr));
     }
     if (!secSpread_.empty()) {

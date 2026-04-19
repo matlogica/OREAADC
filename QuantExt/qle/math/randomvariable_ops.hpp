@@ -28,6 +28,7 @@
 #include <ql/methods/montecarlo/lsmbasissystem.hpp>
 
 #include <map>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -46,7 +47,7 @@ RandomVariable randomVariableOpConditionalExpectation(const Size size, const Siz
 std::vector<RandomVariableOp>
 getRandomVariableOps(const Size size, const Size regressionOrder = 2,
                      const QuantLib::LsmBasisSystem::PolynomialType polynomType = QuantLib::LsmBasisSystem::Monomial,
-                     const double eps = 0.0, QuantLib::Real regressionVarianceCutoff = Null<Real>(),
+                     const Real eps = 0.0, QuantLib::Real regressionVarianceCutoff = Null<Real>(),
                      const std::map<std::size_t, std::set<std::set<std::size_t>>>& regressorGroups = {},
                      const bool usePythonIntegration = false);
 
@@ -59,7 +60,7 @@ using RandomVariableGrad = std::function<std::vector<RandomVariable>(const std::
 std::vector<RandomVariableGrad> getRandomVariableGradients(
     const Size size, const Size regressionOrder = 2,
     const QuantLib::LsmBasisSystem::PolynomialType polynomType = QuantLib::LsmBasisSystem::Monomial,
-    const double eps = 0.2, QuantLib::Real regressionVarianceCutoff = Null<Real>());
+    const Real eps = 0.2, QuantLib::Real regressionVarianceCutoff = Null<Real>());
 
 // random variable flags which values are needed to compute the gradient
 

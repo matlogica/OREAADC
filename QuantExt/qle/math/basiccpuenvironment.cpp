@@ -43,15 +43,15 @@ public:
                                                      const std::size_t version = 0,
                                                      const Settings settings = {}) override final;
     void disposeCalculation(const std::size_t id) override final;
-    std::size_t createInputVariable(double v) override final;
-    std::size_t createInputVariable(double* v) override final;
+    std::size_t createInputVariable(Real v) override final;
+    std::size_t createInputVariable(Real* v) override final;
     std::vector<std::vector<std::size_t>> createInputVariates(const std::size_t dim,
                                                               const std::size_t steps) override final;
     std::size_t applyOperation(const std::size_t randomVariableOpCode,
                                const std::vector<std::size_t>& args) override final;
     void freeVariable(const std::size_t id) override final;
     void declareOutputVariable(const std::size_t id) override final;
-    void finalizeCalculation(std::vector<double*>& output) override final;
+    void finalizeCalculation(std::vector<Real*>& output) override final;
 
     bool supportsDoublePrecision() const override { return true; }
 
@@ -218,7 +218,7 @@ std::pair<std::size_t, bool> BasicCpuContext::initiateCalculation(const std::siz
     return std::make_pair(currentId_, newCalc_);
 }
 
-std::size_t BasicCpuContext::createInputVariable(double v) {
+std::size_t BasicCpuContext::createInputVariable(Real v) {
     QL_REQUIRE(currentState_ == ComputeState::createInput,
                "BasicCpuContext::createInputVariable(): not in state createInput (" << static_cast<int>(currentState_)
                                                                                     << ")");
@@ -226,7 +226,7 @@ std::size_t BasicCpuContext::createInputVariable(double v) {
     return numberOfInputVars_[currentId_ - 1]++;
 }
 
-std::size_t BasicCpuContext::createInputVariable(double* v) {
+std::size_t BasicCpuContext::createInputVariable(Real* v) {
     QL_REQUIRE(currentState_ == ComputeState::createInput,
                "BasicCpuContext::createInputVariable(): not in state createInput (" << static_cast<int>(currentState_)
                                                                                     << ")");
@@ -328,7 +328,7 @@ void BasicCpuContext::declareOutputVariable(const std::size_t id) {
     outputVars_[currentId_ - 1].push_back(id);
 }
 
-void BasicCpuContext::finalizeCalculation(std::vector<double*>& output) {
+void BasicCpuContext::finalizeCalculation(std::vector<Real*>& output) {
     struct exitGuard {
         exitGuard() {}
         ~exitGuard() { *currentState = ComputeState::idle; }

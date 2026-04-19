@@ -57,7 +57,7 @@ void SimpleProgressBar::updateProgress(const unsigned long progress, const unsig
         return; 
     if (finalized_)
         return;
-    double ratio = static_cast<double>(progress) / static_cast<double>(total);
+    Real ratio = static_cast<Real>(progress) / static_cast<Real>(total);
     if (progress >= total) {
         std::cout << "\r" << std::setw(messageWidth_) << std::left << key_;
         for (unsigned int i = 0; i < barWidth_; ++i)
@@ -74,7 +74,7 @@ void SimpleProgressBar::updateProgress(const unsigned long progress, const unsig
     std::cout << "\r" << std::setw(messageWidth_) << std::left << key_;
     if (barWidth_ > 0)
         std::cout << "[";
-    unsigned int pos = static_cast<unsigned int>(static_cast<double>(barWidth_) * ratio);
+    unsigned int pos = static_cast<unsigned int>(static_cast<Real>(barWidth_) * ratio);
     for (unsigned int i = 0; i < barWidth_; ++i) {
         if (i < pos)
             std::cout << "=";
@@ -103,7 +103,7 @@ void ProgressLog::updateProgress(const unsigned long progress, const unsigned lo
         return;
     }
     MLOG(logLevel_, key_ << " (" << detail << "): " << progress << " out of " << total << " steps ("
-                             << static_cast<int>(static_cast<double>(progress) / static_cast<double>(total) * 100.0)
+                             << static_cast<int>(static_cast<Real>(progress) / static_cast<Real>(total) * 100.0)
                              << "%) completed");
     ProgressMessage(key_, progress, total, detail).log();
     messageCounter_++;

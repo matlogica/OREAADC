@@ -49,9 +49,9 @@ void FutureOptionHelper::performCalculations() const {
     tau_ = priceCurve_->timeFromReference(exerciseDate_);
     atm_ = priceCurve_->price(tau_);
     effStrike_ = strike_;
-    if (effStrike_ == Null<Real>())
+    if (AAD_BRANCH(effStrike_ == Null<Real>()))
         effStrike_ = atm_;
-    type_ = effStrike_ >= atm_ ? Option::Call : Option::Put;
+    type_ = AAD_BRANCH(effStrike_ >= atm_) ? Option::Call : Option::Put;
     QuantLib::ext::shared_ptr<StrikedTypePayoff> payoff(new PlainVanillaPayoff(type_, effStrike_));
     QuantLib::ext::shared_ptr<Exercise> exercise = QuantLib::ext::make_shared<EuropeanExercise>(exerciseDate_);
     option_ = QuantLib::ext::shared_ptr<VanillaOption>(new VanillaOption(payoff, exercise));

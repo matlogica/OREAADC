@@ -81,7 +81,7 @@ void ZeroToParShiftAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore
     
     report->addColumn("ScenarioLabel", string());
     report->addColumn("ParKey", string());
-    report->addColumn("ParShift", double(), 6);
+    report->addColumn("ParShift", Real(Real()), 6);
 
     // Zero to par Converter
     simMarket->reset();
@@ -91,7 +91,7 @@ void ZeroToParShiftAnalyticImpl::runAnalytic(const QuantLib::ext::shared_ptr<ore
         auto label = scenario->label();
         auto shifts = shiftConvert.parShifts(scenario);
         for (const auto& [key, shift] : shifts) {
-                if (std::abs(shift) > 1e-6) {
+                if (AAD_BRANCH(std::abs(shift) > 1e-6)) {
                     report->next();
                     report->add(label);
                     report->add(ore::data::to_string(key));

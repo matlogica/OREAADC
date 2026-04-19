@@ -25,6 +25,7 @@
 
 #include <orea/cube/npvcube.hpp>
 #include <ored/portfolio/portfolio.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

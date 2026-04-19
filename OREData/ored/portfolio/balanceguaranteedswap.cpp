@@ -75,7 +75,7 @@ void BalanceGuaranteedSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>
                        "there is more than one tranche with id \"" << referenceSecurity() << "\"");
             referencedTranche = counter;
         }
-        trancheNotionals.push_back(buildScheduledVectorNormalised(t.notionals(), t.notionalDates(), schedule, 0.0));
+        trancheNotionals.push_back(buildScheduledVectorNormalised(t.notionals(), t.notionalDates(), schedule, Real(0.0)));
         ++counter;
     }
     QL_REQUIRE(referencedTranche != Null<Size>(), "referenced tranche not found");
@@ -112,15 +112,15 @@ void BalanceGuaranteedSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>
     Schedule fixedSchedule = makeSchedule(swap_[fixedLegIndex].schedule());
     Schedule floatingSchedule = makeSchedule(swap_[floatingLegIndex].schedule());
     vector<Real> fixedRate =
-        buildScheduledVectorNormalised(fixedLegData->rates(), fixedLegData->rateDates(), fixedSchedule, 0.0);
+        buildScheduledVectorNormalised(fixedLegData->rates(), fixedLegData->rateDates(), fixedSchedule, Real(0.0));
     vector<Real> spreads = buildScheduledVectorNormalised(floatingLegData->spreads(), floatingLegData->spreadDates(),
-                                                          floatingSchedule, 0.0);
+                                                          floatingSchedule, Real(0.0));
     vector<Real> gearings = buildScheduledVectorNormalised(floatingLegData->gearings(), floatingLegData->gearingDates(),
-                                                           floatingSchedule, 1.0);
+                                                           floatingSchedule, Real(1.0));
     vector<Real> caps = buildScheduledVectorNormalised(floatingLegData->caps(), floatingLegData->capDates(),
-                                                       floatingSchedule, (Real)Null<Real>());
+                                                       floatingSchedule, Real((Real)Null<Real>()));
     vector<Real> floors = buildScheduledVectorNormalised(floatingLegData->floors(), floatingLegData->floorDates(),
-                                                         floatingSchedule, (Real)Null<Real>());
+                                                         floatingSchedule, Real((Real)Null<Real>()));
     std::string floatingIndex = floatingLegData->index();
     DayCounter fixedDayCounter = parseDayCounter(swap_[fixedLegIndex].dayCounter());
     Handle<IborIndex> index =
@@ -139,9 +139,9 @@ void BalanceGuaranteedSwap::build(const QuantLib::ext::shared_ptr<EngineFactory>
     // check that nominal schedule in legs is identical with the one we extracted from the tranche notionals
     Size legRatio = fltLeg.size() / fixLeg.size(); // no remainder by construction of a bg swap
     vector<Real> legFixedNominal = buildScheduledVectorNormalised(
-        swap_[fixedLegIndex].notionals(), swap_[fixedLegIndex].notionalDates(), fixedSchedule, 0.0);
+        swap_[fixedLegIndex].notionals(), swap_[fixedLegIndex].notionalDates(), fixedSchedule, Real(0.0));
     vector<Real> legFloatingNominal = buildScheduledVectorNormalised(
-        swap_[floatingLegIndex].notionals(), swap_[floatingLegIndex].notionalDates(), floatingSchedule, 0.0);
+        swap_[floatingLegIndex].notionals(), swap_[floatingLegIndex].notionalDates(), floatingSchedule, Real(0.0));
     for (Size i = 0; i < legFixedNominal.size(); ++i) {
         QL_REQUIRE(close_enough(bgSwap->trancheNominal(referencedTranche, fixedSchedule[i]), legFixedNominal[i]),
                    "fixed leg notional at " << i << " (" << legFixedNominal[i] << ") does not match tranche notional ("

@@ -28,6 +28,7 @@
 #include <ored/utilities/parsers.hpp>
 
 #include <ql/instruments/averagetype.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -40,7 +41,7 @@ using std::string;
 class AsianOption : public Trade {
 public:
     explicit AsianOption(const string& tradeType) : Trade(tradeType) {}
-    AsianOption(const Envelope& env, const string& tradeType, const double quantity, const TradeStrike& strike,
+    AsianOption(const Envelope& env, const string& tradeType, const Real quantity, const TradeStrike& strike,
                 const OptionData& option, const ScheduleData& observationDates,
                 const QuantLib::ext::shared_ptr<Underlying>& underlying, const Date& settlementDate,
                 const std::string& currency)
@@ -65,7 +66,7 @@ public:
     //@{
     const string& asset() const { return assetName_; } // only available after build()
     const TradeStrike& strike() const { return tradeStrike_; }
-    double quantity() const { return quantity_; }
+    Real quantity() const { return quantity_; }
     const OptionData& option() const { return option_; }
     const ScheduleData& observationDates() const { return observationDates_; }
     const Date& settlementDate() const { return settlementDate_; }
@@ -84,7 +85,7 @@ public:
 protected:
     void populateIndexName() const;
 
-    double quantity_ = 0.0;
+    Real quantity_ = 0.0;
     TradeStrike tradeStrike_;
     OptionData option_;
     ScheduleData observationDates_;

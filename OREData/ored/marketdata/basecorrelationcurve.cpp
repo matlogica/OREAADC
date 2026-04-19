@@ -206,7 +206,7 @@ BaseCorrelationCurve::adjustForLosses(const vector<Real>& detachPoints) const {
 
     if (!referenceData_) {
         DLOG("Reference data manager is null so cannot adjust for losses.");
-        results.indexFactor = 1;
+        results.indexFactor = 1.0;
         results.adjDetachmentPoints = detachPoints;
         return results;
     }
@@ -214,7 +214,7 @@ BaseCorrelationCurve::adjustForLosses(const vector<Real>& detachPoints) const {
     if (!referenceData_->hasData(CreditIndexReferenceDatum::TYPE, qualifier)) {
         DLOG("Reference data manager does not have index credit data for " << qualifier
                                                                            << " so cannot adjust for losses.");
-        results.indexFactor = 1;
+        results.indexFactor = 1.0;
         results.adjDetachmentPoints = detachPoints;
         return results;
     }
@@ -223,7 +223,7 @@ BaseCorrelationCurve::adjustForLosses(const vector<Real>& detachPoints) const {
         referenceData_->getData(CreditIndexReferenceDatum::TYPE, qualifier));
     if (!crd) {
         DLOG("Index credit data for " << qualifier << " is not of correct type so cannot adjust for losses.");
-        results.indexFactor = 1;
+        results.indexFactor = 1.0;
         results.adjDetachmentPoints = detachPoints;
         return results;
     }
@@ -265,7 +265,7 @@ BaseCorrelationCurve::adjustForLosses(const vector<Real>& detachPoints) const {
     results.indexFactor = totalRemainingWeight;
     results.adjDetachmentPoints = detachPoints;
 
-    if (!close(totalRemainingWeight, 1.0) && totalRemainingWeight > 1.0) {
+    if (!close(totalRemainingWeight, 1.0) && AAD_BRANCH(totalRemainingWeight > 1.0)) {
         ALOG("Total remaining weight is greater than 1, possible error in CreditIndexReferenceDatum for " << qualifier);
     }
 
@@ -290,7 +290,7 @@ BaseCorrelationCurve::adjustForLosses(const vector<Real>& detachPoints) const {
     for (Size i = 0; i < detachPoints.size(); ++i) {
 
         // Amounts below, for tranche and above for original (quoted) attachment and detachment points.
-        Real below = i == 0 ? 0.0 : detachPoints[i - 1];
+        Real below = i == 0 ? Real(0.0) : detachPoints[i - 1];
         Real tranche = detachPoints[i] - below;
         Real above = 1.0 - detachPoints[i];
         Real newBelow = std::max(below - lost, 0.0);
@@ -300,7 +300,7 @@ BaseCorrelationCurve::adjustForLosses(const vector<Real>& detachPoints) const {
 
         TLOG("Quoted detachment point " << detachPoints[i] << " adjusted to " << newDetach << ".");
 
-        if (i > 0 && (newDetach < adjDetachmentPoints.back() || close(newDetach, adjDetachmentPoints.back()))) {
+        if (i > 0 && (AAD_BRANCH(newDetach < adjDetachmentPoints.back()) || close(newDetach, adjDetachmentPoints.back()))) {
             ALOG("The " << io::ordinal(i + 1) << " adjusted detachment point is not greater than the previous "
                         << "adjusted detachment point so cannot adjust for losses.");
             return results;
@@ -362,7 +362,7 @@ void BaseCorrelationCurve::buildFromCorrelations(const BaseCorrelationCurveConfi
                            "BaseCorrelationCurve: do not have a quote for term "
                                << term << " and detachment point " << fixed << setprecision(9) << dp << ".");
                 quotes.back().push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(
-                    alpha * it_m->second->value() + (1 - alpha) * it_p->second->value())));
+                    alpha * it_m->second->value() + (1.0 - alpha) * it_p->second->value())));
             }
         }
     } else {
@@ -438,9 +438,9 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
             QL_REQUIRE(it != data.end(), "No data found for " << term << " and detachmentPoint" << dp);
             auto attachmentPointIt = qData.atp.find(dp);
             QL_REQUIRE(attachmentPointIt != qData.atp.end(), "No attachment point found for detachmentPoint " << dp);
-            double attachmentPoint = attachmentPointIt->second;
+            Real attachmentPoint = attachmentPointIt->second;
             if (i == 0)
-                QL_REQUIRE(attachmentPoint == 0,
+                QL_REQUIRE(attachmentPoint == 0.0,
                            "First Upfront Quote should be a base tranche, but got " << attachmentPoint);
             else
                 QL_REQUIRE(attachmentPoint == tmpDps[i - 1],
@@ -450,8 +450,8 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
 
     // Compute adjusted attachment and detachment points
     auto basketData = adjustForLosses(tmpDps);
-    std::vector<std::pair<double, double>> attachPoints = {{0.0, 0.0}};
-    std::vector<std::pair<double, double>> detachPoints;
+    std::vector<std::pair<Real, Real>> attachPoints = {{0.0, 0.0}};
+    std::vector<std::pair<Real, Real>> detachPoints;
     for (size_t i = 0; i < tmpDps.size(); ++i) {
         attachPoints.push_back(std::make_pair(tmpDps[i], basketData.adjDetachmentPoints[i]));
         detachPoints.push_back(std::make_pair(tmpDps[i], basketData.adjDetachmentPoints[i]));
@@ -466,9 +466,9 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
 
     for (const auto& term : terms) {
         try {
-            std::vector<std::vector<double>> rrGrids;
-            std::vector<std::vector<double>> rrProbs;
-            std::vector<double> recoveryRates;
+            std::vector<std::vector<Real>> rrGrids;
+            std::vector<std::vector<Real>> rrProbs;
+            std::vector<Real> recoveryRates;
             std::vector<Handle<DefaultProbabilityTermStructure>> dpts;
 
             TLOG("Building base correlation curve from price for term " << term);
@@ -488,7 +488,7 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
                 if (!config.useAssumedRecovery()) {
                     QL_REQUIRE(creditCurve != nullptr, "No credit curve found for " << name);
                 } else {
-                    auto assumedRecovery = std::inner_product(rrGrid.begin(), rrGrid.end(), rrProb.begin(), 0.0);
+                    auto assumedRecovery = std::inner_product(rrGrid.begin(), rrGrid.end(), rrProb.begin(), Real(0.0));
                     TLOG("Assumed recovery rate for " << name << " is " << assumedRecovery);
                     auto specificCurveName = indexTrancheSpecificCreditCurveName(name, assumedRecovery);
                     TLOG("Credit curve name for constituent " << name << " with assumed recovery " << assumedRecovery
@@ -559,9 +559,9 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
                 pool->add(name, issuer, key);
             }
 
-            std::vector<double> trancheNpvs;
-            std::vector<double> trancheNPV;
-            std::vector<double> baseCorrelations;
+            std::vector<Real> trancheNpvs;
+            std::vector<Real> trancheNPV;
+            std::vector<Real> baseCorrelations;
 
             Schedule schedule = MakeSchedule()
                                     .from(config.startDate())
@@ -573,13 +573,13 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
                                     .withRule(DateGeneration::CDS2015);
 
             for (size_t i = 0; i < dps.size(); i++) {
-                double inceptionAttachPoint = attachPoints[i].first;
-                double adjustedAttachPoint = attachPoints[i].second;
-                double inceptionDetachPoint = detachPoints[i].first;
-                double adjustedDetachPoint = detachPoints[i].second;
-                double trancheWidth = (adjustedDetachPoint - adjustedAttachPoint) * basketData.indexFactor;
-                double inceptionTrancheWidth = (inceptionDetachPoint - inceptionAttachPoint);
-                double previousTrancheCleanNPV = (i == 0) ? 0 : trancheNPV.back();
+                Real inceptionAttachPoint = attachPoints[i].first;
+                Real adjustedAttachPoint = attachPoints[i].second;
+                Real inceptionDetachPoint = detachPoints[i].first;
+                Real adjustedDetachPoint = detachPoints[i].second;
+                Real trancheWidth = (adjustedDetachPoint - adjustedAttachPoint) * basketData.indexFactor;
+                Real inceptionTrancheWidth = (inceptionDetachPoint - inceptionAttachPoint);
+                Real previousTrancheCleanNPV = (i == 0) ? Real(0.0) : trancheNPV.back();
                 DLOG("inceptionAttachPoint" << inceptionAttachPoint);
                 DLOG("inceptionDetachPoint" << inceptionDetachPoint);
                 DLOG("inceptionTrancheWidth" << inceptionTrancheWidth);
@@ -588,20 +588,20 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
                 DLOG("trancheWidth" << trancheWidth);
                 DLOG("previousTrancheNPV" << previousTrancheCleanNPV);
                 //  Build Tranche
-                auto baseCorrelQuote = QuantLib::ext::make_shared<SimpleQuote>(0.5);
+                auto baseCorrelQuote = QuantLib::ext::make_shared<SimpleQuote>(Real(0.5));
                 RelinkableHandle<Quote> baseCorrelation = RelinkableHandle<Quote>(baseCorrelQuote);
-                GaussCopulaBucketingLossModelBuilder modelBuilder{-5., 5, 64, false, 372, false, true};
+                GaussCopulaBucketingLossModelBuilder modelBuilder{-5., 5.0, 64, false, 372, false, true};
                 auto lossModel = modelBuilder.lossModel(recoveryRates, baseCorrelation, false, rrGrids, rrProbs, true);
 
                 Date basketRefDate = schedule.dates().empty() ? config.startDate() : schedule.dates().front();
                 auto basket = QuantLib::ext::make_shared<QuantExt::Basket>(
-                    basketRefDate, basketData.remainingNames, basketData.remainingWeights, pool, 0.0,
+                    basketRefDate, basketData.remainingNames, basketData.remainingWeights, pool, Real(0.0),
                     adjustedDetachPoint, QuantLib::ext::shared_ptr<Claim>(new FaceValueClaim()));
                 // Build model with model builder
                 basket->setLossModel(lossModel);
 
                 auto cdo = ext::make_shared<QuantExt::SyntheticCDO>(
-                    basket, Protection::Side::Buyer, schedule, 0.0, config.indexSpread(), Actual360(), Following, true,
+                    basket, Protection::Side::Buyer, schedule, Real(0.0), config.indexSpread(), Actual360(), Following, true,
                     QuantLib::CreditDefaultSwap::ProtectionPaymentTime::atDefault, asof, Date(), QuantLib::ext::nullopt,
                     Null<Real>(), Actual360(true));
 
@@ -609,23 +609,23 @@ void BaseCorrelationCurve::buildFromUpfronts(const Date& asof, const BaseCorrela
                 cdo->setPricingEngine(pricingEngine);
                 auto key = make_pair(term, inceptionDetachPoint);
                 auto it = data.find(key);
-                double mktUpfront = it->second->value();
+                Real mktUpfront = it->second->value();
                 auto targetFunction = [&cdo, &mktUpfront, &baseCorrelQuote, &previousTrancheCleanNPV,
-                                       &trancheWidth](const double correlation) {
+                                       &trancheWidth](const Real correlation) {
                     baseCorrelQuote->setValue(correlation);
-                    double implyUpfront = implyUpfront = (cdo->cleanNPV() - previousTrancheCleanNPV) / trancheWidth;
+                    Real implyUpfront = (cdo->cleanNPV() - previousTrancheCleanNPV) / trancheWidth;
                     return mktUpfront - implyUpfront;
                 };
 
                 Brent solver;
 
-                double targetCorrelation = baseCorrelations.empty() ? 0.5 : baseCorrelations.back();
-                if (inceptionDetachPoint < 1.0 || !close_enough(inceptionDetachPoint, 1.0)) {
-                    targetCorrelation = solver.solve(targetFunction, 0.000001, 0.5, 0.01, 0.99);
+                Real targetCorrelation = baseCorrelations.empty() ? Real(0.5) : baseCorrelations.back();
+                if (AAD_BRANCH(inceptionDetachPoint < 1.0) || !close_enough(inceptionDetachPoint, 1.0)) {
+                    targetCorrelation = solver.solve(targetFunction, Real(0.000001), Real(0.5), Real(0.01), Real(0.99));
                     baseCorrelations.push_back(targetCorrelation);
                 }
-                double error = targetFunction(targetCorrelation);
-                double impliedUpfront = (cdo->cleanNPV() - previousTrancheCleanNPV) / trancheWidth;
+                Real error = targetFunction(targetCorrelation);
+                Real impliedUpfront = (cdo->cleanNPV() - previousTrancheCleanNPV) / trancheWidth;
                 DLOG("CurveId" << "," << "term" << "," << "inceptionAttachPoint" << "," << "inceptionDetachPoint" << ","
                                << "inceptionTrancheWidth" << ","
                                << "adjustedAttachPoint" << "," << "adjustedDetachPoint" << "," << "trancheWidth"

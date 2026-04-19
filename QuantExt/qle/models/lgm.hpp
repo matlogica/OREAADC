@@ -34,6 +34,7 @@
 #include <ql/math/integrals/integral.hpp>
 #include <ql/math/integrals/simpsonintegral.hpp>
 #include <ql/stochasticprocess.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -51,7 +52,7 @@ public:
                            const Measure measure = Measure::LGM, const Discretization = Discretization::Euler,
                            const bool evaluateBankAccount = true,
                            const QuantLib::ext::shared_ptr<Integrator>& integrator =
-                               QuantLib::ext::make_shared<SimpsonIntegral>(1.0E-8, 16));
+                               QuantLib::ext::make_shared<SimpsonIntegral>(Real(1.0E-8), 16));
 
     //! IrModel interface
 
@@ -214,7 +215,7 @@ inline Real LinearGaussMarkovModel::discountBond(const Time t, const Time T, con
                                                  const Handle<YieldTermStructure> discountCurve) const {
     if (QuantLib::close_enough(t, T))
         return 1.0;
-    QL_REQUIRE(T >= t && t >= 0.0, "T(" << T << ") >= t(" << t << ") >= 0 required in LGM::discountBond");
+    QL_REQUIRE(AAD_BRANCH(T >= t) && AAD_BRANCH(t >= 0.0), "T(" << T << ") >= t(" << t << ") >= 0 required in LGM::discountBond");
     Real Ht = parametrization_->H(t);
     Real HT = parametrization_->H(T);
     return (discountCurve.empty()
@@ -233,7 +234,7 @@ inline Real LinearGaussMarkovModel::reducedDiscountBond(const Time t, const Time
                                                         const Handle<YieldTermStructure> discountCurve) const {
     if (QuantLib::close_enough(t, T))
         return 1.0 / numeraire(t, x, discountCurve);
-    QL_REQUIRE(T >= t && t >= 0.0, "T(" << T << ") >= t(" << t << ") >= 0 required in LGM::reducedDiscountBond");
+    QL_REQUIRE(AAD_BRANCH(T >= t) && AAD_BRANCH(t >= 0.0), "T(" << T << ") >= t(" << t << ") >= 0 required in LGM::reducedDiscountBond");
     Real HT = parametrization_->H(T);
     return (discountCurve.empty() ? parametrization_->termStructure()->discount(T) : discountCurve->discount(T)) *
            std::exp(-HT * x - 0.5 * HT * HT * parametrization_->zeta(t));
@@ -242,7 +243,7 @@ inline Real LinearGaussMarkovModel::reducedDiscountBond(const Time t, const Time
 inline Real LinearGaussMarkovModel::discountBondOption(Option::Type type, const Real K, const Time t, const Time S,
                                                        const Time T,
                                                        const Handle<YieldTermStructure> discountCurve) const {
-    QL_REQUIRE(T > S && S >= t && t >= 0.0,
+    QL_REQUIRE(AAD_BRANCH(T > S) && AAD_BRANCH(S >= t) && AAD_BRANCH(t >= 0.0),
                "T(" << T << ") > S(" << S << ") >= t(" << t << ") >= 0 required in LGM::discountBondOption");
     Real w = (type == Option::Call ? 1.0 : -1.0);
     Real pS = discountCurve.empty() ? parametrization_->termStructure()->discount(S) : discountCurve->discount(S);

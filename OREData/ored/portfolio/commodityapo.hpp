@@ -30,6 +30,7 @@
 #include <ored/portfolio/tradefactory.hpp>
 
 #include <qle/indexes/commodityindex.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

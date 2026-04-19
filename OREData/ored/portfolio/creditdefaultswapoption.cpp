@@ -227,7 +227,7 @@ void CreditDefaultSwapOption::buildNoDefault(const QuantLib::ext::shared_ptr<Eng
         parseBusinessDayConvention(legData.paymentConvention());
 
     // Don't support upfront fee on the underlying CDS for the moment.
-    QL_REQUIRE(swap_.upfrontFee() == Null<Real>() || close(swap_.upfrontFee(), 0.0),
+    QL_REQUIRE(AAD_BRANCH(swap_.upfrontFee() == Null<Real>()) || close(swap_.upfrontFee(), 0.0),
         "Upfront fee on the CDS underlying a CDS option is not supported.");
 
     // The underlying CDS trade
@@ -267,7 +267,7 @@ void CreditDefaultSwapOption::buildNoDefault(const QuantLib::ext::shared_ptr<Eng
     QL_REQUIRE(strikeType == QuantExt::CdsOption::Spread, "CreditDefaultSwapOption strike type must be Spread.");
 
     // If the strike_ is Null, the strike is taken as the running coupon.
-    Real strike = strike_ == Null<Real>() ? runningCoupon : strike_;
+    Real strike = AAD_BRANCH(strike_ == Null<Real>()) ? runningCoupon : strike_;
 
     // Build the option instrument
     auto cdsOption = QuantLib::ext::make_shared<QuantExt::CdsOption>(cds, exercise, knockOut_, strike, strikeType);
@@ -307,7 +307,7 @@ void CreditDefaultSwapOption::buildNoDefault(const QuantLib::ext::shared_ptr<Eng
         bool isLong = positionType == Position::Long;
         bool isPhysical = settleType == Settlement::Physical;
         instrument_ = QuantLib::ext::make_shared<EuropeanOptionWrapper>(cdsOption, isLong, exerciseDate, exerciseDate, 
-            isPhysical, cds, 1.0, 1.0, additionalInstruments, additionalMultipliers);
+            isPhysical, cds, Real(1.0), Real(1.0), additionalInstruments, additionalMultipliers);
     }
 
     additionalData_["exerciseDate"] = to_string(exerciseDate);
@@ -327,7 +327,7 @@ void CreditDefaultSwapOption::buildDefaulted(const QuantLib::ext::shared_ptr<Eng
     Real amount = 0.0;
     if (!knockOut_) {
         paymentDate = asi_->auctionSettlementDate();
-        amount = notional_ * (1 - asi_->auctionFinalPrice());
+        amount = notional_ * (1.0 - asi_->auctionFinalPrice());
         // If it is a receiver option, i.e. selling protection, the FEP is paid out.
         if (!legData.isPayer())
             amount *= -1.0;

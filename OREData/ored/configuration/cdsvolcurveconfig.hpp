@@ -26,6 +26,7 @@
 #include <ql/shared_ptr.hpp>
 #include <ored/configuration/curveconfig.hpp>
 #include <ored/configuration/volatilityconfig.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

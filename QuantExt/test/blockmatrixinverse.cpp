@@ -49,10 +49,10 @@ void check(const Matrix res, const Matrix ex) {
     // BOOST_TEST_MESSAGE("check matrices: \n" << res << "\n" << ex);
     for (Size i = 0; i < res.rows(); ++i) {
         for (Size j = 0; j < res.columns(); ++j) {
-            if (std::abs(ex[i][j]) < 1E-5)
-                BOOST_CHECK_SMALL(std::abs(res[i][j] - ex[i][j]), 1E-10);
+            if (AAD_BRANCH(std::abs(ex[i][j]) < 1E-5))
+                BOOST_CHECK_SMALL(std::abs(res[i][j] - ex[i][j]), Real(1E-10));
             else
-                BOOST_CHECK_CLOSE(res[i][j], ex[i][j], 1E-10);
+                BOOST_CHECK_CLOSE(res[i][j], ex[i][j], Real(1E-10));
         }
     }
 } // check

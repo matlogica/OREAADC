@@ -23,6 +23,7 @@
 #include <ored/portfolio/referencedata.hpp>
 #include <ored/portfolio/builders/indexcreditdefaultswap.hpp>
 #include <ored/portfolio/indexcreditdefaultswapdata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

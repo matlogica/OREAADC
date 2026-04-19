@@ -31,6 +31,7 @@
 #include <ql/termstructures/yieldtermstructure.hpp>
 
 #include <ql/math/comparison.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -213,7 +214,7 @@ template <typename mode> Real DynamicBlackVolTermStructure<mode>::maxStrike() co
 
 template <typename mode> Volatility DynamicBlackVolTermStructure<mode>::blackVolImpl(Time t, Real strike) const {
     Real tmp = std::max(1.0E-6, t);
-    return std::sqrt(blackVarianceImpl(tmp, strike) / tmp);
+    return std::sqrt(blackVarianceImpl(AAD_PASSIVE(AAD_PASSIVE(tmp)), strike) / tmp);
 }
 
 template <typename mode> Real DynamicBlackVolTermStructure<mode>::blackVarianceImpl(Time t, Real strike) const {
@@ -222,7 +223,7 @@ template <typename mode> Real DynamicBlackVolTermStructure<mode>::blackVarianceI
 
 template <typename mode>
 Real DynamicBlackVolTermStructure<mode>::blackVarianceImplTag(Time t, Real strike, tag::surface) const {
-    if (strike == Null<Real>()) {
+    if (AAD_BRANCH(strike == Null<Real>())) {
         QL_REQUIRE(atmKnown_, "can not calculate atm level (null strike is "
                               "given) because a curve or the spot is missing");
         strike = spot_->value() / riskfree_->discount(t) * dividend_->discount(t);

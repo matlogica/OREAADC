@@ -28,6 +28,7 @@
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
 #include <qle/interpolators/optioninterpolator2d.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -72,7 +73,7 @@ public:
     //@}
     //! \name VolatilityTermStructure interface
     //@{
-    QuantLib::Real minStrike() const override { return 0; }
+    QuantLib::Real minStrike() const override { return 0.0; }
     QuantLib::Real maxStrike() const override { return QL_MAX_REAL; }
     //@}
 

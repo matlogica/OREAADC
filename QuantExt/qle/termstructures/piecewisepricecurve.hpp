@@ -29,6 +29,7 @@
 #include <ql/termstructures/localbootstrap.hpp>
 #include <ql/termstructures/yield/bootstraptraits.hpp>
 #include <ql/patterns/lazyobject.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -61,7 +62,7 @@ struct PriceTraits {
     static QuantLib::Real minValueAfter(QuantLib::Size i, const C* c, bool validData, QuantLib::Size j) {
         // Bounds around the guess. Can widen these and try again within the bootstrap.
         Real g = guess(i, c, validData, j);
-        return g < 0.0 ? g * 5.0 / 4.0 : g * 3.0 / 4.0;
+        return AAD_BRANCH(g < 0.0) ? g * 5.0 / 4.0 : g * 3.0 / 4.0;
     }
 
     //! Maximum value after a given iteration.
@@ -69,7 +70,7 @@ struct PriceTraits {
     static QuantLib::Real maxValueAfter(QuantLib::Size i, const C* c, bool validData, QuantLib::Size j) {
         // Bounds around the guess. Can widen these and try again within the bootstrap.
         Real g = guess(i, c, validData, j);
-        return g < 0.0 ? g * 3.0 / 4.0 : g * 5.0 / 4.0;
+        return AAD_BRANCH(g < 0.0) ? g * 3.0 / 4.0 : g * 5.0 / 4.0;
     }
 
     //! Root finding update

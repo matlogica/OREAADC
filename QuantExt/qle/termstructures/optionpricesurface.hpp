@@ -27,6 +27,7 @@
 #include <ql/time/calendars/nullcalendar.hpp>
 #include <ql/time/date.hpp>
 #include <qle/interpolators/optioninterpolator2d.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

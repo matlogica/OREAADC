@@ -41,7 +41,7 @@ Real ParametricVolatility::convert(const Real inputQuote, const MarketQuoteType 
 
     // determine the input and output option types
 
-    Option::Type otmOptionType = strike < forward ? Option::Put : Option::Call;
+    Option::Type otmOptionType = AAD_BRANCH(strike < forward) ? Option::Put : Option::Call;
     Option::Type inputOptionType = inputOptionTypeOpt ? *inputOptionTypeOpt : otmOptionType;
     Option::Type outputOptionType = outputOptionTypeOpt ? *outputOptionTypeOpt : otmOptionType;
 
@@ -60,13 +60,13 @@ Real ParametricVolatility::convert(const Real inputQuote, const MarketQuoteType 
     switch (marketModelType_) {
     case MarketModelType::Black76:
         if (inputMarketQuoteType == MarketQuoteType::Price) {
-            forwardPremium = inputQuote / (discountCurve_.empty() ? 1.0 : discountCurve_->discount(timeToExpiry));
+            forwardPremium = inputQuote / (discountCurve_.empty() ? Real(1.0) : discountCurve_->discount(timeToExpiry));
         } else if (inputMarketQuoteType == MarketQuoteType::NormalVolatility) {
             forwardPremium =
                 bachelierBlackFormula(inputOptionType, strike, forward, inputQuote * std::sqrt(timeToExpiry));
         } else if (inputMarketQuoteType == MarketQuoteType::ShiftedLognormalVolatility) {
-            if (strike < -inputLognormalShift)
-                forwardPremium = inputOptionType == Option::Call ? forward - strike : 0.0;
+            if (AAD_BRANCH(strike < -inputLognormalShift))
+                forwardPremium = inputOptionType == Option::Call ? forward - strike : Real(0.0);
             else {
                 forwardPremium = blackFormula(inputOptionType, strike, forward, inputQuote * std::sqrt(timeToExpiry),
                                               1.0, inputLognormalShift);
@@ -88,11 +88,11 @@ Real ParametricVolatility::convert(const Real inputQuote, const MarketQuoteType 
         switch (marketModelType_) {
         case MarketModelType::Black76: {
             if (outputMarketQuoteType == MarketQuoteType::Price) {
-                return forwardPremium * (discountCurve_.empty() ? 1.0 : discountCurve_->discount(timeToExpiry));
+                return forwardPremium * (discountCurve_.empty() ? Real(1.0) : discountCurve_->discount(timeToExpiry));
             } else if (outputMarketQuoteType == MarketQuoteType::NormalVolatility) {
                 return exactBachelierImpliedVolatility(outputOptionType, strike, forward, timeToExpiry, forwardPremium);
             } else if (outputMarketQuoteType == MarketQuoteType::ShiftedLognormalVolatility) {
-                if (strike > -outputLognormalShift)
+                if (AAD_BRANCH(strike > -outputLognormalShift))
                     return blackFormulaImpliedStdDev(outputOptionType, strike, forward, forwardPremium, 1.0,
                                                      outputLognormalShift) /
                            std::sqrt(timeToExpiry);
@@ -119,13 +119,13 @@ Real ParametricVolatility::convert(const Real inputQuote, const MarketQuoteType 
 }
 
 bool operator<(const ParametricVolatility::MarketSmile& s, const ParametricVolatility::MarketSmile& t) {
-    if (s.timeToExpiry < t.timeToExpiry)
+    if (AAD_BRANCH(s.timeToExpiry < t.timeToExpiry))
         return true;
-    if (s.timeToExpiry > t.timeToExpiry)
+    if (AAD_BRANCH(s.timeToExpiry > t.timeToExpiry))
         return false;
-    if (s.underlyingLength < t.underlyingLength)
+    if (AAD_BRANCH(s.underlyingLength < t.underlyingLength))
         return true;
-    if (s.underlyingLength > t.underlyingLength)
+    if (AAD_BRANCH(s.underlyingLength > t.underlyingLength))
         return false;
     return false;
 }

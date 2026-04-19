@@ -121,7 +121,7 @@ BOOST_AUTO_TEST_CASE(testIidBoundsAgainstReferenceResults) {
     std::vector<Real> exp = {0.0811, 0.2858, 0.5432, 0.7581, 0.8922, 0.9588, 0.9863, 0.9960, 0.9989, 0.9997, 0.9999};
     for (Size i = 0; i <= 10; ++i) {
         stopLightBounds({0.95, 0.99}, 250, 0.99, i, &cumProb);
-        BOOST_CHECK_SMALL(cumProb - exp[i], 0.0001);
+        BOOST_CHECK_SMALL(cumProb - exp[i], Real(0.0001));
     }
 } // testIidBoundsAgainstReferenceResults
 
@@ -240,13 +240,13 @@ BOOST_AUTO_TEST_CASE(testDecorrelateOverlappingPnl) {
     Size samples = 1E5;
 
     std::vector<std::vector<boost::accumulators::accumulator_set<
-        double,
-        boost::accumulators::stats<boost::accumulators::tag::covariance<double, boost::accumulators::tag::covariate1>,
+        Real,
+        boost::accumulators::stats<boost::accumulators::tag::covariance<Real, boost::accumulators::tag::covariate1>,
                                    boost::accumulators::tag::variance>>>>
         cov(observations,
             std::vector<boost::accumulators::accumulator_set<
-                double, boost::accumulators::stats<
-                            boost::accumulators::tag::covariance<double, boost::accumulators::tag::covariate1>,
+                Real, boost::accumulators::stats<
+                            boost::accumulators::tag::covariance<Real, boost::accumulators::tag::covariate1>,
                             boost::accumulators::tag::variance>>>(observations));
 
     auto sgen = PseudoRandom::make_sequence_generator(observations + numberOfDays, seed);
@@ -284,7 +284,7 @@ BOOST_AUTO_TEST_CASE(testDecorrelateOverlappingPnl) {
                              std::sqrt(boost::accumulators::variance(cov[k][k]) *
                                        boost::accumulators::variance(cov[l][l]));
 #ifdef ORE_USE_EIGEN
-            BOOST_CHECK_SMALL(corr, 0.01);
+            BOOST_CHECK_SMALL(corr, Real(0.01));
 #else
             BOOST_CHECK_SMALL(corr, 0.011);
 #endif
@@ -352,13 +352,13 @@ BOOST_AUTO_TEST_CASE(testExceedanceTestsOverlappingPnl, *boost::unit_test::disab
         Size numberOfExceedances2Decorrelated = 0;
 
         for (Size i = 0; i < observations; ++i) {
-            if (pnl[i] > im)
+            if (AAD_BRANCH(pnl[i] > im))
                 numberOfExceedances++;
-            if (pnl[i] > im2)
+            if (AAD_BRANCH(pnl[i] > im2))
                 numberOfExceedances2++;
-            if (pnlDecorrelated[i] > im)
+            if (AAD_BRANCH(pnlDecorrelated[i] > im))
                 numberOfExceedancesDecorrelated++;
-            if (pnlDecorrelated[i] > im2)
+            if (AAD_BRANCH(pnlDecorrelated[i] > im2))
                 numberOfExceedances2Decorrelated++;
         }
 
@@ -391,43 +391,43 @@ BOOST_AUTO_TEST_CASE(testExceedanceTestsOverlappingPnl, *boost::unit_test::disab
     } // for samples
 
     BOOST_TEST_MESSAGE("error type 1 amber : "
-                       << static_cast<double>(errorType1Amber) / static_cast<double>(samples) << " ("
-                       << static_cast<double>(errorType1P1Amber) / static_cast<double>(samples) << ")");
-    BOOST_TEST_MESSAGE("error type 2 amber : " << static_cast<double>(errorType2Amber) / static_cast<double>(samples));
-    BOOST_TEST_MESSAGE("power        amber : " << 1.0 - static_cast<double>(errorType2Amber) /
-                                                            static_cast<double>(samples));
+                       << static_cast<Real>(errorType1Amber) / static_cast<Real>(samples) << " ("
+                       << static_cast<Real>(errorType1P1Amber) / static_cast<Real>(samples) << ")");
+    BOOST_TEST_MESSAGE("error type 2 amber : " << static_cast<Real>(errorType2Amber) / static_cast<Real>(samples));
+    BOOST_TEST_MESSAGE("power        amber : " << 1.0 - static_cast<Real>(errorType2Amber) /
+                                                            static_cast<Real>(samples));
     BOOST_TEST_MESSAGE("error type 1 red   : "
-                       << static_cast<double>(errorType1Red) / static_cast<double>(samples) << " ("
-                       << static_cast<double>(errorType1P1Red) / static_cast<double>(samples) << ")");
-    BOOST_TEST_MESSAGE("error type 2 red   : " << static_cast<double>(errorType2Red) / static_cast<double>(samples));
-    BOOST_TEST_MESSAGE("power        red   : " << 1.0 - static_cast<double>(errorType2Red) /
-                                                            static_cast<double>(samples));
+                       << static_cast<Real>(errorType1Red) / static_cast<Real>(samples) << " ("
+                       << static_cast<Real>(errorType1P1Red) / static_cast<Real>(samples) << ")");
+    BOOST_TEST_MESSAGE("error type 2 red   : " << static_cast<Real>(errorType2Red) / static_cast<Real>(samples));
+    BOOST_TEST_MESSAGE("power        red   : " << 1.0 - static_cast<Real>(errorType2Red) /
+                                                            static_cast<Real>(samples));
 
     BOOST_TEST_MESSAGE("error type 1 amber decorrelated : "
-                       << static_cast<double>(errorType1AmberDecorrelated) / static_cast<double>(samples) << " ("
-                       << static_cast<double>(errorType1P1AmberDecorrelated) / static_cast<double>(samples) << ")");
-    BOOST_TEST_MESSAGE("error type 2 amber decorrelated : " << static_cast<double>(errorType2AmberDecorrelated) /
-                                                                   static_cast<double>(samples));
-    BOOST_TEST_MESSAGE("power        amber decorrelated : " << 1.0 - static_cast<double>(errorType2AmberDecorrelated) /
-                                                                         static_cast<double>(samples));
+                       << static_cast<Real>(errorType1AmberDecorrelated) / static_cast<Real>(samples) << " ("
+                       << static_cast<Real>(errorType1P1AmberDecorrelated) / static_cast<Real>(samples) << ")");
+    BOOST_TEST_MESSAGE("error type 2 amber decorrelated : " << static_cast<Real>(errorType2AmberDecorrelated) /
+                                                                   static_cast<Real>(samples));
+    BOOST_TEST_MESSAGE("power        amber decorrelated : " << 1.0 - static_cast<Real>(errorType2AmberDecorrelated) /
+                                                                         static_cast<Real>(samples));
     BOOST_TEST_MESSAGE("error type 1 red   decorrelated : "
-                       << static_cast<double>(errorType1RedDecorrelated) / static_cast<double>(samples) << " ("
-                       << static_cast<double>(errorType1P1RedDecorrelated) / static_cast<double>(samples) << ")");
-    BOOST_TEST_MESSAGE("error type 2 red   decorrelated : " << static_cast<double>(errorType2RedDecorrelated) /
-                                                                   static_cast<double>(samples));
-    BOOST_TEST_MESSAGE("power        red   decorrelated : " << 1.0 - static_cast<double>(errorType2RedDecorrelated) /
-                                                                         static_cast<double>(samples));
+                       << static_cast<Real>(errorType1RedDecorrelated) / static_cast<Real>(samples) << " ("
+                       << static_cast<Real>(errorType1P1RedDecorrelated) / static_cast<Real>(samples) << ")");
+    BOOST_TEST_MESSAGE("error type 2 red   decorrelated : " << static_cast<Real>(errorType2RedDecorrelated) /
+                                                                   static_cast<Real>(samples));
+    BOOST_TEST_MESSAGE("power        red   decorrelated : " << 1.0 - static_cast<Real>(errorType2RedDecorrelated) /
+                                                                         static_cast<Real>(samples));
 
-    BOOST_CHECK(static_cast<double>(errorType1P1Amber) / static_cast<double>(samples) < conf1 ||
-                QuantLib::close_enough(static_cast<double>(errorType1P1Amber) / static_cast<double>(samples), conf1));
-    BOOST_CHECK(static_cast<double>(errorType1P1Red) / static_cast<double>(samples) < conf2 ||
-                QuantLib::close_enough(static_cast<double>(errorType1P1Red) / static_cast<double>(samples), conf2));
-    BOOST_CHECK(static_cast<double>(errorType1P1AmberDecorrelated) / static_cast<double>(samples) < conf1 ||
+    BOOST_CHECK(AAD_BRANCH(static_cast<Real>(errorType1P1Amber) / static_cast<Real>(samples) < conf1) ||
+                QuantLib::close_enough(static_cast<Real>(errorType1P1Amber) / static_cast<Real>(samples), conf1));
+    BOOST_CHECK(AAD_BRANCH(static_cast<Real>(errorType1P1Red) / static_cast<Real>(samples) < conf2) ||
+                QuantLib::close_enough(static_cast<Real>(errorType1P1Red) / static_cast<Real>(samples), conf2));
+    BOOST_CHECK(AAD_BRANCH(static_cast<Real>(errorType1P1AmberDecorrelated) / static_cast<Real>(samples) < conf1) ||
                 QuantLib::close_enough(
-                    static_cast<double>(errorType1P1AmberDecorrelated) / static_cast<double>(samples), conf1));
+                    static_cast<Real>(errorType1P1AmberDecorrelated) / static_cast<Real>(samples), conf1));
     BOOST_CHECK(
-        static_cast<double>(errorType1P1RedDecorrelated) / static_cast<double>(samples) < conf2 ||
-        QuantLib::close_enough(static_cast<double>(errorType1P1RedDecorrelated) / static_cast<double>(samples), conf2));
+        AAD_BRANCH(static_cast<Real>(errorType1P1RedDecorrelated) / static_cast<Real>(samples) < conf2) ||
+        QuantLib::close_enough(static_cast<Real>(errorType1P1RedDecorrelated) / static_cast<Real>(samples), conf2));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

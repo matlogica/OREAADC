@@ -127,7 +127,7 @@ MultiThreadedValuationEngine::MultiThreadedValuationEngine(
     if (!cubeFactory_)
         cubeFactory_ = [](const QuantLib::Date& asof, const std::set<std::string>& ids,
                           const std::vector<QuantLib::Date>& dates, const Size samples) {
-            return QuantLib::ext::make_shared<ore::analytics::InMemoryCubeOpt<double>>(asof, ids, dates, samples);
+            return QuantLib::ext::make_shared<ore::analytics::InMemoryCubeOpt<Real>>(asof, ids, dates, samples);
         };
 
     if (!nettingSetCubeFactory_)
@@ -202,11 +202,11 @@ void MultiThreadedValuationEngine::buildCube(
     for (Size i = 0; i < eff_nThreads; ++i)
         portfolios.push_back(QuantLib::ext::make_shared<ore::data::Portfolio>());
 
-    double totalAvgPricingTime = 0.0;
-    std::vector<std::pair<std::string, double>> timings;
+    Real totalAvgPricingTime = 0.0;
+    std::vector<std::pair<std::string, Real>> timings;
     for (auto const& [tid, t] : portfolio->trades()) {
         if (t->getNumberOfPricings() != 0) {
-            double dt = t->getCumulativePricingTime() / static_cast<double>(t->getNumberOfPricings());
+            Real dt = t->getCumulativePricingTime() / static_cast<Real>(t->getNumberOfPricings());
             timings.push_back(std::make_pair(tid, dt));
             totalAvgPricingTime += dt;
         } else {
@@ -216,14 +216,14 @@ void MultiThreadedValuationEngine::buildCube(
     }
 
     std::sort(timings.begin(), timings.end(),
-              [](const std::pair<std::string, double>& p1, const std::pair<std::string, double> p2) {
-                  if (p1.second == p2.second)
+              [](const std::pair<std::string, Real>& p1, const std::pair<std::string, Real> p2) -> bool {
+                  if (AAD_BRANCH(p1.second == p2.second))
                       return p1.first < p2.first;
                   else
-                      return p1.second > p2.second;
+                      return AAD_BRANCH(p1.second > p2.second);
               });
 
-    std::vector<double> portfolioTotalAvgPricingTime(portfolios.size());
+    std::vector<Real> portfolioTotalAvgPricingTime(portfolios.size());
     Size portfolioIndex = 0;
     for (auto const& t : timings) {
         portfolios[portfolioIndex]->add(portfolio->get(t.first));
@@ -480,9 +480,9 @@ void MultiThreadedValuationEngine::buildCube(
     // log timings and return the result mini-cubes
 
     LOG("MultiThreadedValuationEngine::buildCube() successfully finished, timings: "
-        << static_cast<double>(timer.elapsed().wall) / 1.0E9 << "s Wall, "
-        << static_cast<double>(timer.elapsed().user) / 1.0E9 << "s User, "
-        << static_cast<double>(timer.elapsed().system) / 1.0E9 << "s System.");
+        << static_cast<Real>(timer.elapsed().wall) / 1.0E9 << "s Wall, "
+        << static_cast<Real>(timer.elapsed().user) / 1.0E9 << "s User, "
+        << static_cast<Real>(timer.elapsed().system) / 1.0E9 << "s System.");
 }
 
 } // namespace analytics

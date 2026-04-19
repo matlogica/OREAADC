@@ -75,7 +75,7 @@ Handle<YieldTermStructure> indexOrYieldCurve(const QuantLib::ext::shared_ptr<Mar
                                              const std::string& configuration) {
     if (name == "NULLCURVE") {
         return Handle<YieldTermStructure>(
-            QuantLib::ext::make_shared<QuantLib::FlatForward>(0, NullCalendar(), 0.0, Actual365Fixed()));
+            QuantLib::ext::make_shared<QuantLib::FlatForward>(0, NullCalendar(), Real(0.0), Actual365Fixed()));
     }
     try {
         return market->iborIndex(name, configuration)->forwardingTermStructure();
@@ -89,7 +89,7 @@ Handle<YieldTermStructure> indexOrYieldCurve(const QuantLib::ext::shared_ptr<Mar
                                                               << "' or default configuration.");
 }
 
-std::string indexTrancheSpecificCreditCurveName(const std::string& creditCurveId, const double assumedRecoveryRate){
+std::string indexTrancheSpecificCreditCurveName(const std::string& creditCurveId, const Real assumedRecoveryRate){
     std::ostringstream oss;
     oss << "__CDO_" << creditCurveId << "_&_REC_" << std::fixed << std::setprecision(2) << assumedRecoveryRate << "_&_";
     return oss.str();
@@ -98,7 +98,7 @@ std::string indexTrancheSpecificCreditCurveName(const std::string& creditCurveId
 QuantLib::Handle<QuantExt::CreditCurve> indexTrancheSpecificCreditCurve(const QuantLib::ext::shared_ptr<Market>& market,
                                                                         const std::string& creditCurveId,
                                                                         const std::string& configuration,
-                                                                        const double assumedRecoveryRate) {
+                                                                        const Real assumedRecoveryRate) {
     Handle<QuantExt::CreditCurve> curve;
     std::string name = indexTrancheSpecificCreditCurveName(creditCurveId, assumedRecoveryRate);
     try {

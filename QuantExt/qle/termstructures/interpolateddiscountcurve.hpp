@@ -27,6 +27,7 @@
 #include <boost/make_shared.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <qle/quotes/logquote.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -86,7 +87,7 @@ private:
 
 protected:
     DiscountFactor discountImpl(Time t) const override {
-        if (t > this->times_.back() && extrapolation_ == Extrapolation::flatZero) {
+        if (AAD_BRANCH(t > this->times_.back()) && extrapolation_ == Extrapolation::flatZero) {
             Real tMax = this->times_.back();
             Real dMax = std::exp(quotes_.back()->value());
             return std::pow(dMax, t / tMax);
@@ -94,7 +95,7 @@ protected:
         std::vector<Time>::const_iterator it = std::upper_bound(times_.begin(), times_.end(), t);
         Size i = std::min<Size>(it - times_.begin(), times_.size() - 1);
         Real weight = (times_[i] - t) / timeDiffs_[i - 1];
-        if (interpolation_ == Interpolation::logLinear || t > this->times_.back()) {
+        if (interpolation_ == Interpolation::logLinear || AAD_BRANCH(t > this->times_.back())) {
             // this handles flat fwd extrapolation (t > times.back()) as well
             Real value = (1.0 - weight) * quotes_[i]->value() + weight * quotes_[i - 1]->value();
             return ::exp(value);

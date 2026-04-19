@@ -188,14 +188,14 @@ Array CrossAssetStateProcess::drift(Time t, const Array& x) const {
             // eq vol
             Real sigmask = model_->eqbs(k)->sigma(t);
             // fx vol (eq ccy / base ccy)
-            Real sigmaxi = (i == 0) ? 0.0 : model_->fxbs(i - 1)->sigma(t);
+            Real sigmaxi = (i == 0) ? Real(0.0) : model_->fxbs(i - 1)->sigma(t);
             // ir-eq corr
             // Real rhozsik = model_->correlation(EQ, k, CrossAssetModel::AssetType::IR, i); // eq cur
             Real rhozs0k =
                 model_->correlation(CrossAssetModel::AssetType::EQ, k, CrossAssetModel::AssetType::IR, 0); // base cur
             // fx-eq corr
             Real rhoxsik =
-                (i == 0) ? 0.0 : // no fx process for base-ccy
+                (i == 0) ? Real(0.0) : // no fx process for base-ccy
                     model_->correlation(CrossAssetModel::AssetType::FX, i - 1, CrossAssetModel::AssetType::EQ, k);
             // ir instantaneous forward rate (from curve used for eq forward projection)
             Real fr_i = model_->eqbs(k)->equityIrCurveToday()->forwardRate(t, t, Continuous);
@@ -213,12 +213,12 @@ Array CrossAssetStateProcess::drift(Time t, const Array& x) const {
             Real rhozc0k =
                 model_->correlation(CrossAssetModel::AssetType::IR, 0, CrossAssetModel::AssetType::COM, k); // base cur
             // fx-com corr
-            Real rhoxcik = (i == 0) ? 0.0 : // no fx process for base-ccy
+            Real rhoxcik = (i == 0) ? Real(0.0) : // no fx process for base-ccy
                 model_->correlation(CrossAssetModel::AssetType::FX, i - 1, CrossAssetModel::AssetType::COM, k);
             // com vol
             Real sigmack = cm->parametrization()->sigma(t);
             // fx vol (eq ccy / base ccy)
-            Real sigmaxi = (i == 0) ? 0.0 : model_->fxbs(i - 1)->sigma(t);
+            Real sigmaxi = (i == 0) ? Real(0.0) : model_->fxbs(i - 1)->sigma(t);
 
             Real eps_ccy = (i == 0) ? 0.0 : 1.0;
             res[model_->pIdx(CrossAssetModel::AssetType::COM, k, 0)] = 
@@ -280,7 +280,7 @@ Array CrossAssetStateProcess::drift(Time t, const Array& x) const {
                 auto z_t = ts->zeroRate(t);
                 auto z_t1 = ts->zeroRate(t1);
                 auto z_t2 = ts->zeroRate(t2);
-                indexDrift += std::log(1 + z_t) + (t / (1 + z_t)) * ((z_t2 - z_t1) / dt);
+                indexDrift += std::log(1.0 + z_t) + (t / (1.0 + z_t)) * ((z_t2 - z_t1) / dt);
 
                 if (i_j > 0) {
                     Real sigma_x_i_j = model_->fxbs(i_j - 1)->sigma(t);

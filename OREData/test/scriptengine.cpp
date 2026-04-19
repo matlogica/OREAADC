@@ -134,7 +134,7 @@ BOOST_AUTO_TEST_CASE(testFunctions) {
         blackFormula(
             Option::Put, 98.0, 100.0,
             0.2 * std::sqrt(ActualActual(ActualActual::ISDA).yearFraction(Date(6, June, 2019), Date(6, June, 2022)))),
-        1E-10);
+        Real(1E-10));
 }
 
 BOOST_AUTO_TEST_CASE(testDaycounterFunctions) {
@@ -153,14 +153,14 @@ BOOST_AUTO_TEST_CASE(testDaycounterFunctions) {
     c->scalars["daycounter"] = daycounter;
     c->scalars["result"] = result;
 
-    BOOST_CHECK_CLOSE(executeScript("result=dcf(daycounter, date1, date2);", c).at(0), dc.yearFraction(d1, d2), 1E-10);
-    BOOST_CHECK_CLOSE(executeScript("result=days(daycounter, date1, date2);", c).at(0), dc.dayCount(d1, d2), 1E-12);
+    BOOST_CHECK_CLOSE(executeScript("result=dcf(daycounter, date1, date2);", c).at(0), dc.yearFraction(d1, d2), Real(1E-10));
+    BOOST_CHECK_CLOSE(executeScript("result=days(daycounter, date1, date2);", c).at(0), dc.dayCount(d1, d2), Real(1E-12));
 }
 
 BOOST_AUTO_TEST_CASE(testSortFunction) {
     BOOST_TEST_MESSAGE("Testing sort function...");
 
-    constexpr Real tol = 1E-14;
+    constexpr double tol = 1E-14;
 
     RandomVariable x1(2), x2(2), x3(2), x4(2);
     x1.set(0,3.0);
@@ -192,14 +192,14 @@ BOOST_AUTO_TEST_CASE(testSortFunction) {
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), 1.0, tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), 4.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), 1.0, tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), 4.0, tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), Real(1.0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), Real(4.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), Real(1.0), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), Real(4.0), Real(tol));
 
     // sort x, but store result in y
     c = QuantLib::ext::make_shared<Context>(*c0);
@@ -209,26 +209,26 @@ BOOST_AUTO_TEST_CASE(testSortFunction) {
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), x.at(0).at(1), tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), x.at(1).at(1), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), x.at(2).at(1), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), x.at(3).at(1), tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), x.at(0).at(1), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), x.at(1).at(1), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), x.at(2).at(1), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), x.at(3).at(1), Real(tol));
     result = c->arrays.at("y");
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), 1.0, tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), 4.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), 1.0, tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), 4.0, tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), Real(1.0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), Real(4.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), Real(1.0), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), Real(4.0), Real(tol));
 
     // sort x, store result in y and index permutation in i
     c = QuantLib::ext::make_shared<Context>(*c0);
@@ -238,38 +238,38 @@ BOOST_AUTO_TEST_CASE(testSortFunction) {
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), x.at(0).at(1), tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), x.at(1).at(1), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), x.at(2).at(1), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), x.at(3).at(1), tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), x.at(0).at(1), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), x.at(1).at(1), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), x.at(2).at(1), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), x.at(3).at(1), Real(tol));
     result = c->arrays.at("y");
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), 1.0, tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), 4.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), 1.0, tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), 4.0, tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), Real(1.0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), Real(4.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), Real(1.0), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), Real(4.0), Real(tol));
     result = c->arrays.at("i");
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), 4.0, tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), 1.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), 1.0, tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), 4.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), 3.0, tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), Real(4.0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), Real(1.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), Real(1.0), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), Real(4.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), Real(3.0), Real(tol));
 
     // check illegal call with y having a different size from x
     c = QuantLib::ext::make_shared<Context>(*c0);
@@ -287,7 +287,7 @@ BOOST_AUTO_TEST_CASE(testSortFunction) {
 BOOST_AUTO_TEST_CASE(testPermuteFunction) {
     BOOST_TEST_MESSAGE("Testing permute function...");
 
-    constexpr Real tol = 1E-14;
+    constexpr double tol = 1E-14;
 
     RandomVariable x1(2), x2(2), x3(2), x4(2);
     x1.set(0,3.0);
@@ -332,14 +332,14 @@ BOOST_AUTO_TEST_CASE(testPermuteFunction) {
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), 1.0, tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), 4.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), 1.0, tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), 4.0, tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), Real(1.0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), Real(4.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), Real(1.0), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), Real(4.0), Real(tol));
 
     // permute x, but store result in y
     c = QuantLib::ext::make_shared<Context>(*c0);
@@ -349,26 +349,26 @@ BOOST_AUTO_TEST_CASE(testPermuteFunction) {
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), x.at(0).at(1), tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), x.at(1).at(1), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), x.at(2).at(1), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), x.at(3).at(1), tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), x.at(0).at(1), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), x.at(1).at(1), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), x.at(2).at(1), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), x.at(3).at(1), Real(tol));
     result = c->arrays.at("y");
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), 1.0, tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), 4.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), 1.0, tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), 4.0, tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), Real(1.0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), Real(4.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), Real(1.0), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), Real(4.0), Real(tol));
 
     // check illegal call with p having a different size from x
     c = QuantLib::ext::make_shared<Context>(*c0);
@@ -394,7 +394,7 @@ BOOST_AUTO_TEST_CASE(testPermuteFunction) {
 BOOST_AUTO_TEST_CASE(testSortPermuteFunctionsWithFilter) {
     BOOST_TEST_MESSAGE("Testing sort and permute functions with filter...");
 
-    constexpr Real tol = 1E-14;
+    constexpr double tol = 1E-14;
 
     RandomVariable x1(2), x2(2), x3(2), x4(2);
     x1.set(0,3.0);
@@ -442,14 +442,14 @@ BOOST_AUTO_TEST_CASE(testSortPermuteFunctionsWithFilter) {
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), 1.0, tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), 4.0, tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), Real(1.0), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), Real(4.0), Real(tol));
 
     // permute x if y is positive, i.e. again on path #1, but not on path#0
     c = QuantLib::ext::make_shared<Context>(*c0);
@@ -460,14 +460,14 @@ BOOST_AUTO_TEST_CASE(testSortPermuteFunctionsWithFilter) {
     BOOST_REQUIRE(result.size() == x.size());                                         // check array size
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(0)).size() == x.at(0).size()); // check number of paths
     BOOST_REQUIRE(boost::get<RandomVariable>(result.at(1)).size() == x.at(1).size());
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), tol); // check path #0
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), 1.0, tol); // check path #1
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), 2.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), 3.0, tol);
-    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), 4.0, tol);
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(0), x.at(0).at(0), Real(tol)); // check path #0
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(0), x.at(1).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(0), x.at(2).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(0), x.at(3).at(0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(0)).at(1), Real(1.0), Real(tol)); // check path #1
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(1)).at(1), Real(2.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(2)).at(1), Real(3.0), Real(tol));
+    BOOST_CHECK_CLOSE(boost::get<RandomVariable>(result.at(3)).at(1), Real(4.0), Real(tol));
 }
 
 BOOST_AUTO_TEST_CASE(testHistoricFixingsFunction) {
@@ -517,10 +517,10 @@ BOOST_AUTO_TEST_CASE(testHistoricFixingsFunction) {
     BOOST_CHECK(rv2.deterministic());
     BOOST_CHECK(rv3.deterministic());
 
-    constexpr Real tol = 1E-10;
-    BOOST_CHECK_CLOSE(rv1.at(0), 0.0, tol); // no historic fixing set
-    BOOST_CHECK_CLOSE(rv2.at(0), 1.0, tol); // have historic fixing on today
-    BOOST_CHECK_CLOSE(rv3.at(0), 0.0, tol); // have historic fixing, but date is > today
+    constexpr double tol = 1E-10;
+    BOOST_CHECK_CLOSE(rv1.at(0), Real(0.0), Real(tol)); // no historic fixing set
+    BOOST_CHECK_CLOSE(rv2.at(0), Real(1.0), Real(tol)); // have historic fixing on today
+    BOOST_CHECK_CLOSE(rv3.at(0), Real(0.0), Real(tol)); // have historic fixing, but date is > today
 }
 
 BOOST_AUTO_TEST_CASE(testDateIndexFunctionEq) {
@@ -533,7 +533,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionEq) {
     BOOST_TEST_MESSAGE("Parsing successful, AST:\n" << to_string(parser.ast()));
 
     constexpr Size nPaths = 10;
-    constexpr Real tol = 1E-10;
+    constexpr double tol = 1E-10;
 
     auto model = QuantLib::ext::make_shared<DummyModel>(nPaths);
 
@@ -550,7 +550,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionEq) {
     BOOST_REQUIRE(context1->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv1 = boost::get<RandomVariable>(context1->scalars["i"]);
     BOOST_CHECK(rv1.deterministic());
-    BOOST_CHECK_CLOSE(rv1.at(0), 1.0, tol);
+    BOOST_CHECK_CLOSE(rv1.at(0), Real(1.0), Real(tol));
 
     // find date at index 2
     auto context2 = QuantLib::ext::make_shared<Context>();
@@ -561,7 +561,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionEq) {
     BOOST_REQUIRE(context2->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv2 = boost::get<RandomVariable>(context2->scalars["i"]);
     BOOST_CHECK(rv2.deterministic());
-    BOOST_CHECK_CLOSE(rv2.at(0), 2.0, tol);
+    BOOST_CHECK_CLOSE(rv2.at(0), Real(2.0), Real(tol));
 
     // do not find date
     auto context3 = QuantLib::ext::make_shared<Context>();
@@ -572,7 +572,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionEq) {
     BOOST_REQUIRE(context3->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv3 = boost::get<RandomVariable>(context3->scalars["i"]);
     BOOST_CHECK(rv3.deterministic());
-    BOOST_CHECK_CLOSE(rv3.at(0), 0.0, tol);
+    BOOST_CHECK_CLOSE(rv3.at(0), Real(0.0), Real(tol));
 
     // search in a number array => expect to not find date (but no error)
     auto context4 = QuantLib::ext::make_shared<Context>();
@@ -584,7 +584,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionEq) {
     BOOST_REQUIRE(context4->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv4 = boost::get<RandomVariable>(context4->scalars["i"]);
     BOOST_CHECK(rv4.deterministic());
-    BOOST_CHECK_CLOSE(rv4.at(0), 0.0, tol);
+    BOOST_CHECK_CLOSE(rv4.at(0), Real(0.0), Real(tol));
 
     // value to find is not a date => error
     auto context5 = QuantLib::ext::make_shared<Context>();
@@ -611,7 +611,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionGeq) {
     BOOST_TEST_MESSAGE("Parsing successful, AST:\n" << to_string(parser.ast()));
 
     constexpr Size nPaths = 10;
-    constexpr Real tol = 1E-10;
+    constexpr double tol = 1E-10;
 
     auto model = QuantLib::ext::make_shared<DummyModel>(nPaths);
 
@@ -628,7 +628,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionGeq) {
     BOOST_REQUIRE(context1->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv1 = boost::get<RandomVariable>(context1->scalars["i"]);
     BOOST_CHECK(rv1.deterministic());
-    BOOST_CHECK_CLOSE(rv1.at(0), 1.0, tol);
+    BOOST_CHECK_CLOSE(rv1.at(0), Real(1.0), Real(tol));
 
     // find date at index 2 (exact match)
     auto context2 = QuantLib::ext::make_shared<Context>();
@@ -639,7 +639,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionGeq) {
     BOOST_REQUIRE(context2->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv2 = boost::get<RandomVariable>(context2->scalars["i"]);
     BOOST_CHECK(rv2.deterministic());
-    BOOST_CHECK_CLOSE(rv2.at(0), 2.0, tol);
+    BOOST_CHECK_CLOSE(rv2.at(0), Real(2.0), Real(tol));
 
     // do not find date
     auto context3 = QuantLib::ext::make_shared<Context>();
@@ -650,7 +650,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionGeq) {
     BOOST_REQUIRE(context3->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv3 = boost::get<RandomVariable>(context3->scalars["i"]);
     BOOST_CHECK(rv3.deterministic());
-    BOOST_CHECK_CLOSE(rv3.at(0), 3.0, tol);
+    BOOST_CHECK_CLOSE(rv3.at(0), Real(3.0), Real(tol));
 
     // find date at index1 (from earlier date)
     auto context4 = QuantLib::ext::make_shared<Context>();
@@ -661,7 +661,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionGeq) {
     BOOST_REQUIRE(context4->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv4 = boost::get<RandomVariable>(context4->scalars["i"]);
     BOOST_CHECK(rv4.deterministic());
-    BOOST_CHECK_CLOSE(rv4.at(0), 1.0, tol);
+    BOOST_CHECK_CLOSE(rv4.at(0), Real(1.0), Real(tol));
 
     // find date at index2 (from earlier date)
     auto context5 = QuantLib::ext::make_shared<Context>();
@@ -672,7 +672,7 @@ BOOST_AUTO_TEST_CASE(testDateIndexFunctionGeq) {
     BOOST_REQUIRE(context5->scalars["i"].which() == ValueTypeWhich::Number);
     RandomVariable rv5 = boost::get<RandomVariable>(context5->scalars["i"]);
     BOOST_CHECK(rv5.deterministic());
-    BOOST_CHECK_CLOSE(rv5.at(0), 2.0, tol);
+    BOOST_CHECK_CLOSE(rv5.at(0), Real(2.0), Real(tol));
 }
 
 BOOST_AUTO_TEST_CASE(testFwdCompFunction) {
@@ -689,7 +689,7 @@ BOOST_AUTO_TEST_CASE(testFwdCompFunction) {
 
     constexpr Size nPaths = 10; // does not matter, we use a model with deterministic rates below
 
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(ref, 0.02, ActualActual(ActualActual::ISDA)));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(ref, Real(0.02), ActualActual(ActualActual::ISDA)));
     auto on = QuantLib::ext::make_shared<Eonia>(yts);
 
     Date start = Date(10, October, 2018);
@@ -749,7 +749,7 @@ BOOST_AUTO_TEST_CASE(testFwdCompFunction) {
     BOOST_REQUIRE(context->scalars["rate"].which() == ValueTypeWhich::Number);
     RandomVariable rv = boost::get<RandomVariable>(context->scalars["rate"]);
     BOOST_TEST_MESSAGE("rate from engine = " << rv.at(0) << " rate from coupon = " << coupon.rate());
-    BOOST_CHECK_CLOSE(rv.at(0), coupon.rate(), 1E-10);
+    BOOST_CHECK_CLOSE(rv.at(0), coupon.rate(), Real(1E-10));
 }
 
 BOOST_AUTO_TEST_CASE(testProbFunctions) {
@@ -782,7 +782,7 @@ BOOST_AUTO_TEST_CASE(testProbFunctions) {
     context->scalars["AboveProb"] = RandomVariable(nPaths, barrierUp);
     context->scalars["BelowProb"] = RandomVariable(nPaths, barrierDown);
 
-    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, 0.0, ActualActual(ActualActual::ISDA)));
+    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, Real(0.0), ActualActual(ActualActual::ISDA)));
     Handle<BlackVolTermStructure> volts(
         QuantLib::ext::make_shared<BlackConstantVol>(ref, NullCalendar(), vol, ActualActual(ActualActual::ISDA)));
     auto process = QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(
@@ -821,15 +821,15 @@ BOOST_AUTO_TEST_CASE(testProbFunctions) {
     }
     TimeGrid timeGrid(times.begin(), times.end());
     auto pg = makeMultiPathGenerator(SobolBrownianBridge, process, timeGrid, SobolBrownianGenerator::Steps);
-    double avgAbove2 = 0.0, avgBelow2 = 0.0;
+    Real avgAbove2 = 0.0, avgBelow2 = 0.0;
     for (Size path = 0; path < nPaths; ++path) {
         MultiPath p = pg->next().value;
         // brute force check for barrier hit on time grid
         bool hitAbove = false, hitBelow = false;
         for (Size i = 1; i < timeGrid.size(); ++i) {
-            if (p[0][i] > barrierUp)
+            if (AAD_BRANCH(p[0][i] > barrierUp))
                 hitAbove = true;
-            else if (p[0][i] < barrierDown)
+            else if (AAD_BRANCH(p[0][i] < barrierDown))
                 hitBelow = true;
         }
         if (hitAbove)
@@ -839,23 +839,23 @@ BOOST_AUTO_TEST_CASE(testProbFunctions) {
     }
     BOOST_TEST_MESSAGE("prob estimation using MC (timeSteps=" << timeSteps << "): " << avgAbove2 << " (above), "
                                                               << avgBelow2 << " (below)");
-    BOOST_CHECK_CLOSE(avgAbove, avgAbove2, 5.0);
-    BOOST_CHECK_CLOSE(avgBelow, avgBelow2, 5.0);
+    BOOST_CHECK_CLOSE(avgAbove, avgAbove2, Real(5.0));
+    BOOST_CHECK_CLOSE(avgBelow, avgBelow2, Real(5.0));
 
     // compute the probs using an analytical formula on the start and end point
     std::vector<Real> times2 = {t0, t1};
     TimeGrid timeGrid2(times2.begin(), times2.end());
     auto pg2 = makeMultiPathGenerator(SobolBrownianBridge, process, timeGrid2, SobolBrownianGenerator::Steps);
-    double checkAvgAbove = 0.0, checkAvgBelow = 0.0;
+    Real checkAvgAbove = 0.0, checkAvgBelow = 0.0;
     for (Size path = 0; path < nPaths; ++path) {
         MultiPath p = pg2->next().value;
         Real v1 = p[0][1], v2 = p[0][2];
         Real pAbove, pBelow;
-        if (v1 > barrierUp || v2 > barrierUp)
+        if (AAD_BRANCH(v1 > barrierUp) || AAD_BRANCH(v2 > barrierUp))
             pAbove = 1.0;
         else
             pAbove = std::exp(-2.0 / (vol * vol * (t1 - t0)) * std::log(v1 / barrierUp) * std::log(v2 / barrierUp));
-        if (v1 < barrierDown || v2 < barrierDown)
+        if (AAD_BRANCH(v1 < barrierDown) || AAD_BRANCH(v2 < barrierDown))
             pBelow = 1.0;
         else
             pBelow = std::exp(-2.0 / (vol * vol * (t1 - t0)) * std::log(v1 / barrierDown) * std::log(v2 / barrierDown));
@@ -864,8 +864,8 @@ BOOST_AUTO_TEST_CASE(testProbFunctions) {
     }
     BOOST_TEST_MESSAGE("prob estimation using MC + analytical formula for endpoints: " << checkAvgAbove << " (above), "
                                                                                        << checkAvgBelow << " (below)");
-    BOOST_CHECK_CLOSE(avgAbove, checkAvgAbove, 1.0E-4);
-    BOOST_CHECK_CLOSE(avgBelow, checkAvgBelow, 1.0E-4);
+    BOOST_CHECK_CLOSE(avgAbove, checkAvgAbove, Real(1.0E-4));
+    BOOST_CHECK_CLOSE(avgBelow, checkAvgBelow, Real(1.0E-4));
 }
 
 BOOST_AUTO_TEST_CASE(testEuropeanOption) {
@@ -918,7 +918,7 @@ BOOST_AUTO_TEST_CASE(testEuropeanOption) {
     BOOST_CHECK(indexInfo->regressionDates().empty());
 
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(ref, rate, ActualActual(ActualActual::ISDA)));
-    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, 0.0, ActualActual(ActualActual::ISDA)));
+    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, Real(0.0), ActualActual(ActualActual::ISDA)));
     Handle<BlackVolTermStructure> volts(
         QuantLib::ext::make_shared<BlackConstantVol>(ref, NullCalendar(), vol, ActualActual(ActualActual::ISDA)));
     auto process = QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(
@@ -957,24 +957,24 @@ BOOST_AUTO_TEST_CASE(testEuropeanOption) {
     times.push_back(process->riskFreeRate()->timeFromReference(expiry));
     auto pg = makeMultiPathGenerator(SobolBrownianBridge, process, TimeGrid(times.begin(), times.end()),
                                      SobolBrownianGenerator::Steps);
-    double avg2 = 0.0;
+    Real avg2 = 0.0;
     for (Size path = 0; path < nPaths; ++path) {
         MultiPath p = pg->next().value;
         Real v = quantity * std::max(putcall * (p[0][1] - strike), 0.0);
         avg2 += v;
     }
-    avg2 *= process->riskFreeRate()->discount(settlement) / static_cast<double>(nPaths);
+    avg2 *= process->riskFreeRate()->discount(settlement) / static_cast<Real>(nPaths);
     timer.stop();
     BOOST_TEST_MESSAGE("result with hardcoded script " << avg2 << " (timing " << timer.format(default_places, "%w")
                                                        << "s)");
-    BOOST_CHECK_CLOSE(avg, avg2, 1E-10);
+    BOOST_CHECK_CLOSE(avg, avg2, Real(1E-10));
 
     // analytical computation
-    double expected =
+    Real expected =
         quantity * blackFormula(Option::Call, s0, s0 / yts->discount(expiry),
                                 vol * std::sqrt(yts->timeFromReference(expiry)), yts->discount(settlement));
     BOOST_TEST_MESSAGE("option value expected " << expected);
-    BOOST_CHECK_CLOSE(avg, expected, 0.1);
+    BOOST_CHECK_CLOSE(avg, expected, Real(0.1));
 }
 
 BOOST_AUTO_TEST_CASE(testAmericanOption) {
@@ -1041,7 +1041,7 @@ BOOST_AUTO_TEST_CASE(testAmericanOption) {
     BOOST_REQUIRE_EQUAL(simulationDates.size(), expiryDates.size());
 
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(ref, rate, ActualActual(ActualActual::ISDA)));
-    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, 0.0, ActualActual(ActualActual::ISDA)));
+    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, Real(0.0), ActualActual(ActualActual::ISDA)));
     Handle<BlackVolTermStructure> volts(
         QuantLib::ext::make_shared<BlackConstantVol>(ref, NullCalendar(), vol, ActualActual(ActualActual::ISDA)));
     auto process = QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(
@@ -1067,14 +1067,14 @@ BOOST_AUTO_TEST_CASE(testAmericanOption) {
 
     // compare with result from fd engine
     auto fdEngine = QuantLib::ext::make_shared<FdBlackScholesVanillaEngine>(process, 100, 100);
-    VanillaOption option(QuantLib::ext::make_shared<PlainVanillaPayoff>(putcall > 0.0 ? Option::Call : Option::Put, strike),
+    VanillaOption option(QuantLib::ext::make_shared<PlainVanillaPayoff>(AAD_BRANCH(putcall > 0.0) ? Option::Call : Option::Put, strike),
                          QuantLib::ext::make_shared<AmericanExercise>(ref, expirySchedule.dates().back()));
     option.setPricingEngine(fdEngine);
     timer.start();
     Real fdNpv = option.NPV() * quantity;
     timer.stop();
     BOOST_TEST_MESSAGE("fd engine result " << fdNpv << " (timing " << timer.format(default_places, "%w") << "s)");
-    BOOST_CHECK_CLOSE(avg, fdNpv, 5.0);
+    BOOST_CHECK_CLOSE(avg, fdNpv, Real(5.0));
 }
 
 BOOST_AUTO_TEST_CASE(testAsianOption) {
@@ -1140,7 +1140,7 @@ BOOST_AUTO_TEST_CASE(testAsianOption) {
         BOOST_CHECK_EQUAL(d, boost::get<EventVec>(observationDates[i++]).value);
 
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(ref, rate, ActualActual(ActualActual::ISDA)));
-    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, 0.0, ActualActual(ActualActual::ISDA)));
+    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, Real(0.0), ActualActual(ActualActual::ISDA)));
     Handle<BlackVolTermStructure> volts(
         QuantLib::ext::make_shared<BlackConstantVol>(ref, NullCalendar(), vol, ActualActual(ActualActual::ISDA)));
     auto process = QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(
@@ -1169,22 +1169,22 @@ BOOST_AUTO_TEST_CASE(testAsianOption) {
         times.push_back(process->riskFreeRate()->timeFromReference(boost::get<EventVec>(d).value));
     auto pg = makeMultiPathGenerator(SobolBrownianBridge, process, TimeGrid(times.begin(), times.end()),
                                      SobolBrownianGenerator::Steps);
-    double avg2 = 0.0;
+    Real avg2 = 0.0;
     timer.start();
     for (Size path = 0; path < nPaths; ++path) {
         MultiPath p = pg->next().value;
         Real payoff = 0.0;
         for (Size i = 1; i < p[0].length(); ++i)
             payoff += p[0][i];
-        Real v = std::max(payoff / static_cast<double>(observationDates.size()) - strike, 0.0);
+        Real v = std::max(payoff / static_cast<Real>(observationDates.size()) - strike, 0.0);
         avg2 += v;
     }
     avg2 *= quantity * process->riskFreeRate()->discount(boost::get<EventVec>(observationDates.back()).value) /
-            static_cast<double>(nPaths);
+            static_cast<Real>(nPaths);
     timer.stop();
     BOOST_TEST_MESSAGE("result with hardcoded script " << avg2 << "(timing " << timer.format(default_places, "%w")
                                                        << "s)");
-    BOOST_CHECK_CLOSE(avg, avg2, 1E-10);
+    BOOST_CHECK_CLOSE(avg, avg2, Real(1E-10));
 }
 
 BOOST_AUTO_TEST_CASE(testAutocallable) {
@@ -1300,7 +1300,7 @@ BOOST_AUTO_TEST_CASE(testAutocallable) {
         payDates.insert(s.second.begin(), s.second.end());
 
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(ref, rate, ActualActual(ActualActual::ISDA)));
-    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, 0.0, ActualActual(ActualActual::ISDA)));
+    Handle<YieldTermStructure> yts0(QuantLib::ext::make_shared<FlatForward>(ref, Real(0.0), ActualActual(ActualActual::ISDA)));
     Handle<BlackVolTermStructure> volts(
         QuantLib::ext::make_shared<BlackConstantVol>(ref, NullCalendar(), vol, ActualActual(ActualActual::ISDA)));
     auto process1 = QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(
@@ -1313,11 +1313,11 @@ BOOST_AUTO_TEST_CASE(testAutocallable) {
     std::vector<QuantLib::ext::shared_ptr<GeneralizedBlackScholesProcess>> processesBs = {process1, process2, process3};
     std::map<std::pair<std::string, std::string>, Handle<QuantExt::CorrelationTermStructure>> correlations;
     correlations[std::make_pair("EQ-1", "EQ-2")] = Handle<QuantExt::CorrelationTermStructure>(
-        QuantLib::ext::make_shared<QuantExt::FlatCorrelation>(0, NullCalendar(), 0.5, ActualActual(ActualActual::ISDA)));
+        QuantLib::ext::make_shared<QuantExt::FlatCorrelation>(0, NullCalendar(), Real(0.5), ActualActual(ActualActual::ISDA)));
     correlations[std::make_pair("EQ-1", "EQ-3")] = Handle<QuantExt::CorrelationTermStructure>(
-        QuantLib::ext::make_shared<QuantExt::FlatCorrelation>(0, NullCalendar(), 0.4, ActualActual(ActualActual::ISDA)));
+        QuantLib::ext::make_shared<QuantExt::FlatCorrelation>(0, NullCalendar(), Real(0.4), ActualActual(ActualActual::ISDA)));
     correlations[std::make_pair("EQ-2", "EQ-3")] = Handle<QuantExt::CorrelationTermStructure>(
-        QuantLib::ext::make_shared<QuantExt::FlatCorrelation>(0, NullCalendar(), 0.6, ActualActual(ActualActual::ISDA)));
+        QuantLib::ext::make_shared<QuantExt::FlatCorrelation>(0, NullCalendar(), Real(0.6), ActualActual(ActualActual::ISDA)));
     cpu_timer timer;
     Model::Params params;
     params.regressionOrder = 6;
@@ -1357,7 +1357,7 @@ BOOST_AUTO_TEST_CASE(testAutocallable) {
     Matrix correlation{{1.0, 0.5, 0.4}, {0.5, 1.0, 0.6}, {0.4, 0.6, 1.0}};
     auto process = QuantLib::ext::make_shared<StochasticProcessArray>(processes, correlation);
     auto pg = makeMultiPathGenerator(SobolBrownianBridge, process, grid, SobolBrownianGenerator::Steps);
-    double avg2 = 0.0;
+    Real avg2 = 0.0;
     timer.start();
     constexpr Size nUnd = 3;
     const Size nObs = observationDates.size();
@@ -1372,21 +1372,21 @@ BOOST_AUTO_TEST_CASE(testAutocallable) {
         StrikePrice /= nUnd;
         KnockInPrice = knockInRatio * StrikePrice;
         for (Size v = 0; v < nObs; ++v) {
-            Value = 0;
+            Value = 0.0;
             for (Size u = 0; u < nUnd; ++u) {
                 Value += p[u][positionInTimeGrid[v + 2 - 1]];
             }
             Value /= nUnd;
-            if (Value < KnockInPrice && !close_enough(Value, KnockInPrice))
+            if (AAD_BRANCH(Value < KnockInPrice) && !close_enough(Value, KnockInPrice))
                 knockedIn = 1;
             if (v == nObs - 1) {
                 if (knockedIn == 1 && terminated == 0) {
-                    Option = notional * (1 - Value / StrikePrice) *
+                    Option = notional * (1.0 - Value / StrikePrice) *
                              yts->discount(boost::get<EventVec>(settlementDates[v]).value);
                 }
             } else {
                 if (v > 0 && terminated == 0) {
-                    if (Value > StrikePrice && !close_enough(Value, StrikePrice)) {
+                    if (AAD_BRANCH(Value > StrikePrice) && !close_enough(Value, StrikePrice)) {
                         Option =
                             notional * (v + 1) * 0.06 * yts->discount(boost::get<EventVec>(settlementDates[v]).value);
                         terminated = 1;
@@ -1402,7 +1402,7 @@ BOOST_AUTO_TEST_CASE(testAutocallable) {
     BOOST_TEST_MESSAGE("result with hardcoded script " << avg2 << "(timing " << timer.format(default_places, "%w")
                                                        << "s)");
     // 1% tolerance, since hardcoded impl uses pseudoSqrt() while BlackScholes uses CholeskyDecomposition
-    BOOST_CHECK_CLOSE(avg, avg2, 1.0);
+    BOOST_CHECK_CLOSE(avg, avg2, Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testNestedIfThenElse) {

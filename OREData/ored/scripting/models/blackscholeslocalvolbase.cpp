@@ -80,7 +80,7 @@ void BlackScholesLocalVolBase::performCalculationsFd(const bool localVol) const 
         mesher_ =
             QuantLib::ext::make_shared<FdmMesherComposite>(QuantLib::ext::make_shared<QuantExt::FdmBlackScholesMesher>(
                 size(), model_->generalizedBlackScholesProcesses()[0], timeGrid_.back(),
-                calibrationStrikes[0] == Null<Real>() ? atmForward(0, timeGrid_.back()) : calibrationStrikes[0],
+                AAD_BRANCH(calibrationStrikes[0] == Null<Real>()) ? atmForward(0, timeGrid_.back()) : calibrationStrikes[0],
                 Null<Real>(), Null<Real>(), params_.mesherEpsilon, params_.mesherScaling, cPoints[0]));
     }
 
@@ -97,7 +97,7 @@ void BlackScholesLocalVolBase::performCalculationsFd(const bool localVol) const 
     }
 
     operator_ = QuantLib::ext::make_shared<QuantExt::FdmBlackScholesOp>(
-        mesher_, model_->generalizedBlackScholesProcesses()[0], calibrationStrikes[0], localVol, 1E-10, 0, quantoHelper,
+        mesher_, model_->generalizedBlackScholesProcesses()[0], calibrationStrikes[0], localVol, Real(1E-10), 0, quantoHelper,
         false, true);
 
     // 4 set up bwd solver, hardcoded Douglas scheme (= CrankNicholson)
@@ -133,7 +133,7 @@ void BlackScholesLocalVolBase::setAdditionalResults(const bool localVol) const {
 
     for (Size i = 0; i < calibrationStrikes.size(); ++i) {
         additionalResults_[label + ".CalibrationStrike_" + indices_[i].name()] =
-            (calibrationStrikes[i] == Null<Real>() ? "ATMF" : std::to_string(calibrationStrikes[i]));
+            (AAD_BRANCH(calibrationStrikes[i] == Null<Real>()) ? "ATMF" : std::to_string(calibrationStrikes[i]));
     }
 
     for (Size i = 0; i < indices_.size(); ++i) {
@@ -143,7 +143,7 @@ void BlackScholesLocalVolBase::setAdditionalResults(const bool localVol) const {
             Real forward = atmForward(i, t);
             if (timeStep > 0) {
                 Real volatility = model_->generalizedBlackScholesProcesses()[i]->blackVolatility()->blackVol(
-                    t, (calibrationStrikes.empty() || calibrationStrikes[i] == Null<Real>()) ? forward
+                    t, (calibrationStrikes.empty() || AAD_BRANCH(calibrationStrikes[i] == Null<Real>())) ? forward
                                                                                              : calibrationStrikes[i]);
                 additionalResults_[label + ".Volatility_" + indices_[i].name() + "_" + ore::data::to_string(d)] =
                     volatility;

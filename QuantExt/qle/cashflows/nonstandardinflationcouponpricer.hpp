@@ -35,6 +35,7 @@
 #include <ql/option.hpp>
 #include <ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.hpp>
 #include <qle/cashflows/nonstandardyoyinflationcoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

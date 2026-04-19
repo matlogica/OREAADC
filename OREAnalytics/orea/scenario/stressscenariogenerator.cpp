@@ -595,14 +595,14 @@ void StressScenarioGenerator::addFxVolShifts(StressTestScenarioData::StressTestD
             auto it = std::find(shiftTenors.begin(), shiftTenors.end(), referenceTenor);
             QL_REQUIRE(it != shiftTenors.end(), "Couldnt find reference weight for shift expiry");
             size_t weightPos = std::distance(shiftTenors.begin(), it);
-            double referenceWeight = data.weights[weightPos];
-            QL_REQUIRE(referenceWeight > 0.0 && !QuantLib::close_enough(referenceWeight, 0.0),
+            Real referenceWeight = data.weights[weightPos];
+            QL_REQUIRE(AAD_BRANCH(referenceWeight > 0.0) && !QuantLib::close_enough(referenceWeight, 0.0),
                        "Only strict positive reference weight is allowed");
-            const double weightedRefShift = referenceShift / referenceWeight;
+            const Real weightedRefShift = referenceShift / referenceWeight;
             DLOG("Compute shifts from weights")
             DLOG("j,pillar,time,shift")
             for (Size j = 0; j < shiftTenors.size(); ++j) {
-                QL_REQUIRE(data.weights[j] >= 0, "only positive weights for weighted stresstest allowed");
+                QL_REQUIRE(data.weights[j] >= 0.0, "only positive weights for weighted stresstest allowed");
                 shiftTimes.push_back(dc.yearFraction(asof, asof + shiftTenors[j]));
                 shifts.push_back(weightedRefShift * data.weights[j]);
                 DLOG(j << "," << shiftTenors[j] << "," << shiftTimes.back() << "," << shifts.back());
@@ -611,7 +611,7 @@ void StressScenarioGenerator::addFxVolShifts(StressTestScenarioData::StressTestD
             QL_REQUIRE(data.shiftExpiries.size() == 1, "Weighting schema 'Unadjusted' requires exactly one tenor");
             QL_REQUIRE(data.shifts.size() == 1, "Weighting schema 'Unadjusted' requires exactly one shift");
             Time expiryTime = dc.yearFraction(asof, asof + data.shiftExpiries.front());
-            if (expiryTime >= 1e-6) {
+            if (AAD_BRANCH(expiryTime >= 1e-6)) {
                 shiftTimes.push_back(expiryTime - 1e-6);
                 shiftTimes.push_back(expiryTime);
                 shiftTimes.push_back(expiryTime + 1e-6);
@@ -928,7 +928,7 @@ void StressScenarioGenerator::addCapFloorVolShifts(StressTestScenarioData::Stres
         for (size_t i = 0; i < data.shiftExpiries.size(); ++i) {
             const auto tenor = data.shiftExpiries[i];
             if (data.shiftStrikes.empty()){
-                const double shift = data.shifts[tenor].front();
+                const Real shift = data.shifts[tenor].front();
                 shifts.push_back(std::vector<Real>(volStrikes.size(), shift));
             } else{
                 shifts.push_back(data.shifts[tenor]);

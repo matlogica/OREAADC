@@ -42,7 +42,7 @@ DurationAdjustedCmsCouponTsrPricer::DurationAdjustedCmsCouponTsrPricer(
       lowerIntegrationBound_(lowerIntegrationBound), upperIntegrationBound_(upperIntegrationBound),
       integrator_(integrator) {
     if (integrator_ == nullptr)
-        integrator_ = ext::make_shared<GaussKronrodNonAdaptive>(1E-10, 5000, 1E-10);
+        integrator_ = ext::make_shared<GaussKronrodNonAdaptive>(Real(1E-10), 5000, Real(1E-10));
     if (annuityMappingBuilder_ != nullptr)
         registerWith(annuityMappingBuilder_);
 }
@@ -98,7 +98,7 @@ void DurationAdjustedCmsCouponTsrPricer::initialize(const FloatingRateCoupon& co
         forwardAnnuity_ = 1.0E4 * std::fabs(swap->fixedLegBPS()) / discountCurve->discount(coupon_->date());
         smileSection_ = swaptionVolatility()->smileSection(coupon_->fixingDate(), coupon_->swapIndex()->tenor());
         // if the smile section does not have an ATM level, we add one
-        if (smileSection_->atmLevel() == Null<Real>())
+        if (AAD_BRANCH(smileSection_->atmLevel() == Null<Real>()))
             smileSection_ = ext::make_shared<AtmSmileSection>(smileSection_, swapRate_);
         annuityMapping_ =
             annuityMappingBuilder_->build(today_, coupon_->fixingDate(), coupon_->date(), *swap, discountCurve);
@@ -131,7 +131,7 @@ Real DurationAdjustedCmsCouponTsrPricer::optionletRate(Option::Type optionType, 
 
     // compute the relevant integral
 
-    if (effectiveLowerIntegrationBound < effectiveUpperIntegrationBound &&
+    if (AAD_BRANCH(effectiveLowerIntegrationBound < effectiveUpperIntegrationBound) &&
         !close_enough(effectiveLowerIntegrationBound, effectiveUpperIntegrationBound)) {
 
         auto f = [this, strike, omega](const Real S) -> Real {
@@ -140,13 +140,13 @@ Real DurationAdjustedCmsCouponTsrPricer::optionletRate(Option::Type optionType, 
 
         auto fp = [this, strike, omega](const Real S) -> Real {
             if (this->coupon_->duration() == 0) {
-                return omega * (omega * S > omega * strike ? 1.0 : 0.0);
+                return omega * (AAD_BRANCH(omega * S > omega * strike) ? 1.0 : 0.0);
             } else {
                 Real dp = 0.0;
                 for (Size i = 0; i < this->coupon_->duration(); ++i) {
                     dp -= static_cast<Real>(i + 1) / std::pow(1.0 + this->swapRate_, i + 2);
                 }
-                return this->durationAdjustment_ * omega * (omega * S > omega * strike ? 1.0 : 0.0) +
+                return this->durationAdjustment_ * omega * (AAD_BRANCH(omega * S > omega * strike) ? 1.0 : 0.0) +
                        dp * std::max(omega * (S - strike), 0.0);
             }
         };
@@ -160,7 +160,7 @@ Real DurationAdjustedCmsCouponTsrPricer::optionletRate(Option::Type optionType, 
                     dp1 -= static_cast<Real>(i + 1) / std::pow(1.0 + this->swapRate_, i + 2);
                     dp2 += static_cast<Real>(i + 1) * static_cast<Real>(i + 2) / std::pow(1.0 + this->swapRate_, i + 3);
                 }
-                return dp1 * omega * (omega * S > omega * strike ? 1.0 : 0.0) +
+                return dp1 * omega * (AAD_BRANCH(omega * S > omega * strike) ? 1.0 : 0.0) +
                        dp2 * std::max(omega * (S - strike), 0.0);
             }
         };
@@ -174,16 +174,16 @@ Real DurationAdjustedCmsCouponTsrPricer::optionletRate(Option::Type optionType, 
             Real f0 = 0.0;
             if (!this->annuityMapping_->mapPrime2IsZero())
                 f0 = annuityMapping_->mapPrime2(S) * f(S);
-            return (f0 + f1 + f2) * this->smileSection_->optionPrice(S, S < swapRate_ ? Option::Put : Option::Call);
+            return (f0 + f1 + f2) * this->smileSection_->optionPrice(S, AAD_BRANCH(S < swapRate_) ? Option::Put : Option::Call);
         };
 
         // calculate two integrals up to and from the fair swap rate => is that better than a single integral?
         Real tmpBound;
         tmpBound = std::min(effectiveUpperIntegrationBound, swapRate_);
-        if (tmpBound > effectiveLowerIntegrationBound)
+        if (AAD_BRANCH(tmpBound > effectiveLowerIntegrationBound))
             integral += (*integrator_)(integrand, effectiveLowerIntegrationBound, tmpBound);
         tmpBound = std::max(effectiveLowerIntegrationBound, swapRate_);
-        if (effectiveUpperIntegrationBound > tmpBound)
+        if (AAD_BRANCH(effectiveUpperIntegrationBound > tmpBound))
             integral += (*integrator_)(integrand, tmpBound, effectiveUpperIntegrationBound);
 
         integral = (*integrator_)(integrand, effectiveLowerIntegrationBound, effectiveUpperIntegrationBound);
@@ -194,7 +194,7 @@ Real DurationAdjustedCmsCouponTsrPricer::optionletRate(Option::Type optionType, 
     Real singularTerms =
         annuityMapping_->map(swapRate_) * durationAdjustment_ * std::max(omega * (swapRate_ - strike), 0.0) +
         annuityMapping_->map(strike) * durationAdjustment_ *
-            smileSection_->optionPrice(strike, strike < swapRate_ ? Option::Put : Option::Call);
+            smileSection_->optionPrice(strike, AAD_BRANCH(strike < swapRate_) ? Option::Put : Option::Call);
 
     return forwardAnnuity_ * (integral + singularTerms) / durationAdjustment_;
 }

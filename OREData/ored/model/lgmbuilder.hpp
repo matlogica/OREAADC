@@ -27,6 +27,7 @@
 #include <ored/model/irmodelbuilder.hpp>
 
 #include <qle/models/lgm.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

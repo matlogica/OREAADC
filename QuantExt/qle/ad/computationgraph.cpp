@@ -88,7 +88,7 @@ std::size_t ComputationGraph::opId(const std::size_t node) const { return opId_[
 
 std::size_t ComputationGraph::maxNodeRequiringArg(const std::size_t node) const { return maxNodeRequiringArg_[node]; }
 
-std::size_t ComputationGraph::constant(const double x) {
+std::size_t ComputationGraph::constant(const Real x) {
     auto c = constants_.find(x);
     if (c != constants_.end())
         return c->second;
@@ -102,12 +102,12 @@ std::size_t ComputationGraph::constant(const double x) {
         isConstant_.push_back(true);
         constantValue_.push_back(x);
         if (enableLabels_)
-            labels_[node].insert(std::to_string(x));
+            labels_[node].insert(std::to_string(AAD_PASSIVE(x)));
         return node;
     }
 }
 
-const std::map<double, std::size_t>& ComputationGraph::constants() const { return constants_; }
+const std::map<Real, std::size_t>& ComputationGraph::constants() const { return constants_; }
 
 std::size_t ComputationGraph::variable(const std::string& name, const VarDoesntExist v) {
     auto c = variables_.find(name);
@@ -181,9 +181,9 @@ std::size_t ComputationGraph::redBlockId(const std::size_t node) const { return 
 
 bool ComputationGraph::isConstant(const std::size_t node) const { return isConstant_[node]; }
 
-double ComputationGraph::constantValue(const std::size_t node) const { return constantValue_[node]; }
+Real ComputationGraph::constantValue(const std::size_t node) const { return constantValue_[node]; }
 
-std::size_t cg_const(ComputationGraph& g, const double value) { return g.constant(value); }
+std::size_t cg_const(ComputationGraph& g, const Real value) { return g.constant(value); }
 
 std::size_t cg_insert(ComputationGraph& g, const std::string& label) { return g.insert(label); }
 
@@ -274,7 +274,7 @@ std::size_t cg_indicatorEq(ComputationGraph& g, const std::size_t a, const std::
 
 std::size_t cg_indicatorGt(ComputationGraph& g, const std::size_t a, const std::size_t b, const std::string& label) {
     if (g.isConstant(a) && g.isConstant(b))
-        return cg_const(g, g.constantValue(a) > g.constantValue(b) &&
+        return cg_const(g, AAD_BRANCH(g.constantValue(a) > g.constantValue(b)) &&
                                    !QuantLib::close_enough(g.constantValue(a), g.constantValue(b))
                                ? 1.0
                                : 0.0);
@@ -283,7 +283,7 @@ std::size_t cg_indicatorGt(ComputationGraph& g, const std::size_t a, const std::
 
 std::size_t cg_indicatorGeq(ComputationGraph& g, const std::size_t a, const std::size_t b, const std::string& label) {
     if (g.isConstant(a) && g.isConstant(b))
-        return cg_const(g, g.constantValue(a) > g.constantValue(b) ||
+        return cg_const(g, AAD_BRANCH(g.constantValue(a) > g.constantValue(b)) ||
                                    QuantLib::close_enough(g.constantValue(a), g.constantValue(b))
                                ? 1.0
                                : 0.0);
@@ -322,7 +322,7 @@ std::size_t cg_sqrt(ComputationGraph& g, const std::size_t a, const std::string&
 
 std::size_t cg_frac(ComputationGraph& g, const std::size_t a, const std::string& label) {
     if (g.isConstant(a)){
-        double intPart;
+        Real intPart;
         return cg_const(g, std::modf(g.constantValue(a), &intPart));
     } 
     return g.insert({a}, RandomVariableOpCode::Frac, label);
@@ -330,7 +330,7 @@ std::size_t cg_frac(ComputationGraph& g, const std::size_t a, const std::string&
 
 std::size_t cg_round(ComputationGraph& g, const std::size_t a, const std::size_t b, const std::string& label) {
     if (g.isConstant(a) && g.isConstant(b)){
-        QuantLib::Rounding rnd(g.constantValue(b), QuantLib::Rounding::Closest, 5);
+        QuantLib::Rounding rnd(AAD_PASSIVE(g.constantValue(b)), QuantLib::Rounding::Closest, 5);
         return cg_const(g, rnd(g.constantValue(a)));
     }
     return g.insert({a, b}, RandomVariableOpCode::Round, label);
@@ -374,23 +374,23 @@ std::size_t cg_pow(ComputationGraph& g, const std::size_t a, const std::size_t b
 }
 
 std::size_t cg_normalCdf(ComputationGraph& g, const std::size_t a, const std::string& label) {
-    static const boost::math::normal_distribution<double> n;
+    static const aadcboost::math::normal_distribution<Real> n;
     if (g.isConstant(a))
-        return cg_const(g, boost::math::cdf(n, g.constantValue(a)));
+        return cg_const(g, aadcboost::math::cdf(n, g.constantValue(a)));
     return g.insert({a}, RandomVariableOpCode::NormalCdf, label);
 }
 
 std::size_t cg_normalPdf(ComputationGraph& g, const std::size_t a, const std::string& label) {
-    static const boost::math::normal_distribution<double> n;
+    static const aadcboost::math::normal_distribution<Real> n;
     if (g.isConstant(a))
-        return cg_const(g, boost::math::pdf(n, g.constantValue(a)));
-    return g.insert({a}, RandomVariableOpCode::NormalPdf, label);
+    aadc    return cg_const(g, aadcboost::math::pdf(n, g.constantValue(a)));
+    return g.insert({a}, Randaadcboost::math::omVariableOpCode::NormalPdf, label);
 }
 
 std::set<std::size_t> dependentNodes(const ComputationGraph& g, const std::size_t start, const std::size_t end) {
     std::set<std::size_t> nodes;
-    for (std::size_t n = start; n < end; ++n) {
-        std::for_each(g.predecessors(n).begin(), g.predecessors(n).end(), [&nodes, start](const std::size_t p) {
+    for (std::size_t n = start; n < end;aadc ++n) {
+        std::for_each(g.predecessors(n).begin(), g.predecessors(n).end(), [&nodes, start](aadcboost::math::const std::size_t p) {
             if (p < start)
                 nodes.insert(p);
         });

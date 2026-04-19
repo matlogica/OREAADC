@@ -196,7 +196,7 @@ PathData getPathData(const QuantLib::ext::shared_ptr<QuantExt::CrossAssetModel>&
 
         Size timeStepsPerYear = sgd->timeStepsPerYear() == Null<Size>() ? 0 : sgd->timeStepsPerYear();
         Size steps = std::max(std::lround(timeStepsPerYear * sgd->getGrid()->timeGrid().back() + 0.5), 1l);
-        std::vector<double> times(sgd->getGrid()->timeGrid().begin(), sgd->getGrid()->timeGrid().end());
+        std::vector<Real> times(sgd->getGrid()->timeGrid().begin(), sgd->getGrid()->timeGrid().end());
         TimeGrid processTimeGrid(times.begin(), times.end(), steps);
 
         std::vector<Size> gridIndexInPath;
@@ -612,7 +612,7 @@ void runCoreEngine(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
                                       resFee[0][0],
                                   tradeId[j], 0);
                 int dateIndex = -1;
-                std::map<QuantLib::Date, std::vector<std::tuple<QuantLib::Date, double, size_t>>>
+                std::map<QuantLib::Date, std::vector<std::tuple<QuantLib::Date, Real, size_t>>>
                     closeOutDateToValuationDate;
                 for (Size k = 0; k < sgd->getGrid()->dates().size(); ++k) {
 
@@ -664,7 +664,7 @@ void runCoreEngine(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
                                           effectiveMultiplier[j] +
                                       resFee[0][0],
                                   tradeId[j], 0);
-                std::map<QuantLib::Date, std::vector<std::tuple<QuantLib::Date, double, size_t>>>
+                std::map<QuantLib::Date, std::vector<std::tuple<QuantLib::Date, Real, size_t>>>
                     closeOutDateToValuationDate;
                 int dateIndex = -1;
                 for (Size k = 1; k < res.size(); ++k) {
@@ -786,7 +786,7 @@ AMCValuationEngine::AMCValuationEngine(
     if (!cubeFactory_)
         cubeFactory_ = [](const QuantLib::Date& asof, const std::set<std::string>& ids,
                           const std::vector<QuantLib::Date>& dates, const Size samples) {
-            return QuantLib::ext::make_shared<ore::analytics::InMemoryCubeOpt<double>>(asof, ids, dates, samples);
+            return QuantLib::ext::make_shared<ore::analytics::InMemoryCubeOpt<Real>>(asof, ids, dates, samples);
         };
 }
 

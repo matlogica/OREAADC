@@ -110,7 +110,7 @@ void EquityCoupon::setPricer(const QuantLib::ext::shared_ptr<EquityCouponPricer>
 }
 
 Real EquityCoupon::quantity() const {
-    if (notionalReset_ && quantity_ == Null<Real>()) {
+    if (notionalReset_ && AAD_BRANCH(quantity_ == Null<Real>())) {
         QL_REQUIRE(legInitialNotional_ != Null<Real>() && legFixingDate_ != Date(),
            "leg initial notional and fixing date required to compute the missing quantity in case of a resetting equity leg");
         quantity_ = legInitialNotional_ / equityCurve_->fixing(legFixingDate_, false, false);
@@ -124,8 +124,8 @@ Real EquityCoupon::nominal() const {
     if (returnType_ == EquityReturnType::Dividend)
         return quantity();
     else if(notionalReset_) {
-        Real mult = (initialPrice_ == 0) ? 1 : initialPrice();
-        return mult * (initialPriceIsInTargetCcy_ ? 1.0 : fxRate()) * quantity();
+        Real mult = AAD_BRANCH((initialPrice_ == 0.0)) ? Real(1.0) : initialPrice();
+        return mult * (initialPriceIsInTargetCcy_ ? Real(1.0) : fxRate()) * quantity();
     } else {
         return nominal_;
     }
@@ -133,7 +133,7 @@ Real EquityCoupon::nominal() const {
 
 Real EquityCoupon::fxRate() const {
     // fxRate applied if equity underlying currency differs from leg
-    return fxIndex_ ? fxIndex_->fixing(fixingStartDate_) : 1.0;
+    return fxIndex_ ? fxIndex_->fixing(fixingStartDate_) : Real(1.0);
 }
 
 Real EquityCoupon::initialPrice() const {
@@ -171,7 +171,7 @@ std::vector<Date> EquityCoupon::fixingDates() const {
     fixingDates.push_back(fixingEndDate_);
     // We may need a fixing date at the leg start date if it a notionalReset and the quantity is null
     // Quantity is null if no initial price was given for the Swap
-    if (notionalReset_ && quantity_ == Null<Real>())
+    if (notionalReset_ && AAD_BRANCH(quantity_ == Null<Real>()))
         fixingDates.push_back(legFixingDate_);
     return fixingDates;
 };
@@ -315,7 +315,7 @@ EquityLeg::operator Leg() const {
             notional = notionals_.front();
             legInitialNotional = notional;
             if (initialPrice_ != Null<Real>())
-                quantity = (initialPrice_ == 0) ? notional : notional / initialPrice_;
+                quantity = AAD_BRANCH((initialPrice_ == 0.0)) ? notional : notional / initialPrice_;
         }
     } else {
         if (!notionals_.empty()) {
@@ -327,7 +327,7 @@ EquityLeg::operator Leg() const {
                 QL_REQUIRE(quantity_ != Null<Real>(), "EquityLeg: can not compute notional, since no quantity is given");
             QL_REQUIRE(fxIndex_ == nullptr || initialPriceIsInTargetCcy_,
                            "EquityLeg: can not compute notional from quantity when fx conversion is required");
-                notional = (initialPrice_ == 0) ? quantity_ : quantity_ * initialPrice_;
+                notional = AAD_BRANCH((initialPrice_ == 0.0)) ? quantity_ : quantity_ * initialPrice_;
         }
     }
 
@@ -348,10 +348,10 @@ EquityLeg::operator Leg() const {
             fixingEndDate = valuationSchedule_.date(i + 1);
         }
 
-        Real initialPrice = (i == 0) ? initialPrice_ : Null<Real>();
+        Real initialPrice = (i == 0) ? initialPrice_ : Real(Null<Real>());
         bool initialPriceIsInTargetCcy = initialPrice != Null<Real>() ? initialPriceIsInTargetCcy_ : false;
         if (!notionalReset_ && !notionals_.empty()) {
-            notional = detail::get(notionals_, i, 0.0);
+            notional = detail::get(notionals_, i, Real(0.0));
         }
 
         QuantLib::ext::shared_ptr<EquityCoupon> cashflow(new EquityCoupon(

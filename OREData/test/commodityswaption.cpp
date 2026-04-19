@@ -66,11 +66,11 @@ void run_test(bool averaging) {
     priceCurve->enableExtrapolation();
 
     // Market - flat discount curve
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     Handle<YieldTermStructure> discountCurve(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Annual));
 
     // Market - flat volatility structure
-    Handle<QuantLib::BlackVolTermStructure> vol(QuantLib::ext::make_shared<QuantLib::BlackConstantVol>(today, cal, 0.3, dc));
+    Handle<QuantLib::BlackVolTermStructure> vol(QuantLib::ext::make_shared<QuantLib::BlackConstantVol>(today, cal, Real(0.3), dc));
 
     // Analytical engine
     Real beta = 0.0;
@@ -168,8 +168,8 @@ void run_test(bool averaging) {
             // Absolute tolerance is generous, and even if the following check is passed:
             // Relative errors for short expiry options are significant, in particular out of the money.
             // => The analytical approximation is rough, consider using the MC engine if performance permits.
-            BOOST_CHECK_SMALL(anPayerPrice - mcPayerPrice, 26.0);
-            BOOST_CHECK_SMALL(anReceiverPrice - mcReceiverPrice, 26.0);
+            BOOST_CHECK_SMALL(anPayerPrice - mcPayerPrice, Real(26.0));
+            BOOST_CHECK_SMALL(anReceiverPrice - mcReceiverPrice, Real(26.0));
 
             Real anPutCallPartiy = anPayerPrice - anReceiverPrice - payerSwap->NPV();
             Real mcPutCallPartiy = mcPayerPrice - mcReceiverPrice - payerSwap->NPV();
@@ -183,8 +183,8 @@ void run_test(bool averaging) {
                                << ": mcPayerSwaption - mcreceiverSwaption - payerSwap =  " << mcPutCallPartiy);
 
             // Put/call partiy check tolerances are tight on both cases
-            BOOST_CHECK_SMALL(anPutCallPartiy, 0.5);
-            BOOST_CHECK_SMALL(mcPutCallPartiy, 4.0);
+            BOOST_CHECK_SMALL(anPutCallPartiy, Real(0.5));
+            BOOST_CHECK_SMALL(mcPutCallPartiy, Real(4.0));
         }
     }
 }

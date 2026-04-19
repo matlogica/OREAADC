@@ -25,6 +25,7 @@
 #define quantext_weighted_yts_hpp
 
 #include <ql/termstructures/yieldtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

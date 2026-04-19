@@ -62,7 +62,7 @@ void PairwiseVarSwap::build(const QuantLib::ext::shared_ptr<ore::data::EngineFac
 
     const Date settlementDate = parseDate(settlementDate_);
 
-    QL_REQUIRE(basketStrike_ > 0 && !close_enough(basketStrike_, 0.0),
+    QL_REQUIRE(AAD_BRANCH(basketStrike_ > 0.0) && !close_enough(basketStrike_, 0.0),
                "Trade " << id() << ": PairwiseVarSwap::build() basket strike must be positive (" << basketStrike_
                         << ")");
     QL_REQUIRE(basketNotional_ >= 0.0,

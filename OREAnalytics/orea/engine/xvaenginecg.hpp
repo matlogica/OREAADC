@@ -73,8 +73,8 @@ public:
                 const QuantLib::ext::shared_ptr<IborFallbackConfig>& iborFallbackConfig =
                     QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig()),
                 const bool bumpCvaSensis = false, const bool enableDynamicIM = false, const Size dynamicIMStepSize = 1,
-                const Size regressionOrder = 4, const double regressionVarianceCutoff = Null<Real>(),
-                const Size regressionOrderDynamicIm = 4, const double regressionVarianceCutoffDynamicIm = Null<Real>(),
+                const Size regressionOrder = 4, const Real regressionVarianceCutoff = Null<Real>(),
+                const Size regressionOrderDynamicIm = 4, const Real regressionVarianceCutoffDynamicIm = Null<Real>(),
                 const bool tradeLevelBreakDown = true, const std::vector<Size>& regressionReportTimeStepsDynamicIM = {},
                 const bool useRedBlocks = true, const bool useExternalComputeDevice = false,
                 const bool externalDeviceCompatibilityMode = false,
@@ -147,7 +147,7 @@ private:
                                 std::vector<ExternalRandomVariable>& valuesExternal) const;
     void populateConstants(std::vector<RandomVariable>& values,
                            std::vector<ExternalRandomVariable>& valuesExternal) const;
-    void populateModelParameters(const std::vector<std::pair<std::size_t, double>>& modelParameters,
+    void populateModelParameters(const std::vector<std::pair<std::size_t, Real>>& modelParameters,
                                  std::vector<RandomVariable>& values,
                                  std::vector<ExternalRandomVariable>& valuesExternal) const;
 
@@ -160,7 +160,7 @@ private:
                                         const bool isValuationDate);
 
     void dynamicImAddToPathSensis(const std::set<ModelCG::ModelParameter>& parameterGroup, const Date& valDate,
-                                  const double t, const std::map<std::string, std::size_t>& currencyLookup,
+                                  const Real t, const std::map<std::string, std::size_t>& currencyLookup,
                                   const std::vector<IrDeltaParConverter>& irDeltaConverter,
                                   const std::vector<LgmSwaptionVegaParConverter>& irVegaConverter,
                                   const std::vector<CcLgmFxOptionVegaParConverter>& fxVegaConverter,
@@ -180,7 +180,7 @@ private:
                                        std::vector<std::vector<RandomVariable>>& conditionalFxVega);
     RandomVariable dynamicImCombineComponents(const std::vector<const RandomVariable*>& componentDerivatives,
                                               const std::size_t tradeId, const std::size_t timeStep,
-                                              const std::string& label, const double multiplier);
+                                              const std::string& label, const Real multiplier);
 
     // set via additional methods
 
@@ -245,7 +245,7 @@ private:
     std::vector<Date> valuationDates_;
     std::vector<Date> closeOutDates_;
 
-    std::vector<std::pair<std::size_t, double>> baseModelParams_;
+    std::vector<std::pair<std::size_t, Real>> baseModelParams_;
     std::vector<RandomVariableOpNodeRequirements> opNodeRequirements_;
     std::vector<RandomVariableOp> ops_;
     std::vector<RandomVariableGrad> grads_;

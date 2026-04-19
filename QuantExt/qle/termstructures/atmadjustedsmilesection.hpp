@@ -19,6 +19,7 @@
 #pragma once
 
 #include <ql/termstructures/volatility/smilesection.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -39,7 +40,7 @@ public:
 
 private:
     QuantLib::Volatility volatilityImpl(QuantLib::Rate strike) const override {
-        if (strike == QuantLib::Null<QuantLib::Real>()) {
+        if (AAD_BRANCH(strike == QuantLib::Null<QuantLib::Real>())) {
             return base_->volatility(baseAtmLevel_);
         }
         // just a moneyness, but no vol adjustment, so this is only suitable for normal vols

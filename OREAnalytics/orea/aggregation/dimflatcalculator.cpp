@@ -58,7 +58,7 @@ void FlatDynamicInitialMarginCalculator::build() {
     for (const auto& n : nettingSetIds_) {
         LOG("Process netting set " << n);
 
-        Real currentIM = 0;
+        Real currentIM = 0.0;
         if (inputs_->collateralBalances() && inputs_->collateralBalances()->has(n)) {
             currentIM = inputs_->collateralBalances()->get(n)->initialMargin();
             LOG("Found initial margin balance " << currentIM << " for netting set " << n);
@@ -82,12 +82,12 @@ void FlatDynamicInitialMarginCalculator::exportDimEvolution(ore::data::Report& d
     dimEvolutionReport.addColumn("TimeStep", Size())
         .addColumn("Date", Date())
         .addColumn("DaysInPeriod", Size())
-        .addColumn("ZeroOrderDIM", Real(), 6)
-        .addColumn("AverageDIM", Real(), 6)
-        .addColumn("AverageFLOW", Real(), 6)
-        .addColumn("SimpleDIM", Real(), 6)
+        .addColumn("ZeroOrderDIM", Real(Real()), 6)
+        .addColumn("AverageDIM", Real(Real()), 6)
+        .addColumn("AverageFLOW", Real(Real()), 6)
+        .addColumn("SimpleDIM", Real(Real()), 6)
         .addColumn("NettingSet", string())
-        .addColumn("Time", Real(), 6);
+        .addColumn("Time", Real(Real()), 6);
 
     for (const auto& [nettingSet, _] : dimCube_->idsAndIndexes()) {
 
@@ -104,7 +104,7 @@ void FlatDynamicInitialMarginCalculator::exportDimEvolution(ore::data::Report& d
                 .add(days)
                 .add(dim)
                 .add(dim)
-                .add(0.0)
+                .add(Real(0.0))
                 .add(dim)
                 .add(nettingSet)
                 .add(t);

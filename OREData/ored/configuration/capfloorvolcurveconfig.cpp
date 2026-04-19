@@ -88,7 +88,7 @@ CapFloorVolatilityCurveConfig::CapFloorVolatilityCurveConfig(
     const std::string& curveID, const std::string& curveDescription, const std::string& proxySourceCurveId,
     const std::string& proxySourceIndex, const std::string& proxyTargetIndex,
     const QuantLib::Period& proxySourceRateComputationPeriod, const QuantLib::Period& proxyTargetRateComputationPeriod,
-    double proxyScalingFactor)
+    Real proxyScalingFactor)
     : CurveConfig(curveID, curveDescription), proxySourceCurveId_(proxySourceCurveId),
       proxySourceIndex_(proxySourceIndex), proxyTargetIndex_(proxyTargetIndex),
       proxySourceRateComputationPeriod_(proxySourceRateComputationPeriod),
@@ -279,7 +279,7 @@ XMLNode* CapFloorVolatilityCurveConfig::toXML(XMLDocument& doc) const {
             XMLUtils::addChild(doc, source, "RateComputationPeriod", proxySourceRateComputationPeriod_);
         if (proxyTargetRateComputationPeriod_ != 0 * Days)
             XMLUtils::addChild(doc, target, "RateComputationPeriod", proxyTargetRateComputationPeriod_);
-        if (proxyScalingFactor_ != 1.0)
+        if (AAD_BRANCH(proxyScalingFactor_ != 1.0))
             XMLUtils::addChild(doc, proxy, "ScalingFactor", proxyScalingFactor_);
     } else {
         // write out quote based config

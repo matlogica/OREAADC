@@ -25,7 +25,7 @@ Date FlatForwardDividendCurve::maxDate() const {
 
 DiscountFactor FlatForwardDividendCurve::discountImpl(Time t) const {
     Time maxTime = dividendCurve_->maxTime();
-	if (t > maxTime) {
+	if (AAD_BRANCH(t > maxTime)) {
         if (allowsExtrapolation())
             return dividendCurve_->discount(maxTime) / forecastCurve_->discount(maxTime) * forecastCurve_->discount(t);
         else

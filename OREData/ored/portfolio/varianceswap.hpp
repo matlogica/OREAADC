@@ -27,6 +27,7 @@
 
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/underlying.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -40,9 +41,9 @@ public:
     const std::string& name() const { return underlying_->name(); }
     const QuantLib::ext::shared_ptr<ore::data::Underlying>& underlying() const { return underlying_; }
     const string& currency() { return currency_; }
-    double strike() { return strike_; }
+    Real strike() { return strike_; }
     //double notional() const override { return notional_; }
-    double notional() const override;
+    Real notional() const override;
     const string& startDate() { return startDate_; }
     const string& endDate() { return endDate_; }
     const string& calendar() { return calendar_; }
@@ -57,7 +58,7 @@ protected:
     VarSwap(AssetClass assetClassUnderlying)
         : Trade("VarSwap"), assetClassUnderlying_(assetClassUnderlying), oldXml_(false) {}
     VarSwap(ore::data::Envelope& env, string longShort, const QuantLib::ext::shared_ptr<ore::data::Underlying>& underlying,
-            string currency, double strike, double notional, string startDate, string endDate,
+            string currency, Real strike, Real notional, string startDate, string endDate,
             AssetClass assetClassUnderlying, string momentType, bool addPastDividends)
         : Trade("VarSwap", env), assetClassUnderlying_(assetClassUnderlying), underlying_(underlying),
           longShort_(longShort), currency_(currency), strike_(strike), notional_(notional), startDate_(startDate),
@@ -74,8 +75,8 @@ private:
     void initIndexName();
     string longShort_;
     string currency_;
-    double strike_;
-    double notional_;
+    Real strike_;
+    Real notional_;
     string startDate_;
     string endDate_;
     string calendar_;
@@ -99,7 +100,7 @@ class EqVarSwap : public VarSwap {
 public:
     EqVarSwap() : VarSwap(AssetClass::EQ) { tradeType_ = "EquityVarianceSwap"; }
     EqVarSwap(ore::data::Envelope& env, string longShort, const QuantLib::ext::shared_ptr<ore::data::Underlying>& underlying,
-              string currency, double strike, double notional, string startDate, string endDate, string momentType,
+              string currency, Real strike, Real notional, string startDate, string endDate, string momentType,
               bool addPastDividends)
         : VarSwap(env, longShort, underlying, currency, strike, notional, startDate, endDate, AssetClass::EQ,
                   momentType, addPastDividends) {
@@ -115,7 +116,7 @@ class FxVarSwap : public VarSwap {
 public:
     FxVarSwap() : VarSwap(AssetClass::FX) { tradeType_ = "FxVarianceSwap"; }
     FxVarSwap(ore::data::Envelope& env, string longShort, const QuantLib::ext::shared_ptr<ore::data::Underlying>& underlying,
-              string currency, double strike, double notional, string startDate, string endDate, string momentType,
+              string currency, Real strike, Real notional, string startDate, string endDate, string momentType,
               bool addPastDividends)
         : VarSwap(env, longShort, underlying, currency, strike, notional, startDate, endDate, AssetClass::FX,
                   momentType, addPastDividends) {
@@ -127,7 +128,7 @@ class ComVarSwap : public VarSwap {
 public:
     ComVarSwap() : VarSwap(AssetClass::COM) { tradeType_ = "CommodityVarianceSwap"; }
     ComVarSwap(ore::data::Envelope& env, string longShort, const QuantLib::ext::shared_ptr<ore::data::Underlying>& underlying,
-              string currency, double strike, double notional, string startDate, string endDate, string momentType,
+              string currency, Real strike, Real notional, string startDate, string endDate, string momentType,
               bool addPastDividends)
         : VarSwap(env, longShort, underlying, currency, strike, notional, startDate, endDate, AssetClass::EQ,
                   momentType, addPastDividends) {

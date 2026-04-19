@@ -54,7 +54,7 @@ BOOST_AUTO_TEST_CASE(testCpiLegPaymentLag) {
     RelinkableHandle<YieldTermStructure> yTS(flatYts);
 
     auto ukrpi = ext::make_shared<UKRPI>();
-    Leg cpiLeg = QuantExt::CPILeg(fixedSchedule, ukrpi, yTS, 100, Period(3, Months))
+    Leg cpiLeg = QuantExt::CPILeg(fixedSchedule, ukrpi, yTS, 100.0, Period(3, Months))
                      .withNotionals(1e6)
                      .withFixedRates(0.01)
                      .withPaymentCalendar(calendar)

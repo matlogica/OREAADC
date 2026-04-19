@@ -305,10 +305,10 @@ void TaRF::build(const QuantLib::ext::shared_ptr<EngineFactory>& factory) {
                 QL_FAIL("insufficient strike information");
             }
             rangeLowerBounds.push_back(
-                boost::lexical_cast<std::string>(r.from() == Null<Real>() ? -QL_MAX_REAL : r.from()));
-            rangeUpperBounds.push_back(boost::lexical_cast<std::string>(r.to() == Null<Real>() ? QL_MAX_REAL : r.to()));
+                boost::lexical_cast<std::string>(AAD_BRANCH(r.from() == Null<Real>()) ? Real(-QL_MAX_REAL) : r.from()));
+            rangeUpperBounds.push_back(boost::lexical_cast<std::string>(AAD_BRANCH(r.to() == Null<Real>()) ? Real(QL_MAX_REAL) : r.to()));
             rangeLeverages.push_back(
-                boost::lexical_cast<std::string>(r.leverage() == Null<Real>() ? 1.0 : r.leverage()));
+                boost::lexical_cast<std::string>(AAD_BRANCH(r.leverage() == Null<Real>()) ? Real(1.0) : r.leverage()));
         }
 
         if (i == 0)

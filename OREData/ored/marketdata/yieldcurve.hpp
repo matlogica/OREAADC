@@ -39,6 +39,7 @@
 #include <ql/termstructures/globalbootstrap.hpp>
 #include <ql/termstructures/multicurve.hpp>
 #include <ql/termstructures/yield/ratehelpers.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -143,9 +144,9 @@ private:
         std::set<Date> addPillarDates;
         std::string rateHelperType;
         std::string mdQuoteLabel;
-        double mdQuoteValue;
+        Real mdQuoteValue;
         std::function<std::vector<TradeCashflowReportData>()> cashflowGenerator;
-        std::function<double()> quoteErrorGenerator;
+        std::function<Real()> quoteErrorGenerator;
         Date minPillarDate() const; // Date::maxDate() if rh has no pillar dates
         Date maxPillarDate() const; // Date::minDate() if rh has no pillar dates
     };

@@ -23,9 +23,10 @@
 #pragma once
 
 #include <ql/instruments/barriertype.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
-bool checkBarrier(const double spot, const QuantLib::Barrier::Type type, const double barrier, const int strictComparison);
+bool checkBarrier(const Real spot, const QuantLib::Barrier::Type type, const Real barrier, const int strictComparison);
 
 } // namespace QuantExt

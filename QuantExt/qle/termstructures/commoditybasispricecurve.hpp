@@ -36,6 +36,7 @@
 #include <qle/termstructures/pricetermstructure.hpp>
 #include <qle/time/futureexpirycalculator.hpp>
 #include <qle/utilities/commodity.hpp>
+#include <ql/types.hpp>
 namespace QuantExt {
 
 //! Commodity basis price curve.
@@ -196,7 +197,7 @@ CommodityBasisPriceCurve<Interpolator>::CommodityBasisPriceCurve(
     // Sort the times and dates vector and ensure no duplicates in the times vector.
     sort(this->times_.begin(), this->times_.end());
     sort(dates_.begin(), dates_.end());
-    auto it = unique(this->times_.begin(), this->times_.end(), [](double s, double t) { return close(s, t); });
+    auto it = unique(this->times_.begin(), this->times_.end(), [](Real s, Real t) { return close(s, t); });
     QL_REQUIRE(it == this->times_.end(), "Unexpected duplicate time, " << *it << ", in the times vector.");
     this->data_.resize(this->times_.size());
 
@@ -232,9 +233,9 @@ template <class Interpolator> void CommodityBasisPriceCurve<Interpolator>::perfo
 
         // Get the basis with flat extrapolation
         Real basis = 0.0;
-        if (this->times_[i] < basisTimes_.front()) {
+        if (AAD_BRANCH(this->times_[i] < basisTimes_.front())) {
             basis = basisValues_.front();
-        } else if (this->times_[i] > basisTimes_.back()) {
+        } else if (AAD_BRANCH(this->times_[i] > basisTimes_.back())) {
             basis = basisValues_.back();
         } else {
             basis = basisInterpolation_(this->times_[i], true);

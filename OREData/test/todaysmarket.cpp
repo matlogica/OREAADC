@@ -894,13 +894,13 @@ BOOST_AUTO_TEST_CASE(testEquityCurve) {
     Rate q_2y = divTs->zeroRate(d_2y, divDc, Continuous);
     Real f_1y = spotVal * std::exp((r_1y - q_1y) * (divDc.yearFraction(today, d_1y)));
     Real f_2y = spotVal * std::exp((r_2y - q_2y) * (divDc.yearFraction(today, d_2y)));
-    BOOST_CHECK_CLOSE(1500.00, f_1y, 1.e-10); // hardcoded, to be the same as the input quote
-    BOOST_CHECK_CLOSE(1500.0, f_2y, 1.e-10);  // hardcoded, to be the same as the input quote
+    BOOST_CHECK_CLOSE(Real(1500.00), f_1y, Real(1.e-10)); // hardcoded, to be the same as the input quote
+    BOOST_CHECK_CLOSE(Real(1500.0), f_2y, Real(1.e-10));  // hardcoded, to be the same as the input quote
 
     // test flat extrapolation of the dividend yield term structure (N.B. NOT FLAT ON FORWARDS!)
     Rate q_5y = divTs->zeroRate(5.0, Continuous);
     Rate q_50y = divTs->zeroRate(50.0, Continuous);
-    BOOST_CHECK_CLOSE(q_5y, q_50y, 1.e-10);
+    BOOST_CHECK_CLOSE(q_5y, q_50y, Real(1.e-10));
 
     // test that the t=0 forward value is equal to the spot
     Rate r_0 = equityIrTs->zeroRate(0.0, Continuous);
@@ -921,16 +921,16 @@ BOOST_AUTO_TEST_CASE(testEquityVolCurve) {
     Volatility v_1y_atm = eqVol->blackVol(d_1y, 0.0);
     Volatility v_1y_smile = eqVol->blackVol(d_1y, 2000.0);
     BOOST_CHECK_EQUAL(v_1y_atm, v_1y_smile); // test ATM flat smile
-    BOOST_CHECK_EQUAL(v_1y_atm, 0.25);       // test input = output
+    BOOST_CHECK_EQUAL(v_1y_atm, Real(0.25));       // test input = output
     Volatility v_2y_atm = eqVol->blackVol(d_2y, 0.0);
     Volatility v_2y_smile = eqVol->blackVol(d_2y, 2000.0);
     BOOST_CHECK_EQUAL(v_2y_atm, v_2y_smile); // test ATM flat smile
-    BOOST_CHECK_EQUAL(v_2y_atm, 0.35);       // test input = output
+    BOOST_CHECK_EQUAL(v_2y_atm, Real(0.35));       // test input = output
 
     // test flat extrapolation
-    Volatility v_5y_atm = eqVol->blackVol(5.0, 0.0);
-    Volatility v_50y_atm = eqVol->blackVol(50.0, 0.0);
-    BOOST_CHECK_CLOSE(v_5y_atm, v_50y_atm, 1.e-10);
+    Volatility v_5y_atm = eqVol->blackVol(Real(5.0), 0.0);
+    Volatility v_50y_atm = eqVol->blackVol(Real(50.0), 0.0);
+    BOOST_CHECK_CLOSE(v_5y_atm, v_50y_atm, Real(1.e-10));
 }
 
 BOOST_AUTO_TEST_CASE(testCommodityCurve) {
@@ -974,17 +974,17 @@ BOOST_AUTO_TEST_CASE(testCorrelationCurve) {
 
     LegData cms1YLeg(QuantLib::ext::make_shared<CMSSpreadLegData>(
                          "USD-CMS-10Y", "USD-CMS-2Y", 2, true, std::vector<Real>(1, 0.0), vector<string>(),
-                         std::vector<Real>(1, fairSpread1Y), vector<string>(), vector<double>(), vector<string>(),
-                         vector<double>(), vector<string>(), true),
-                     false, "USD", cms1YSchedule, "A360", std::vector<Real>(1, 1));
+                         std::vector<Real>(1, fairSpread1Y), vector<string>(), vector<Real>(), vector<string>(),
+                         vector<Real>(), vector<string>(), true),
+                     false, "USD", cms1YSchedule, "A360", std::vector<Real>(1, 1.0));
     vector<LegData> legs1Y;
     legs1Y.push_back(cms1YLeg);
 
     LegData cms2YLeg(QuantLib::ext::make_shared<CMSSpreadLegData>(
                          "USD-CMS-10Y", "USD-CMS-2Y", 2, true, std::vector<Real>(1, 0.0), vector<string>(),
-                         std::vector<Real>(1, fairSpread2Y), vector<string>(), vector<double>(), vector<string>(),
-                         vector<double>(), vector<string>(), true),
-                     false, "USD", cms2YSchedule, "A360", std::vector<Real>(1, 1));
+                         std::vector<Real>(1, fairSpread2Y), vector<string>(), vector<Real>(), vector<string>(),
+                         vector<Real>(), vector<string>(), true),
+                     false, "USD", cms2YSchedule, "A360", std::vector<Real>(1, 1.0));
     vector<LegData> legs2Y;
     legs2Y.push_back(cms2YLeg);
 
@@ -1030,13 +1030,13 @@ BOOST_AUTO_TEST_CASE(testCorrelationCurve) {
     Real npvCash = cmsSpread1YCap.instrument()->NPV();
 
     BOOST_TEST_MESSAGE("NPV Cash 1Y             = " << npvCash);
-    BOOST_CHECK_SMALL(npvCash - expectedNpv1Y, 0.000001);
+    BOOST_CHECK_SMALL(npvCash - expectedNpv1Y, Real(0.000001));
 
     npvCash = cmsSpread2YCap.instrument()->NPV();
 
     BOOST_TEST_MESSAGE("NPV Cash 2Y             = " << npvCash);
 
-    BOOST_CHECK_SMALL(npvCash - expectedNpv2Y, 0.000001);
+    BOOST_CHECK_SMALL(npvCash - expectedNpv2Y, Real(0.000001));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

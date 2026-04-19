@@ -54,7 +54,7 @@ void FloatingAnnuityCoupon::performCalculations() const {
     // The following requires a QuantLib change (expected in 1.11), making the Coupon nominal() interface virtual
     // so that it can be overridden by this class.
     // this->nominal_ = previousCoupon_->nominal() + previousCoupon_->amount() - annuity_;
-    if (this->nominal_ < 0.0 && underflow_ == false)
+    if (AAD_BRANCH(this->nominal_ < 0.0) && underflow_ == false)
         this->nominal_ = 0.0;
     // std::cout << "FloatingAnnuityCoupon called() for startDate " << QuantLib::io::iso_date(accrualStartDate_) << " "
     //       << "Nominal " << this->nominal_ << std::endl;

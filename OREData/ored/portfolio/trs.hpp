@@ -29,6 +29,7 @@
 #include <ored/portfolio/referencedata.hpp>
 
 #include <ql/optional.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -181,7 +182,7 @@ protected:
     void getTradesFromReferenceData(const QuantLib::ext::shared_ptr<PortfolioBasketReferenceDatum>& ptfReferenceDatum) const;
     std::string portfolioId_;
     bool portfolioDeriv_;
-    double indexQuantity_;
+    Real indexQuantity_;
 };
 
 TRS::FundingData::NotionalType parseTrsFundingNotionalType(const std::string& s);

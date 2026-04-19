@@ -45,12 +45,12 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     Date today = Settings::instance().evaluationDate();
 
     // market data
-    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(0.02));
-    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(0.01));
+    Handle<Quote> rateQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)));
+    Handle<Quote> issuerSpreadQuote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.01)));
     DayCounter dc = Actual365Fixed();
     Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(today, rateQuote, dc, Compounded, Semiannual));
     Handle<DefaultProbabilityTermStructure> dpts(QuantLib::ext::make_shared<FlatHazardRate>(today, issuerSpreadQuote, dc));
-    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(0.005));
+    Handle<Quote> bondSpecificSpread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.005)));
 
     // build the bond
     Date startDate = today;
@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     BOOST_TEST_MESSAGE("Bond price = " << price);
 
     // now calculated the implied bond spread, given the price
-    QuantLib::ext::shared_ptr<SimpleQuote> tmpSpread = QuantLib::ext::make_shared<SimpleQuote>(0.0);
+    QuantLib::ext::shared_ptr<SimpleQuote> tmpSpread = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
     Handle<Quote> tmpSpreadH(tmpSpread);
     QuantLib::ext::shared_ptr<PricingEngine> tmpEngine;
     tmpEngine.reset(new QuantExt::DiscountingRiskyBondEngine(yts, dpts, recovery, tmpSpreadH, 1 * Months));
@@ -87,7 +87,7 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     Real impliedSpread = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, price, false,
                                                                               1.e-12, 10000, -0.02, 1.00);
     BOOST_TEST_MESSAGE("Implied spread = " << impliedSpread);
-    BOOST_CHECK_CLOSE(impliedSpread, bondSpecificSpread->value(), 0.0001);
+    BOOST_CHECK_CLOSE(impliedSpread, bondSpecificSpread->value(), Real(0.0001));
 
     Real price2 = bond->dirtyPrice();
     BOOST_CHECK_EQUAL(price, price2);
@@ -103,7 +103,7 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     QuantLib::ext::dynamic_pointer_cast<SimpleQuote>(*bondSpecificSpread)->setValue(impliedSpreadPar);
     Real pricePar = bond->dirtyPrice();
     BOOST_TEST_MESSAGE("Bond spread of " << bondSpecificSpread->value() << " means price of " << pricePar);
-    BOOST_CHECK_CLOSE(pricePar, parRedemption, 0.0001);
+    BOOST_CHECK_CLOSE(pricePar, parRedemption, Real(0.0001));
 
     // now check that bond pricing works even if no credit curve exists
 
@@ -116,17 +116,17 @@ BOOST_AUTO_TEST_CASE(testBondSpreads) {
     impliedSpread = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, priceNoIssuerCurve,
                                                                          false, 1.e-12, 10000, -0.02, 1.00);
     BOOST_TEST_MESSAGE("Bond spread (ignoring issuer spread) = " << impliedSpread);
-    BOOST_CHECK_CLOSE(impliedSpread, bondSpecificSpread->value(), 0.0001);
+    BOOST_CHECK_CLOSE(impliedSpread, bondSpecificSpread->value(), Real(0.0001));
 
     // which spread would mean the bond price is par?
     impliedSpreadPar = QuantExt::detail::ImpliedBondSpreadHelper::calculate(bond, tmpEngine, tmpSpread, parRedemption,
                                                                             false, 1.e-12, 10000, -0.02, 1.00);
     BOOST_TEST_MESSAGE("Par bond price would require spread of " << impliedSpreadPar);
-    BOOST_CHECK_CLOSE(impliedSpreadPar, bondSpecificSpread->value() + issuerSpreadQuote->value(), 0.0001);
+    BOOST_CHECK_CLOSE(impliedSpreadPar, bondSpecificSpread->value() + issuerSpreadQuote->value(), Real(0.0001));
     QuantLib::ext::dynamic_pointer_cast<SimpleQuote>(*bondSpecificSpread)->setValue(impliedSpreadPar);
     pricePar = bond->dirtyPrice();
     BOOST_TEST_MESSAGE("Bond spread of " << bondSpecificSpread->value() << " means price of " << pricePar);
-    BOOST_CHECK_CLOSE(pricePar, parRedemption, 0.0001);
+    BOOST_CHECK_CLOSE(pricePar, parRedemption, Real(0.0001));
 }
 BOOST_AUTO_TEST_SUITE_END()
 

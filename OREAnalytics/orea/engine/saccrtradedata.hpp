@@ -20,6 +20,7 @@
 
 #include <boost/optional.hpp>
 #include <string>
+#include <ql/types.hpp>
 
 namespace QuantLib {
 class DayCounter;

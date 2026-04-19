@@ -223,7 +223,7 @@ QuantLib::ext::shared_ptr<Swaption> RepresentativeSwaptionMatcher::representativ
 
     // shift size for derivative computation
 
-    constexpr static Real h = 1.0E-4;
+    constexpr static double h = 1.0E-4;
 
     // build leg containing all coupons with pay date > exerciseDate
 
@@ -461,18 +461,18 @@ QuantLib::ext::shared_ptr<Swaption> RepresentativeSwaptionMatcher::representativ
                     underlyingLower->setPricingEngine(engine);
                 underlyingUpper->setPricingEngine(engine);
                 setState(0.0);
-                rawResult.npv0_l = underlyingLower ? underlyingLower->NPV() : 0.0;
-                rawResult.bps0_l = underlyingLower ? underlyingLower->fixedLegBPS() * 1.0E4 : 0.0;
+                rawResult.npv0_l = underlyingLower ? underlyingLower->NPV() : Real(0.0);
+                rawResult.bps0_l = underlyingLower ? underlyingLower->fixedLegBPS() * 1.0E4 : Real(0.0);
                 rawResult.npv0_u = underlyingUpper->NPV();
                 rawResult.bps0_u = underlyingUpper->fixedLegBPS() * 1.0E4;
                 setState(h);
-                rawResult.npvu_l = underlyingLower ? underlyingLower->NPV() : 0.0;
-                rawResult.bpsu_l = underlyingLower ? underlyingLower->fixedLegBPS() * 1.0E4 : 0.0;
+                rawResult.npvu_l = underlyingLower ? underlyingLower->NPV() : Real(0.0);
+                rawResult.bpsu_l = underlyingLower ? underlyingLower->fixedLegBPS() * 1.0E4 : Real(0.0);
                 rawResult.npvu_u = underlyingUpper->NPV();
                 rawResult.bpsu_u = underlyingUpper->fixedLegBPS() * 1.0E4;
                 setState(-h);
-                rawResult.npvd_l = underlyingLower ? underlyingLower->NPV() : 0.0;
-                rawResult.bpsd_l = underlyingLower ? underlyingLower->fixedLegBPS() * 1.0E4 : 0.0;
+                rawResult.npvd_l = underlyingLower ? underlyingLower->NPV() : Real(0.0);
+                rawResult.bpsd_l = underlyingLower ? underlyingLower->fixedLegBPS() * 1.0E4 : Real(0.0);
                 rawResult.npvd_u = underlyingUpper->NPV();
                 rawResult.bpsd_u = underlyingUpper->fixedLegBPS() * 1.0E4;
                 cachedRawResults[months] = rawResult;
@@ -506,8 +506,8 @@ QuantLib::ext::shared_ptr<Swaption> RepresentativeSwaptionMatcher::representativ
         Real npv_target, delta_target, gamma_target;
         // internal
         struct RawResult {
-            double npv0_l, npvu_l, npvd_l, bps0_l, bpsu_l, bpsd_l;
-            double npv0_u, npvu_u, npvd_u, bps0_u, bpsu_u, bpsd_u;
+            Real npv0_l, npvu_l, npvd_l, bps0_l, bpsu_l, bpsd_l;
+            Real npv0_u, npvu_u, npvd_u, bps0_u, bpsu_u, bpsd_u;
         };
         mutable std::map<Size, RawResult> cachedRawResults;
     };
@@ -534,7 +534,7 @@ QuantLib::ext::shared_ptr<Swaption> RepresentativeSwaptionMatcher::representativ
     // compute exotic underlying npv, delta, gamma and set as target
     Leg rec, pay;
     for (Size c = 0; c < effectiveLeg.size(); ++c) {
-        if (effectiveIsPayer[c])
+        if (bool(bool(effectiveIsPayer[c])))
             pay.push_back(effectiveLeg[c]);
         else
             rec.push_back(effectiveLeg[c]);
@@ -577,7 +577,7 @@ QuantLib::ext::shared_ptr<Swaption> RepresentativeSwaptionMatcher::representativ
             .withFixedLegTenor(swapIndexBaseFinal_->fixedLegTenor())
             .withFixedLegConvention(swapIndexBaseFinal_->fixedLegConvention())
             .withFixedLegTerminationDateConvention(swapIndexBaseFinal_->fixedLegConvention())
-            .receiveFixed(nominal > 0.0)
+            .receiveFixed(AAD_BRANCH(nominal > 0.0))
             .withNominal(std::abs(nominal));
     underlying->setPricingEngine(QuantLib::ext::make_shared<DiscountingSwapEngine>(discountCurve_));
     return QuantLib::ext::make_shared<Swaption>(underlying, QuantLib::ext::make_shared<EuropeanExercise>(exerciseDate));

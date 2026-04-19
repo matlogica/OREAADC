@@ -801,11 +801,11 @@ void AmortizationData::validate() const {
 }
 
 LegData::LegData(const QuantLib::ext::shared_ptr<LegAdditionalData>& concreteLegData, bool isPayer, const string& currency,
-                 const ScheduleData& scheduleData, const string& dayCounter, const std::vector<double>& notionals,
+                 const ScheduleData& scheduleData, const string& dayCounter, const std::vector<Real>& notionals,
                  const std::vector<string>& notionalDates, const string& paymentConvention,
                  const bool notionalInitialExchange, const bool notionalFinalExchange,
                  const bool notionalAmortizingExchange, const bool isNotResetXCCY, const string& foreignCurrency,
-                 const double foreignAmount, const string& resetStartDate, const string& fxIndex,
+                 const Real foreignAmount, const string& resetStartDate, const string& fxIndex,
                  const std::vector<AmortizationData>& amortizationData, const string& paymentLag,
                  const string& notionalPaymentLag, const string& paymentCalendar, const vector<string>& paymentDates,
                  const std::vector<Indexing>& indexing, const bool indexingFromAssetLeg,
@@ -1035,7 +1035,7 @@ Leg makeSimpleLeg(const LegData& data) {
     QuantLib::ext::shared_ptr<CashflowData> cashflowData = QuantLib::ext::dynamic_pointer_cast<CashflowData>(data.concreteLegData());
     QL_REQUIRE(cashflowData, "Wrong LegType, expected CashFlow, got " << data.legType());
 
-    const vector<double>& amounts = cashflowData->amounts();
+    const vector<Real>& amounts = cashflowData->amounts();
     const vector<string>& dates = cashflowData->dates();
     QL_REQUIRE(amounts.size() == dates.size(), "Amounts / Date size mismatch in makeSimpleLeg."
                                                    << "Amounts:" << amounts.size() << ", Dates:" << dates.size());
@@ -1096,8 +1096,8 @@ Leg makeFixedLeg(const LegData& data, const QuantLib::Date& openEndDateReplaceme
 
     // build standard schedules (for non-strict notional dates)
 
-    vector<double> rates = buildScheduledVector(fixedLegData->rates(), fixedLegData->rateDates(), schedule);
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> rates = buildScheduledVector(fixedLegData->rates(), fixedLegData->rateDates(), schedule);
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
 
     // parse payment lag
 
@@ -1205,8 +1205,8 @@ Leg makeZCFixedLeg(const LegData& data, const QuantLib::Date& openEndDateReplace
 
     vector<Date> dates = paymentDates.empty() ? schedule.dates() : paymentDates;
 
-    vector<double> rates = buildScheduledVector(zcFixedLegData->rates(), zcFixedLegData->rateDates(), schedule);
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> rates = buildScheduledVector(zcFixedLegData->rates(), zcFixedLegData->rateDates(), schedule);
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
 
     Compounding comp = parseCompounding(zcFixedLegData->compounding());
     QL_REQUIRE(comp == QuantLib::Compounded || comp == QuantLib::Simple,
@@ -1218,8 +1218,8 @@ Leg makeZCFixedLeg(const LegData& data, const QuantLib::Date& openEndDateReplace
 
     for (Size i = 0; i < numDates - 1; i++) {
 
-        double currentNotional = i < notionals.size() ? notionals[i] : notionals.back();
-        double currentRate = i < rates.size() ? rates[i] : rates.back();
+        Real currentNotional = i < notionals.size() ? notionals[i] : notionals.back();
+        Real currentRate = i < rates.size() ? rates[i] : rates.back();
         cpnDates.push_back(dates[i + 1]);
         Date paymentDate = paymentCalendar.advance(dates[i + 1], paymentLagDays, Days, payConvention);
         leg.push_back(QuantLib::ext::make_shared<ZeroFixedCoupon>(paymentDate, currentNotional, currentRate, dc, cpnDates, comp,
@@ -1388,11 +1388,11 @@ Leg makeIborLeg(const LegData& data, const QuantLib::ext::shared_ptr<IborIndex>&
 
     // build standard schedules (for non-strict notional dates)
 
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
-    vector<double> spreads =
-        buildScheduledVectorNormalised(floatData->spreads(), floatData->spreadDates(), schedule, 0.0);
-    vector<double> gearings =
-        buildScheduledVectorNormalised(floatData->gearings(), floatData->gearingDates(), schedule, 1.0);
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
+    vector<Real> spreads =
+        buildScheduledVectorNormalised(floatData->spreads(), floatData->spreadDates(), schedule, Real(0.0));
+    vector<Real> gearings =
+        buildScheduledVectorNormalised(floatData->gearings(), floatData->gearingDates(), schedule, Real(1.0));
 
     // set fixing days and in arrears flag
 
@@ -1417,7 +1417,7 @@ Leg makeIborLeg(const LegData& data, const QuantLib::ext::shared_ptr<IborIndex>&
             Date startDate = data.amortizationData().front().startDate().empty()
                                  ? Date::minDate()
                                  : parseDate(data.amortizationData().front().startDate());
-            double annuity = data.amortizationData().front().value();
+            Real annuity = data.amortizationData().front().value();
             bool underflow = data.amortizationData().front().underflow();
             vector<QuantLib::ext::shared_ptr<Coupon>> coupons;
             for (Size i = 0; i < schedule.size() - 1; i++) {
@@ -1668,11 +1668,11 @@ Leg makeOISLeg(const LegData& data, const QuantLib::ext::shared_ptr<OvernightInd
     else
         paymentCalendar = parseCalendar(data.paymentCalendar());
 
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
-    vector<double> spreads =
-        buildScheduledVectorNormalised(floatData->spreads(), floatData->spreadDates(), schedule, 0.0);
-    vector<double> gearings =
-        buildScheduledVectorNormalised(floatData->gearings(), floatData->gearingDates(), schedule, 1.0);
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
+    vector<Real> spreads =
+        buildScheduledVectorNormalised(floatData->spreads(), floatData->spreadDates(), schedule, Real(0.0));
+    vector<Real> gearings =
+        buildScheduledVectorNormalised(floatData->gearings(), floatData->gearingDates(), schedule, Real(1.0));
     bool isInArrears = floatData->isInArrears() ? *floatData->isInArrears() : true;
 
     applyAmortization(notionals, data, schedule, false);
@@ -1714,9 +1714,9 @@ Leg makeOISLeg(const LegData& data, const QuantLib::ext::shared_ptr<OvernightInd
                 .withRateCutoff(floatData->rateCutoff() == Null<Size>() ? 0 : floatData->rateCutoff())
                 .withFixingDays(floatData->fixingDays())
                 .withCaps(buildScheduledVectorNormalised<Real>(floatData->caps(), floatData->capDates(), schedule,
-                                                               Null<Real>()))
+                                                               Real(Null<Real>())))
                 .withFloors(buildScheduledVectorNormalised<Real>(floatData->floors(), floatData->capDates(), schedule,
-                                                                 Null<Real>()))
+                                                                 Real(Null<Real>())))
                 .withNakedOption(floatData->nakedOption())
                 .includeSpreadInCapFloors(floatData->includeSpread())
                 .withLocalCapFloor(floatData->localCapFloor())
@@ -1763,9 +1763,9 @@ Leg makeOISLeg(const LegData& data, const QuantLib::ext::shared_ptr<OvernightInd
                       .withFixingDays(floatData->fixingDays())
                       .withRateCutoff(floatData->rateCutoff() == Null<Size>() ? 0 : floatData->rateCutoff())
                       .withCaps(buildScheduledVectorNormalised<Real>(floatData->caps(), floatData->capDates(), schedule,
-                                                                     Null<Real>()))
+                                                                     Real(Null<Real>())))
                       .withFloors(buildScheduledVectorNormalised<Real>(floatData->floors(), floatData->capDates(),
-                                                                       schedule, Null<Real>()))
+                                                                       schedule, Real(Null<Real>())))
                       .withNakedOption(floatData->nakedOption())
                       .withLocalCapFloor(floatData->localCapFloor())
                       .withOvernightIndexedCouponPricer(couponPricer)
@@ -1821,15 +1821,15 @@ Leg makeBMALeg(const LegData& data, const QuantLib::ext::shared_ptr<QuantExt::BM
     else
         paymentCalendar = parseCalendar(data.paymentCalendar());
 
-    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
     vector<Real> spreads =
-        buildScheduledVectorNormalised(floatData->spreads(), floatData->spreadDates(), schedule, 0.0);
+        buildScheduledVectorNormalised(floatData->spreads(), floatData->spreadDates(), schedule, Real(0.0));
     vector<Real> gearings =
-        buildScheduledVectorNormalised(floatData->gearings(), floatData->gearingDates(), schedule, 1.0);
+        buildScheduledVectorNormalised(floatData->gearings(), floatData->gearingDates(), schedule, Real(1.0));
     vector<Real> caps =
-        buildScheduledVectorNormalised(floatData->caps(), floatData->capDates(), schedule, (Real)Null<Real>());
+        buildScheduledVectorNormalised(floatData->caps(), floatData->capDates(), schedule, Real((Real)Null<Real>()));
     vector<Real> floors =
-        buildScheduledVectorNormalised(floatData->floors(), floatData->floorDates(), schedule, (Real)Null<Real>());
+        buildScheduledVectorNormalised(floatData->floors(), floatData->floorDates(), schedule, Real((Real)Null<Real>()));
 
     applyAmortization(notionals, data, schedule, false);
 
@@ -1903,10 +1903,10 @@ Leg makeNotionalLeg(const Leg& refLeg, const bool initNomFlow, const bool finalN
     if (initNomFlow) {
         auto coupon = QuantLib::ext::dynamic_pointer_cast<QuantLib::Coupon>(refLeg[0]);
         QL_REQUIRE(coupon, "makeNotionalLeg does not support non-coupon legs");
-        double initFlowAmt = (excludeIndexing ? unpackIndexedCoupon(coupon) : coupon)->nominal();
+        Real initFlowAmt = (excludeIndexing ? unpackIndexedCoupon(coupon) : coupon)->nominal();
         Date initDate = coupon->accrualStartDate();
         initDate = paymentCalendar.advance(initDate, notionalPaymentLag, Days, paymentConvention);
-        if (initFlowAmt != 0)
+        if (AAD_BRANCH(initFlowAmt != 0.0))
             leg.push_back(QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(-initFlowAmt, initDate)));
     }
 
@@ -1922,7 +1922,7 @@ Leg makeNotionalLeg(const Leg& refLeg, const bool initNomFlow, const bool finalN
             Real initNom = (excludeIndexing ? unpackIndexedCoupon(coupon2) : coupon2)->nominal();
             Real newNom = (excludeIndexing ? unpackIndexedCoupon(coupon) : coupon)->nominal();
             Real flow = initNom - newNom;
-            if (flow != 0)
+            if (AAD_BRANCH(flow != 0.0))
                 leg.push_back(QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(flow, flowDate)));
         }
     }
@@ -1931,10 +1931,10 @@ Leg makeNotionalLeg(const Leg& refLeg, const bool initNomFlow, const bool finalN
     if (finalNomFlow) {
         auto coupon = QuantLib::ext::dynamic_pointer_cast<QuantLib::Coupon>(refLeg.back());
         QL_REQUIRE(coupon, "makeNotionalLeg does not support non-coupon legs");
-        double finalNomFlow = (excludeIndexing ? unpackIndexedCoupon(coupon) : coupon)->nominal();
+        Real finalNomFlow = (excludeIndexing ? unpackIndexedCoupon(coupon) : coupon)->nominal();
         Date finalDate = coupon->accrualEndDate();
         finalDate = paymentCalendar.advance(finalDate, notionalPaymentLag, Days, paymentConvention);
-        if (finalNomFlow != 0)
+        if (AAD_BRANCH(finalNomFlow != 0.0))
             leg.push_back(QuantLib::ext::shared_ptr<CashFlow>(new SimpleCashFlow(finalNomFlow, finalDate)));
     }
 
@@ -2007,8 +2007,8 @@ Leg makeCPILeg(const LegData& data, const QuantLib::ext::shared_ptr<ZeroInflatio
         interpolationMethod = parseObservationInterpolation(cpiLegData->interpolation());
     }
 
-    vector<double> rates = buildScheduledVector(cpiLegData->rates(), cpiLegData->rateDates(), schedule);
-    vector<double> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
+    vector<Real> rates = buildScheduledVector(cpiLegData->rates(), cpiLegData->rateDates(), schedule);
+    vector<Real> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
     bool couponCap = cpiLegData->caps().size() > 0;
     bool couponFloor = cpiLegData->floors().size() > 0;
     bool couponCapFloor = cpiLegData->caps().size() > 0 || cpiLegData->floors().size() > 0;
@@ -2178,11 +2178,11 @@ Leg makeYoYLeg(const LegData& data, const QuantLib::ext::shared_ptr<InflationInd
     else
         paymentCalendar = parseCalendar(data.paymentCalendar());
 
-    vector<double> gearings =
-        buildScheduledVectorNormalised(yoyLegData->gearings(), yoyLegData->gearingDates(), schedule, 1.0);
-    vector<double> spreads =
-        buildScheduledVectorNormalised(yoyLegData->spreads(), yoyLegData->spreadDates(), schedule, 0.0);
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> gearings =
+        buildScheduledVectorNormalised(yoyLegData->gearings(), yoyLegData->gearingDates(), schedule, Real(1.0));
+    vector<Real> spreads =
+        buildScheduledVectorNormalised(yoyLegData->spreads(), yoyLegData->spreadDates(), schedule, Real(0.0));
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
 
     bool irregularYoY = yoyLegData->irregularYoY();
     bool couponCap = yoyLegData->caps().size() > 0;
@@ -2349,11 +2349,11 @@ Leg makeCMSLeg(const LegData& data, const QuantLib::ext::shared_ptr<QuantLib::Sw
     else
         paymentCalendar = parseCalendar(data.paymentCalendar());
 
-    vector<double> spreads =
-        ore::data::buildScheduledVectorNormalised(cmsData->spreads(), cmsData->spreadDates(), schedule, 0.0);
-    vector<double> gearings =
-        ore::data::buildScheduledVectorNormalised(cmsData->gearings(), cmsData->gearingDates(), schedule, 1.0);
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> spreads =
+        ore::data::buildScheduledVectorNormalised(cmsData->spreads(), cmsData->spreadDates(), schedule, Real(0.0));
+    vector<Real> gearings =
+        ore::data::buildScheduledVectorNormalised(cmsData->gearings(), cmsData->gearingDates(), schedule, Real(1.0));
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
     Size fixingDays = cmsData->fixingDays() == Null<Size>() ? swapIndex->fixingDays() : cmsData->fixingDays();
 
     applyAmortization(notionals, data, schedule, false);
@@ -2513,9 +2513,9 @@ Leg makeCMBLeg(const LegData& data, const QuantLib::ext::shared_ptr<EngineFactor
     
     // Create a sequence of floating rate coupons linked to those indexes and concatenate them to a leg
     DLOG("Create CMB leg");
-    vector<double> spreads = buildScheduledVectorNormalised(cmbData->spreads(), cmbData->spreadDates(), schedule, 0.0);
-    vector<double> gearings = buildScheduledVectorNormalised(cmbData->gearings(), cmbData->gearingDates(), schedule, 1.0);
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> spreads = buildScheduledVectorNormalised(cmbData->spreads(), cmbData->spreadDates(), schedule, Real(0.0));
+    vector<Real> gearings = buildScheduledVectorNormalised(cmbData->gearings(), cmbData->gearingDates(), schedule, Real(1.0));
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
 
     // FIXME: Move the following into CmbLeg in cmbcoupon.xpp
     QL_REQUIRE(bondIndices.size() == schedule.size() - 1,
@@ -2589,28 +2589,28 @@ Leg makeDigitalCMSLeg(const LegData& data, const QuantLib::ext::shared_ptr<Quant
 
     DayCounter dc = parseDayCounter(data.dayCounter());
     BusinessDayConvention bdc = parseBusinessDayConvention(data.paymentConvention());
-    vector<double> spreads =
-        ore::data::buildScheduledVectorNormalised(cmsData->spreads(), cmsData->spreadDates(), schedule, 0.0);
-    vector<double> gearings =
-        ore::data::buildScheduledVectorNormalised(cmsData->gearings(), cmsData->gearingDates(), schedule, 1.0);
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> spreads =
+        ore::data::buildScheduledVectorNormalised(cmsData->spreads(), cmsData->spreadDates(), schedule, Real(0.0));
+    vector<Real> gearings =
+        ore::data::buildScheduledVectorNormalised(cmsData->gearings(), cmsData->gearingDates(), schedule, Real(1.0));
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
 
-    double eps = 1e-4;
-    vector<double> callStrikes =
+    Real eps = 1e-4;
+    vector<Real> callStrikes =
         ore::data::buildScheduledVector(digitalCmsData->callStrikes(), digitalCmsData->callStrikeDates(), schedule);
 
     for (Size i = 0; i < callStrikes.size(); i++) {
-        if (std::fabs(callStrikes[i]) < eps / 2) {
-            callStrikes[i] = eps / 2;
+        if (AAD_BRANCH(std::fabs(callStrikes[i]) < eps / 2.0)) {
+            callStrikes[i] = eps / 2.0;
         }
     }
 
-    vector<double> callPayoffs =
+    vector<Real> callPayoffs =
         ore::data::buildScheduledVector(digitalCmsData->callPayoffs(), digitalCmsData->callPayoffDates(), schedule);
 
-    vector<double> putStrikes =
+    vector<Real> putStrikes =
         ore::data::buildScheduledVector(digitalCmsData->putStrikes(), digitalCmsData->putStrikeDates(), schedule);
-    vector<double> putPayoffs =
+    vector<Real> putPayoffs =
         ore::data::buildScheduledVector(digitalCmsData->putPayoffs(), digitalCmsData->putPayoffDates(), schedule);
 
     Size fixingDays = cmsData->fixingDays() == Null<Size>() ? swapIndex->fixingDays() : cmsData->fixingDays();
@@ -2685,11 +2685,11 @@ Leg makeCMSSpreadLeg(const LegData& data, const QuantLib::ext::shared_ptr<QuantL
 
     PaymentLag paymentLag = parsePaymentLag(data.paymentLag());
 
-    vector<double> spreads = ore::data::buildScheduledVectorNormalised(cmsSpreadData->spreads(),
-                                                                       cmsSpreadData->spreadDates(), schedule, 0.0);
-    vector<double> gearings = ore::data::buildScheduledVectorNormalised(cmsSpreadData->gearings(),
-                                                                        cmsSpreadData->gearingDates(), schedule, 1.0);
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> spreads = ore::data::buildScheduledVectorNormalised(cmsSpreadData->spreads(),
+                                                                       cmsSpreadData->spreadDates(), schedule, Real(0.0));
+    vector<Real> gearings = ore::data::buildScheduledVectorNormalised(cmsSpreadData->gearings(),
+                                                                        cmsSpreadData->gearingDates(), schedule, Real(1.0));
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
     Size fixingDays =
         cmsSpreadData->fixingDays() == Null<Size>() ? swapSpreadIndex->fixingDays() : cmsSpreadData->fixingDays();
 
@@ -2769,28 +2769,28 @@ Leg makeDigitalCMSSpreadLeg(
     else
         paymentCalendar = parseCalendar(data.paymentCalendar());
 
-    vector<double> spreads = ore::data::buildScheduledVectorNormalised(cmsSpreadData->spreads(),
-                                                                       cmsSpreadData->spreadDates(), schedule, 0.0);
-    vector<double> gearings = ore::data::buildScheduledVectorNormalised(cmsSpreadData->gearings(),
-                                                                        cmsSpreadData->gearingDates(), schedule, 1.0);
-    vector<double> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, 0.0);
+    vector<Real> spreads = ore::data::buildScheduledVectorNormalised(cmsSpreadData->spreads(),
+                                                                       cmsSpreadData->spreadDates(), schedule, Real(0.0));
+    vector<Real> gearings = ore::data::buildScheduledVectorNormalised(cmsSpreadData->gearings(),
+                                                                        cmsSpreadData->gearingDates(), schedule, Real(1.0));
+    vector<Real> notionals = buildScheduledVectorNormalised(data.notionals(), data.notionalDates(), schedule, Real(0.0));
 
-    double eps = 1e-4;
-    vector<double> callStrikes = ore::data::buildScheduledVector(digitalCmsSpreadData->callStrikes(),
+    Real eps = 1e-4;
+    vector<Real> callStrikes = ore::data::buildScheduledVector(digitalCmsSpreadData->callStrikes(),
                                                                  digitalCmsSpreadData->callStrikeDates(), schedule);
 
     for (Size i = 0; i < callStrikes.size(); i++) {
-        if (std::fabs(callStrikes[i]) < eps / 2) {
-            callStrikes[i] = eps / 2;
+        if (AAD_BRANCH(std::fabs(callStrikes[i]) < eps / 2.0)) {
+            callStrikes[i] = eps / 2.0;
         }
     }
 
-    vector<double> callPayoffs = ore::data::buildScheduledVector(digitalCmsSpreadData->callPayoffs(),
+    vector<Real> callPayoffs = ore::data::buildScheduledVector(digitalCmsSpreadData->callPayoffs(),
                                                                  digitalCmsSpreadData->callPayoffDates(), schedule);
 
-    vector<double> putStrikes = ore::data::buildScheduledVector(digitalCmsSpreadData->putStrikes(),
+    vector<Real> putStrikes = ore::data::buildScheduledVector(digitalCmsSpreadData->putStrikes(),
                                                                 digitalCmsSpreadData->putStrikeDates(), schedule);
-    vector<double> putPayoffs = ore::data::buildScheduledVector(digitalCmsSpreadData->putPayoffs(),
+    vector<Real> putPayoffs = ore::data::buildScheduledVector(digitalCmsSpreadData->putPayoffs(),
                                                                 digitalCmsSpreadData->putPayoffDates(), schedule);
 
     Size fixingDays =
@@ -2917,7 +2917,7 @@ Leg makeEquityLeg(const LegData& data, const QuantLib::ext::shared_ptr<EquityInd
     auto n = schedule.size();
     QL_REQUIRE(n >= 2, "Equity leg must have 2 or more dates, found " << n << ".");
 
-    vector<double> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
+    vector<Real> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
 
     Calendar paymentCalendar;
     if (data.paymentCalendar().empty())
@@ -2958,7 +2958,7 @@ Real currentNotional(const Leg& leg) {
             return coupon->nominal();
         }
     }
-    return 0;
+    return 0.0;
 }
 
 Real originalNotional(const Leg& leg) {
@@ -2969,18 +2969,18 @@ Real originalNotional(const Leg& leg) {
         if (coupon)
             return coupon->nominal();
     }
-    return 0;
+    return 0.0;
 }
 
-vector<double> buildAmortizationScheduleFixedAmount(const vector<double>& notionals, const Schedule& schedule,
+vector<Real> buildAmortizationScheduleFixedAmount(const vector<Real>& notionals, const Schedule& schedule,
                                                     const AmortizationData& data) {
     DLOG("Build fixed amortization notional schedule");
-    vector<double> nominals = normaliseToSchedule(notionals, schedule, (Real)Null<Real>());
+    vector<Real> nominals = normaliseToSchedule(notionals, schedule, Real((Real)Null<Real>()));
     Date startDate = data.startDate().empty() ? Date::minDate() : parseDate(data.startDate());
     Date endDate = data.endDate().empty() ? Date::maxDate() : parseDate(data.endDate());
     bool underflow = data.underflow();
     Period amortPeriod = data.frequency().empty() ? 0 * Days : parsePeriod(data.frequency());
-    double amort = data.value();
+    Real amort = data.value();
     Date lastAmortDate = Date::minDate();
     for (Size i = 0; i < schedule.size() - 1; i++) {
         if (i > 0 && (lastAmortDate == Date::minDate() || schedule[i] > lastAmortDate + amortPeriod - 4 * Days) &&
@@ -2990,23 +2990,23 @@ vector<double> buildAmortizationScheduleFixedAmount(const vector<double>& notion
         } else if (i > 0 && lastAmortDate > Date::minDate()) {
             nominals[i] = nominals[i - 1];
         }
-        if (amort > nominals[i] && underflow == false)
+        if (AAD_BRANCH(amort > nominals[i]) && underflow == false)
             amort = std::max(nominals[i], 0.0);
     }
     DLOG("Fixed amortization notional schedule done");
     return nominals;
 }
 
-vector<double> buildAmortizationScheduleRelativeToInitialNotional(const vector<double>& notionals,
+vector<Real> buildAmortizationScheduleRelativeToInitialNotional(const vector<Real>& notionals,
                                                                   const Schedule& schedule,
                                                                   const AmortizationData& data) {
     DLOG("Build notional schedule with amortizations expressed as percentages of initial notional");
-    vector<double> nominals = normaliseToSchedule(notionals, schedule, (Real)Null<Real>());
+    vector<Real> nominals = normaliseToSchedule(notionals, schedule, Real((Real)Null<Real>()));
     Date startDate = data.startDate().empty() ? Date::minDate() : parseDate(data.startDate());
     Date endDate = data.endDate().empty() ? Date::maxDate() : parseDate(data.endDate());
     bool underflow = data.underflow();
     Period amortPeriod = data.frequency().empty() ? 0 * Days : parsePeriod(data.frequency());
-    double amort = data.value() * nominals.front();
+    Real amort = data.value() * nominals.front();
     Date lastAmortDate = Date::minDate();
     for (Size i = 0; i < schedule.size() - 1; i++) {
         if (i > 0 && (lastAmortDate == Date::minDate() || schedule[i] > lastAmortDate + amortPeriod - 4 * Days) &&
@@ -3015,7 +3015,7 @@ vector<double> buildAmortizationScheduleRelativeToInitialNotional(const vector<d
             lastAmortDate = schedule[i];
         } else if (i > 0 && lastAmortDate > Date::minDate())
             nominals[i] = nominals[i - 1];
-        if (amort > nominals[i] && underflow == false) {
+        if (AAD_BRANCH(amort > nominals[i]) && underflow == false) {
             amort = std::max(nominals[i], 0.0);
         }
     }
@@ -3023,16 +3023,16 @@ vector<double> buildAmortizationScheduleRelativeToInitialNotional(const vector<d
     return nominals;
 }
 
-vector<double> buildAmortizationScheduleRelativeToPreviousNotional(const vector<double>& notionals,
+vector<Real> buildAmortizationScheduleRelativeToPreviousNotional(const vector<Real>& notionals,
                                                                    const Schedule& schedule,
                                                                    const AmortizationData& data) {
     DLOG("Build notional schedule with amortizations expressed as percentages of previous notionals");
-    vector<double> nominals = normaliseToSchedule(notionals, schedule, (Real)Null<Real>());
+    vector<Real> nominals = normaliseToSchedule(notionals, schedule, Real((Real)Null<Real>()));
     Date startDate = data.startDate().empty() ? Date::minDate() : parseDate(data.startDate());
     Date endDate = data.endDate().empty() ? Date::maxDate() : parseDate(data.endDate());
     Period amortPeriod = data.frequency().empty() ? 0 * Days : parsePeriod(data.frequency());
-    double fraction = data.value();
-    QL_REQUIRE(fraction < 1.0 || close_enough(fraction, 1.0),
+    Real fraction = data.value();
+    QL_REQUIRE(AAD_BRANCH(fraction < 1.0) || close_enough(fraction, 1.0),
                "amortization fraction " << fraction << " expected to be <= 1");
     Date lastAmortDate = Date::minDate();
     for (Size i = 0; i < schedule.size() - 1; i++) {
@@ -3047,15 +3047,15 @@ vector<double> buildAmortizationScheduleRelativeToPreviousNotional(const vector<
     return nominals;
 }
 
-vector<double> buildAmortizationScheduleFixedAnnuity(const vector<double>& notionals, const vector<double>& rates,
+vector<Real> buildAmortizationScheduleFixedAnnuity(const vector<Real>& notionals, const vector<Real>& rates,
                                                      const Schedule& schedule, const AmortizationData& data,
                                                      const DayCounter& dc) {
     DLOG("Build fixed annuity notional schedule");
-    vector<double> nominals = normaliseToSchedule(notionals, schedule, (Real)Null<Real>());
+    vector<Real> nominals = normaliseToSchedule(notionals, schedule, Real((Real)Null<Real>()));
     Date startDate = data.startDate().empty() ? Date::minDate() : parseDate(data.startDate());
     Date endDate = data.endDate().empty() ? Date::maxDate() : parseDate(data.endDate());
     bool underflow = data.underflow();
-    double annuity = data.value();
+    Real annuity = data.value();
     Real amort = 0.0;
     Date lastAmortDate = Date::minDate();
     for (Size i = 0; i < schedule.size() - 1; i++) {
@@ -3067,7 +3067,7 @@ vector<double> buildAmortizationScheduleFixedAnnuity(const vector<double>& notio
         Real dcf = dc.yearFraction(schedule[i], schedule[i + 1]);
         Real rate = i < rates.size() ? rates[i] : rates.back();
         amort = annuity - rate * nominals[i] * dcf;
-        if (amort > nominals[i] && underflow == false) {
+        if (AAD_BRANCH(amort > nominals[i]) && underflow == false) {
             amort = std::max(nominals[i], 0.0);
         }
     }
@@ -3075,10 +3075,10 @@ vector<double> buildAmortizationScheduleFixedAnnuity(const vector<double>& notio
     return nominals;
 }
 
-vector<double> buildAmortizationScheduleLinearToMaturity(const vector<double>& notionals, const Schedule& schedule,
+vector<Real> buildAmortizationScheduleLinearToMaturity(const vector<Real>& notionals, const Schedule& schedule,
                                                          const AmortizationData& data) {
     DLOG("Build linear-to-maturity notional schedule");
-    vector<double> nominals = normaliseToSchedule(notionals, schedule, (Real)Null<Real>());
+    vector<Real> nominals = normaliseToSchedule(notionals, schedule, Real((Real)Null<Real>()));
     Date startDate = data.startDate().empty() ? Date::minDate() : parseDate(data.startDate());
     Date endDate = data.endDate().empty() ? Date::maxDate() : parseDate(data.endDate());
     Period amortPeriod = data.frequency().empty() ? 0 * Days : parsePeriod(data.frequency());
@@ -3086,7 +3086,7 @@ vector<double> buildAmortizationScheduleLinearToMaturity(const vector<double>& n
     Real periodAmortization = Null<Real>();
     Real accumulatedAmortization = 0.0;
     for (Size i = 0; i < schedule.size() - 1; ++i) {
-        if (schedule[i] >= startDate && periodAmortization == Null<Real>()) {
+        if (schedule[i] >= startDate && AAD_BRANCH(periodAmortization == Null<Real>())) {
             periodAmortization = nominals[i] / static_cast<Real>(schedule.size() - i);
         }
         if (i > 0 && schedule[i] >= startDate && schedule[i] < endDate) {
@@ -3300,7 +3300,7 @@ Leg buildNotionalLeg(const LegData& data, const Leg& leg, RequiredFixings& requi
                 if(!data.resetStartDate().empty()){
                     requiredFixings.addFixingDate(parseDate(data.resetStartDate()), data.fxIndex());
                 }
-                Real domesticNotional = !data.notionals().empty()?data.notionals()[0]:Null<Real>();
+                Real domesticNotional = !data.notionals().empty()?data.notionals()[0]:Real(Null<Real>());
                 outCf = QuantLib::ext::make_shared<FXLinkedCashFlow>(initFlowDate, fixingDate, -data.foreignAmount(),
                         fxIndex, parseDate(data.resetStartDate()), -domesticNotional);
 

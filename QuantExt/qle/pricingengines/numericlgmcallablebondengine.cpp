@@ -67,7 +67,7 @@ void NumericLgmCallableBondEngineBase::calculate() const {
     auto effCreditCurve =
         creditCurve_.empty()
             ? Handle<DefaultProbabilityTermStructure>(
-                  QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(npvDate_, 0.0, referenceCurve_->dayCounter()))
+                  QuantLib::ext::make_shared<QuantLib::FlatHazardRate>(npvDate_, Real(0.0), referenceCurve_->dayCounter()))
             : creditCurve_;
 
     auto effIncomeCurve = incomeCurve_.empty() ? referenceCurve_ : incomeCurve_;
@@ -171,7 +171,7 @@ void NumericLgmCallableBondEngineBase::calculate() const {
         Real t_from = grid[i];
         Real t_to = grid[i - 1];
 
-        if (t_from > t_fwd_cutoff) {
+        if (AAD_BRANCH(t_from > t_fwd_cutoff)) {
 
             RandomVariable state = solver_->stateGrid(t_from);
 
@@ -193,7 +193,7 @@ void NumericLgmCallableBondEngineBase::calculate() const {
                    Therefore we need to exclude a coupon in this case from the underlying.
                 */
 
-                if (cashflows[j].isPartOfUnderlying(t_from) && cashflows[j].couponRatio(t_from) > 0.0) {
+                if (cashflows[j].isPartOfUnderlying(t_from) && AAD_BRANCH(cashflows[j].couponRatio(t_from) > 0.0)) {
                     if (cashflowStatus[j] == CashflowStatus::Cached) {
                         underlyingNpv += cache[j];
                         cache[j].clear();
@@ -258,7 +258,7 @@ void NumericLgmCallableBondEngineBase::calculate() const {
 
         // 9.4 roll back from t_i to t_{i-1}
 
-        if (t_from != t_to) {
+        if (AAD_BRANCH(t_from != t_to)) {
             optionNpv = solver_->rollback(optionNpv, t_from, t_to, 1);
             underlyingNpv = solver_->rollback(underlyingNpv, t_from, t_to, 1);
             for (auto& c : cache) {
@@ -274,7 +274,7 @@ void NumericLgmCallableBondEngineBase::calculate() const {
             }
 
             // need to roll back provisionalNpv, but only for part of the steps
-            if (i == 1 || t_from <= t_fwd_cutoff)
+            if (i == 1 || AAD_BRANCH(t_from <= t_fwd_cutoff))
                 provisionalNpv = solver_->rollback(provisionalNpv, t_from, t_to);
         }
     }
@@ -285,11 +285,11 @@ void NumericLgmCallableBondEngineBase::calculate() const {
 
         // 10.1 init a vector on the time grid with underlying discounted bond cashflows
 
-        std::vector<double> gridCashflows(grid.size(), 0.0);
+        std::vector<Real> gridCashflows(grid.size(), 0.0);
 
         for (Size j = 0; j < cashflows.size(); ++j) {
             Size index = grid.closestIndex(events.time(cashflows[j].payDate));
-            if (grid[index] > t_fwd_cutoff) {
+            if (AAD_BRANCH(grid[index] > t_fwd_cutoff)) {
                 gridCashflows[index] +=
                     cashflows[j].qlCf->amount() * effDiscountCurve->discount(cashflows[j].qlCf->date());
             }
@@ -297,15 +297,15 @@ void NumericLgmCallableBondEngineBase::calculate() const {
 
         // 10.2 incorporate call and put exercises
 
-        double cumCallProb = 0.0;
-        double cumPutProb = 0.0;
+        Real cumCallProb = 0.0;
+        Real cumPutProb = 0.0;
 
         for (Size i = 1; i < grid.size(); ++i) {
 
             cumCallProb += exercisedCall[i].at(0) / effDiscountCurve->discount(grid[i]);
             cumPutProb += exercisedPut[i].at(0) / effDiscountCurve->discount(grid[i]);
 
-            if (grid[i] > t_fwd_cutoff)
+            if (AAD_BRANCH(grid[i] > t_fwd_cutoff))
                 gridCashflows[i] = (1.0 - (cumCallProb + cumPutProb)) * gridCashflows[i] +
                                    exercisedCall[i].at(0) *
                                        getCallPriceAmount(events.getCallData(i), notionalAccrualCalc.notional(grid[i]), notionalAccrualCalc.accrual(grid[i])) +
@@ -428,7 +428,7 @@ void NumericLgmCallableBondEngineBase::calculate() const {
 
         Real refDisc = referenceCurve_->discount(grid[i]);
         Real survProb = effCreditCurve->survivalProbability(grid[i]);
-        Real secDisc = discountingSpread_.empty() ? 1.0 : std::exp(-discountingSpread_->value() * grid[i]);
+        Real secDisc = discountingSpread_.empty() ? Real(1.0) : std::exp(-discountingSpread_->value() * grid[i]);
         Real effDisc = effDiscountCurve->discount(grid[i]);
 
         std::ostringstream eventDescription;

@@ -63,7 +63,7 @@ QuantLib::ext::shared_ptr<YoYCapFloorTermPriceSurface> YoYPriceSurfaceFromVolati
             QuantLib::ext::shared_ptr<PricingEngine> pe;
             Handle<QuantLib::YoYOptionletVolatilitySurface> hovs(ovs);
             if (type == ShiftedLognormal) {
-                if (displacement == 0.0) {
+                if (AAD_BRANCH(displacement == 0.0)) {
                     pe = QuantLib::ext::make_shared<QuantLib::YoYInflationBlackCapFloorEngine>(index, hovs, nominalTs);
                 } else {
                     pe = QuantLib::ext::make_shared<QuantLib::YoYInflationUnitDisplacedBlackCapFloorEngine>(index, hovs,
@@ -79,14 +79,14 @@ QuantLib::ext::shared_ptr<YoYCapFloorTermPriceSurface> YoYPriceSurfaceFromVolati
                 MakeYoYInflationCapFloor(YoYInflationCapFloor::Cap, index, optionletTerms[i].length(), cal, obsLag, interpolation)
                     .withStrike(strikes[j])
                     .withPricingEngine(pe)
-                    .withNominal(10000));
+                    .withNominal(10000.0));
             cPrice[j][i] = cap.NPV();
             // floor price
             YoYInflationCapFloor floor = YoYInflationCapFloor(
                 MakeYoYInflationCapFloor(YoYInflationCapFloor::Floor, index, optionletTerms[i].length(), cal, obsLag, interpolation)
                     .withStrike(strikes[j])
                     .withPricingEngine(pe)
-                    .withNominal(10000));
+                    .withNominal(10000.0));
             fPrice[j][i] = floor.NPV();
         }
     }
@@ -95,7 +95,7 @@ QuantLib::ext::shared_ptr<YoYCapFloorTermPriceSurface> YoYPriceSurfaceFromVolati
     // this is the best we can do to use OTM instruments with the original QL yoy vol bootstrapper
     int jCritical = 0;
     while (jCritical < static_cast<int>(strikes.size()) &&
-           fPrice[jCritical][optionletTerms.size() - 1] < cPrice[jCritical][optionletTerms.size() - 1])
+           AAD_BRANCH(fPrice[jCritical][optionletTerms.size() - 1] < cPrice[jCritical][optionletTerms.size() - 1]))
         ++jCritical;
     int numberOfFloors = std::max(1, jCritical - 1);
     int numberOfCaps = std::max(1, static_cast<int>(strikes.size()) - jCritical + 1);

@@ -82,7 +82,7 @@ public:
                                  asof_ + 15 * Years,
                                  asof_ + 20 * Years};
 
-        vector<DiscountFactor> dfsGBP = {1,      0.9955, 0.9953, 0.9947, 0.9941, 0.9933, 0.9924, 0.9914,
+        vector<DiscountFactor> dfsGBP = {1.0,      0.9955, 0.9953, 0.9947, 0.9941, 0.9933, 0.9924, 0.9914,
                                          0.9908, 0.9901, 0.9895, 0.9888, 0.9881, 0.9874, 0.9868, 0.9862,
                                          0.9855, 0.9849, 0.9842, 0.9836, 0.9743, 0.9634, 0.9510, 0.9361,
                                          0.9192, 0.9011, 0.8822, 0.8637, 0.7792, 0.7079};
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(testZeroCouponSwapPrice) {
     // Test if GBP discount curve is empty
     Handle<YieldTermStructure> dts = market->discountCurve("GBP");
     QL_REQUIRE(!dts.empty(), "GBP discount curve not found");
-    BOOST_CHECK_CLOSE(market->discountCurve("GBP")->discount(today + 1 * Years), 0.9914, 0.0001);
+    BOOST_CHECK_CLOSE(market->discountCurve("GBP")->discount(today + 1 * Years), Real(0.9914), Real(0.0001));
 
     // Test if GBP Libor curve is empty
     Handle<IborIndex> iis = market->iborIndex("GBP-LIBOR-6M");
@@ -152,7 +152,7 @@ BOOST_AUTO_TEST_CASE(testZeroCouponSwapPrice) {
     string end(oss.str());
 
     // Leg variables
-    vector<Real> notional(1, 1000000);
+    vector<Real> notional(1, 1000000.0);
     string paymentConvention = "MF";
     Real rate = 0.02;
     vector<Real> rates;
@@ -192,8 +192,8 @@ BOOST_AUTO_TEST_CASE(testZeroCouponSwapPrice) {
     Date maturity = schedule.endDate();
     Date fixedPayDate = schedule.calendar().adjust(maturity, parseBusinessDayConvention(paymentConvention));
     Real df = market->discountCurve("GBP")->discount(fixedPayDate);
-    Real expectedNPV = -1 * notional.back() * (pow(1.0 + rate, years) - 1.0) * df;
-    BOOST_CHECK_CLOSE(swap->instrument()->NPV(), expectedNPV, 1E-8); // this is 1E-10 rel diff
+    Real expectedNPV = -1.0 * notional.back() * (pow(1.0 + rate, years) - 1.0) * df;
+    BOOST_CHECK_CLOSE(swap->instrument()->NPV(), expectedNPV, Real(1E-8)); // this is 1E-10 rel diff
 }
 
 BOOST_AUTO_TEST_SUITE_END()

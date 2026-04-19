@@ -85,8 +85,8 @@ BOOST_AUTO_TEST_CASE(testDataLoaded) {
 }
 
 BOOST_AUTO_TEST_CASE(testUnity) {
-    BOOST_CHECK_EQUAL(fx.getQuote("EUREUR")->value(), 1.0);
-    BOOST_CHECK_EQUAL(fx.getQuote("USDUSD")->value(), 1.0);
+    BOOST_CHECK_EQUAL(fx.getQuote("EUREUR")->value(), Real(1.0));
+    BOOST_CHECK_EQUAL(fx.getQuote("USDUSD")->value(), Real(1.0));
 }
 
 BOOST_AUTO_TEST_CASE(testValues) {
@@ -95,19 +95,19 @@ BOOST_AUTO_TEST_CASE(testValues) {
     Real tol = 1e-12;
 
     // Check inverse
-    BOOST_CHECK_CLOSE(fx.getQuote("USDEUR")->value(), 1.0 / 1.0861, tol);
-    BOOST_CHECK_CLOSE(fx.getQuote("JPYEUR")->value(), 1.0 / 128.51, tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("USDEUR")->value(), Real(1.0 / 1.0861), tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("JPYEUR")->value(), Real(1.0 / 128.51), tol);
 
     // Check Triangulation
-    BOOST_CHECK_CLOSE(fx.getQuote("USDJPY")->value(), 128.51 / 1.0861, tol);
-    BOOST_CHECK_CLOSE(fx.getQuote("JPYUSD")->value(), 1.0861 / 128.51, tol);
-    BOOST_CHECK_CLOSE(fx.getQuote("USDGBP")->value(), 0.74519 / 1.0861, tol);
-    BOOST_CHECK_CLOSE(fx.getQuote("GBPUSD")->value(), 1.0861 / 0.74519, tol);
-    BOOST_CHECK_CLOSE(fx.getQuote("NOKSEK")->value(), 9.2640 / 9.6810, tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("USDJPY")->value(), Real(128.51 / 1.0861), tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("JPYUSD")->value(), Real(1.0861 / 128.51), tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("USDGBP")->value(), Real(0.74519 / 1.0861), tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("GBPUSD")->value(), Real(1.0861 / 0.74519), tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("NOKSEK")->value(), Real(9.2640 / 9.6810), tol);
 
     // Check Triangulation where the EUR quote is reversed
-    BOOST_CHECK_CLOSE(fx.getQuote("ZZZUSD")->value(), 3.141 * 1.0861, tol);
-    BOOST_CHECK_CLOSE(fx.getQuote("USDZZZ")->value(), 1 / (3.141 * 1.0861), tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("ZZZUSD")->value(), Real(3.141 * 1.0861), tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("USDZZZ")->value(), Real(1.0 / (3.141 * 1.0861)), tol);
 }
 
 BOOST_AUTO_TEST_CASE(testMoreThanOneStep) {
@@ -115,7 +115,7 @@ BOOST_AUTO_TEST_CASE(testMoreThanOneStep) {
     // Larger tolerance for multiple steps
     Real tol = 1e-8;
 
-    BOOST_CHECK_CLOSE(fx.getQuote("USDNZD")->value(), 1.6450 / 1.0861, tol);
+    BOOST_CHECK_CLOSE(fx.getQuote("USDNZD")->value(), Real(1.6450 / 1.0861), tol);
 }
 
 BOOST_AUTO_TEST_CASE(testBadInputsThrow) {

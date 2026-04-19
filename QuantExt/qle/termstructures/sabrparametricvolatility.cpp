@@ -152,7 +152,7 @@ std::vector<Real> SabrParametricVolatility::direct(const std::vector<Real>& x, c
     Real fbeta = std::pow(std::max(forward + lognormalShift, eps1), y[1]);
     y[0] = std::max(eps1, std::exp(-(x[0] * x[0])) / fbeta * max_nvol_equiv);
     y[2] = std::max(eps1, std::exp(-(x[2] * x[2])) * max_nu);
-    y[3] = std::fabs(x[3]) < 2.5 * M_PI ? eps2 * std::sin(x[3]) : eps2 * (x[3] > 0.0 ? 1.0 : (-1.0));
+    y[3] = AAD_BRANCH(std::fabs(x[3]) < 2.5 * M_PI) ? eps2 * std::sin(x[3]) : Real(eps2 * (AAD_BRANCH(x[3] > 0.0) ? 1.0 : (-1.0)));
     return y;
 }
 
@@ -176,7 +176,7 @@ std::vector<Real> SabrParametricVolatility::evaluateSabr(const std::vector<Real>
         result.resize(strikes.size());
         for (Size i = 0; i < strikes.size(); ++i) {
             try {
-                if (strikes[i] < -lognormalShift || QuantLib::close_enough(strikes[i], 0.0))
+                if (AAD_BRANCH(strikes[i] < -lognormalShift) || QuantLib::close_enough(strikes[i], 0.0))
                     result[i] = 0.0;
                 else
                     result[i] = unsafeSabrLogNormalVolatility(strikes[i] + lognormalShift, forward + lognormalShift,
@@ -191,7 +191,7 @@ std::vector<Real> SabrParametricVolatility::evaluateSabr(const std::vector<Real>
         result.resize(strikes.size());
         for (Size i = 0; i < strikes.size(); ++i) {
             try {
-                if (strikes[i] < -lognormalShift || QuantLib::close_enough(strikes[i], 0.0))
+                if (AAD_BRANCH(strikes[i] < -lognormalShift) || QuantLib::close_enough(strikes[i], 0.0))
                     result[i] = 0.0;
                 else
                     result[i] = unsafeSabrNormalVolatility(strikes[i] + lognormalShift, forward + lognormalShift,
@@ -220,8 +220,8 @@ std::vector<Real> SabrParametricVolatility::evaluateSabr(const std::vector<Real>
             try {
                 result[i] = QuantExt::normalFreeBoundarySabrPrice(strikes[i], forward, timeToExpiry, params[0],
                                                                   params[2], params[3]) *
-                            (discountCurve_.empty() ? 1.0 : discountCurve_->discount(timeToExpiry));
-                if (strikes[i] < forward)
+                            (discountCurve_.empty() ? Real(1.0) : discountCurve_->discount(timeToExpiry));
+                if (AAD_BRANCH(strikes[i] < forward))
                     result[i] = result[i] - forward + strikes[i];
             } catch (...) {
                 result[i] = 0.0;
@@ -236,9 +236,9 @@ std::vector<Real> SabrParametricVolatility::evaluateSabr(const std::vector<Real>
                                                   std::max<Size>(5, std::lround(24.0 * timeToExpiry + 0.5)), 5.0);
             result = pde.callPrices(strikes);
             for (Size i = 0; i < strikes.size(); ++i) {
-                if (strikes[i] < forward)
+                if (AAD_BRANCH(strikes[i] < forward))
                     result[i] = result[i] - forward + strikes[i];
-                result[i] *= discountCurve_.empty() ? 1.0 : discountCurve_->discount(timeToExpiry);
+                result[i] *= discountCurve_.empty() ? Real(1.0) : discountCurve_->discount(timeToExpiry);
             }
         } catch (...) {
             result = std::vector<Real>(strikes.size(), 0.0);
@@ -249,7 +249,7 @@ std::vector<Real> SabrParametricVolatility::evaluateSabr(const std::vector<Real>
         result.resize(strikes.size());
         for (Size i = 0; i < strikes.size(); ++i) {
             try {
-                if (strikes[i] < -lognormalShift || QuantLib::close_enough(strikes[i], 0.0))
+                if (AAD_BRANCH(strikes[i] < -lognormalShift) || QuantLib::close_enough(strikes[i], 0.0))
                     result[i] = 0.0;
                 else
                     result[i] = sabrFlochKennedyVolatility(strikes[i] + lognormalShift, forward + lognormalShift,
@@ -268,7 +268,7 @@ std::vector<Real> SabrParametricVolatility::evaluateSabr(const std::vector<Real>
     // ensure we have a number, not inf or nan
 
     for (auto& v : result)
-        if (!std::isfinite(v))
+        if (AAD_BRANCH(!std::isfinite(v)))
             v = 0.0;
 
     return result;
@@ -325,7 +325,7 @@ std::tuple<std::vector<Real>, Real, Real, Size> SabrParametricVolatility::calibr
             resultParams = implyAlpha(resultParams, marketSmile.forward, marketSmile.timeToExpiry,
                                       modelLognormalShift, atmVol);
         }
-        return std::make_tuple(resultParams, 0.0, modelLognormalShift, 0);
+        return std::make_tuple(resultParams, Real(0.0), modelLognormalShift, 0);
     }
 
     // if we have less data points than free parameters -> exit early
@@ -459,7 +459,7 @@ std::tuple<std::vector<Real>, Real, Real, Size> SabrParametricVolatility::calibr
         }
 
         Real thisError = problem.functionValue();
-        if (thisError < bestError) {
+        if (AAD_BRANCH(thisError < bestError)) {
             bestError = thisError;
             for (Size i = 0, j = 0; i < bestResult.size(); ++i) {
                 if (params[i].second != ParametricVolatility::ParameterCalibration::Calibrated)
@@ -473,7 +473,7 @@ std::tuple<std::vector<Real>, Real, Real, Size> SabrParametricVolatility::calibr
                     implyAlpha(bestResult, marketSmile.forward, marketSmile.timeToExpiry, modelLognormalShift, atmVol);
         }
 
-        if (bestError < exitEarlyErrorThreshold_)
+        if (AAD_BRANCH(bestError < exitEarlyErrorThreshold_))
             break;
     }
 
@@ -487,7 +487,7 @@ std::tuple<std::vector<Real>, Real, Real, Size> SabrParametricVolatility::calibr
     result.calibrationTarget = t.marketQuotes_;
     result.calibrationResult = evaluateSabr(bestResult, t.forward_, t.timeToExpiry_, t.lognormalShift_, t.strikes_);
     result.error = bestError;
-    result.accepted = bestError < maxAcceptableError_;
+    result.accepted = AAD_BRANCH(bestError < maxAcceptableError_);
     calibrationResults_.push_back(result);
 
     // check if if have at least one valid calibration
@@ -519,7 +519,7 @@ std::vector<Real> SabrParametricVolatility::implyAlpha(const std::vector<Real>& 
             return evaluateSabr({alpha, params[1], params[2], params[3]}, forward, tte, shift, {forward})[0] - atmVol;
         };
         Brent brent;
-        brent.setLowerBound(0.0);
+        brent.setLowerBound(Real(0.0));
         try {
             result[0] = brent.solve(target, 1E-6, params[0], 1E-5);
         } catch (const std::exception& e) {
@@ -533,7 +533,7 @@ std::vector<Real> SabrParametricVolatility::implyAlpha(const std::vector<Real>& 
 
 namespace {
 void laplaceInterpolationWithErrorHandling(Matrix& m, const std::vector<Real>& x, const std::vector<Real>& y) {
-    std::vector<std::pair<double, Size>> tolerances = {{1E-6, 100}, {1E-5, 100}, {1E-4, 100}, {1E-4, 1000}};
+    std::vector<std::pair<Real, Size>> tolerances = {{1E-6, 100}, {1E-5, 100}, {1E-4, 100}, {1E-4, 1000}};
     std::vector<std::string> errorText;
     bool success = false;
     for (auto const& [acc, iter] : tolerances) {
@@ -594,7 +594,7 @@ void SabrParametricVolatility::calculate() {
                           "covered by the given model parameters.");
         try {
             auto [params, error, shift, noOfAttempts] = calibrateModelParameters(s, param->second);
-            if (error < maxAcceptableError_)
+            if (AAD_BRANCH(error < maxAcceptableError_))
                 calibratedSabrParams_[key] = params;
             calibrationErrors_[key] = error;
             lognormalShifts_[key] = shift;
@@ -706,7 +706,7 @@ void SabrParametricVolatility::calculate() {
 
         if (m == 1) {
             // do not use null value for interpolation grid
-            if (underlyingLengthsForInterpolation_[0] == Null<Real>())
+            if (AAD_BRANCH(underlyingLengthsForInterpolation_[0] == Null<Real>()))
                 underlyingLengthsForInterpolation_[0] = 1.0;
             underlyingLengthsForInterpolation_.push_back(underlyingLengthsForInterpolation_.back() + 1.0);
         }
@@ -755,7 +755,7 @@ Real SabrParametricVolatility::evaluate(const Real timeToExpiry, const Real unde
 
     Real result = evaluateSabr({alpha, beta, nu, rho}, forward, timeToExpiry, lognormalShift, {strike}).front();
     return convert(result, preferredOutputQuoteType(), lognormalShift, QuantLib::ext::nullopt, timeToExpiry, strike, forward,
-                   outputMarketQuoteType, outputLognormalShift == Null<Real>() ? lognormalShift : outputLognormalShift,
+                   outputMarketQuoteType, AAD_BRANCH(outputLognormalShift == Null<Real>()) ? lognormalShift : outputLognormalShift,
                    outputOptionType);
 }
 

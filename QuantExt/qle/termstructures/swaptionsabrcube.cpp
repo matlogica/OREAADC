@@ -146,7 +146,7 @@ void SwaptionSabrCube::performCalculations() const {
                                                   forward,
                                                   atmVol()->volatilityType() == ShiftedLognormal ?
                                                     atmVol()->shift(allOptionTenors[i], allSwapTenors[j]) :
-                                                    0.0,
+                                                    Real(0.0),
                                                   {},
                                                   strikes,
                                                   vols});

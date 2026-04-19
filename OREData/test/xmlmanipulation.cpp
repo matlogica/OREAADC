@@ -128,7 +128,7 @@ BOOST_FIXTURE_TEST_CASE(testXMLVectorDataGetters, F) {
     vector<string> expVecStr = {"12.3", "45.6", "78.9"};
     vector<Real> expVecReal;
     for (auto s : expVecStr)
-        expVecReal.push_back(boost::lexical_cast<Real>(s));
+        expVecReal.push_back(boost::lexical_cast<pReal>(s));
     vector<string> vec1b_str = XMLUtils::getChildrenValues(level1b, "vector1b", "vector1bval");
     BOOST_CHECK_EQUAL_COLLECTIONS(vec1b_str.begin(), vec1b_str.end(), expVecStr.begin(), expVecStr.end());
     vector<Real> vec1bReal = XMLUtils::getChildrenValuesAsDoubles(level1b, "vector1b", "vector1bval");

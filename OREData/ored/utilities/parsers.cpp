@@ -905,7 +905,12 @@ pair<string, string> parseBoostAny(const QuantLib::ext::any& anyType, Size preci
         oss << std::fixed << std::setprecision(precision) << r;
     } else if (anyType.type() == typeid(double)) {
         resultType = "double";
-        double r = QuantLib::ext::any_cast<double>(anyType);
+        Real r = QuantLib::ext::any_cast<double>(anyType);
+        if (r != Null<Real>())
+            oss << std::fixed << std::setprecision(precision) << r;
+    } else if (anyType.type() == typeid(Real)) {
+        resultType = "double";
+        Real r = QuantLib::ext::any_cast<Real>(anyType);
         if (r != Null<Real>())
             oss << std::fixed << std::setprecision(precision) << r;
     } else if (anyType.type() == typeid(std::string)) {
@@ -926,13 +931,13 @@ pair<string, string> parseBoostAny(const QuantLib::ext::any& anyType, Size preci
         } else {
             oss << std::boolalpha << "\"" << QuantLib::ext::any_cast<bool>(anyType);
             for (Size i = 1; i < r.size(); i++) {
-                oss << ", " << r[i];
+                oss << ", " << bool(bool(r[i]));
             }
             oss << "\"";
         }
-    } else if (anyType.type() == typeid(std::vector<double>)) {
+    } else if (anyType.type() == typeid(std::vector<Real>)) {
         resultType = "vector_double";
-        std::vector<double> r = QuantLib::ext::any_cast<std::vector<double>>(anyType);
+        std::vector<Real> r = QuantLib::ext::any_cast<std::vector<Real>>(anyType);
         if (r.size() == 0) {
             oss << "";
         } else {
@@ -1765,7 +1770,7 @@ QuantLib::ext::shared_ptr<Integrator> parseIntegrationPolicy(const std::string& 
                                                            parseInteger(tokens[3]));
     } else if (tokens[0] == "Segment") {
         QL_REQUIRE(tokens.size() == 2, "parseIntegrationPolicy(" << s << "): expected 2 tokens.");
-        return QuantLib::ext::make_shared<SegmentIntegral>(parseReal(tokens[1]));
+        return QuantLib::ext::make_shared<SegmentIntegral>(static_cast<Size>(AAD_PASSIVE(parseReal(tokens[1]))));
     } else if (tokens[0] == "GaussKronrodNonAdaptive") {
         QL_REQUIRE(tokens.size() == 4, "parseIntegrationPolicy(" << s << "): expected 4 tokens.");
         return QuantLib::ext::make_shared<GaussKronrodNonAdaptive>(parseReal(tokens[1]), parseInteger(tokens[2]),

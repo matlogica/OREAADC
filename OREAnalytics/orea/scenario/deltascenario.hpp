@@ -26,6 +26,7 @@
 #include <orea/scenario/scenario.hpp>
 
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

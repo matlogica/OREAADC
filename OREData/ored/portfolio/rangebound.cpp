@@ -64,16 +64,16 @@ XMLNode* RangeBound::toXML(XMLDocument& doc) const {
 }
 
 bool operator==(const RangeBound& a, const RangeBound& b) {
-    return a.from() == b.from() && a.to() == b.to() && a.leverage() == b.leverage() && a.strike() == b.strike() &&
-           a.strikeAdjustment() == b.strikeAdjustment();
+    return AAD_BRANCH(a.from() == b.from()) && AAD_BRANCH(a.to() == b.to()) && AAD_BRANCH(a.leverage() == b.leverage()) && AAD_BRANCH(a.strike() == b.strike()) &&
+           AAD_BRANCH(a.strikeAdjustment() == b.strikeAdjustment());
 }
 
 namespace {
 std::string output(const Real d) {
-    if (d == Null<Real>())
+    if (AAD_BRANCH(d == Null<Real>()))
         return "na";
     else
-        return std::to_string(d);
+        return std::to_string(AAD_PASSIVE(d));
 }
 } // namespace
 

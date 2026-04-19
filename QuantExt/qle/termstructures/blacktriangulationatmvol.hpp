@@ -24,6 +24,7 @@
 
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
 #include <qle/termstructures/correlationtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -68,7 +69,7 @@ public:
     //@}
     //! \name VolatilityTermStructure interface
     //@{
-    Real minStrike() const override { return 0; }
+    Real minStrike() const override { return 0.0; }
     Real maxStrike() const override { return QL_MAX_REAL; }
     //@}
     //! \name Visitability
@@ -98,7 +99,7 @@ private:
     Handle<BlackVolTermStructure> vol2_;
     Handle<CorrelationTermStructure> rho_;
     bool staticVol2_;
-    mutable std::map<double, double> staticVolCache_;
+    mutable std::map<Real, Real> staticVolCache_;
 };
 
 // inline definitions

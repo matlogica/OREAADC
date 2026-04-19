@@ -215,9 +215,9 @@ DurationAdjustedCmsLeg::operator Leg() const {
                 exCouponCalendar_.advance(paymentDate, -exCouponPeriod_, exCouponAdjustment_, exCouponEndOfMonth_);
         }
         auto cpn = QuantLib::ext::make_shared<DurationAdjustedCmsCoupon>(
-            paymentDate, detail::get(notionals_, i, 1.0), start, end,
+            paymentDate, detail::get(notionals_, i, Real(1.0)), start, end,
             detail::get(fixingDays_, i, swapIndex_->fixingDays()), swapIndex_, duration_,
-            detail::get(gearings_, i, 1.0), detail::get(spreads_, i, 0.0), refStart, refEnd, paymentDayCounter_,
+            detail::get(gearings_, i, Real(1.0)), detail::get(spreads_, i, Real(0.0)), refStart, refEnd, paymentDayCounter_,
             inArrears_, exCouponDate);
         if (detail::noOption(caps_, floors_, i)) {
             leg.push_back(cpn);

@@ -30,6 +30,7 @@
 #include <qle/instruments/commodityapo.hpp>
 #include <qle/methods/multipathgeneratorbase.hpp>
 #include <qle/models/assetmodelwrapper.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -65,7 +66,7 @@ struct MomentMatchingResults {
 MomentMatchingResults matchFirstTwoMomentsTurnbullWakeman(
     const ext::shared_ptr<CommodityIndexedAverageCashFlow>& flow,
     const ext::shared_ptr<QuantLib::BlackVolTermStructure>& vol,
-    const std::function<double(const QuantLib::Date& expiry1, const QuantLib::Date& expiry2)>& rho,
+    const std::function<Real(const QuantLib::Date& expiry1, const QuantLib::Date& expiry2)>& rho,
     QuantLib::Real strike = QuantLib::Null<QuantLib::Real>(), const QuantLib::Date& exerciseDate = Date(),
     QuantLib::DiffusionModelType modelType = QuantLib::DiffusionModelType::AsInputVolatilityType,
     const Real displacement = 0.0);

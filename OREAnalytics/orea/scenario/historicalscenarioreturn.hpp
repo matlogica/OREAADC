@@ -29,6 +29,7 @@
 #include <orea/scenario/scenarioloader.hpp>
 #include <orea/scenario/scenarioreader.hpp>
 #include <orea/scenario/scenariosimmarket.hpp>
+#include <ql/types.hpp>
 
 
 namespace ore {
@@ -41,7 +42,7 @@ public:
 
     struct Return {
         ReturnType type;
-        double displacement;
+        Real displacement;
     };
 
     using RiskFactorReturnConfig = std::map<std::pair<RiskFactorKey::KeyType, std::string>, Return>;

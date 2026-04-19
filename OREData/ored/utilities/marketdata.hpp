@@ -26,6 +26,7 @@
 #include <ored/configuration/conventions.hpp>
 #include <ored/marketdata/market.hpp>
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -114,13 +115,13 @@ Date getMmFutureExpiryDate(QuantLib::Month expiryMonth, QuantLib::Natural expiry
                            FutureConvention::DateGenerationRule rule = FutureConvention::DateGenerationRule::IMM);
 
 /*! convert the creditCurveId into the internal name for the index tranche credit curve*/
-std::string indexTrancheSpecificCreditCurveName(const std::string& creditCurveId, const double assumedRecoveryRate);
+std::string indexTrancheSpecificCreditCurveName(const std::string& creditCurveId, const Real assumedRecoveryRate);
 
 /*! Return the credit curve with the index specific recovery rate for cdo pricing model*/
 QuantLib::Handle<QuantExt::CreditCurve> indexTrancheSpecificCreditCurve(const QuantLib::ext::shared_ptr<Market>& market,
                                                                         const std::string& creditCurveId,
                                                                         const std::string& configuration,
-                                                                        const double assumedRecoveryRate);
+                                                                        const Real assumedRecoveryRate);
 
 std::string fxIndexNameForDailyLowsOrHighs(const QuantLib::ext::shared_ptr<QuantExt::FxIndex>& fxIndex, bool lows);
 

@@ -24,6 +24,7 @@
 #include <ql/experimental/math/gaussiancopulapolicy.hpp>
 #include <ql/experimental/math/latentmodel.hpp>
 #include <qle/models/basket.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -116,7 +117,7 @@ public:
         /*Avoid redundant call to minimum value inversion (might be \infty),
         and this independently of the copula function.
         */
-        if (prob < 1.e-10)
+        if (AAD_BRANCH(prob < 1.e-10))
             return 0.; // use library macro...
         return conditionalDefaultProbabilityInvP(inverseCumulativeY(prob, iName), iName, mktFactors);
     }
@@ -142,7 +143,7 @@ public: // open since users access it for performance on joint integrations.
     @param m Value of LM independent factors.
     */
     Probability conditionalDefaultProbabilityInvP(Real invCumYProb, Size iName, const std::vector<Real>& m) const {
-        Real sumMs = std::inner_product(factorWeights_[iName].begin(), factorWeights_[iName].end(), m.begin(), 0.);
+        Real sumMs = std::inner_product(factorWeights_[iName].begin(), factorWeights_[iName].end(), m.begin(), Real(0.));
         Real res = cumulativeZ((invCumYProb - sumMs) / idiosyncFctrs_[iName]);
 #if defined(QL_EXTRA_SAFETY_CHECKS)
         QL_REQUIRE(res >= 0. && res <= 1., "conditional probability " << res << "out of range");
@@ -193,7 +194,7 @@ public:
         // avoid repeating this in the integration:
         Probability pUncond =
             pool->get(pool->names()[iName]).defaultProbability(basket_->defaultKeys()[iName])->defaultProbability(d);
-        if (pUncond < 1.e-10)
+        if (AAD_BRANCH(pUncond < 1.e-10))
             return 0.;
 
         return integratedExpectedValue(std::function<Real(const std::vector<Real>& v1)>(
@@ -268,11 +269,11 @@ Real DefaultLatentModel<CP>::conditionalProbAtLeastNEvents(Size n, const Date& d
             mktFactors));
 
     Probability probNEventsOrMore = 0.;
-    for (BigNatural mask = static_cast<BigNatural>(std::pow(2., (int)(n)) - 1); mask < limit; mask++) {
+    for (BigNatural mask = static_cast<BigNatural>(std::pow(2., (int)(n)) - 1.0); mask < limit; mask++) {
         // cheap permutations
         boost::dynamic_bitset<> bsetMask(poolSize, mask);
         if (bsetMask.count() >= n) {
-            Probability pConfig = 1;
+            Probability pConfig = 1.0;
             for (Size i = 0; i < bsetMask.size(); i++)
                 pConfig *= (bsetMask[i] ? pDefCond[i] : (1. - pDefCond[i]));
             probNEventsOrMore += pConfig;

@@ -30,10 +30,10 @@ BOOST_AUTO_TEST_SUITE(FormulaParserTest)
 BOOST_AUTO_TEST_CASE(testDouble) {
     BOOST_TEST_MESSAGE("Testing Formula Parser with double...");
 
-    double tol = 1E-12;
+    Real tol = 1E-12;
 
     // variable mapping
-    double x = 42.0, y = -2.3;
+    Real x = 42.0, y = -2.3;
     auto variables = [&x, &y](const std::string& s) {
         if (s == "x")
             return x;
@@ -44,53 +44,53 @@ BOOST_AUTO_TEST_CASE(testDouble) {
     };
     //
 
-    BOOST_CHECK_CLOSE(parseFormula<double>("3"), 3.0, tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("3"), Real(3.0), tol);
 
-    BOOST_CHECK_THROW(parseFormula<double>("x"), QuantLib::Error);
-    BOOST_CHECK_THROW(parseFormula<double>("{x}"), QuantLib::Error);
-    BOOST_CHECK_THROW(parseFormula<double>("{z}", variables), QuantLib::Error);
+    BOOST_CHECK_THROW(parseFormula<Real>("x"), QuantLib::Error);
+    BOOST_CHECK_THROW(parseFormula<Real>("{x}"), QuantLib::Error);
+    BOOST_CHECK_THROW(parseFormula<Real>("{z}", variables), QuantLib::Error);
 
-    BOOST_CHECK_CLOSE(parseFormula<double>("{x}", variables), 42.0, tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("{x}", variables), Real(42.0), tol);
 
-    BOOST_CHECK_CLOSE(parseFormula<double>("3+4"), 7.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("3*4"), 12.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("3/4"), 0.75, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("3-4"), -1.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("-4"), -4.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("3+(-4)"), -1.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("-{x}", variables), -x, tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("3+4"), Real(7.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("3*4"), Real(12.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("3/4"), Real(0.75), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("3-4"), Real(-1.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("-4"), Real(-4.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("3+(-4)"), Real(-1.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("-{x}", variables), -x, tol);
 
-    BOOST_CHECK_CLOSE(parseFormula<double>("abs({x})", variables), std::abs(x), tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("abs({y})", variables), std::abs(y), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("abs({x})", variables), std::abs(x), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("abs({y})", variables), std::abs(y), tol);
 
-    BOOST_CHECK_SMALL(parseFormula<double>("gtZero({y})", variables), tol);
-    BOOST_CHECK_SMALL(parseFormula<double>("geqZero({y})", variables), tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("gtZero({x})", variables), 1.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("geqZero({x})", variables), 1.0, tol);
-    BOOST_CHECK_SMALL(parseFormula<double>("gtZero(0.0)", variables), tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("geqZero(0.0)", variables), 1.0, tol);
+    BOOST_CHECK_SMALL(parseFormula<Real>("gtZero({y})", variables), tol);
+    BOOST_CHECK_SMALL(parseFormula<Real>("geqZero({y})", variables), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("gtZero({x})", variables), Real(1.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("geqZero({x})", variables), Real(1.0), tol);
+    BOOST_CHECK_SMALL(parseFormula<Real>("gtZero(0.0)", variables), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("geqZero(0.0)", variables), Real(1.0), tol);
 
-    BOOST_CHECK_CLOSE(parseFormula<double>("exp({y})", variables), std::exp(y), tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("log({x})", variables), std::log(x), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("exp({y})", variables), std::exp(y), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("log({x})", variables), std::log(x), tol);
 
-    BOOST_CHECK_CLOSE(parseFormula<double>("max({x},{y})", variables), std::max(x, y), tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("min({x},{y})", variables), std::min(x, y), tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("pow({x},{y})", variables), std::pow(x, y), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("max({x},{y})", variables), std::max(x, y), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("min({x},{y})", variables), std::min(x, y), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("pow({x},{y})", variables), std::pow(x, y), tol);
 
-    BOOST_CHECK_CLOSE(parseFormula<double>("max((2.3*({x}-{y}))-4.3,0.0)", variables),
+    BOOST_CHECK_CLOSE(parseFormula<Real>("max((2.3*({x}-{y}))-4.3,0.0)", variables),
                       std::max(2.3 * (x - y) - 4.3, 0.0), tol);
 
     //
-    BOOST_CHECK_CLOSE(parseFormula<double>("1+2-3-4+5"), 1.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("1+2-3*2*(-4)-4*2*3"), 3.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("1+(2-3)*5+2*3"), 2.0, tol);
-    BOOST_CHECK_CLOSE(parseFormula<double>("(1+(2-3)*(5+2))*3"), -18.0, tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("1+2-3-4+5"), Real(1.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("1+2-3*2*(-4)-4*2*3"), Real(3.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("1+(2-3)*5+2*3"), Real(2.0), tol);
+    BOOST_CHECK_CLOSE(parseFormula<Real>("(1+(2-3)*(5+2))*3"), Real(-18.0), tol);
 
     // performance test
 
     boost::timer::cpu_timer timer;
     for (Size i = 0; i < 100000; ++i) {
-        parseFormula<double>("max((2.3*({x}-{y}))-4.3,0.0)", variables);
+        parseFormula<Real>("max((2.3*({x}-{y}))-4.3,0.0)", variables);
     }
     timer.stop();
     BOOST_TEST_MESSAGE("timing full parsing (100k evaluations) = " << timer.format(boost::timer::default_places, "%w")
@@ -100,9 +100,9 @@ BOOST_AUTO_TEST_CASE(testDouble) {
 BOOST_AUTO_TEST_CASE(testCompiledFormula) {
     BOOST_TEST_MESSAGE("Testing Formula Parser with CompiledFormula...");
 
-    double tol = 1E-12;
+    Real tol = 1E-12;
 
-    double x = 42.0, y = -2.3;
+    Real x = 42.0, y = -2.3;
     std::vector<std::string> variables;
 
     QuantExt::CompiledFormula f = parseFormula("((2*{x})+3)/{y}", variables);
@@ -154,16 +154,16 @@ BOOST_AUTO_TEST_CASE(testCompiledFormula) {
     f = parseFormula("gtZero({x})", variables);
     BOOST_REQUIRE(variables.size() == 1);
     BOOST_CHECK_EQUAL(variables[0], "x");
-    BOOST_CHECK_CLOSE(f({x}), 1.0, tol);
+    BOOST_CHECK_CLOSE(f({x}), Real(1.0), tol);
     BOOST_CHECK_SMALL(f({y}), tol);
     BOOST_CHECK_SMALL(f({0.0}), tol);
 
     f = parseFormula("geqZero({x})", variables);
     BOOST_REQUIRE(variables.size() == 1);
     BOOST_CHECK_EQUAL(variables[0], "x");
-    BOOST_CHECK_CLOSE(f({x}), 1.0, tol);
+    BOOST_CHECK_CLOSE(f({x}), Real(1.0), tol);
     BOOST_CHECK_SMALL(f({y}), tol);
-    BOOST_CHECK_CLOSE(f({0.0}), 1.0, tol);
+    BOOST_CHECK_CLOSE(f({0.0}), Real(1.0), tol);
 
     f = parseFormula("exp({y})", variables);
     BOOST_REQUIRE(variables.size() == 1);
@@ -179,11 +179,11 @@ BOOST_AUTO_TEST_CASE(testCompiledFormula) {
 
     f = parseFormula("max((2.3*({x}-{y}))-4.3,0.0)", variables);
     boost::timer::cpu_timer timer;
-    double dummy = 0.0;
+    Real dummy = 0.0;
     std::vector<Real> v(2);
     for (Size i = 0; i < 100000; ++i) {
-        v[0] = static_cast<double>(i) / static_cast<double>(10000);
-        v[1] = static_cast<double>(100000 - i) / static_cast<double>(10000);
+        v[0] = static_cast<Real>(i) / static_cast<Real>(10000.0);
+        v[1] = static_cast<Real>(100000 - i) / static_cast<Real>(10000.0);
         dummy += f(v);
     }
     BOOST_TEST_MESSAGE("dummy = " << dummy);
@@ -194,8 +194,8 @@ BOOST_AUTO_TEST_CASE(testCompiledFormula) {
     timer.start();
     dummy = 0.0;
     for (Size i = 0; i < 100000; ++i) {
-        Real x = static_cast<double>(i) / static_cast<double>(10000);
-        Real y = static_cast<double>(100000 - i) / static_cast<double>(10000);
+        Real x = static_cast<Real>(i) / static_cast<Real>(10000.0);
+        Real y = static_cast<Real>(100000 - i) / static_cast<Real>(10000.0);
         dummy += std::max((2.3 * (x - y)) - 4.3, 0.0);
     }
     BOOST_TEST_MESSAGE("dummy = " << dummy);

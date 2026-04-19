@@ -126,7 +126,7 @@ void checkCurve(const QuantLib::ext::shared_ptr<PriceTermStructure>& priceCurve,
 
     for (const auto& kv : expectedValues) {
         Real price = priceCurve->price(kv.first);
-        BOOST_CHECK_CLOSE(price, kv.second, 1e-12);
+        BOOST_CHECK_CLOSE(price, kv.second, Real(1e-12));
     }
 }
 

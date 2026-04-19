@@ -26,6 +26,7 @@
 #include <ql/methods/finitedifferences/operators/triplebandlinearop.hpp>
 
 #include <functional>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

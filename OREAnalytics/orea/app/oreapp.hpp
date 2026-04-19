@@ -29,6 +29,7 @@
 
 #include <boost/make_shared.hpp>
 #include <boost/timer/timer.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

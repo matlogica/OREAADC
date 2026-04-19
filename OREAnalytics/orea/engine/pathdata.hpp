@@ -25,6 +25,7 @@
 #include <qle/math/randomvariable.hpp>
 
 #include <boost/serialization/vector.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

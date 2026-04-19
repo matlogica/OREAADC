@@ -25,6 +25,7 @@
 #include <qle/pricingengines/analyticlgmswaptionengine.hpp>
 
 #include <ql/indexes/swapindex.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

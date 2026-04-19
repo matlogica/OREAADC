@@ -86,26 +86,26 @@ BOOST_AUTO_TEST_CASE(testHighStrike) {
     ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
     Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
 
-    double Annuity=0.0;
+    Real Annuity=0.0;
 
     for (int i = 2; i < 10; ++i) // Starting at T = 1
-        Annuity += 0.5 * exp(-(double)(i+1) * 0.5 * fixedRate);
+        Annuity += 0.5 * exp(-(Real)(i+1) * 0.5 * fixedRate);
 
     // Starting at 5% which is 3% above the market atm rate
     BOOST_TEST_MESSAGE("Checking Receiver Swaptions ...");
     for (int strike = 5; strike <= 10; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-             schedule, (double)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());        
+             schedule, (Real)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(eurSwEng1);
         Real npv = swaption->NPV();
-        double limitValue = ((double)strike / 100.0 - fixedRate) * Annuity;
+        Real limitValue = ((Real)strike / 100.0 - fixedRate) * Annuity;
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("    Limit Value: " << limitValue * 10000.0 << " bp., " << "Annuity: " << Annuity);
         BOOST_TEST_MESSAGE("------------");
-        BOOST_CHECK_CLOSE(npv, limitValue, 0.1); // Tolerance of 0.1%
+        BOOST_CHECK_CLOSE(npv, limitValue, Real(0.1)); // Tolerance of 0.1%
     }
 
     // Starting at 10% which is 8% above the market atm rate
@@ -113,13 +113,13 @@ BOOST_AUTO_TEST_CASE(testHighStrike) {
     for (int strike = 10; strike <= 15; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional, 
-            schedule, (double)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());
+            schedule, (Real)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(eurSwEng1);
         Real npv = swaption->NPV();
 
-        double limitValue = 0.0;
+        Real limitValue = 0.0;
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("    Limit Value: " << limitValue * 10000.0 << " bp., " << "Annuity: " << Annuity);
         BOOST_TEST_MESSAGE("------------");
@@ -178,26 +178,26 @@ BOOST_AUTO_TEST_CASE(testLowStrike) {
     ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
     Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
 
-    double Annuity = 0.0;
+    Real Annuity = 0.0;
 
     for (int i = 2; i < 10; ++i) // Starting at T = 1
-        Annuity += 0.5 * exp(-(double)(i+1) * 0.5 * fixedRate);
+        Annuity += 0.5 * exp(-(Real)(i+1) * 0.5 * fixedRate);
 
     // Ending at -1% which is 3% below the market atm rate
     BOOST_TEST_MESSAGE("Checking Payer Swaptions ...");
     for (int strike = -7; strike <= -1; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-            schedule, (double)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());        
+            schedule, (Real)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(eurSwEng1);
         Real npv = swaption->NPV();
-        double limitValue = (fixedRate - (double)strike / 100.0) * Annuity;
+        Real limitValue = (fixedRate - (Real)strike / 100.0) * Annuity;
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("Limit Value: " << limitValue * 10000.0 << " bp., " << "Annuity: " << Annuity);
         BOOST_TEST_MESSAGE("------------");
-        BOOST_CHECK_CLOSE(npv, limitValue, 0.1); // Tolerance of 0.1%
+        BOOST_CHECK_CLOSE(npv, limitValue, Real(0.1)); // Tolerance of 0.1%
     }
 
     // Ending at -5% which is 7% below the market atm rate
@@ -205,13 +205,13 @@ BOOST_AUTO_TEST_CASE(testLowStrike) {
     for (int strike = -11; strike <=-5; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-             schedule, (double)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());
+             schedule, (Real)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(eurSwEng1);
         Real npv = swaption->NPV();
 
-        double limitValue = 0.0;
+        Real limitValue = 0.0;
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("Limit Value: " << limitValue * 10000.0 << " bp., " << "Annuity: " << Annuity);
         BOOST_TEST_MESSAGE("------------");
@@ -271,7 +271,7 @@ BOOST_AUTO_TEST_CASE(testTooLateExercise) {
     for (int strike = -2; strike <= 14; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional, 
-            schedule, (double)strike/100.0, Actual360(), schedule, EURIBOR6m,  0.0, Actual360());
+            schedule, (Real)strike/100.0, Actual360(), schedule, EURIBOR6m,  Real(0.0), Actual360());
         ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(Date(12, August, 2020)); // This is intentional
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
         swaption->setPricingEngine(eurSwEng1);
@@ -295,7 +295,7 @@ BOOST_AUTO_TEST_CASE(testImmediateExpiry) {
     Calendar calendar = TARGET();
     Date settlementDate(15, July, 2015);
     ext::shared_ptr<Exercise> exercise = ext::make_shared<EuropeanExercise>(Date(20, July, 2015)); // T=0
-    double T = 0.0;
+    Real T = 0.0;
     Date startDate(15, July, 2016);
     Settings::instance().evaluationDate() = settlementDate;    
     Date maturityDate = calendar.advance(settlementDate, 5, Years);
@@ -335,27 +335,27 @@ BOOST_AUTO_TEST_CASE(testImmediateExpiry) {
     ext::shared_ptr<IborIndex> EURIBOR6m = ext::make_shared<Euribor6M>(eurYtsHandle);
     Schedule schedule(startDate, maturityDate, Period(Semiannual), calendar, Unadjusted, Unadjusted, DateGeneration::Backward, false);
 
-    double Annuity=0.0;
+    Real Annuity=0.0;
 
     for (int i=2;i<10;++i)
-        Annuity += 0.5 * exp(-(double)(i+1) * 0.5 * fixedRate);
+        Annuity += 0.5 * exp(-(Real)(i+1) * 0.5 * fixedRate);
 
     // Starting 1% above market rate level of 2%
     BOOST_TEST_MESSAGE("Checking Receiver Swaps ...");
     for (int strike = 3; strike <= 7; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-             schedule, (double)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());        
+             schedule, (Real)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(eurSwEng1);
         Real npv = swaption->NPV();
-        double limitValue = std::fmax(((double)strike / 100.0 - fixedRate), 0.0) * Annuity;
+        Real limitValue = std::fmax(AAD_PASSIVE(((Real)strike / 100.0 - fixedRate)), 0.0) * Annuity;
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("Limit Value: " << limitValue * 10000.0 << " bp., " << "Annuity: " << Annuity);
         BOOST_TEST_MESSAGE("------------");
 
-        BOOST_CHECK_CLOSE(npv, limitValue, 0.1); // Tolerance of 0.1%
+        BOOST_CHECK_CLOSE(npv, limitValue, Real(0.1)); // Tolerance of 0.1%
     }
 
     // Ending 1% below market rate level of 2%
@@ -363,17 +363,17 @@ BOOST_AUTO_TEST_CASE(testImmediateExpiry) {
     for (int strike = -3; strike <= 1; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-             schedule, (double)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  0.0, Actual360());
+             schedule, (Real)strike/100.0, Actual365Fixed(), schedule, EURIBOR6m,  Real(0.0), Actual360());
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(eurSwEng1);
         Real npv = swaption->NPV();
-        double limitValue = exp(-fixedRate * T) * (fixedRate - (double)strike / 100.0) * Annuity;
+        Real limitValue = exp(-fixedRate * T) * (fixedRate - (Real)strike / 100.0) * Annuity;
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("Limit Value: " << limitValue * 10000.0 << " bp., " << "Annuity: " << Annuity);
         BOOST_TEST_MESSAGE("------------");
          
-        BOOST_CHECK_CLOSE(npv, limitValue, 0.1); // Tolerance of 0.1%
+        BOOST_CHECK_CLOSE(npv, limitValue, Real(0.1)); // Tolerance of 0.1%
     }
 }
 
@@ -438,17 +438,17 @@ BOOST_AUTO_TEST_CASE(testLowVolatility) {
     for (int strike = 3; strike < 7; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-             schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);        
+             schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swap->setPricingEngine(swapEng);
         swaption->setPricingEngine(swaptionEngine);
         Real npv = swaption->NPV();
-        double swapValue = swap->NPV();
+        Real swapValue = swap->NPV();
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("    Swap Value: " << swapValue * 10000.0);
         BOOST_TEST_MESSAGE("------------");
-        BOOST_CHECK_CLOSE(npv, swapValue, 0.1); // Tolerance of 0.1%
+        BOOST_CHECK_CLOSE(npv, swapValue, Real(0.1)); // Tolerance of 0.1%
     }
 
     // Starting 1% below market rate level of 2%
@@ -456,17 +456,17 @@ BOOST_AUTO_TEST_CASE(testLowVolatility) {
     for (int strike = -3; strike <=1; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-             schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);
+             schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(swaptionEngine);
         swap->setPricingEngine(swapEng);
         Real npv = swaption->NPV();
-        double swapValue = swap->NPV();
+        Real swapValue = swap->NPV();
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("    Swap Value: " << swapValue * 10000.0);
         BOOST_TEST_MESSAGE("------------");
-        BOOST_CHECK_CLOSE(npv, swapValue, 0.1); // Tolerance of 0.1%
+        BOOST_CHECK_CLOSE(npv, swapValue, Real(0.1)); // Tolerance of 0.1%
     }
 }
 
@@ -529,17 +529,17 @@ BOOST_AUTO_TEST_CASE(testLowVolatilityLongTerm) {
     for (int strike = 3; strike < 7; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-             schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);        
+             schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swap->setPricingEngine(swapEng);
         swaption->setPricingEngine(swaptionEngine);
         Real npv = swaption->NPV();
-        double swapValue = swap->NPV();
+        Real swapValue = swap->NPV();
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike/100.0 << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("    Swap Value: " << swapValue * 10000.0);
         BOOST_TEST_MESSAGE("------------");
-        BOOST_CHECK_CLOSE(npv, swapValue, 0.1); // Tolerance of 0.1%
+        BOOST_CHECK_CLOSE(npv, swapValue, Real(0.1)); // Tolerance of 0.1%
     }
 
     // Starting 1% below market rate level of 2%
@@ -547,17 +547,17 @@ BOOST_AUTO_TEST_CASE(testLowVolatilityLongTerm) {
     for (int strike = -3; strike <=1; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-             schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);
+             schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(swaptionEngine);
         swap->setPricingEngine(swapEng);
         Real npv = swaption->NPV();
-        double swapValue = swap->NPV();
+        Real swapValue = swap->NPV();
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
         BOOST_TEST_MESSAGE("    Swap Value: " << swapValue * 10000.0);
         BOOST_TEST_MESSAGE("------------");
-        BOOST_CHECK_CLOSE(npv, swapValue, 0.1); // Tolerance of 0.1%
+        BOOST_CHECK_CLOSE(npv, swapValue, Real(0.1)); // Tolerance of 0.1%
     }
 }
 
@@ -623,7 +623,7 @@ BOOST_AUTO_TEST_CASE(testLowVolatilityLongTerm2) {
     for (int strike = -10; strike <=10; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-             schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);        
+             schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(swaptionEngine);
@@ -634,17 +634,17 @@ BOOST_AUTO_TEST_CASE(testLowVolatilityLongTerm2) {
         {
             BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike  << "%): " << npv * 10000.00 << " bp. ");
             swap->setPricingEngine(swapEng);
-            double swapValue = swap->NPV();
+            Real swapValue = swap->NPV();
             BOOST_TEST_MESSAGE("    Swap Value: " << swapValue * 10000.0);
             BOOST_TEST_MESSAGE("------------");
-            BOOST_CHECK_CLOSE(npv, swapValue, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(npv, swapValue, Real(0.1)); // Tolerance of 0.1%
         }
 
         // Limit cases where NPV will equal zero
         if (strike < 2)
         {
             BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike  << "%): " << npv * 10000.00 << " bp. ");
-            double limitValue = 0.0;
+            Real limitValue = 0.0;
             BOOST_TEST_MESSAGE("    Limit Value: " << limitValue * 10000.0 << " bp.");
             BOOST_TEST_MESSAGE("------------");
             BOOST_CHECK(std::fabs(npv-limitValue) < 1e-4); // Tolerane of one basis point
@@ -655,7 +655,7 @@ BOOST_AUTO_TEST_CASE(testLowVolatilityLongTerm2) {
     for (int strike = -10; strike < 10; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-             schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);
+             schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(swaptionEngine);
@@ -666,17 +666,17 @@ BOOST_AUTO_TEST_CASE(testLowVolatilityLongTerm2) {
         {           
             BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
             swap->setPricingEngine(swapEng);
-            double swapValue = swap->NPV();
+            Real swapValue = swap->NPV();
             BOOST_TEST_MESSAGE("    Swap Value: " << swapValue * 10000.0);
             BOOST_TEST_MESSAGE("------------");
-            BOOST_CHECK_CLOSE(npv, swapValue, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(npv, swapValue, Real(0.1)); // Tolerance of 0.1%
         }
 
         // Limit cases where NPV will equal zero
         if (strike > 2)
         {
             BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike << "%): " << npv * 10000.00 << " bp. ");
-            double limitValue = 0.0;
+            Real limitValue = 0.0;
             BOOST_TEST_MESSAGE("    Limit Value: " << limitValue * 10000.0 << " bp." );
             BOOST_TEST_MESSAGE("------------");
             BOOST_CHECK(std::fabs(npv-limitValue) < 1e-4); // Tolerance of 1 basis point
@@ -745,7 +745,7 @@ BOOST_AUTO_TEST_CASE(testHighMeanReversion) {
     for (int strike = -2; strike < 6; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-             schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);        
+             schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(swaptionEngine);
@@ -756,17 +756,17 @@ BOOST_AUTO_TEST_CASE(testHighMeanReversion) {
         {
             BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike  << "%): " << npv * 10000.00 << " bp. ");
             swap->setPricingEngine(swapEng);
-            double swapValue = swap->NPV();
+            Real swapValue = swap->NPV();
             BOOST_TEST_MESSAGE("    Swap Value: " << swapValue * 10000.0);
             BOOST_TEST_MESSAGE("------------");
-            BOOST_CHECK_CLOSE(npv, swapValue, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(npv, swapValue, Real(0.1)); // Tolerance of 0.1%
         }
 
         // Limit cases where NPV will equal zero
         if (strike < 2)
         {
             BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike  << "%): " << npv * 10000.00 << " bp. ");
-            double limitValue = 0.0;
+            Real limitValue = 0.0;
             BOOST_TEST_MESSAGE("    Limit Value: " << limitValue * 10000.0 << " bp.");
             BOOST_TEST_MESSAGE("------------");
             BOOST_CHECK(std::fabs(npv-limitValue) < 1e-4); // Tolerane of one basis point
@@ -777,7 +777,7 @@ BOOST_AUTO_TEST_CASE(testHighMeanReversion) {
     for (int strike = -2; strike <=6; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-             schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);
+             schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(swaptionEngine);
@@ -788,17 +788,17 @@ BOOST_AUTO_TEST_CASE(testHighMeanReversion) {
         {       
             BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike  << "%): " << npv * 10000.00 << " bp. ");    
             swap->setPricingEngine(swapEng);
-            double swapValue = swap->NPV();
+            Real swapValue = swap->NPV();
             BOOST_TEST_MESSAGE("    Swap Value: " << swapValue * 10000.0);
             BOOST_TEST_MESSAGE("------------");
-            BOOST_CHECK_CLOSE(npv, swapValue, 0.1); // Tolerance of 0.1%
+            BOOST_CHECK_CLOSE(npv, swapValue, Real(0.1)); // Tolerance of 0.1%
         }
 
         // Limit cases where NPV will equal zero
         if (strike >2)
         {
             BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike  << "%): " << npv * 10000.00 << " bp. ");
-            double limitValue = 0.0;
+            Real limitValue = 0.0;
             BOOST_TEST_MESSAGE("    Limit Value: " << limitValue * 10000.0 << " bp." );
             BOOST_TEST_MESSAGE("------------");
             BOOST_CHECK(std::fabs(npv-limitValue) < 1e-4); // Tolerance of 1 basis point
@@ -861,14 +861,14 @@ BOOST_AUTO_TEST_CASE(testSmallMaturity) {
     for (int strike = -2; strike < 6; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, notional,
-            schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);        
+            schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);        
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(swaptionEngine);
         Real npv = swaption->NPV();
 
         BOOST_TEST_MESSAGE("Receiver Swaption (Strike = " << strike  << "%): " << npv * 10000.00 << " bp. ");
-        double limitValue = 0.0;
+        Real limitValue = 0.0;
         BOOST_TEST_MESSAGE("------------");
         BOOST_CHECK(std::fabs(npv-limitValue) < 6e-4); // Tolerane of five basis points
     }
@@ -877,14 +877,14 @@ BOOST_AUTO_TEST_CASE(testSmallMaturity) {
     for (int strike = -2; strike <=6; strike ++)
     {
         ext::shared_ptr<VanillaSwap> swap = ext::make_shared<VanillaSwap>(VanillaSwap::Payer, notional,
-            schedule, (double)strike/100.0, dc, schedule, EURIBOR6m, 0.0, dc);
+            schedule, (Real)strike/100.0, dc, schedule, EURIBOR6m, Real(0.0), dc);
         ext::shared_ptr<Swaption> swaption = ext::make_shared<Swaption>(swap, exercise);
 
         swaption->setPricingEngine(swaptionEngine);
         Real npv = swaption->NPV();
         BOOST_TEST_MESSAGE("Payer Swaption (Strike = " << strike  << "%): " << npv * 10000.00 << " bp. ");
         
-        double limitValue = 0.0;
+        Real limitValue = 0.0;
         BOOST_TEST_MESSAGE("------------");
         BOOST_CHECK(std::fabs(npv-limitValue) < 6e-4); // Tolerane of five basis points
     }

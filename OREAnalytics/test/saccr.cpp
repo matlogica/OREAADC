@@ -213,9 +213,9 @@ public:
 
         // add fx rates
         std::map<std::string, QuantLib::Handle<QuantLib::Quote>> quotes;
-        quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.1197));
-        quotes["GBPUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.3113));
-        quotes["USDJPY"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(108.86));
+        quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.1197)));
+        quotes["GBPUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.3113)));
+        quotes["USDJPY"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(108.86)));
         fx_ = QuantLib::ext::make_shared<FXTriangulation>(quotes);
 
 	// add fx conventions
@@ -256,7 +256,7 @@ public:
         RelinkableHandle<ZeroInflationTermStructure> hcpi;
         ii = QuantLib::ext::shared_ptr<UKRPI>(new UKRPI(hcpi));
         for (Size i = 0; i < fixingDatesUKRPI.size(); i++) {
-            ii->addFixing(fixingDatesUKRPI[i], 258, true);
+            ii->addFixing(fixingDatesUKRPI[i], 258.0, true);
         };
         // now build the helpers ...
         vector<QuantLib::ext::shared_ptr<BootstrapHelper<ZeroInflationTermStructure>>> instruments;
@@ -288,7 +288,7 @@ public:
         vector<Period> commTenors = {0 * Days, 365 * Days, 730 * Days, 1825 * Days};
 
         // Gold curve
-        vector<Real> prices = {1155.593, 1160.9, 1168.1, 1210};
+        vector<Real> prices = {1155.593, 1160.9, 1168.1, 1210.0};
         Handle<PriceTermStructure> ptsGold(QuantLib::ext::make_shared<InterpolatedPriceCurve<Linear>>(
             commTenors, prices, ccDayCounter, USDCurrency()));
         ptsGold->enableExtrapolation();
@@ -304,7 +304,7 @@ public:
             QuantLib::ext::make_shared<CommoditySpotIndex>("COMDTY_WTI_USD", NullCalendar(), ptsOil));
 
         // Livestock Lean Hogs
-        prices = {115.593, 110.9, 118.1, 120};
+        prices = {115.593, 110.9, 118.1, 120.0};
         Handle<PriceTermStructure> ptsHogs(QuantLib::ext::make_shared<InterpolatedPriceCurve<Linear>>(
             commTenors, prices, ccDayCounter, USDCurrency()));
         ptsHogs->enableExtrapolation();
@@ -312,7 +312,7 @@ public:
             QuantLib::ext::make_shared<CommoditySpotIndex>("COMDTY_HOG_USD", NullCalendar(), ptsHogs));
 
         // Freight Dry
-        prices = {125.593, 120.9, 128.1, 130};
+        prices = {125.593, 120.9, 128.1, 130.0};
         Handle<PriceTermStructure> ptsFreight(QuantLib::ext::make_shared<InterpolatedPriceCurve<Linear>>(
             commTenors, prices, ccDayCounter, EURCurrency()));
         ptsFreight->enableExtrapolation();
@@ -320,7 +320,7 @@ public:
             QuantLib::ext::make_shared<CommoditySpotIndex>("COMDTY_FREIGHT_EUR", NullCalendar(), ptsFreight));
 
         // NA Power ERCOT
-        prices = {1205.593, 1200.9, 1208.1, 1300};
+        prices = {1205.593, 1200.9, 1208.1, 1300.0};
         Handle<PriceTermStructure> ptsPower(QuantLib::ext::make_shared<InterpolatedPriceCurve<Linear>>(
             commTenors, prices, ccDayCounter, USDCurrency()));
         ptsPower->enableExtrapolation();
@@ -416,7 +416,7 @@ run_saccr(const QuantLib::ext::shared_ptr<Portfolio>& portfolio) {
     portfolio->build(factory);
 
     QuantLib::ext::shared_ptr<NettingSetManager> nettingSetManager = QuantLib::ext::make_shared<NettingSetManager>();
-    NettingSetDefinition n(nettingSet, "Bilateral", "USD", "USD-FedFunds", 0, 0, 0, 0, 0, "FIXED", "1D", "1D", "2W", 0, 0, { "USD"});
+    NettingSetDefinition n(nettingSet, "Bilateral", "USD", "USD-FedFunds", 0.0, 0.0, 0.0, 0.0, 0.0, "FIXED", "1D", "1D", "2W", 0.0, 0.0, { "USD"});
     QuantLib::ext::shared_ptr<NettingSetDefinition> nd =
         QuantLib::ext::make_shared<NettingSetDefinition>(n);
     nettingSetManager->add(nd);
@@ -427,7 +427,7 @@ run_saccr(const QuantLib::ext::shared_ptr<Portfolio>& portfolio) {
     nettingSetManager->add(nd2);
 
     QuantLib::ext::shared_ptr<CounterpartyManager> cpManager = QuantLib::ext::make_shared<CounterpartyManager>();
-    QuantLib::ext::shared_ptr<CounterpartyInformation> cp = QuantLib::ext::make_shared<CounterpartyInformation>("CP", false, ore::data::CounterpartyCreditQuality::NR, Null<Real>(), 0.5);
+    QuantLib::ext::shared_ptr<CounterpartyInformation> cp = QuantLib::ext::make_shared<CounterpartyInformation>("CP", false, ore::data::CounterpartyCreditQuality::NR, Null<Real>(), Real(0.5));
     cpManager->add(cp);
 
     QuantLib::ext::shared_ptr<ore::data::CollateralBalances> collateralBalances = QuantLib::ext::make_shared<ore::data::CollateralBalances>();
@@ -485,11 +485,11 @@ void SaccrTest::testSACCR_HedgingSets() {
     portfolio->add(testsuite::buildEuropeanSwaption(
         "2_Swaption_EUR", "Long", "EUR", true, 6250.0, 1, 10, 0.05, 0.00, "1Y", "ACT/ACT", "6M", "ACT/ACT", "EUR-EURIBOR-6M", "Physical", "NS"));*/
     portfolio->add(testsuite::buildFxOption(
-					    "3_FXOption_EUR", "Long", "Put", 10, "EUR", 1000, "USD", 1200, 0, "", "", "NS_2"));
+					    "3_FXOption_EUR", "Long", "Put", 10, "EUR", 1000.0, "USD", 1200.0, 0.0, "", "", "NS_2"));
     portfolio->add(testsuite::buildFxOption(
-					    "4_FXOption_USD", "Long", "Put", 10, "USD", 1200, "EUR", 1000, 0, "", "", "NS"));
+					    "4_FXOption_USD", "Long", "Put", 10, "USD", 1200.0, "EUR", 1000.0, 0.0, "", "", "NS"));
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "5_XCCY_Basis_Swap", "EUR", 10000000, "USD", 10000000, 0, 15, 0.0000, 0.0000, "3M",
+        "5_XCCY_Basis_Swap", "EUR", 10000000.0, "USD", 10000000.0, 0, 15, 0.0000, 0.0000, "3M",
         "A360", "EUR-EURIBOR-3M", TARGET(), "3M", "A360", "USD-LIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS_2", false));
    /* portfolio->add(testsuite::buildCrossCcyBasisSwap(
@@ -513,55 +513,55 @@ void SaccrTest::testSACCR_HedgingSets() {
         "A360", "GBP-LIBOR-3M", "3M", "A360", "UKRPI",
         201.0, "2M", false, 0.005));*/
     portfolio->add(testsuite::buildFxForward(
-        "11_FxForward", 15, "GBP", 1000, "USD", 1200, "NS"));
+        "11_FxForward", 15, "GBP", 1000.0, "USD", 1200.0, "NS"));
     portfolio->add(testsuite::buildFxForward(
-        "12_FxForward", 15, "USD", 1200, "GBP", 1000, "NS_2"));
+        "12_FxForward", 15, "USD", 1200.0, "GBP", 1000.0, "NS_2"));
     portfolio->add(testsuite::buildCommoditySwap(
-        "13_Commodity_Swap", "USD", false, 3000, 0, 15, 52.51, "3M",
+        "13_Commodity_Swap", "USD", false, 3000.0, 0, 15, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_GOLD_USD",
-        TARGET(), 2, true, "NS", 1000));
+        TARGET(), 2, true, "NS", 1000.0));
     portfolio->add(testsuite::buildCommoditySwap(
-        "14_Commodity_Swap", "USD", false, 3000, 0, 15, 52.51, "3M",
+        "14_Commodity_Swap", "USD", false, 3000.0, 0, 15, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_WTI_USD",
-        TARGET(), 2, true, "NS", 1000));
+        TARGET(), 2, true, "NS", 1000.0));
     portfolio->add(testsuite::buildCommodityBasisSwap(
-        "15_Commodity_Swap", "USD", false, 3000, 0, 15, "3M", "A360", "COMDTY_WTI_USD", 
+        "15_Commodity_Swap", "USD", false, 3000.0, 0, 15, "3M", "A360", "COMDTY_WTI_USD", 
         "COMDTY_GOLD_USD", TARGET(), 2, true, "NS"));     
     portfolio->add(testsuite::buildCommodityBasisSwap(
-        "16_Commodity_Swap", "USD", false, 3000, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
+        "16_Commodity_Swap", "USD", false, 3000.0, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
         "COMDTY_GOLD_USD", TARGET(), 2, true, "NS"));     
     portfolio->add(testsuite::buildCommodityBasisSwap(
-        "17_Commodity_Swap", "USD", false, 3000, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
+        "17_Commodity_Swap", "USD", false, 3000.0, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
         "COMDTY_WTI_USD", TARGET(), 2, true, "NS"));     
     portfolio->add(testsuite::buildCommodityForward(
-        "18_Commodity_Forward", "USD", "COMDTY_WTI_USD", 3000, 15, 100, "Short", "NS", TARGET()));     
+        "18_Commodity_Forward", "USD", "COMDTY_WTI_USD", 3000.0, 15, 100.0, "Short", "NS", TARGET()));     
     portfolio->add(testsuite::buildCommodityForward(
-        "19_Commodity_Forward", "USD", "COMDTY_GOLD_USD", 3000, 15, 100, "Short", "NS", TARGET()));     
+        "19_Commodity_Forward", "USD", "COMDTY_GOLD_USD", 3000.0, 15, 100.0, "Short", "NS", TARGET()));     
     portfolio->add(testsuite::buildCommodityForward(
-        "20_Commodity_Forward", "USD", "COMDTY_HOG_USD", 3000, 15, 100, "Short", "NS", TARGET()));     
+        "20_Commodity_Forward", "USD", "COMDTY_HOG_USD", 3000.0, 15, 100.0, "Short", "NS", TARGET()));     
     portfolio->add(testsuite::buildCommodityForward(
-        "21_Commodity_Forward", "EUR", "COMDTY_FREIGHT_EUR", 3000, 15, 100, "Short", "NS", TARGET()));     
+        "21_Commodity_Forward", "EUR", "COMDTY_FREIGHT_EUR", 3000.0, 15, 100.0, "Short", "NS", TARGET()));     
     portfolio->add(testsuite::buildCommoditySwap(
-        "22_Commodity_Swap", "USD", false, 3000, 0, 15, 52.51, "3M",
+        "22_Commodity_Swap", "USD", false, 3000.0, 0, 15, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_HOG_USD",
-        TARGET(), 2, true, "NS", 1000));
+        TARGET(), 2, true, "NS", 1000.0));
     portfolio->add(testsuite::buildCommoditySwap(
-        "23_Commodity_Swap", "EUR", false, 3000, 0, 15, 52.51, "3M",
+        "23_Commodity_Swap", "EUR", false, 3000.0, 0, 15, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_FREIGHT_EUR",
-        TARGET(), 2, true, "NS", 1000));
+        TARGET(), 2, true, "NS", 1000.0));
     portfolio->add(testsuite::buildCommoditySwap(
-        "24_Commodity_Swap", "USD", false, 3000, 0, 15, 52.51, "3M",
+        "24_Commodity_Swap", "USD", false, 3000.0, 0, 15, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_POWER_USD",
-        TARGET(), 2, true, "NS", 1000));
+        TARGET(), 2, true, "NS", 1000.0));
     portfolio->add(testsuite::buildCommodityForward(
-        "25_Commodity_Forward", "USD", "COMDTY_POWER_USD", 3000, 15, 100, "Short", "NS", TARGET()));     
+        "25_Commodity_Forward", "USD", "COMDTY_POWER_USD", 3000.0, 15, 100.0, "Short", "NS", TARGET()));     
     portfolio->add(testsuite::buildCommodityBasisSwap(
-        "26_Commodity_Swap", "USD", false, 3000, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
+        "26_Commodity_Swap", "USD", false, 3000.0, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
         "COMDTY_POWER_USD", TARGET(), 2, true, "NS"));     
     portfolio->add(testsuite::buildFxBarrierOption(
-        "27_FX_Barrier_Option", "Long", "Call", 10, "EUR", 1000, "USD", 1200, "NS_2", "UpAndOut", 1.3));     
+        "27_FX_Barrier_Option", "Long", "Call", 10, "EUR", 1000.0, "USD", 1200.0, "NS_2", "UpAndOut", 1.3));     
     portfolio->add(testsuite::buildFxBarrierOption(
-        "28_FX_Barrier_Option", "Short", "Put", 10, "USD", 1200, "EUR", 1000, "NS", "UpAndOut", 1.3));
+        "28_FX_Barrier_Option", "Short", "Put", 10, "USD", 1200.0, "EUR", 1000.0, "NS", "UpAndOut", 1.3));
 
     // Get the cached results
     // clang-format off
@@ -570,33 +570,33 @@ void SaccrTest::testSACCR_HedgingSets() {
             /*
             {"1_Swap_USD",              "Swap",                 "NS",       SaccrTradeData::AssetClass::IR,          "USD",                                          "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
             {"2_Swaption_EUR",          "Swap",                 "NS",       SaccrTradeData::AssetClass::IR,          "EUR",                                          "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},*/
-            {"3_FXOption_EUR",          "FxOption",             "NS_2",     SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"4_FXOption_USD",          "FxOption",             "NS",       SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"5_XCCY_Basis_Swap",       "Swap",                 "NS_2",     SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
+            {"3_FXOption_EUR",          "FxOption",             "NS_2",     SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"4_FXOption_USD",          "FxOption",             "NS",       SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"5_XCCY_Basis_Swap",       "Swap",                 "NS_2",     SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
             /*
             {"6_Basis_Swap",            "Swap",                 "NS",       SaccrTradeData::AssetClass::IR,          "EUR-BASIS-3M-6M",                              "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
             {"7_Basis_Swap",            "Swap",                 "NS",       SaccrTradeData::AssetClass::IR,          "EUR-BASIS-3M-6M",                              "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
             {"8_BMA_Basis_Swap",        "Swap",                 "NS",       SaccrTradeData::AssetClass::IR,          "USD-BASIS-BMA",                                "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
             {"9_BMA_Basis_Swap",        "Swap",                 "NS",       SaccrTradeData::AssetClass::IR,          "USD-BASIS-BMA",                                "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
             {"10_CPI_Basis_Swap",       "Swap",                 "NS",       SaccrTradeData::AssetClass::IR,          "GBP-BASIS-IBOR-INFLATION",                     "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},*/
-            {"11_FxForward",            "FxForward",            "NS",       SaccrTradeData::AssetClass::FX,          "GBPUSD",                                       "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"12_FxForward",            "FxForward",            "NS_2",     SaccrTradeData::AssetClass::FX,          "GBPUSD",                                       "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"13_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Metal",                                        "Precious Metals Gold",     1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"14_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Energy",                                       "Crude oil",                1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"15_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_WTI_USD",     "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"16_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Metal",                                        "Precious Metals Gold",     1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"17_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_WTI_USD",     "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"18_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Energy",                                       "Crude oil",                1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"19_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Metal",                                        "Precious Metals Gold",     1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"20_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Agriculture",                                  "Livestock Lean Hogs",      1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"21_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Other",                                        "Freight Dry",              1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"22_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Agriculture",                                  "Livestock Lean Hogs",      1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"23_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Other",                                        "Freight Dry",              1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"24_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Energy",                                       "Power",                    1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"25_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Energy",                                       "Power",                    1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"26_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_POWER_USD",   "Power",                    1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"27_FX_Barrier_Option",    "FxBarrierOption",      "NS_2",     SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
-            {"28_FX_Barrier_Option",    "FxBarrierOption",      "NS",       SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1,      "USD",  1,          1,      1, 0.294174, 10, 0, 10, 0, 0,   0, 0},
+            {"11_FxForward",            "FxForward",            "NS",       SaccrTradeData::AssetClass::FX,          "GBPUSD",                                       "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"12_FxForward",            "FxForward",            "NS_2",     SaccrTradeData::AssetClass::FX,          "GBPUSD",                                       "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"13_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Metal",                                        "Precious Metals Gold",     1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"14_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Energy",                                       "Crude oil",                1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"15_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_WTI_USD",     "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"16_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Metal",                                        "Precious Metals Gold",     1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"17_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_WTI_USD",     "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"18_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Energy",                                       "Crude oil",                1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"19_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Metal",                                        "Precious Metals Gold",     1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"20_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Agriculture",                                  "Livestock Lean Hogs",      1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"21_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Other",                                        "Freight Dry",              1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"22_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Agriculture",                                  "Livestock Lean Hogs",      1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"23_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Other",                                        "Freight Dry",              1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"24_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "Energy",                                       "Power",                    1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"25_Commodity_Forward",    "CommodityForward",     "NS",       SaccrTradeData::AssetClass::Commodity,   "Energy",                                       "Power",                    1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"26_Commodity_Swap",       "CommoditySwap",        "NS",       SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_POWER_USD",   "Power",                    1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"27_FX_Barrier_Option",    "FxBarrierOption",      "NS_2",     SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
+            {"28_FX_Barrier_Option",    "FxBarrierOption",      "NS",       SaccrTradeData::AssetClass::FX,          "EURUSD",                                       "",                         1.0,      "USD",  1.0,          1.0,      1.0, 0.294174, 10.0, 0.0, 10.0, 0.0, 0.0,   0.0, 0},
         }; 
     // clang-format on
 
@@ -644,70 +644,70 @@ void SaccrTest::testSACCR_Delta() {
     
     // Hedging set GBPUSD, Delta with opposite signs
     portfolio->add(testsuite::buildFxForward(
-        "1_FxForward", 15, "GBP", 1000, "USD", 1200, "NS"));
+        "1_FxForward", 15, "GBP", 1000.0, "USD", 1200.0, "NS"));
     portfolio->add(testsuite::buildFxForward(
-        "2_FxForward", 15, "USD", 1200, "GBP", 1000, "NS"));
+        "2_FxForward", 15, "USD", 1200.0, "GBP", 1000.0, "NS"));
     
     // Hedging set EURUSD, Delta with opposite signs 
     portfolio->add(testsuite::buildFxOption(
-					    "3_FXOption", "Long", "Call", 10, "EUR", 1000, "USD", 1200, 0, "", "", "NS"));
+					    "3_FXOption", "Long", "Call", 10, "EUR", 1000.0, "USD", 1200.0, 0.0, "", "", "NS"));
     portfolio->add(testsuite::buildFxOption(
-        "4_FXOption", "Short", "Call", 10, "EUR", 1000, "USD", 1200, 0, "", "", "NS"));
+        "4_FXOption", "Short", "Call", 10, "EUR", 1000.0, "USD", 1200.0, 0.0, "", "", "NS"));
    
     portfolio->add(testsuite::buildFxOption(
-        "5_FXOption", "Long", "Put", 10, "EUR", 1000, "USD", 1200, 0, "", "", "NS"));
+        "5_FXOption", "Long", "Put", 10, "EUR", 1000.0, "USD", 1200.0, 0.0, "", "", "NS"));
     portfolio->add(testsuite::buildFxOption(
-        "6_FXOption", "Short", "Put", 10, "EUR", 1000, "USD", 1200, 0, "", "", "NS"));
+        "6_FXOption", "Short", "Put", 10, "EUR", 1000.0, "USD", 1200.0, 0.0, "", "", "NS"));
     
     // Hedging set EURUSD, Delta with opposite signs 
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "7_XCCY_Basis_Swap", "EUR", 10000000, "USD", 10000000, 0, 20, 0.0000, 0.0000, "3M",
+        "7_XCCY_Basis_Swap", "EUR", 10000000.0, "USD", 10000000.0, 0, 20, 0.0000, 0.0000, "3M",
         "A360", "USD-LIBOR-3M", TARGET(), "3M", "A360", "EUR-EURIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS", false));
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "8_XCCY_Basis_Swap", "USD", 10000000, "EUR", 10000000, 0, 20, 0.0000, 0.0000, "3M",
+        "8_XCCY_Basis_Swap", "USD", 10000000.0, "EUR", 10000000.0, 0, 20, 0.0000, 0.0000, "3M",
         "A360", "EUR-EURIBOR-3M", TARGET(), "3M", "A360", "USD-LIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS", false));
 
     // Hedging set EURUSD, Delta with opposite signs
     portfolio->add(testsuite::buildFxTouchOption(
-        "9_FXTouchOption", "Long", 10, "EUR", "USD", 1000, "NS", "UpAndIn", 1.3));
+        "9_FXTouchOption", "Long", 10, "EUR", "USD", 1000.0, "NS", "UpAndIn", 1.3));
     portfolio->add(testsuite::buildFxTouchOption(
-        "10_FXTouchOption", "Short", 10, "EUR", "USD", 1000, "NS", "UpAndIn", 1.3));
+        "10_FXTouchOption", "Short", 10, "EUR", "USD", 1000.0, "NS", "UpAndIn", 1.3));
 
     // Hedging set EURUSD, Delta with opposite signs
     portfolio->add(testsuite::buildFxBarrierOption(
-        "13_FXBarrierOption", "Long", "Call", 10, "USD", 1200, "EUR", 1000, "NS", "UpAndIn", 1.3));
+        "13_FXBarrierOption", "Long", "Call", 10, "USD", 1200.0, "EUR", 1000.0, "NS", "UpAndIn", 1.3));
     portfolio->add(testsuite::buildFxBarrierOption(
-        "14_FXBarrierOption", "Short", "Call", 10, "USD", 1200, "EUR", 1000, "NS", "UpAndIn", 1.3));
+        "14_FXBarrierOption", "Short", "Call", 10, "USD", 1200.0, "EUR", 1000.0, "NS", "UpAndIn", 1.3));
 
     portfolio->add(testsuite::buildFxBarrierOption(
-        "15_FXBarrierOption", "Long", "Put", 10, "USD", 1200, "EUR", 1000, "NS", "UpAndIn", 1.3));
+        "15_FXBarrierOption", "Long", "Put", 10, "USD", 1200.0, "EUR", 1000.0, "NS", "UpAndIn", 1.3));
     portfolio->add(testsuite::buildFxBarrierOption(
-        "16_FXBarrierOption", "Short", "Put", 10, "USD", 1200, "EUR", 1000, "NS", "UpAndIn", 1.3));
+        "16_FXBarrierOption", "Short", "Put", 10, "USD", 1200.0, "EUR", 1000.0, "NS", "UpAndIn", 1.3));
     
     // Hedging set Energy, Delta with opposite signs
     portfolio->add(testsuite::buildCommodityForward(
-        "17_Commodity_Forward", "USD", "COMDTY_WTI_USD", 3000, 14, 100, "Long", "NS", TARGET()));     
+        "17_Commodity_Forward", "USD", "COMDTY_WTI_USD", 3000.0, 14, 100.0, "Long", "NS", TARGET()));     
     portfolio->add(testsuite::buildCommodityForward(
-        "18_Commodity_Forward", "USD", "COMDTY_WTI_USD", 3000, 14, 100, "Short", "NS", TARGET()));     
+        "18_Commodity_Forward", "USD", "COMDTY_WTI_USD", 3000.0, 14, 100.0, "Short", "NS", TARGET()));     
 
     // Hedging set Agriculture, Delta with opposite signs
     portfolio->add(testsuite::buildCommoditySwap(
-        "19_Commodity_Swap", "USD", false, 3500, 0, 5, 52.51, "3M",
+        "19_Commodity_Swap", "USD", false, 3500.0, 0, 5, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_HOG_USD",
-        TARGET(), 2, true, "NS_2", 10000));
+        TARGET(), 2, true, "NS_2", 10000.0));
     portfolio->add(testsuite::buildCommoditySwap(
-        "20_Commodity_Swap", "USD", true, 3500, 0, 5, 52.51, "3M",
+        "20_Commodity_Swap", "USD", true, 3500.0, 0, 5, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_HOG_USD",
-        TARGET(), 2, true, "NS_2", 10000));
+        TARGET(), 2, true, "NS_2", 10000.0));
 
     // Hedging set COMDTY_GOLD_USD/COMDTY_POWER_USD, Delta with opposite signs
     portfolio->add(testsuite::buildCommodityBasisSwap(
-        "21_Commodity_Swap", "USD", false, 3000, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
+        "21_Commodity_Swap", "USD", false, 3000.0, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
         "COMDTY_POWER_USD", TARGET(), 2, true, "NS"));     
     portfolio->add(testsuite::buildCommodityBasisSwap(
-        "22_Commodity_Swap", "USD", true, 3000, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
+        "22_Commodity_Swap", "USD", true, 3000.0, 0, 15, "3M", "A360", "COMDTY_GOLD_USD", 
         "COMDTY_POWER_USD", TARGET(), 2, true, "NS"));     
 
     Real nullReal = QuantLib::Null<Real>();
@@ -716,26 +716,26 @@ void SaccrTest::testSACCR_Delta() {
     // clang-format off
     vector<TestTradeData> expectedResults = {
             // id,                   tradeType,           nettingSet,   assetClass,                              hedgingSet,                                   hedgingSubset,             NPV,            npvCcy, currentNnl,  delta,       d,          MF,         M,          S,           E,          T,          price,     K,          numNominalFlows
-            {"1_FxForward",          "FxForward",        "NS",          SaccrTradeData::AssetClass::FX,          "GBPUSD",                                     "",                        231.77348,      "USD",  1311.3,      1,           1311.3,     0.294174,   15.0008,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
-            {"2_FxForward",          "FxForward",        "NS",          SaccrTradeData::AssetClass::FX,          "GBPUSD",                                     "",                        -231.9027,      "USD",  1311.3,      -1,          1311.3,     0.294174,   15.0008,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"1_FxForward",          "FxForward",        "NS",          SaccrTradeData::AssetClass::FX,          "GBPUSD",                                     "",                        231.77348,      "USD",  1311.3,      1.0,           1311.3,     0.294174,   15.0008,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"2_FxForward",          "FxForward",        "NS",          SaccrTradeData::AssetClass::FX,          "GBPUSD",                                     "",                        -231.9027,      "USD",  1311.3,      -1.0,          1311.3,     0.294174,   15.0008,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
             {"4_FXOption",           "FxOption",         "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        -346.373435,    "USD",  1119.7,      -0.52791867, 1119.7,     0.294174,   9.99804,    nullReal,    nullReal,   9.99804,    1.10856,   1.2,        nullSize},
             {"3_FXOption",           "FxOption",         "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        346.373435,     "USD",  1119.7,      0.52791867,  1119.7,     0.294174,   9.99804,    nullReal,    nullReal,   9.99804,    1.10856,   1.2,        nullSize},
             {"5_FXOption",           "FxOption",         "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        384.2728,       "USD",  1119.7,      -0.47208,    1119.7,     0.294174,   9.99804,    nullReal,    nullReal,   9.99804,    1.10856,   1.2,        nullSize},
             {"6_FXOption",           "FxOption",         "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        -384.2728,      "USD",  1119.7,      0.47208,     1119.7,     0.294174,   9.99804,    nullReal,    nullReal,   9.99804,    1.10856,   1.2,        nullSize},
-            {"7_XCCY_Basis_Swap",    "Swap",             "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        -5677715.67395, "USD",  11197000,    1,           11197000,   0.294174,   20.0109,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
-            {"8_XCCY_Basis_Swap",    "Swap",             "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        5677715.67395,  "USD",  11197000,    -1,          11197000,   0.294174,   20.0109,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"7_XCCY_Basis_Swap",    "Swap",             "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        -5677715.67395, "USD",  11197000.0,    1.0,           11197000.0,   0.294174,   20.0109,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"8_XCCY_Basis_Swap",    "Swap",             "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        5677715.67395,  "USD",  11197000.0,    -1.0,          11197000.0,   0.294174,   20.0109,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
             {"9_FXTouchOption",      "FxTouchOption",    "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        605.51186,      "USD",  1119.7,      0.460679,    1119.7,     0.29417,    9.998,      nullReal,    nullReal,   9.998,      1.10856,   1.3,        nullSize},
             {"10_FXTouchOption",     "FxTouchOption",    "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        -605.51186,     "USD",  1119.7,      -0.460679,   1119.7,     0.29417,    9.99803,    nullReal,    nullReal,   9.99803,    1.10856,   1.3,        nullSize},
             {"13_FXBarrierOption",   "FxBarrierOption",  "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        383.7724,       "USD",  1119.7,      -0.47208,    1119.7,     0.29417,    9.9980,     nullReal,    nullReal,   9.9980,     1.10856,   1.2,        nullSize},
             {"14_FXBarrierOption",   "FxBarrierOption",  "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        -383.7724,      "USD",  1119.7,      0.47208,     1119.7,     0.29417,    9.998,      nullReal,    nullReal,   9.998,      1.10856,   1.2,        nullSize},
             {"15_FXBarrierOption",   "FxBarrierOption",  "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        167.1018,       "USD",  1119.7,      0.5279,      1119.7,     0.29417,    9.9980,     nullReal,    nullReal,   9.9980,     1.10856,   1.2,        nullSize},
             {"16_FXBarrierOption",   "FxBarrierOption",  "NS",          SaccrTradeData::AssetClass::FX,          "EURUSD",                                     "",                        -167.1018,      "USD",  1119.7,      -0.5279,     1119.7,     0.29417,    9.9980,     nullReal,    nullReal,   9.9980,     1.10856,   1.2,        nullSize},
-            {"17_Commodity_Forward", "CommodityForward", "NS",          SaccrTradeData::AssetClass::Commodity,   "Energy",                                     "Crude oil",               -47377.177,     "USD",  190251.9452, 1,           190251.9452, 0.29417,    14.0007,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
-            {"18_Commodity_Forward", "CommodityForward", "NS",          SaccrTradeData::AssetClass::Commodity,   "Energy",                                     "Crude oil",               47377.177,      "USD",  190251.9452, -1,          190251.9452, 0.29417,    14.0007,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
-            {"19_Commodity_Swap",    "CommoditySwap",    "NS_2",        SaccrTradeData::AssetClass::Commodity,   "Agriculture",                                "Livestock Lean Hogs",     592816231.07,   "USD",  400300.00,   -1,          400300.00,   1,          5.0117,     nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
-            {"20_Commodity_Swap",    "CommoditySwap",    "NS_2",        SaccrTradeData::AssetClass::Commodity,   "Agriculture",                                "Livestock Lean Hogs",     -592816231.07,  "USD",  400300.00,   1,           400300.00,   1,          5.0117,     nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
-            {"21_Commodity_Swap",    "CommoditySwap",    "NS",          SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_POWER_USD", "Power",                   -13972705.1169, "USD",  142191.78,     -1,        142191.78,   0.29417,    15.0089,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
-            {"22_Commodity_Swap",    "CommoditySwap",    "NS",          SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_POWER_USD", "Power",                   13972705.1169,  "USD",  142191.78,     1,         142191.78,   0.29417,    15.0089,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize}
+            {"17_Commodity_Forward", "CommodityForward", "NS",          SaccrTradeData::AssetClass::Commodity,   "Energy",                                     "Crude oil",               -47377.177,     "USD",  190251.9452, 1.0,           190251.9452, 0.29417,    14.0007,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"18_Commodity_Forward", "CommodityForward", "NS",          SaccrTradeData::AssetClass::Commodity,   "Energy",                                     "Crude oil",               47377.177,      "USD",  190251.9452, -1.0,          190251.9452, 0.29417,    14.0007,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"19_Commodity_Swap",    "CommoditySwap",    "NS_2",        SaccrTradeData::AssetClass::Commodity,   "Agriculture",                                "Livestock Lean Hogs",     592816231.07,   "USD",  400300.00,   -1.0,          400300.00,   1.0,          5.0117,     nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"20_Commodity_Swap",    "CommoditySwap",    "NS_2",        SaccrTradeData::AssetClass::Commodity,   "Agriculture",                                "Livestock Lean Hogs",     -592816231.07,  "USD",  400300.00,   1.0,           400300.00,   1.0,          5.0117,     nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"21_Commodity_Swap",    "CommoditySwap",    "NS",          SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_POWER_USD", "Power",                   -13972705.1169, "USD",  142191.78,     -1.0,        142191.78,   0.29417,    15.0089,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize},
+            {"22_Commodity_Swap",    "CommoditySwap",    "NS",          SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_POWER_USD", "Power",                   13972705.1169,  "USD",  142191.78,     1.0,         142191.78,   0.29417,    15.0089,    nullReal,    nullReal,   nullReal,   nullReal,  nullReal,   nullSize}
         }; 
     // clang-format on
 
@@ -800,86 +800,86 @@ void SaccrTest::testSACCR_CurrentNotional() {
     
     // currentNtl == 1000GBP == 1311.3USD
     portfolio->add(testsuite::buildFxForward(
-        "1_FxForward", 15, "GBP", 1000, "USD", 1200, "NS"));
+        "1_FxForward", 15, "GBP", 1000.0, "USD", 1200.0, "NS"));
     // currentNtl == MAX(1000GBP, 1200EUR) == MAX(1131USD,1343.64USD)
     portfolio->add(testsuite::buildFxForward(
-        "2_FxForward", 16, "GBP", 1000, "EUR", 1200, "NS"));
+        "2_FxForward", 16, "GBP", 1000.0, "EUR", 1200.0, "NS"));
     
     // currentNtl == 1000EUR == 1119.7USD
     portfolio->add(testsuite::buildFxOption(
-        "3_FXOption_EUR", "Long", "Call", 10, "EUR", 1000, "USD", 1200, 0, "", "", "NS"));
+        "3_FXOption_EUR", "Long", "Call", 10, "EUR", 1000.0, "USD", 1200.0, 0.0, "", "", "NS"));
     // currentNtl == MAX(1000GBP, 1200EUR) == MAX(1311.3USD,1343.64USD)
     portfolio->add(testsuite::buildFxOption(
-        "4_FXOption_GBP", "Long", "Call", 11, "EUR", 1200, "GBP", 1000, 0, "", "", "NS"));
+        "4_FXOption_GBP", "Long", "Call", 11, "EUR", 1200.0, "GBP", 1000.0, 0.0, "", "", "NS"));
    
     // currentNtl == 10000000EUR == 11197000USD
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "5_XCCY_Basis_Swap", "EUR", 10000000, "USD", 10000000, 0, 20, 0.0000, 0.0000, "3M",
+        "5_XCCY_Basis_Swap", "EUR", 10000000.0, "USD", 10000000.0, 0, 20, 0.0000, 0.0000, "3M",
         "A360", "EUR-EURIBOR-3M", TARGET(), "3M", "A360", "USD-LIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS", false));
     // currentNtl == MAX(10000000EUR, 9000000GBP) ==  11801700USD
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "6_XCCY_Basis_Swap", "EUR", 10000000, "GBP", 9000000, 0, 5, 0.0000, 0.0000, "3M",
+        "6_XCCY_Basis_Swap", "EUR", 10000000.0, "GBP", 9000000.0, 0, 5, 0.0000, 0.0000, "3M",
         "A360", "EUR-EURIBOR-3M", TARGET(), "3M", "A360", "GBP-LIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS", false));
     // currentNtl == AVG(EUR_LEG) == 10866806USD
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "7_XCCY_Basis_Swap", "EUR", 10000000, "USD", 10000000, 0, 15, 0.0000, 0.0000, "3M",
+        "7_XCCY_Basis_Swap", "EUR", 10000000.0, "USD", 10000000.0, 0, 15, 0.0000, 0.0000, "3M",
         "A360", "EUR-EURIBOR-3M", TARGET(), "3M", "A360", "USD-LIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS", true, "3M"));
 
     // currentNtl == 1000EUR == 1119.7USD
     portfolio->add(testsuite::buildFxOption(
-        "8_FXOption_EUR", "Long", "Call", 5, "USD", 1200, "EUR", 1000, 0, "", "", "NS"));
+        "8_FXOption_EUR", "Long", "Call", 5, "USD", 1200.0, "EUR", 1000.0, 0.0, "", "", "NS"));
     // currentNtl == MAX(1000GBP, 1200EUR) == MAX( 1311USD,1343.64USD)
     portfolio->add(testsuite::buildFxOption(
-        "9_FXOption_USD", "Long", "Call", 10, "GBP", 1000, "EUR", 1200, 0, "", "", "NS"));
+        "9_FXOption_USD", "Long", "Call", 10, "GBP", 1000.0, "EUR", 1200.0, 0.0, "", "", "NS"));
     
     // currentNtl == 1000EUR == 1119.7USD
     portfolio->add(testsuite::buildFxTouchOption(
-        "10_FXTouchOption_EUR", "Long", 10, "EUR", "USD", 1000, "NS", "UpAndIn", 1.3));
+        "10_FXTouchOption_EUR", "Long", 10, "EUR", "USD", 1000.0, "NS", "UpAndIn", 1.3));
     // currentNtl == 1000GBP == 1311USD
     portfolio->add(testsuite::buildFxTouchOption(
-        "11_FXTouchOption_USD", "Long", 12, "GBP", "EUR", 1000, "NS", "UpAndIn", 1.3));
+        "11_FXTouchOption_USD", "Long", 12, "GBP", "EUR", 1000.0, "NS", "UpAndIn", 1.3));
 
     // currentNtl == 1000EUR == 1119.7USD (the non-base ccy)
     portfolio->add(testsuite::buildFxBarrierOption(
-        "12_FXBarrierOption_EUR", "Long", "Call", 10, "USD", 1200, "EUR", 1000, "NS", "UpAndIn", 1.3));
+        "12_FXBarrierOption_EUR", "Long", "Call", 10, "USD", 1200.0, "EUR", 1000.0, "NS", "UpAndIn", 1.3));
     // currentNtl == MAX(1000GBP, 1200EUR) == MAX( 1311USD,1343.64USD) (max of non base ccy)
     portfolio->add(testsuite::buildFxBarrierOption(
-        "13_FXBarrierOption_USD", "Long", "Call", 13, "GBP", 1000, "EUR", 1200, "NS", "UpAndIn", 1.3));
+        "13_FXBarrierOption_USD", "Long", "Call", 13, "GBP", 1000.0, "EUR", 1200.0, "NS", "UpAndIn", 1.3));
 
     // currentNtl == Price * Quantity * fx = 30.89 * 3000 * 1 = 92670.00
     portfolio->add(testsuite::buildCommodityForward(
-        "14_Commodity_Forward", "USD", "COMDTY_WTI_USD", 3000, 14, 100, "Short", "NS", TARGET()));     
+        "14_Commodity_Forward", "USD", "COMDTY_WTI_USD", 3000.0, 14, 100.0, "Short", "NS", TARGET()));     
     // currentNtl == Price * Quantity * fx = 1155.593 * 4000 * 1 = 4622372.00
     portfolio->add(testsuite::buildCommodityForward(
-        "15_Commodity_Forward", "USD", "COMDTY_GOLD_USD", 4000, 17, 100, "Short", "NS", TARGET()));     
+        "15_Commodity_Forward", "USD", "COMDTY_GOLD_USD", 4000.0, 17, 100.0, "Short", "NS", TARGET()));     
     // currentNtl == Price * Quantity * fx = 115.593 * 3500 * 1 = 404575.50
     portfolio->add(testsuite::buildCommodityForward(
-        "16_Commodity_Forward", "USD", "COMDTY_HOG_USD", 3500, 30, 100, "Short", "NS", TARGET()));     
+        "16_Commodity_Forward", "USD", "COMDTY_HOG_USD", 3500.0, 30, 100.0, "Short", "NS", TARGET()));     
     // currentNtl == Price * Quantity * fx = 125.593 * 1000 * 1.1197 = 140626.48
     portfolio->add(testsuite::buildCommodityForward(
-        "17_Commodity_Forward", "EUR", "COMDTY_FREIGHT_EUR", 1000, 10, 100, "Short", "NS", TARGET())); 
+        "17_Commodity_Forward", "EUR", "COMDTY_FREIGHT_EUR", 1000.0, 10, 100.0, "Short", "NS", TARGET())); 
 
     // currentNtl == Price * Quantity * fx = 115.593 * 3500 * 1 = 404575.50
     portfolio->add(testsuite::buildCommoditySwap(
-        "18_Commodity_Swap", "USD", false, 3500, 0, 5, 52.51, "3M",
+        "18_Commodity_Swap", "USD", false, 3500.0, 0, 5, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_HOG_USD",
-        TARGET(), 2, true, "NS_2", 10000));
+        TARGET(), 2, true, "NS_2", 10000.0));
 
     // currentNtl == Price * Quantity * fx = 125.593 * 1000 * 1.1197 
     portfolio->add(testsuite::buildCommoditySwap(
-        "19_Commodity_Swap", "EUR", false, 1000, 0, 10, 52.51, "3M",
+        "19_Commodity_Swap", "EUR", false, 1000.0, 0, 10, 52.51, "3M",
         "A360", "3M", "A360", "COMDTY_FREIGHT_EUR",
-        TARGET(), 2, true, "NS_2", 10000));
+        TARGET(), 2, true, "NS_2", 10000.0));
 
     // currentNtl == MAX(Price1 * Quantity1 * fx1, Price2 * Quantity2 * fx2)  = MAX(30.89 * 3000 * 1, 1155.593 * 3000 * 1) = 3466779.00 
     portfolio->add(testsuite::buildCommodityBasisSwap(
-        "20_Commodity_Swap", "USD", false, 3000, 0, 8, "3M", "A360", "COMDTY_WTI_USD", 
+        "20_Commodity_Swap", "USD", false, 3000.0, 0, 8, "3M", "A360", "COMDTY_WTI_USD", 
         "COMDTY_GOLD_USD", TARGET(), 2, true, "NS_2"));
     portfolio->add(testsuite::buildCommodityBasisSwap(
-        "21_Commodity_Swap", "USD", false, 3000, 0, 9, "3M", "A360", "COMDTY_GOLD_USD", 
+        "21_Commodity_Swap", "USD", false, 3000.0, 0, 9, "3M", "A360", "COMDTY_GOLD_USD", 
         "COMDTY_WTI_USD", TARGET(), 2, true, "NS_2"));
 
     Real nullReal = QuantLib::Null<Real>();
@@ -888,27 +888,27 @@ void SaccrTest::testSACCR_CurrentNotional() {
     // clang-format off
     vector<TestTradeData> expectedResults = {
             // id,                     tradeType,           nettingSet,     assetClass,                     hedgingSet,                                 hedgingSubset,          NPV,        npvCcy,     currentNnl,         delta,      d,                  MF,         M,       S,        E,        T,         price,      K,          numNominalFlows
-            {"1_FxForward",            "FxForward",         "NS",           SaccrTradeData::AssetClass::FX,          "GBPUSD",                                   "",                     229.045,    "USD",      1311.3,             1,          1311.3,             0.294174,   15.0008, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"2_FxForward",            "FxForward",         "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     175.623,    "USD",      1343.64,            -1,         1343.64,            0.294174,   16,      nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"1_FxForward",            "FxForward",         "NS",           SaccrTradeData::AssetClass::FX,          "GBPUSD",                                   "",                     229.045,    "USD",      1311.3,             1.0,          1311.3,             0.294174,   15.0008, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"2_FxForward",            "FxForward",         "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     175.623,    "USD",      1343.64,            -1.0,         1343.64,            0.294174,   16.0,      nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
             {"3_FXOption_EUR",         "FxOption",          "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     338.702,    "USD",      1119.7,             0.52791867, 1119.7,             0.294174,   9.99804, nullReal, nullReal, 9.99804,   1.10856,    1.2,        nullSize},
             {"4_FXOption_GBP",         "FxOption",          "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     516.015,    "USD",      1343.64,            0.75459809, 1343.64,            0.294174,   10.998,  nullReal, nullReal, 10.998,    1.05233,    0.8333333,  nullSize},
-            {"5_XCCY_Basis_Swap",      "Swap",              "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     4436420.25, "USD",      11197000,           1,          11197000,           0.294174,   20.0109, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"6_XCCY_Basis_Swap",      "Swap",              "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     -460998,    "USD",      11801700,           1,          11801700,           0.294174,   5.0117,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"7_XCCY_Basis_Swap",      "Swap",              "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     4305867.78, "USD",      10871051.916119652, 1,          10871051.916119652, 0.294174,   15.008,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"5_XCCY_Basis_Swap",      "Swap",              "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     4436420.25, "USD",      11197000.0,           1.0,          11197000.0,           0.294174,   20.0109, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"6_XCCY_Basis_Swap",      "Swap",              "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     -460998.0,    "USD",      11801700.0,           1.0,          11801700.0,           0.294174,   5.0117,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"7_XCCY_Basis_Swap",      "Swap",              "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     4305867.78, "USD",      10871051.916119652, 1.0,          10871051.916119652, 0.294174,   15.008,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
             {"8_FXOption_EUR",         "FxOption",          "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     311.45,     "USD",      1119.7,             -0.472081,  1119.7,             0.294174,   4.998,   nullReal, nullReal, 4.998,     1.11412,    1.2,        nullSize},
             {"9_FXOption_USD",         "FxOption",          "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     353.98,     "USD",      1343.64,            -0.24540,   1343.64,            0.294174,   9.998,   nullReal, nullReal, 9.998,     1.03252,    0.8333,     nullSize},
-            {"10_FXTouchOption_EUR",   "FxTouchOption",     "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     1,          "USD",      1119.7,             1,          1119.7,             0.29417,    9.998,   nullReal, nullReal, 9.998,     1.10856,    1.3,        nullSize},
-            {"11_FXTouchOption_USD",   "FxTouchOption",     "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     1,          "USD",      1311.3,             1,          1311.3,             0.29417,    12.0109, nullReal, nullReal, 12.0109,   1.07278,    1.3,        nullSize},
-            {"12_FXBarrierOption_EUR", "FxBarrierOption",   "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     1,          "USD",      1119.7,             1,          1119.7,             0.29417,    9.9980,  nullReal, nullReal, 9.9980,    1.10856,    1.2,        nullSize},
-            {"13_FXBarrierOption_USD", "FxBarrierOption",   "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     1,          "USD",      1343.64,            1,          1343.64,            0.29417,    13.0035, nullReal, nullReal, 13.0035,   1.0932,     0.833333,   nullSize},
-            {"14_Commodity_Forward",   "CommodityForward",  "NS",           SaccrTradeData::AssetClass::Commodity,   "Energy",                                   "Crude oil",            1,          "USD",      190251.94520547945, 1,          190251.94520547945, 0.29417,    14.0007, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"15_Commodity_Forward",   "CommodityForward",  "NS",           SaccrTradeData::AssetClass::Commodity,   "Metal",                                    "Precious Metals Gold", 1,          "USD",      5511012.2374429237, 1,          5511012.2374429237, 0.29417,    16.998,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"16_Commodity_Forward",   "CommodityForward",  "NS",           SaccrTradeData::AssetClass::Commodity,   "Agriculture",                              "Livestock Lean Hogs",  1,          "USD",      475471.32420091343, 1,          475471.32420091343, 0.29417,    30.0035, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"17_Commodity_Forward",   "CommodityForward",  "NS",           SaccrTradeData::AssetClass::Commodity,   "Other",                                    "Freight Dry",          1,          "USD",      149110.60238356164, 1,          149110.60238356164, 0.29417,    9.998,   nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"18_Commodity_Swap",      "CommoditySwap",     "NS",           SaccrTradeData::AssetClass::Commodity,   "Agriculture",                              "Livestock Lean Hogs",  1,          "USD",      400300.00,          1,          400300.00,          1,          5.0117,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"19_Commodity_Swap",      "CommoditySwap",     "NS",           SaccrTradeData::AssetClass::Commodity,   "Other",                                    "Freight Dry",          1,          "USD",      139258.81,          1,          139258.81,          1,          10.0144, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"20_Commodity_Swap",      "CommoditySwap",     "NS",           SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_WTI_USD", "",                     1,          "USD",      3370179.12,         1,          3370179.12,         1,          8.0109,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
-            {"21_Commodity_Swap",      "CommoditySwap",     "NS",           SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_WTI_USD", "",                     1,          "USD",      3370179.12,         1,          3370179.12,         1,          9.01995, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize}
+            {"10_FXTouchOption_EUR",   "FxTouchOption",     "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     1.0,          "USD",      1119.7,             1.0,          1119.7,             0.29417,    9.998,   nullReal, nullReal, 9.998,     1.10856,    1.3,        nullSize},
+            {"11_FXTouchOption_USD",   "FxTouchOption",     "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     1.0,          "USD",      1311.3,             1.0,          1311.3,             0.29417,    12.0109, nullReal, nullReal, 12.0109,   1.07278,    1.3,        nullSize},
+            {"12_FXBarrierOption_EUR", "FxBarrierOption",   "NS",           SaccrTradeData::AssetClass::FX,          "EURUSD",                                   "",                     1.0,          "USD",      1119.7,             1.0,          1119.7,             0.29417,    9.9980,  nullReal, nullReal, 9.9980,    1.10856,    1.2,        nullSize},
+            {"13_FXBarrierOption_USD", "FxBarrierOption",   "NS",           SaccrTradeData::AssetClass::FX,          "EURGBP",                                   "",                     1.0,          "USD",      1343.64,            1.0,          1343.64,            0.29417,    13.0035, nullReal, nullReal, 13.0035,   1.0932,     0.833333,   nullSize},
+            {"14_Commodity_Forward",   "CommodityForward",  "NS",           SaccrTradeData::AssetClass::Commodity,   "Energy",                                   "Crude oil",            1.0,          "USD",      190251.94520547945, 1.0,          190251.94520547945, 0.29417,    14.0007, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"15_Commodity_Forward",   "CommodityForward",  "NS",           SaccrTradeData::AssetClass::Commodity,   "Metal",                                    "Precious Metals Gold", 1.0,          "USD",      5511012.2374429237, 1.0,          5511012.2374429237, 0.29417,    16.998,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"16_Commodity_Forward",   "CommodityForward",  "NS",           SaccrTradeData::AssetClass::Commodity,   "Agriculture",                              "Livestock Lean Hogs",  1.0,          "USD",      475471.32420091343, 1.0,          475471.32420091343, 0.29417,    30.0035, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"17_Commodity_Forward",   "CommodityForward",  "NS",           SaccrTradeData::AssetClass::Commodity,   "Other",                                    "Freight Dry",          1.0,          "USD",      149110.60238356164, 1.0,          149110.60238356164, 0.29417,    9.998,   nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"18_Commodity_Swap",      "CommoditySwap",     "NS",           SaccrTradeData::AssetClass::Commodity,   "Agriculture",                              "Livestock Lean Hogs",  1.0,          "USD",      400300.00,          1.0,          400300.00,          1.0,          5.0117,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"19_Commodity_Swap",      "CommoditySwap",     "NS",           SaccrTradeData::AssetClass::Commodity,   "Other",                                    "Freight Dry",          1.0,          "USD",      139258.81,          1.0,          139258.81,          1.0,          10.0144, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"20_Commodity_Swap",      "CommoditySwap",     "NS",           SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_WTI_USD", "",                     1.0,          "USD",      3370179.12,         1.0,          3370179.12,         1.0,          8.0109,  nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize},
+            {"21_Commodity_Swap",      "CommoditySwap",     "NS",           SaccrTradeData::AssetClass::Commodity,   "COMM-COMDTY_GOLD_USD/COMM-COMDTY_WTI_USD", "",                     1.0,          "USD",      3370179.12,         1.0,          3370179.12,         1.0,          9.01995, nullReal, nullReal, nullReal,  nullReal,   nullReal,   nullSize}
         }; 
     // clang-format on
 
@@ -969,43 +969,43 @@ void SaccrTest::testSACCR_FxPortfolio() {
     QuantLib::ext::shared_ptr<Portfolio> portfolio = QuantLib::ext::make_shared<Portfolio>();
     
     portfolio->add(testsuite::buildFxOption(
-        "FX_CALL_OPTION_EURUSD", "Long", "Call", 2, "EUR", 1000000, "USD", 1150000, 0, "", "", "NS"));
+        "FX_CALL_OPTION_EURUSD", "Long", "Call", 2, "EUR", 1000000.0, "USD", 1150000.0, 0.0, "", "", "NS"));
     portfolio->add(testsuite::buildFxOption(
-        "FX_CALL_OPTION_USDEUR", "Long", "Call", 2, "USD", 1150000, "EUR", 1000000, 0, "", "", "NS"));
+        "FX_CALL_OPTION_USDEUR", "Long", "Call", 2, "USD", 1150000.0, "EUR", 1000000.0, 0.0, "", "", "NS"));
     portfolio->add(testsuite::buildFxOption(
-        "FX_CALL_OPTION_EURGBP", "Long", "Call", 2, "EUR", 9510000, "GBP", 11000000, 0, "", "", "NS"));
+        "FX_CALL_OPTION_EURGBP", "Long", "Call", 2, "EUR", 9510000.0, "GBP", 11000000.0, 0.0, "", "", "NS"));
     portfolio->add(testsuite::buildFxOption(
-        "FX_CALL_OPTION_GBPEUR", "Long", "Call", 2, "GBP", 11000000, "EUR", 9510000, 0, "", "", "NS"));
+        "FX_CALL_OPTION_GBPEUR", "Long", "Call", 2, "GBP", 11000000.0, "EUR", 9510000.0, 0.0, "", "", "NS"));
     portfolio->add(testsuite::buildFxOption(
-        "FX_CALL_OPTION_JPYEUR", "Long", "Call", 3, "JPY", 125000000, "EUR", 1000000, 0, "", "", "NS"));
+        "FX_CALL_OPTION_JPYEUR", "Long", "Call", 3, "JPY", 125000000.0, "EUR", 1000000.0, 0.0, "", "", "NS"));
     portfolio->add(testsuite::buildFxOption(
-        "FX_CALL_OPTION_EURJPY", "Long", "Put", 3, "EUR", 1000000, "JPY", 125000000, 0, "", "", "NS"));
+        "FX_CALL_OPTION_EURJPY", "Long", "Put", 3, "EUR", 1000000.0, "JPY", 125000000.0, 0.0, "", "", "NS"));
     
     portfolio->add(testsuite::buildFxForward(
-        "FXFwd_EURUSD", 10, "EUR", 1000000, "USD", 1300000, "NS"));
+        "FXFwd_EURUSD", 10, "EUR", 1000000.0, "USD", 1300000.0, "NS"));
     portfolio->add(testsuite::buildFxForward(
-        "FXFwd_USDEUR", 10, "USD", 1300000, "EUR", 1000000, "NS"));
+        "FXFwd_USDEUR", 10, "USD", 1300000.0, "EUR", 1000000.0, "NS"));
     portfolio->add(testsuite::buildFxForward(
-        "FXFwd_EURGBP", 10, "EUR", 11000000, "GBP", 9000000, "NS"));
+        "FXFwd_EURGBP", 10, "EUR", 11000000.0, "GBP", 9000000.0, "NS"));
     portfolio->add(testsuite::buildFxForward(
-        "FXFwd_GBPEUR", 10, "GBP", 9000000, "EUR", 11000000, "NS"));
+        "FXFwd_GBPEUR", 10, "GBP", 9000000.0, "EUR", 11000000.0, "NS"));
     portfolio->add(testsuite::buildFxForward(
-        "FXFwd_EURJPY", 5, "EUR", 1000000, "JPY", 125000000, "NS"));
+        "FXFwd_EURJPY", 5, "EUR", 1000000.0, "JPY", 125000000.0, "NS"));
     portfolio->add(testsuite::buildFxForward(
-        "FXFwd_JPYEUR", 5, "JPY", 125000000, "EUR", 1000000, "NS"));
+        "FXFwd_JPYEUR", 5, "JPY", 125000000.0, "EUR", 1000000.0, "NS"));
     portfolio->add(testsuite::buildFxForward(
-        "FXFwd_GBPUSD", 10, "GBP", 9700000, "USD", 11000000, "NS"));
+        "FXFwd_GBPUSD", 10, "GBP", 9700000.0, "USD", 11000000.0, "NS"));
 
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "XCCY_Swap_EURUSD", "EUR", 30000000, "USD", 33900000, 0, 10, 0.0000, 0.0000, "6M",
+        "XCCY_Swap_EURUSD", "EUR", 30000000.0, "USD", 33900000.0, 0, 10, 0.0000, 0.0000, "6M",
         "A360", "EUR-EURIBOR-6M", TARGET(), "3M", "A360", "USD-LIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS", false));
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "XCCY_Swap_USDGBP", "USD", 33900000, "GBP", 30000000, 0, 10, 0.0000, 0.0000, "6M",
+        "XCCY_Swap_USDGBP", "USD", 33900000.0, "GBP", 30000000.0, 0, 10, 0.0000, 0.0000, "6M",
         "A360", "USD-LIBOR-3M", TARGET(), "3M", "A360", "USD-LIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS", false));
     portfolio->add(testsuite::buildCrossCcyBasisSwap(
-        "XCCY_Swap_EURJPY", "EUR", 30000000, "JPY", 33900000, 0, 10, 0.0000, 0.0000, "6M",
+        "XCCY_Swap_EURJPY", "EUR", 30000000.0, "JPY", 33900000.0, 0, 10, 0.0000, 0.0000, "6M",
         "A360", "EUR-EURIBOR-6M", TARGET(), "3M", "A360", "JPY-LIBOR-3M",
         TARGET(), 2, true, false, false, false, false, false, "NS", false));
 
@@ -1013,22 +1013,22 @@ void SaccrTest::testSACCR_FxPortfolio() {
     // clang-format off
     vector<TestTradeData> expectedResults = {
             // id,                    tradeType,   nettingSet,  assetClass,                       hedgingSet, hedgingSubset   NPV,            npvCcy, currentNnl,         delta,          d,                  MF,                 M,          S, E, T,        price,      K,          numNominalFlows
-            {"FX_CALL_OPTION_EURUSD", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             374277.80,      "USD",  1119700,            0.488418,       1119700,            0.29417,            6.26927,    0, 0, 6.26927,  1.1127,     1.15,       0},
-            {"FX_CALL_OPTION_USDEUR", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             358379.35,      "USD",  1119700,            -0.51158,       1119700,            0.29417,            6.26927,    0, 0, 6.26927,  0.89841,    0.86957,    0},
-            {"FX_CALL_OPTION_EURGBP", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURGBP",   "",             6499972.63,     "USD",  14424300,           0.126301,       14424300,           0.29417,            6.26927,    0, 0, 6.26927,  0.9619,     1.15668,    0},
-            {"FX_CALL_OPTION_GBPEUR", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURGBP",   "",             2630982.62,     "USD",  14424300,           -0.8736987,     14424300,           0.29417,            6.26927,    0, 0, 6.26927,  1.03961,    0.864545,   0},
-            {"FX_CALL_OPTION_JPYEUR", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             334512.75,      "USD",  1148263.83,         -0.40036698,    1148263.83,         0.29417,            7.27475,    0, 0, 7.27475,  0.007145,   0.008,      0},
-            {"FX_CALL_OPTION_EURJPY", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             463916.06,      "USD",  1148263.83,         -0.400367,      1148263.83,         0.29417,            7.27475,    0, 0, 7.27475,  139.96,     125,        0},
-            {"FXFwd_EURUSD",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             -69754.27,      "USD",  1119700,            1,              1119700,            0.29417,            14.26927,   0, 0, 0,        0,          0,          0},
-            {"FXFwd_USDEUR",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             69571.02,       "USD",  1119700,            -1,             1119700,            0.29417,            14.26927,   0, 0, 0,        0,          0,          0},
-            {"FXFwd_EURGBP",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURGBP",   "",             -1361793.10,    "USD",  12316700,           1,              12316700,           0.29417,            14.26927,   0, 0, 0,        0,          0,          0},
-            {"FXFwd_GBPEUR",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURGBP",   "",             1361793.10,     "USD",  12316700,           -1,             12316700,           0.29417,            14.26927,   0, 0, 0,        0,          0,          0},
-            {"FXFwd_EURJPY",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             -144509.22,     "USD",  1148263.825096454,  1,              1148263.83,         0.29417,            9.26927,    0, 0, 0,        0,          0,          0},
-            {"FXFwd_JPYEUR",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             144509.22,      "USD",  1148263.825096454,  -1,             1148263.83,         0.29417,            9.26927,    0, 0, 0,        0,          0,          0},
-            {"FXFwd_GBPUSD",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "GBPUSD",   "",             2515011.19,     "USD",  12719610,           1,              12719610,           0.29417,            14.26927,   0, 0, 0,        0,          0,          0},
-            {"XCCY_Swap_EURUSD",      "Swap",      "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             9872405.39,     "USD",  33591000,           1,              33591000,           0.29417,            14.27475,   0, 0, 0,        0,          0,          0},
-            {"XCCY_Swap_USDGBP",      "Swap",      "NS",        SaccrTradeData::AssetClass::FX,  "GBPUSD",   "",             -774478.25,     "USD",  39339000.00000001,  -1,             39339000.00000001,  0.29417,            14.27475,   0, 0, 0,        0,          0,          0},
-            {"XCCY_Swap_EURJPY",      "Swap",      "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             11701527.16,    "USD",  33591000,           1,              33591000,           0.2941742027072761, 14.27475,   0, 0, 0,        0,          0,          0}
+            {"FX_CALL_OPTION_EURUSD", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             374277.80,      "USD",  1119700.0,            0.488418,       1119700.0,            0.29417,            6.26927,    0.0, 0.0, 6.26927,  1.1127,     1.15,       0},
+            {"FX_CALL_OPTION_USDEUR", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             358379.35,      "USD",  1119700.0,            -0.51158,       1119700.0,            0.29417,            6.26927,    0.0, 0.0, 6.26927,  0.89841,    0.86957,    0},
+            {"FX_CALL_OPTION_EURGBP", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURGBP",   "",             6499972.63,     "USD",  14424300.0,           0.126301,       14424300.0,           0.29417,            6.26927,    0.0, 0.0, 6.26927,  0.9619,     1.15668,    0},
+            {"FX_CALL_OPTION_GBPEUR", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURGBP",   "",             2630982.62,     "USD",  14424300.0,           -0.8736987,     14424300.0,           0.29417,            6.26927,    0.0, 0.0, 6.26927,  1.03961,    0.864545,   0},
+            {"FX_CALL_OPTION_JPYEUR", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             334512.75,      "USD",  1148263.83,         -0.40036698,    1148263.83,         0.29417,            7.27475,    0.0, 0.0, 7.27475,  0.007145,   0.008,      0},
+            {"FX_CALL_OPTION_EURJPY", "FxOption",  "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             463916.06,      "USD",  1148263.83,         -0.400367,      1148263.83,         0.29417,            7.27475,    0.0, 0.0, 7.27475,  139.96,     125.0,        0},
+            {"FXFwd_EURUSD",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             -69754.27,      "USD",  1119700.0,            1.0,              1119700.0,            0.29417,            14.26927,   0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"FXFwd_USDEUR",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             69571.02,       "USD",  1119700.0,            -1.0,             1119700.0,            0.29417,            14.26927,   0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"FXFwd_EURGBP",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURGBP",   "",             -1361793.10,    "USD",  12316700.0,           1.0,              12316700.0,           0.29417,            14.26927,   0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"FXFwd_GBPEUR",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURGBP",   "",             1361793.10,     "USD",  12316700.0,           -1.0,             12316700.0,           0.29417,            14.26927,   0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"FXFwd_EURJPY",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             -144509.22,     "USD",  1148263.825096454,  1.0,              1148263.83,         0.29417,            9.26927,    0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"FXFwd_JPYEUR",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             144509.22,      "USD",  1148263.825096454,  -1.0,             1148263.83,         0.29417,            9.26927,    0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"FXFwd_GBPUSD",          "FxForward", "NS",        SaccrTradeData::AssetClass::FX,  "GBPUSD",   "",             2515011.19,     "USD",  12719610.0,           1.0,              12719610.0,           0.29417,            14.26927,   0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"XCCY_Swap_EURUSD",      "Swap",      "NS",        SaccrTradeData::AssetClass::FX,  "EURUSD",   "",             9872405.39,     "USD",  33591000.0,           1.0,              33591000.0,           0.29417,            14.27475,   0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"XCCY_Swap_USDGBP",      "Swap",      "NS",        SaccrTradeData::AssetClass::FX,  "GBPUSD",   "",             -774478.25,     "USD",  39339000.00000001,  -1.0,             39339000.00000001,  0.29417,            14.27475,   0.0, 0.0, 0.0,        0.0,          0.0,          0},
+            {"XCCY_Swap_EURJPY",      "Swap",      "NS",        SaccrTradeData::AssetClass::FX,  "EURJPY",   "",             11701527.16,    "USD",  33591000.0,           1.0,              33591000.0,           0.2941742027072761, 14.27475,   0.0, 0.0, 0.0,        0.0,          0.0,          0}
         }; 
     // clang-format on
 
@@ -1087,50 +1087,50 @@ void SaccrTest::testSACCR_FlippedFxOptions() {
     QuantLib::ext::shared_ptr<Market> initMarket = QuantLib::ext::make_shared<LocalTestMarket>();
 
     // Test 1: EUR/USD
-    Real eurNotional = 1000000;
+    Real eurNotional = 1000000.0;
     Real usdNotional = eurNotional * initMarket->fxIndex("EURUSD")->fixing(today + 2 * Years);
     portfolio->add(testsuite::buildFxOption("FX_CALL_OPTION_EURUSD", "Long", "Call", 2, "EUR", eurNotional,
-                                                    "USD", usdNotional, 0, "", "", "NS"));
+                                                    "USD", usdNotional, 0.0, "", "", "NS"));
     auto saccr = run_saccr(portfolio);
     Real EAD_CALL = saccr.second->EAD("NS");
 
     portfolio->clear();
     portfolio->add(testsuite::buildFxOption("FX_PUT_OPTION_USDEUR", "Long", "Put", 2, "USD", usdNotional, "EUR",
-                                                    eurNotional, 0, "", "", "NS"));
+                                                    eurNotional, 0.0, "", "", "NS"));
     saccr = run_saccr(portfolio);
     Real EAD_PUT = saccr.second->EAD("NS");
 
     BOOST_CHECK_CLOSE(EAD_CALL, EAD_PUT, tolerance);
 
     // Test 2: EUR/GBP
-    eurNotional = 9510000;
+    eurNotional = 9510000.0;
     Real gbpNotional = eurNotional * initMarket->fxIndex("EURGBP")->fixing(TARGET().adjust(today + 2 * Years));
     portfolio->clear();
     portfolio->add(testsuite::buildFxOption("FX_CALL_OPTION_EURGBP", "Long", "Call", 2, "EUR", eurNotional,
-                                                    "GBP", gbpNotional, 0, "", "", "NS"));
+                                                    "GBP", gbpNotional, 0.0, "", "", "NS"));
     saccr = run_saccr(portfolio);
     EAD_CALL = saccr.second->EAD("NS");
 
     portfolio->clear();
     portfolio->add(testsuite::buildFxOption("FX_PUT_OPTION_GBPEUR", "Long", "Put", 2, "GBP", gbpNotional, "EUR",
-                                                    eurNotional, 0, "", "", "NS"));
+                                                    eurNotional, 0.0, "", "", "NS"));
     saccr = run_saccr(portfolio);
     EAD_PUT = saccr.second->EAD("NS");
 
     BOOST_CHECK_CLOSE(EAD_CALL, EAD_PUT, tolerance);
 
     // Test 3: JPY/EUR
-    Real jpyNotional = 125000000;
+    Real jpyNotional = 125000000.0;
     eurNotional = jpyNotional * initMarket->fxIndex("JPYEUR")->fixing(today + 3 * Years);
     portfolio->clear();
     portfolio->add(testsuite::buildFxOption("FX_CALL_OPTION_JPYEUR", "Long", "Call", 3, "JPY", jpyNotional,
-                                                    "EUR", eurNotional, 0, "", "", "NS"));
+                                                    "EUR", eurNotional, 0.0, "", "", "NS"));
     saccr = run_saccr(portfolio);
     EAD_CALL = saccr.second->EAD("NS");
 
     portfolio->clear();
     portfolio->add(testsuite::buildFxOption("FX_PUT_OPTION_EURJPY", "Long", "Put", 3, "EUR", eurNotional, "JPY",
-                                                    jpyNotional, 0, "", "", "NS"));
+                                                    jpyNotional, 0.0, "", "", "NS"));
     saccr = run_saccr(portfolio);
     EAD_PUT = saccr.second->EAD("NS");
 

@@ -24,6 +24,7 @@
 #pragma once
 
 #include <qle/models/hwparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -49,21 +50,21 @@ protected:
                                const QuantLib::Handle<TS>& termStructure, const QuantLib::Array& times,
                                const std::string& name = std::string());
 
-    static constexpr QuantLib::Real zeroKappaCutoff_ = 1.0E-6;
+    static constexpr double zeroKappaCutoff_ = 1.0E-6;
 
     QuantLib::Size timeIndex(const QuantLib::Time t) const;
     QuantLib::Size sigmaIndex(const QuantLib::Size i, const QuantLib::Size j, const QuantLib::Size timeIndex) const;
     virtual QuantLib::Size kappaIndex(const QuantLib::Size i, const QuantLib::Size timeIndex) const;
 
-    virtual double sigmaComp(const QuantLib::Size i, const QuantLib::Size j, const QuantLib::Size timeIndex) const;
-    virtual double kappaComp(const QuantLib::Size i, const QuantLib::Size timeIndex) const;
+    virtual Real sigmaComp(const QuantLib::Size i, const QuantLib::Size j, const QuantLib::Size timeIndex) const;
+    virtual Real kappaComp(const QuantLib::Size i, const QuantLib::Size timeIndex) const;
 
     QuantLib::Matrix sigma_x_ind(const QuantLib::Size timeIndex) const;
     QuantLib::Array kappa_ind(const QuantLib::Size timeIndex) const;
 
-    double y_part(double a, double b, double t, const QuantLib::Array& kappa, const QuantLib::Matrix& sigma,
+    Real y_part(Real a, Real b, Real t, const QuantLib::Array& kappa, const QuantLib::Matrix& sigma,
                   QuantLib::Size i, QuantLib::Size j) const;
-    double g_part(double t, double a, double b, double kappa) const;
+    Real g_part(Real t, Real a, Real b, Real kappa) const;
 
     QuantLib::Array times_;
     QuantLib::ext::shared_ptr<PseudoParameter> sigma_, kappa_;
@@ -88,13 +89,13 @@ QuantLib::Size HwPiecewiseParametrization<TS>::kappaIndex(const QuantLib::Size i
 }
 
 template <class TS>
-double HwPiecewiseParametrization<TS>::sigmaComp(const QuantLib::Size i, const QuantLib::Size j,
+Real HwPiecewiseParametrization<TS>::sigmaComp(const QuantLib::Size i, const QuantLib::Size j,
                                                  const QuantLib::Size timeIndex) const {
     return sigma_->params()[sigmaIndex(i, j, timeIndex)];
 }
 
 template <class TS>
-double HwPiecewiseParametrization<TS>::kappaComp(const QuantLib::Size i, const QuantLib::Size timeIndex) const {
+Real HwPiecewiseParametrization<TS>::kappaComp(const QuantLib::Size i, const QuantLib::Size timeIndex) const {
     return kappa_->params()[kappaIndex(i, timeIndex)];
 }
 
@@ -180,17 +181,17 @@ template <class TS> QuantLib::Array HwPiecewiseParametrization<TS>::kappa(const 
 }
 
 template <class TS>
-double HwPiecewiseParametrization<TS>::y_part(double a, double b, double t, const QuantLib::Array& kappa,
+Real HwPiecewiseParametrization<TS>::y_part(Real a, Real b, Real t, const QuantLib::Array& kappa,
                                               const QuantLib::Matrix& sigma, Size i, Size j) const {
-    double tmp;
-    if (std::abs(kappa[i] + kappa[j]) < zeroKappaCutoff_) {
+    Real tmp;
+    if (AAD_BRANCH(std::abs(kappa[i] + kappa[j]) < zeroKappaCutoff_)) {
         tmp = b - a;
     } else {
         tmp = (std::exp(-(kappa[i] + kappa[j]) * (t - b)) - std::exp(-(kappa[i] + kappa[j]) * (t - a))) /
               (kappa[i] + kappa[j]);
     }
 
-    double res = 0.0;
+    Real res = 0.0;
     for (Size k = 0; k < this->m_; ++k) {
         res += sigma(k, i) * sigma(k, j) * tmp;
     }
@@ -198,9 +199,9 @@ double HwPiecewiseParametrization<TS>::y_part(double a, double b, double t, cons
     return res;
 }
 
-template <class TS> double HwPiecewiseParametrization<TS>::g_part(double t, double a, double b, double kappa) const {
-    double tmp;
-    if (std::abs(kappa) < zeroKappaCutoff_) {
+template <class TS> Real HwPiecewiseParametrization<TS>::g_part(Real t, Real a, Real b, Real kappa) const {
+    Real tmp;
+    if (AAD_BRANCH(std::abs(kappa) < zeroKappaCutoff_)) {
         tmp = b - a;
     } else {
         tmp = (std::exp(-kappa * (a - t)) - std::exp(-kappa * (b - t))) / kappa;
@@ -209,7 +210,7 @@ template <class TS> double HwPiecewiseParametrization<TS>::g_part(double t, doub
 }
 
 template <class TS> QuantLib::Matrix HwPiecewiseParametrization<TS>::y(const QuantLib::Time t) const {
-    QuantLib::Matrix y(this->n_, this->n_, 0.0);
+    QuantLib::Matrix y(this->n_, this->n_, Real(0.0));
     Size k0 = timeIndex(t);
 
     for (Size k = 0; k < k0; ++k) {
@@ -219,7 +220,7 @@ template <class TS> QuantLib::Matrix HwPiecewiseParametrization<TS>::y(const Qua
 
         for (Size i = 0; i < this->n_; ++i) {
             for (Size j = 0; j <= i; ++j) {
-                y(i, j) += y_part(k == 0 ? 0.0 : times_[k - 1], times_[k], t, kappa, sigma, i, j);
+                y(i, j) += y_part(k == 0 ? Real(0.0) : times_[k - 1], times_[k], t, kappa, sigma, i, j);
             }
         }
     }
@@ -229,7 +230,7 @@ template <class TS> QuantLib::Matrix HwPiecewiseParametrization<TS>::y(const Qua
 
     for (Size i = 0; i < this->n_; ++i) {
         for (Size j = 0; j <= i; ++j) {
-            y(i, j) += y_part(k0 == 0 ? 0.0 : times_[k0 - 1], t, t, kappa, sigma, i, j);
+            y(i, j) += y_part(k0 == 0 ? Real(0.0) : times_[k0 - 1], t, t, kappa, sigma, i, j);
         }
     }
 
@@ -246,7 +247,7 @@ template <class TS>
 QuantLib::Array HwPiecewiseParametrization<TS>::g(const QuantLib::Time t, const QuantLib::Time T) const {
     QL_REQUIRE(t <= T, "HwPiecewiseParametrization::g(" << t << "," << T << ") invalid, expected t < T");
 
-    QuantLib::Array g(this->n_, 0.0);
+    QuantLib::Array g(this->n_, Real(0.0));
     Size k0 = timeIndex(t);
     Size k1 = timeIndex(T);
 

@@ -44,6 +44,7 @@
 
 #include <ql/optional.hpp>
 #include <ql/instruments/creditdefaultswap.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

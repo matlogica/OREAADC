@@ -26,6 +26,7 @@
 #include <ql/instruments/swaption.hpp>
 #include <ql/methods/finitedifferences/solvers/fdmbackwardsolver.hpp>
 #include <ql/pricingengines/genericmodelengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

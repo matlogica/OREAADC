@@ -32,6 +32,7 @@
 #include <ored/marketdata/yieldcurve.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
 #include <qle/time/futureexpirycalculator.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

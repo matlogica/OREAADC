@@ -63,8 +63,8 @@ QuantLib::ext::shared_ptr<QuantExt::BondBasket> BondBasket::build(const QuantLib
     set<Currency> currencies_unique;
 
     map<string,  QuantLib::ext::shared_ptr<QuantLib::Bond>> qlBonds;
-    map<string, double> recoveries;
-    map<string, double> multipliers;
+    map<string, Real> recoveries;
+    map<string, Real> multipliers;
     map<string, Handle<YieldTermStructure>> yieldTermStructures;
     map<string, Currency> currencies;
 
@@ -88,7 +88,7 @@ QuantLib::ext::shared_ptr<QuantExt::BondBasket> BondBasket::build(const QuantLib
 
         try {
 
-            Real rr = recovery.empty() ? 0.0 : recovery->value();
+            Real rr = recovery.empty() ? Real(0.0) : recovery->value();
             auto m = [rr](Real x) { return x / (1.0 - rr); };
             Handle<Quote> scaledSpread(QuantLib::ext::make_shared<DerivedQuote<decltype(m)>>(
                 market->securitySpread(securityId, Market::defaultConfiguration), m));
@@ -179,7 +179,7 @@ bool BondBasket::isFeeFlow(const ext::shared_ptr<QuantLib::CashFlow>& cf, const 
                             auto dates = cfData->dates();
                             for(size_t d = 0; d < dates.size(); d++){
                                 if(cf->date() == ore::data::parseDate(dates[d])){
-                                    if(cf->amount() == amounts[d])
+                                    if(AAD_BRANCH(cf->amount() == amounts[d]))
                                         result = true;
                                 }
                             }
@@ -219,10 +219,10 @@ void BondBasket::setReinvestmentScalar(){
             }
         }
 
-        double baseNotional = bond->notional(); //notional as of today, as set in the ore::data::Bond::build
-        vector<double>scalars(leg.size(), 1.0);
+        Real baseNotional = bond->notional(); //notional as of today, as set in the ore::data::Bond::build
+        vector<Real>scalars(leg.size(), 1.0);
         vector<string>flowType(leg.size(), "");
-        double currentScalar = 1.0;
+        Real currentScalar = 1.0;
 
         for (size_t j = 0; j < leg.size(); j++) {
 
@@ -235,14 +235,14 @@ void BondBasket::setReinvestmentScalar(){
             if(ptrCoupon){
                 flowType[j] = "int"; //interest
                 if(j <= jmax && ptrCoupon->date() >= today){
-                    double periodNotional = ptrCoupon->nominal();
+                    Real periodNotional = ptrCoupon->nominal();
 
-                    if(periodNotional < 1e-10)
+                    if(AAD_BRANCH(periodNotional < 1e-10))
                         ALOG(name <<  " amortises too early: periodNotional " << periodNotional
                             << " cpnDate " << io::iso_date(ptrCoupon->date())
                             << " (first period after) reinvestment end " << io::iso_date(reinvestment_));
 
-                    if(periodNotional < baseNotional && periodNotional > 1e-10)
+                    if(AAD_BRANCH(periodNotional < baseNotional) && AAD_BRANCH(periodNotional > 1e-10))
                         currentScalar = baseNotional/periodNotional;
                 }
             }

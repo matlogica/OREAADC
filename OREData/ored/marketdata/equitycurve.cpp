@@ -310,7 +310,7 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
 
                 // Split the quotes into call and puts
                 for (auto q : oqt) {
-                    if (q->quote()->value() > 0) {
+                    if (AAD_BRANCH(q->quote()->value() > 0.0)) {
                         if (q->isCall()) {
                             calls.push_back(q);
                         } else {
@@ -404,7 +404,7 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
                 DLOG("Building flat Equity Dividend Yield curve as no quotes provided");
                 // Return a flat curve @ 0%
                 dividendYieldTermStructure =
-                    Handle<YieldTermStructure>(ext::make_shared<FlatForward>(asof, 0.0, dc_));
+                    Handle<YieldTermStructure>(ext::make_shared<FlatForward>(asof, Real(0.0), dc_));
                 equityIndex_ = ext::make_shared<EquityIndex2>(
                     spec.curveConfigID(), calendar, parseCurrency(config->currency()), equitySpot,
                     forecastYieldTermStructure, dividendYieldTermStructure, announcedDividendCurve);
@@ -414,9 +414,9 @@ EquityCurve::EquityCurve(Date asof, EquityCurveSpec spec, const Loader& loader, 
                 // Fwd = (Spot - A_0) e^{(r-q)T} + A_t 
                 // A_t is the discounted announed dividend at t
                 // => q = 1/T Log(Spot - A_0/(Fwd - A_t)) + r
-                Real announcedDividendT0 = announcedDividendCurve->discountedFutureDividends(0);
+                Real announcedDividendT0 = announcedDividendCurve->discountedFutureDividends(0.0);
                 for (Size i = 0; i < quotes_.size(); i++) {
-                    QL_REQUIRE(quotes_[i] > 0, "Invalid Forward Price " << quotes_[i] << " for " << spec_.name()
+                    QL_REQUIRE(quotes_[i] > 0.0, "Invalid Forward Price " << quotes_[i] << " for " << spec_.name()
                                                                         << ", expiry: " << terms_[i]);
                     Time t = dc_.yearFraction(asof, terms_[i]);
                     Rate ir = forecastYieldTermStructure->zeroRate(t, Continuous);

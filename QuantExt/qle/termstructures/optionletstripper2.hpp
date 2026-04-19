@@ -26,6 +26,7 @@
 
 #include <ql/termstructures/volatility/capfloor/capfloortermvolcurve.hpp>
 #include <qle/termstructures/optionletstripper1.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

@@ -324,7 +324,7 @@ public:
             else
                 QL_FAIL("SIZE can only be applied to array, " << n.name << " is a scalar");
         }
-        value.push(RandomVariable(size_, static_cast<double>(array->second.size())));
+        value.push(RandomVariable(size_, static_cast<Real>(array->second.size())));
         TRACE("size( " << n.name << " )", n);
     }
 
@@ -344,21 +344,21 @@ public:
             if (pos == array->second.end())
                 value.push(RandomVariable(size_, 0.0));
             else
-                value.push(RandomVariable(size_, static_cast<double>(std::distance(array->second.begin(), pos) + 1)));
+                value.push(RandomVariable(size_, static_cast<Real>(std::distance(array->second.begin(), pos) + 1)));
         } else if (n.op == "GEQ") {
             Size pos = std::lower_bound(array->second.begin(), array->second.end(), ref.first,
                                         [](const ValueType& l, const ValueType& r) -> bool {
                                             return boost::get<EventVec>(l).value < boost::get<EventVec>(r).value;
                                         }) -
                        array->second.begin() + 1;
-            value.push(RandomVariable(size_, static_cast<double>(pos)));
+            value.push(RandomVariable(size_, static_cast<Real>(pos)));
         } else if (n.op == "GT") {
             Size pos = std::upper_bound(array->second.begin(), array->second.end(), ref.first,
                                         [](const ValueType& l, const ValueType& r) -> bool {
                                             return boost::get<EventVec>(l).value < boost::get<EventVec>(r).value;
                                         }) -
                        array->second.begin() + 1;
-            value.push(RandomVariable(size_, static_cast<double>(pos)));
+            value.push(RandomVariable(size_, static_cast<Real>(pos)));
         } else {
             QL_FAIL("DATEINDEX: operation '" << n.op << "' not supported, expected EQ, GEQ, GT");
         }
@@ -486,12 +486,12 @@ public:
         long cl = al;
         while ((sl > 0 && cl <= bl) || (sl < 0 && cl >= bl)) {
             TRACE("for( " << n.name << " : " << cl << " (" << al << "," << bl << "))", n);
-            var->second = RandomVariable(size_, static_cast<double>(cl));
+            var->second = RandomVariable(size_, static_cast<Real>(cl));
             n.args[3]->accept(*this);
             checkpoint(n);
             QL_REQUIRE(var->second.which() == ValueTypeWhich::Number &&
                            close_enough_all(boost::get<RandomVariable>(var->second),
-                                            RandomVariable(size_, static_cast<double>(cl))),
+                                            RandomVariable(size_, static_cast<Real>(cl))),
                        "loop variable was modified in body from " << cl << " to " << var->second
                                                                   << ", this is illegal.");
             cl += sl;
@@ -534,7 +534,7 @@ public:
         DayCounter daycounter;
         dayCounterFunctionHelper(n, daycounter, date1, date2);
         QL_REQUIRE(model_, "model is null");
-        value.push(RandomVariable(model_->size(), static_cast<double>(daycounter.dayCount(date1, date2))));
+        value.push(RandomVariable(model_->size(), static_cast<Real>(daycounter.dayCount(date1, date2))));
         TRACE("days( " << date1 << " , " << date2 << " )", n);
     }
 
@@ -928,7 +928,7 @@ public:
             QL_DEPRECATED_DISABLE_WARNING
             TimeSeries<Real> series = IndexManager::instance().getHistory(IndexInfo(und).index()->name());
             QL_DEPRECATED_ENABLE_WARNING
-            if (series[obs] == Null<Real>())
+            if (AAD_BRANCH(series[obs] == Null<Real>()))
                 value.push(RandomVariable(model_->size(), 0.0));
             else
                 value.push(RandomVariable(model_->size(), 1.0));

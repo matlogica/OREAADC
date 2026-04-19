@@ -31,6 +31,7 @@
 #include <ql/money.hpp>
 #include <ql/quote.hpp>
 #include <qle/indexes/fxindex.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

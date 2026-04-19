@@ -24,6 +24,7 @@
 #include <ored/portfolio/commodityposition.hpp>
 #include <ored/utilities/bondindexbuilder.hpp>
 #include <qle/cashflows/trscashflow.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -35,7 +36,7 @@ struct TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates, 
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
+          std::map<std::string, Real>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
           const std::function<QuantLib::ext::shared_ptr<QuantExt::FxIndex>(
@@ -68,7 +69,7 @@ struct BondTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates, 
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities,
+          std::map<std::string, Real>& indexQuantities,
           std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -85,7 +86,7 @@ struct BondFutureTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates,
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities,
+          std::map<std::string, Real>& indexQuantities,
           std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -101,7 +102,7 @@ struct ForwardBondTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates,
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities,
+          std::map<std::string, Real>& indexQuantities,
           std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -118,7 +119,7 @@ struct AssetPositionTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates, 
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities,
+          std::map<std::string, Real>& indexQuantities,
           std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
@@ -127,8 +128,8 @@ struct AssetPositionTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
               const std::string& foreign, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices)>& getFxIndex,
           const std::string& underlyingDerivativeId, RequiredFixings& fixings, std::vector<Leg>& returnLegs) const override;
 
-    void updateQuantities(std::map<std::string, double>& indexQuantities, const std::string& indexName,
-                          const double qty) const;
+    void updateQuantities(std::map<std::string, Real>& indexQuantities, const std::string& indexName,
+                          const Real qty) const;
 
     std::string getIndexCurrencyFromPosition(QuantLib::ext::shared_ptr<T> position, size_t i) const;
 
@@ -143,7 +144,7 @@ struct EquityOptionPositionTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates, 
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
+          std::map<std::string, Real>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
           const std::function<QuantLib::ext::shared_ptr<QuantExt::FxIndex>(
@@ -159,7 +160,7 @@ struct BondPositionTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates, 
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
+          std::map<std::string, Real>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
           const std::function<QuantLib::ext::shared_ptr<QuantExt::FxIndex>(
@@ -174,7 +175,7 @@ struct DerivativeTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates, 
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
+          std::map<std::string, Real>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
           const std::function<QuantLib::ext::shared_ptr<QuantExt::FxIndex>(

@@ -23,6 +23,7 @@
 
 #include <ql/termstructures/volatility/optionlet/optionletvolatilitystructure.hpp>
 #include <ql/termstructures/volatility/optionlet/strippedoptionlet.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

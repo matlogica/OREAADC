@@ -1,4 +1,4 @@
-/*
+aadcboost::math::/*
  Copyright (C) 2018 Quaternion Risk Management Ltd
  All rights reserved.
 
@@ -250,7 +250,7 @@ SimmCalculator::SimmCalculator(const QuantLib::ext::shared_ptr<ore::analytics::C
                     const QuantLib::Real& im =
                         regSimmResults.second.get(ProductClass::All, RiskClass::All, MarginType::All, "All");
                     nettingSetMargins[regSimmResults.first] = im;
-                    if (im > winningMargin)
+                    if (AAD_BRANCH(im > winningMargin))
                         winningMargin = im;
                 }
 
@@ -557,7 +557,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                 // Add cross element to delta margin
                 QuantLib::Real rwInner = simmConfiguration_->weight(RiskType::IRCurve, qualifier, itInner->getLabel1());
                 QuantLib::Real wsInner = rwInner * itInner->amountResultCurrency() * concentrationRisk[qualifier];
-                deltaMargin[qualifier] += 2 * subCurveCorr * tenorCorr * wsOuter * wsInner;
+                deltaMargin[qualifier] += 2.0 * subCurveCorr * tenorCorr * wsOuter * wsInner;
             }
         }
 
@@ -581,7 +581,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                 // Add cross element to delta margin
                 QuantLib::Real rw = simmConfiguration_->weight(RiskType::IRCurve, qualifier, it->getLabel1());
                 QuantLib::Real ws = rw * it->amountResultCurrency() * concentrationRisk[qualifier];
-                deltaMargin[qualifier] += 2 * corr * ws * wsInflation;
+                deltaMargin[qualifier] += 2.0 * corr * ws * wsInflation;
             }
         }
 
@@ -590,9 +590,9 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
             // Risk weight
             QuantLib::Real rwXccy = simmConfiguration_->weight(RiskType::XCcyBasis, qualifier, itXccy->getLabel1());
             // Weighted sensitivity (no concentration risk here)
-            QuantLib::Real wsXccy = 0;
+            QuantLib::Real wsXccy = 0.0;
             if(XccyCount>1){
-                Real cumXccyAmount = 0;
+                Real cumXccyAmount = 0.0;
                 for(auto it = itXccy; it != itXccyEnd; it++){
                     if(it->riskType() == RiskType::XCcyBasis){
                         cumXccyAmount+=it->amountResultCurrency();
@@ -614,7 +614,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                 // Add cross element to delta margin
                 QuantLib::Real rw = simmConfiguration_->weight(RiskType::IRCurve, qualifier, it->getLabel1(), calcCcy);
                 QuantLib::Real ws = rw * it->amountResultCurrency() * concentrationRisk[qualifier];
-                deltaMargin[qualifier] += 2 * corr * ws * wsXccy;
+                deltaMargin[qualifier] += 2.0 * corr * ws * wsXccy;
             }
 
             // Inflation vs. XccyBasis cross component if any
@@ -622,7 +622,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irDeltaMargin(const Nett
                 // Correlation (know that Label1 and Label2 do not matter)
                 QuantLib::Real corr = simmConfiguration_->correlation(
                     RiskType::Inflation, qualifier, "", "", "", RiskType::XCcyBasis, qualifier, "", "", "", calcCcy);
-                deltaMargin[qualifier] += 2 * corr * wsInflation * wsXccy;
+                deltaMargin[qualifier] += 2.0 * corr * wsInflation * wsXccy;
             }
         }
 
@@ -731,7 +731,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
                 // Add cross element to vega margin
                 QuantLib::Real rwInner = simmConfiguration_->weight(RiskType::IRVol, qualifier, itInner->getLabel1());
                 QuantLib::Real wsInner = rwInner * itInner->amountResultCurrency() * concentrationRisk[qualifier];
-                vegaMargin[qualifier] += 2 * corr * wsOuter * wsInner;
+                vegaMargin[qualifier] += 2.0 * corr * wsOuter * wsInner;
             }
         }
 
@@ -758,7 +758,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
                 // Add cross element to vega margin
                 QuantLib::Real rwInner = simmConfiguration_->weight(RiskType::IRVol, qualifier, itInner->getLabel1());
                 QuantLib::Real wsInner = rwInner * itInner->amountResultCurrency() * concentrationRisk[qualifier];
-                vegaMargin[qualifier] += 2 * corr * wsOuter * wsInner;
+                vegaMargin[qualifier] += 2.0 * corr * wsOuter * wsInner;
             }
             // Secondly, against all previous InflationVol components
             for (auto itInner = pInfQualifier.first; itInner != itOuter; ++itInner) {
@@ -770,7 +770,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irVegaMargin(const Netti
                 QuantLib::Real rwInner =
                     simmConfiguration_->weight(RiskType::InflationVol, qualifier, itInner->getLabel1());
                 QuantLib::Real wsInner = rwInner * itInner->amountResultCurrency() * concentrationRisk[qualifier];
-                vegaMargin[qualifier] += 2 * corr * wsOuter * wsInner;
+                vegaMargin[qualifier] += 2.0 * corr * wsOuter * wsInner;
             }
         }
 
@@ -869,7 +869,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irCurvatureMargin(const 
                 // Add cross element to curvature margin
                 QuantLib::Real sfInner = simmConfiguration_->curvatureWeight(RiskType::IRVol, itInner->getLabel1());
                 QuantLib::Real wsInner = sfInner * (itInner->amountResultCurrency() * multiplier);
-                curvatureMargin[qualifier] += 2 * corr * corr * wsOuter * wsInner;
+                curvatureMargin[qualifier] += 2.0 * corr * corr * wsOuter * wsInner;
             }
         }
 
@@ -902,7 +902,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::irCurvatureMargin(const 
                 // Add cross element to curvature margin
                 QuantLib::Real irSf = simmConfiguration_->curvatureWeight(RiskType::IRVol, irIt->getLabel1());
                 QuantLib::Real irWs = irSf * (irIt->amountResultCurrency() * multiplier);
-                curvatureMargin[qualifier] += 2 * corr * corr * infWs * irWs;
+                curvatureMargin[qualifier] += 2.0 * corr * corr * infWs * irWs;
             }
         }
 
@@ -1083,7 +1083,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::margin(const NettingSetD
                 QuantLib::Real rwInner = simmConfiguration_->weight(rt, itInner->qualifier, itInner->label1, calcCcy);
                 QuantLib::Real wsInner =
                     rwInner * (itInner->amountResultCcy * sigmaInner * hvr) * concentrationRisk[itInner->qualifier];
-                bucketMargin[bucket] += 2 * corr * f * wsOuter * wsInner;
+                bucketMargin[bucket] += 2.0 * corr * f * wsOuter * wsInner;
             }
             // For FX risk class, results are broken down by qualifier, i.e. currency, instead of bucket, which is not
             // used for Risk_FX
@@ -1232,7 +1232,7 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::curvatureMargin(const Ne
                 QuantLib::Real sigmaInner =
                     simmConfiguration_->sigma(rt, itInner->getQualifier(), itInner->getLabel1(), calcCcy);
                 QuantLib::Real wsInner = sfInner * ((itInner->amountResultCurrency() * multiplier) * sigmaInner);
-                curvatureMargin[bucket] += 2 * corr * corr * wsOuter * wsInner;
+                curvatureMargin[bucket] += 2.0 * corr * corr * wsOuter * wsInner;
             }
             // For FX risk class, results are broken down by qualifier, i.e. currency, instead of bucket, which is not
             // used for Risk_FX
@@ -1270,8 +1270,8 @@ pair<map<string, QuantLib::Real>, bool> SimmCalculator::curvatureMargin(const Ne
 
     // First, aggregating across non-residual buckets
     auto acc = [](const QuantLib::Real p, const pair<const string, QuantLib::Real>& kv) { return p + kv.second; };
-    QuantLib::Real sumSensis = accumulate(sumWeightedSensis.begin(), sumWeightedSensis.end(), 0.0, acc);
-    QuantLib::Real sumAbsSensis = accumulate(sumAbsWeightedSensis.begin(), sumAbsWeightedSensis.end(), 0.0, acc);
+    QuantLib::Real sumSensis = accumulate(sumWeightedSensis.begin(), sumWeightedSensis.end(), Real(0.0), acc);
+    QuantLib::Real sumAbsSensis = accumulate(sumAbsWeightedSensis.begin(), sumAbsWeightedSensis.end(), Real(0.0), acc);
 
     if (!close_enough(sumAbsSensis, 0.0)) {
         QuantLib::Real theta = std::min(sumSensis / sumAbsSensis, 0.0);
@@ -2002,7 +2002,7 @@ void SimmCalculator::cleanDuplicateRegulations() {
 QuantLib::Real SimmCalculator::lambda(QuantLib::Real theta) const {
     // Use boost inverse normal here as opposed to QL. Using QL inverse normal
     // will cause the ISDA SIMM unit tests to fail
-    static QuantLib::Real q = boost::math::quantile(boost::math::normal(), 0.995);
+    static QuantLib::Real q = aadcboost::math::quantile(boost::math::normal(), Real(0.995));
 
     return (q * q - 1.0) * (1.0 + theta) - theta;
 }

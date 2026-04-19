@@ -27,6 +27,7 @@
 #include <ql/termstructures/yield/ratehelpers.hpp>
 #include <qle/indexes/ibor/brlcdi.hpp>
 #include <qle/instruments/brlcdiswap.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

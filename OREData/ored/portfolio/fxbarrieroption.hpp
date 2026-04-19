@@ -22,6 +22,7 @@
 #pragma once
 
 #include <ored/portfolio/barrieroption.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -38,8 +39,8 @@ public:
     
     //! Constructor
     FxBarrierOption(Envelope& env, OptionData option, BarrierData barrier, QuantLib::Date startDate,
-                    string calendar, string boughtCurrency, double boughtAmount,
-                    string soldCurrency, double soldAmount, string fxIndex = "")
+                    string calendar, string boughtCurrency, Real boughtAmount,
+                    string soldCurrency, Real soldAmount, string fxIndex = "")
         : ore::data::Trade("FxBarrierOption", env), FxOptionWithBarrier("", env, option, 
             barrier, startDate, calendar, boughtCurrency, boughtAmount, soldCurrency,
             soldAmount, fxIndex) {}

@@ -59,7 +59,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseConstructor) {
     // Define constant parametrization
     Real forwardRate = 0.02;
     Array kappa = {1.18575, 0.0189524, 0.0601251, 0.079152};
-    Matrix sigma{{-0.0122469, 0.0105959, 0, 0}, {0, 0, -0.117401, 0.122529}};
+    Matrix sigma{{-0.0122469, 0.0105959, 0.0, 0.0}, {0.0, 0.0, -0.117401, 0.122529}};
     Handle<YieldTermStructure> ts(
         QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), forwardRate, Actual365Fixed()));
 
@@ -69,8 +69,8 @@ BOOST_AUTO_TEST_CASE(testPiecewiseConstructor) {
     Array times = {5.0};
     std::vector<Array> piecewiseKappa = {{1.18575, 0.0189524, 0.0601251, 0.079152},
                                          {1.181209, 0.52398, 0.0601251, 0.122529}};
-    std::vector<Matrix> piecewiseSigma = {{{-0.0122469, 0.0105959, 0, 0}, {0, 0, -0.117401, 0.122529}},
-                                          {{-0.024242, 0.0105959, 0, 0}, {0, 0, 0.324324, 0.122529}}};
+    std::vector<Matrix> piecewiseSigma = {{{-0.0122469, 0.0105959, 0.0, 0.0}, {0.0, 0.0, -0.117401, 0.122529}},
+                                          {{-0.024242, 0.0105959, 0.0, 0.0}, {0.0, 0.0, 0.324324, 0.122529}}};
 
     auto piecewiseParams =
         ext::make_shared<IrHwPiecewiseParametrization>(USDCurrency(), ts, times, piecewiseSigma, piecewiseKappa);
@@ -80,16 +80,16 @@ BOOST_AUTO_TEST_CASE(testPiecewiseConstructor) {
     BOOST_TEST(constantParams->m() == piecewiseParams->m());
 
     // Test piecewise constant is selecting correct params
-    BOOST_TEST(piecewiseParams->kappa(2.5) == piecewiseKappa[0]);
-    BOOST_TEST(piecewiseParams->kappa(5.0) == piecewiseKappa[1]);
-    BOOST_TEST(piecewiseParams->kappa(8.4) == piecewiseKappa[1]);
+    BOOST_TEST(piecewiseParams->kappa(Real(2.5)) == piecewiseKappa[0]);
+    BOOST_TEST(piecewiseParams->kappa(Real(5.0)) == piecewiseKappa[1]);
+    BOOST_TEST(piecewiseParams->kappa(Real(8.4)) == piecewiseKappa[1]);
 
-    BOOST_TEST(piecewiseParams->sigma_x(0.0) == piecewiseSigma[0]);
-    BOOST_TEST(piecewiseParams->sigma_x(25.93) == piecewiseSigma[1]);
+    BOOST_TEST(piecewiseParams->sigma_x(Real(0.0)) == piecewiseSigma[0]);
+    BOOST_TEST(piecewiseParams->sigma_x(Real(25.93)) == piecewiseSigma[1]);
 }
 
 namespace {
-template <typename T> void check_close(const T& a, const T& b, const double tol) {
+template <typename T> void check_close(const T& a, const T& b, const Real tol) {
     auto it1 = a.begin();
     auto it2 = b.begin();
     while (it1 != a.end()) {
@@ -115,9 +115,9 @@ BOOST_AUTO_TEST_CASE(testPiecewiseVsConstantParametrization) {
                                                              std::vector<Matrix>(times.size() + 1, sigma),
                                                              std::vector<Array>(times.size() + 1, kappa));
 
-    std::vector<double> checkTimes = {0.0, 0.5, 0.7, 1.0, 1.5, 2.0, 2.2, 2.5, 3.0, 3.5, 4.0, 10.0};
+    std::vector<Real> checkTimes = {0.0, 0.5, 0.7, 1.0, 1.5, 2.0, 2.2, 2.5, 3.0, 3.5, 4.0, 10.0};
 
-    double tol = 1E-10;
+    Real tol = 1E-10;
 
     for (auto const& t : checkTimes) {
 
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseVsConstantParametrization) {
         check_close(pc->y(t), pw->y(t), tol);
 
         for (auto const& T : checkTimes) {
-            if (T < t)
+            if (AAD_BRANCH(T < t))
                 continue;
             check_close(pc->g(t, T), pw->g(t, T), tol);
         }
@@ -139,7 +139,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseAsConstant) {
 
     Real forwardRate = 0.02;
     Array kappa = {1.18575, 0.0189524, 0.0601251, 0.079152};
-    Matrix sigma{{-0.0122469, 0.0105959, 0, 0}, {0, 0, -0.117401, 0.122529}};
+    Matrix sigma{{-0.0122469, 0.0105959, 0.0, 0.0}, {0.0, 0.0, -0.117401, 0.122529}};
     Handle<YieldTermStructure> ts(
         QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), forwardRate, Actual365Fixed()));
 
@@ -147,7 +147,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseAsConstant) {
 
     Array times = {};
     std::vector<Array> piecewiseKappa = {{1.18575, 0.0189524, 0.0601251, 0.079152}};
-    std::vector<Matrix> piecewiseSigma = {{{-0.0122469, 0.0105959, 0, 0}, {0, 0, -0.117401, 0.122529}}};
+    std::vector<Matrix> piecewiseSigma = {{{-0.0122469, 0.0105959, 0.0, 0.0}, {0.0, 0.0, -0.117401, 0.122529}}};
     auto piecewiseParams =
         ext::make_shared<IrHwPiecewiseParametrization>(USDCurrency(), ts, times, piecewiseSigma, piecewiseKappa);
 
@@ -167,8 +167,8 @@ BOOST_AUTO_TEST_CASE(testPiecewiseAsConstant) {
     Schedule floatSchedule(exerciseDate, maturityDate, 6 * Months, cal, Following, Following, DateGeneration::Forward,
                            false);
     auto underlying =
-        ext::make_shared<VanillaSwap>(VanillaSwap::Payer, 1.0, fixedSchedule, 0.02, Thirty360(Thirty360::BondBasis),
-                                      floatSchedule, index2, 0.02, Actual360());
+        ext::make_shared<VanillaSwap>(VanillaSwap::Payer, Real(1.0), fixedSchedule, Real(0.02), Thirty360(Thirty360::BondBasis),
+                                      floatSchedule, index2, Real(0.02), Actual360());
 
     auto exercise = QuantLib::ext::make_shared<EuropeanExercise>(exerciseDate);
     auto swaptionConstant = QuantLib::ext::make_shared<Swaption>(underlying, exercise);
@@ -179,8 +179,8 @@ BOOST_AUTO_TEST_CASE(testPiecewiseAsConstant) {
     ext::shared_ptr<HwModel> piecewiseModel =
         ext::make_shared<HwModel>(piecewiseParams, IrModel::Measure::BA, HwModel::Discretization::Euler, false);
 
-    ext::shared_ptr<PricingEngine> hwConstantEngine = boost::make_shared<AnalyticHwSwaptionEngine>(constantModel, ts);
-    ext::shared_ptr<PricingEngine> hwPiecewiseEngine = boost::make_shared<AnalyticHwSwaptionEngine>(piecewiseModel, ts);
+    ext::shared_ptr<PricingEngine> hwConstantEngine = ext::make_shared<AnalyticHwSwaptionEngine>(constantModel, ts);
+    ext::shared_ptr<PricingEngine> hwPiecewiseEngine = ext::make_shared<AnalyticHwSwaptionEngine>(piecewiseModel, ts);
 
     swaptionConstant->setPricingEngine(hwConstantEngine);
     swaptionPiecewise->setPricingEngine(hwPiecewiseEngine);
@@ -204,7 +204,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseConstant, *boost::unit_test::disabled()) {
         QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), forwardRate, Actual365Fixed()));
     Array times = {3.0};
     std::vector<Array> piecewiseKappa = {{0.5, 0.10}, {0.1, 0.15}};
-    std::vector<Matrix> piecewiseSigma = {{{-0.01, 0}, {0, 0.12}}, {{-0.02, 0}, {0, 0.05}}};
+    std::vector<Matrix> piecewiseSigma = {{{-0.01, 0.0}, {0.0, 0.12}}, {{-0.02, 0.0}, {0.0, 0.05}}};
 
     auto piecewiseParams =
         ext::make_shared<IrHwPiecewiseParametrization>(USDCurrency(), ts, times, piecewiseSigma, piecewiseKappa);
@@ -223,8 +223,8 @@ BOOST_AUTO_TEST_CASE(testPiecewiseConstant, *boost::unit_test::disabled()) {
     Schedule floatSchedule(exerciseDate, maturityDate, 6 * Months, cal, Following, Following, DateGeneration::Forward,
                            false);
     auto underlying =
-        ext::make_shared<VanillaSwap>(VanillaSwap::Payer, 1.0, fixedSchedule, 0.02, Thirty360(Thirty360::BondBasis),
-                                      floatSchedule, index2, 0.02, Actual360());
+        ext::make_shared<VanillaSwap>(VanillaSwap::Payer, Real(1.0), fixedSchedule, Real(0.02), Thirty360(Thirty360::BondBasis),
+                                      floatSchedule, index2, Real(0.02), Actual360());
 
     auto exercise = QuantLib::ext::make_shared<EuropeanExercise>(exerciseDate);
     auto swaption = QuantLib::ext::make_shared<Swaption>(underlying, exercise);
@@ -232,7 +232,7 @@ BOOST_AUTO_TEST_CASE(testPiecewiseConstant, *boost::unit_test::disabled()) {
     ext::shared_ptr<HwModel> piecewiseModel =
         ext::make_shared<HwModel>(piecewiseParams, IrModel::Measure::BA, HwModel::Discretization::Euler, false);
 
-    ext::shared_ptr<PricingEngine> hwPiecewiseEngine = boost::make_shared<AnalyticHwSwaptionEngine>(piecewiseModel, ts);
+    ext::shared_ptr<PricingEngine> hwPiecewiseEngine = ext::make_shared<AnalyticHwSwaptionEngine>(piecewiseModel, ts);
 
     swaption->setPricingEngine(hwPiecewiseEngine);
     Real price = swaption->NPV();

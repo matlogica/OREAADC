@@ -28,6 +28,7 @@
 #include <ql/index.hpp>
 #include <qle/instruments/payment.hpp>
 #include <optional>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

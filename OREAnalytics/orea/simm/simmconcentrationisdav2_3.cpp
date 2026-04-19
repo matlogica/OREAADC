@@ -50,8 +50,8 @@ SimmConcentration_ISDA_V2_3::SimmConcentration_ISDA_V2_3(const QuantLib::ext::sh
     // clang-format off
 
     // Populate flat thresholds
-    flatThresholds_[RiskType::CreditVol] = 240;
-    flatThresholds_[RiskType::CreditVolNonQ] = 56;
+    flatThresholds_[RiskType::CreditVol] = 240.0;
+    flatThresholds_[RiskType::CreditVolNonQ] = 56.0;
 
     // Populate bucketed thresholds
     bucketedThresholds_[RiskType::IRCurve] = {

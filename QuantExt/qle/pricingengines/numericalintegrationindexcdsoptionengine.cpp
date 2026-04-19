@@ -61,7 +61,7 @@ void NumericalIntegrationIndexCdsOptionEngine::doCalc() const {
         results_.additionalResults["discountToExerciseSwapCurrency"] = discSwapCurrToExercise;
         results_.additionalResults["upfront"] =
             underlyingNpv *
-            (arguments_.settlementType == Settlement::Cash ? discTradeCollToExercise / discSwapCurrToExercise : 1.0);
+            (arguments_.settlementType == Settlement::Cash ? discTradeCollToExercise / discSwapCurrToExercise : Real(1.0));
         results_.additionalResults["valuationDateNotional"] = arguments_.swap->notional();
         results_.additionalResults["tradeDateNotional"] = arguments_.tradeDateNtl;
         results_.additionalResults["callPut"] =
@@ -104,10 +104,10 @@ void NumericalIntegrationIndexCdsOptionEngine::doCalc() const {
         Real forwardPrice = forwardPriceExclFep - fep() / arguments_.swap->notional() / discTradeCollToExercise;
 
         // Check the inputs to the black formula before applying it
-        QL_REQUIRE(forwardPrice > 0.0 || close_enough(forwardPrice, 0.0),
+        QL_REQUIRE(AAD_BRANCH(forwardPrice > 0.0) || close_enough(forwardPrice, 0.0),
                    "NumericalIntegrationIndexCdsOptionEngine: FEP adjusted forward price ("
                        << forwardPrice << ") is not positive, can not calculate a reasonable option price");
-        QL_REQUIRE(strikePrice > 0 || close_enough(strikePrice, 0.0),
+        QL_REQUIRE(AAD_BRANCH(strikePrice > 0.0) || close_enough(strikePrice, 0.0),
                    "NumericalIntegrationIndexCdsOptionEngine: Effective Strike price ("
                        << strikePrice << ") is not positive, can not calculate a reasonable option price");
 
@@ -156,13 +156,13 @@ void NumericalIntegrationIndexCdsOptionEngine::doCalc() const {
             strikeSpread = arguments_.strike;
         } else {
             Brent brent;
-            brent.setLowerBound(1.0E-8);
+            brent.setLowerBound(Real(1.0E-8));
             auto strikeTarget = [this, strikeAdjustment](Real strikeSpread) {
                 return forwardRiskyAnnuityStrike(strikeSpread) * (arguments_.swap->runningSpread() - strikeSpread) -
                        strikeAdjustment;
             };
             try {
-                strikeSpread = brent.solve(strikeTarget, 1.0E-7, arguments_.swap->fairSpreadClean(), 0.0001);
+                strikeSpread = brent.solve(strikeTarget, Real(1.0E-7), arguments_.swap->fairSpreadClean(), Real(0.0001));
                 // eval function at solution to make sure, add results are set correctly
                 forwardRiskyAnnuityStrike(strikeSpread);
             } catch (const std::exception& e) {
@@ -196,7 +196,7 @@ void NumericalIntegrationIndexCdsOptionEngine::doCalc() const {
             Real s = m * std::exp(-0.5 * stdDev * stdDev + stdDev * x);
             Real w = (s / (1.0 - R) + r) * (T - t);
             Real a = (T - t);
-            if (std::abs(w) < 1.0E-6)
+            if (AAD_BRANCH(std::abs(w) < 1.0E-6))
                 a *= 1.0 - 0.5 * w + 1.0 / 6.0 * w * w - 1.0 / 24.0 * w * w * w;
             else
                 a *= (1.0 - std::exp(-w)) / w;
@@ -220,15 +220,15 @@ void NumericalIntegrationIndexCdsOptionEngine::doCalc() const {
         };
 
         Real fepAdjustedForwardSpread;
-        if (target(0.0) > 0.0) {
+        if (AAD_BRANCH(target(0.0) > 0.0)) {
             // the target function might not have a zero, because of the continuous annuity approximation
             // in some extreme situations (e.g. survival prob = 1 everywhere)
             fepAdjustedForwardSpread = 0.0;
         } else {
             Brent brent;
-            brent.setLowerBound(0.0);
+            brent.setLowerBound(Real(0.0));
             try {
-                fepAdjustedForwardSpread = brent.solve(target, 1.0E-7, arguments_.swap->fairSpreadClean(), 0.0001);
+                fepAdjustedForwardSpread = brent.solve(target, Real(1.0E-7), arguments_.swap->fairSpreadClean(), Real(0.0001));
             } catch (const std::exception& e) {
                 QL_FAIL("NumericalIntegrationIndexCdsOptionEngine::doCalc(): failed to calibrate forward spread: "
                         << e.what());
@@ -248,7 +248,7 @@ void NumericalIntegrationIndexCdsOptionEngine::doCalc() const {
         Real exerciseBoundary;
         Brent brent2;
         try {
-            exerciseBoundary = brent2.solve(payoff, 1.0E-7, 0.0, 0.0001);
+            exerciseBoundary = brent2.solve(payoff, Real(1.0E-7), Real(0.0), Real(0.0001));
         } catch (const std::exception& e) {
             QL_FAIL(
                 "NumericalIntegrationIndexCdsOptionEngine::doCalc(): failed to find exercise boundary: " << e.what());
@@ -337,15 +337,15 @@ Real NumericalIntegrationIndexCdsOptionEngine::forwardRiskyAnnuityStrike(const R
     Real accuracy = 1e-8;
 
     auto strikeCds = QuantLib::ext::make_shared<CreditDefaultSwap>(
-        Protection::Buyer, 1 / accuracy, strike, schedule, Following, Actual360(), cds.settlesAccrual(),
+        Protection::Buyer, 1.0 / accuracy, strike, schedule, Following, Actual360(), cds.settlesAccrual(),
         cds.protectionPaymentTime(), cds.protectionStartDate(), QuantLib::ext::shared_ptr<Claim>(), Actual360(true),
         true, cds.tradeDate(), cds.cashSettlementDays());
     // dummy engine
     strikeCds->setPricingEngine(QuantLib::ext::make_shared<MidPointCdsEngine>(
         Handle<DefaultProbabilityTermStructure>(
-            QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), 0.0, Actual365Fixed())),
-        0.0,
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.0, Actual365Fixed()))));
+            QuantLib::ext::make_shared<FlatHazardRate>(0, NullCalendar(), Real(0.0), Actual365Fixed())),
+        Real(0.0),
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.0), Actual365Fixed()))));
 
     Real hazardRate;
     try {

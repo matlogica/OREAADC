@@ -24,6 +24,7 @@
 #pragma once
 
 #include <qle/models/hwpiecewiseparametrization.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -66,8 +67,8 @@ private:
     QuantLib::Size sigma0Index(const QuantLib::Size timeIndex) const;
     QuantLib::Size kappaTimeIndepIndex(const QuantLib::Size i) const;
 
-    double sigmaComp(const QuantLib::Size i, const QuantLib::Size j, const QuantLib::Size timeIndex) const override;
-    double kappaComp(const QuantLib::Size i, const QuantLib::Size timeIndex) const override;
+    Real sigmaComp(const QuantLib::Size i, const QuantLib::Size j, const QuantLib::Size timeIndex) const ;
+    Real kappaComp(const QuantLib::Size i, const QuantLib::Size timeIndex) const ;
 
     QuantLib::Array sigmaRatios_;
     std::vector<QuantLib::Array> loadings_;
@@ -88,17 +89,17 @@ QuantLib::Size HwPiecewiseStatisticalParametrization<TS>::kappaTimeIndepIndex(co
 }
 
 template <class TS>
-double HwPiecewiseStatisticalParametrization<TS>::sigmaComp(const QuantLib::Size i, const QuantLib::Size j,
+Real HwPiecewiseStatisticalParametrization<TS>::sigmaComp(const QuantLib::Size i, const QuantLib::Size j,
                                                             const QuantLib::Size timeIndex) const {
     if (j >= loadingIndex_[i] && j < loadingIndex_[i + 1]) {
         return loadings_[i][j - loadingIndex_[i]] * this->sigma_->params()[sigma0Index(timeIndex)] * sigmaRatios_[i];
     } else {
-        return 0;
+        return 0.0;
     }
 }
 
 template <class TS>
-double HwPiecewiseStatisticalParametrization<TS>::kappaComp(const QuantLib::Size i,
+Real HwPiecewiseStatisticalParametrization<TS>::kappaComp(const QuantLib::Size i,
                                                             const QuantLib::Size timeIndex) const {
     return this->kappa_->params()[this->kappaTimeIndepIndex(i)];
 }
@@ -120,8 +121,8 @@ HwPiecewiseStatisticalParametrization<TS>::HwPiecewiseStatisticalParametrization
                    "HwPiecewiseParametrization: times array must be strictly increasing");
     }
 
-    Size totalNumberLoadings = std::accumulate(loadings_.begin(), loadings_.end(), 0,
-                                               [](double res, const Array& x) { return x.size() + res; });
+    Size totalNumberLoadings = std::accumulate(loadings_.begin(), loadings_.end(), Size(0),
+                                               [](Size res, const Array& x) { return x.size() + res; });
 
     QL_REQUIRE(totalNumberLoadings == kappa.size(), "HwPiecewiseStatisticalParametrization: total number of loadings ("
                                                         << totalNumberLoadings << ") inconsistent to kappa ("

@@ -66,7 +66,7 @@ struct TestData : qle::test::TopLevelFixture {
         yts = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(evalDate, rateLevel, Actual365Fixed()));
         euribor6m = QuantLib::ext::make_shared<Euribor>(6 * Months, yts);
         vanillaSwap = QuantLib::ext::make_shared<VanillaSwap>(VanillaSwap::Receiver, nominal, fixedSchedule, strike,
-                                                      Thirty360(Thirty360::BondBasis), floatingSchedule, euribor6m, 0.0, Actual360());
+                                                      Thirty360(Thirty360::BondBasis), floatingSchedule, euribor6m, Real(0.0), Actual360());
         for (Size i = 0; i < vanillaSwap->floatingLeg().size(); ++i) {
             auto cpn = QuantLib::ext::dynamic_pointer_cast<FloatingRateCoupon>(vanillaSwap->floatingLeg()[i]);
             BOOST_REQUIRE(cpn != nullptr);
@@ -80,7 +80,7 @@ struct TestData : qle::test::TopLevelFixture {
         }
         sigmas = Array(stepDates.size() + 1);
         for (Size i = 0; i < sigmas.size(); ++i) {
-            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<double>(i));
+            sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i));
         }
         reversion = 0.03;
         lgmParam = QuantLib::ext::make_shared<IrLgm1fPiecewiseConstantHullWhiteAdaptor>(
@@ -137,11 +137,11 @@ BOOST_AUTO_TEST_CASE(testConsistencyWithFlexiSwapPricing) {
         Thirty360(Thirty360::BondBasis), floatingSchedule, euribor6m, std::vector<Real>(nFloat, 1.0), std::vector<Real>(nFloat, 0.0),
         std::vector<Real>(nFloat, Null<Real>()), std::vector<Real>(nFloat, Null<Real>()), Actual360());
 
-    Handle<Quote> minCpr(QuantLib::ext::make_shared<SimpleQuote>(0.05));
-    Handle<Quote> maxCpr(QuantLib::ext::make_shared<SimpleQuote>(0.25));
+    Handle<Quote> minCpr(QuantLib::ext::make_shared<SimpleQuote>(Real(0.05)));
+    Handle<Quote> maxCpr(QuantLib::ext::make_shared<SimpleQuote>(Real(0.25)));
 
     auto bgsEngine = QuantLib::ext::make_shared<NumericLgmBgsFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, minCpr, maxCpr, yts, QuantExt::NumericLgmBgsFlexiSwapEngine::Method::SingleSwaptions);
+        lgm, Real(7.0), 16, Real(7.0), 32, minCpr, maxCpr, yts, QuantExt::NumericLgmBgsFlexiSwapEngine::Method::SingleSwaptions);
 
     bgs0->setPricingEngine(bgsEngine);
     Real bgs0Npv = bgs0->NPV();
@@ -215,7 +215,7 @@ BOOST_AUTO_TEST_CASE(testConsistencyWithFlexiSwapPricing) {
         std::vector<Real>(nFloat, Null<Real>()), Actual360(), lowerNotionals1, Position::Long);
 
     auto flexiEngine = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
 
     flexiSwap0->setPricingEngine(flexiEngine);
     Real flexi0Npv = flexiSwap0->NPV();
@@ -233,10 +233,10 @@ BOOST_AUTO_TEST_CASE(testConsistencyWithFlexiSwapPricing) {
     Real flexi1DscNpv0 = flexiSwap1MinCpr0->NPV();
     BOOST_TEST_MESSAGE("Flexi-Swap (tranche 1, minCPR=0), discounting engine Npv = " << flexi1DscNpv0);
 
-    BOOST_CHECK_CLOSE(bgs0Npv, flexi0Npv, 1E-8);
-    BOOST_CHECK_CLOSE(bgs0DscNpv, flexi0DscNpv0, 1E-8);
-    BOOST_CHECK_CLOSE(bgs1Npv, flexi1Npv, 1E-8);
-    BOOST_CHECK_CLOSE(bgs1DscNpv, flexi1DscNpv0, 1E-8);
+    BOOST_CHECK_CLOSE(bgs0Npv, flexi0Npv, Real(1E-8));
+    BOOST_CHECK_CLOSE(bgs0DscNpv, flexi0DscNpv0, Real(1E-8));
+    BOOST_CHECK_CLOSE(bgs1Npv, flexi1Npv, Real(1E-8));
+    BOOST_CHECK_CLOSE(bgs1DscNpv, flexi1DscNpv0, Real(1E-8));
 
 } // testConsistencyWithFlexiSwap
 
@@ -261,11 +261,11 @@ BOOST_AUTO_TEST_CASE(testConsistencyWithFlexiSwapPricingSeasonedDeal) {
         std::vector<Real>(nFloat, 1.0), std::vector<Real>(nFloat, 0.0), std::vector<Real>(nFloat, Null<Real>()),
         std::vector<Real>(nFloat, Null<Real>()), Actual360());
 
-    Handle<Quote> minCpr(QuantLib::ext::make_shared<SimpleQuote>(0.05));
-    Handle<Quote> maxCpr(QuantLib::ext::make_shared<SimpleQuote>(0.25));
+    Handle<Quote> minCpr(QuantLib::ext::make_shared<SimpleQuote>(Real(0.05)));
+    Handle<Quote> maxCpr(QuantLib::ext::make_shared<SimpleQuote>(Real(0.25)));
 
     auto bgsEngine = QuantLib::ext::make_shared<NumericLgmBgsFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, minCpr, maxCpr, yts, QuantExt::NumericLgmBgsFlexiSwapEngine::Method::SingleSwaptions);
+        lgm, Real(7.0), 16, Real(7.0), 32, minCpr, maxCpr, yts, QuantExt::NumericLgmBgsFlexiSwapEngine::Method::SingleSwaptions);
 
     bgs0->setPricingEngine(bgsEngine);
     Real bgs0Npv = bgs0->NPV();
@@ -281,7 +281,7 @@ BOOST_AUTO_TEST_CASE(testConsistencyWithFlexiSwapPricingSeasonedDeal) {
     // the prepayments start in the 3rd fixed period (this is the first period with a future start date)
 
     // tranche 0
-    std::vector<Real> fixedNotionals0{1000.0,      900,       740.0,       593.4545455, 459.4363636,
+    std::vector<Real> fixedNotionals0{1000.0,      900.0,       740.0,       593.4545455, 459.4363636,
                                       337.0827273, 225.59325, 124.2288375, 32.31258938, 0.0};
     std::vector<Real> floatNotionals0(2 * fixedNotionals0.size(), 0.0);
     Size i = 0; // remove in C++14 and instead write [i=0, &fixedNotionals] in the capture below
@@ -309,7 +309,7 @@ BOOST_AUTO_TEST_CASE(testConsistencyWithFlexiSwapPricingSeasonedDeal) {
         std::vector<Real>(nFloat, Null<Real>()), Actual360(), lowerNotionals0, Position::Long);
 
     auto flexiEngine = QuantLib::ext::make_shared<NumericLgmFlexiSwapEngine>(
-        lgm, 7.0, 16, 7.0, 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
+        lgm, Real(7.0), 16, Real(7.0), 32, yts, QuantExt::NumericLgmFlexiSwapEngine::Method::SingleSwaptions);
 
     flexiSwap0->setPricingEngine(flexiEngine);
     Real flexi0Npv = flexiSwap0->NPV();
@@ -319,8 +319,8 @@ BOOST_AUTO_TEST_CASE(testConsistencyWithFlexiSwapPricingSeasonedDeal) {
     Real flexi0DscNpv0 = flexiSwap0MinCpr0->NPV();
     BOOST_TEST_MESSAGE("Flexi-Swap (tranche 0, minCPR=0), discounting engine Npv = " << flexi0DscNpv0);
 
-    BOOST_CHECK_CLOSE(bgs0Npv, flexi0Npv, 1E-8);
-    BOOST_CHECK_CLOSE(bgs0DscNpv, flexi0DscNpv0, 1E-8);
+    BOOST_CHECK_CLOSE(bgs0Npv, flexi0Npv, Real(1E-8));
+    BOOST_CHECK_CLOSE(bgs0DscNpv, flexi0DscNpv0, Real(1E-8));
 } // testConsistencyWithFlexiSwap
 
 BOOST_AUTO_TEST_SUITE_END()

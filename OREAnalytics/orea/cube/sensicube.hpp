@@ -37,6 +37,7 @@
 #include <fstream>
 #include <iostream>
 #include <vector>
+#include <ql/types.hpp>
 
 
 namespace ore {
@@ -95,7 +96,7 @@ public:
     void set(Real value, Size i, Size j, Size k, Size) override {
         this->check(i, j, k);
         QuantLib::Real castValue = static_cast<QuantLib::Real>(value);
-        if (boost::math::epsilon_difference<QuantLib::Real>(castValue, t0Data_[i]) > 42) {
+        if (boost::math::epsilon_difference<double>(AAD_PASSIVE(castValue), AAD_PASSIVE(t0Data_[i])) > 42.0) {
             this->tradeNPVs_[i][k] = castValue;
             relevantScenarios_.insert(k);
         }

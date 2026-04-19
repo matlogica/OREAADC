@@ -56,7 +56,7 @@ Real CommodityAveragePriceOption::accrued(const Date& refDate) const {
                 break;
             }
             // Update accrued where pricing date is on or before today
-            Real fxRate = (fxIndex_)?fxIndex_->fixing(kv.first):1.;
+            Real fxRate = (fxIndex_)?fxIndex_->fixing(kv.first):Real(1.);
             tmp += fxRate*kv.second->fixing(kv.first);
         }
         // We should have pricing dates in the period but check.

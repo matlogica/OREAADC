@@ -96,7 +96,7 @@ void ParametricVarAnalyticImpl::setVarReport(const QuantLib::ext::shared_ptr<ore
     LOG("Build VaR calculator");
     if (inputs_->covarianceData().size() > 0) {
         std::unique_ptr<MarketRiskReport::SensiRunArgs> sensiArgs =
-            std::make_unique<MarketRiskReport::SensiRunArgs>(ss, nullptr, 0.01, inputs_->covarianceData());
+            std::make_unique<MarketRiskReport::SensiRunArgs>(ss, nullptr, Real(0.01), inputs_->covarianceData());
 
         varReport_ = ext::make_shared<ParametricVarReport>(
             inputs_->baseCurrency(), analytic()->portfolio(), inputs_->portfolioFilter(), inputs_->varQuantiles(),
@@ -137,7 +137,7 @@ void ParametricVarAnalyticImpl::setVarReport(const QuantLib::ext::shared_ptr<ore
             analytic()->configurations().sensiScenarioData, analytic()->configurations().simMarketParams);
 
         std::unique_ptr<MarketRiskReport::SensiRunArgs> sensiArgs =
-            std::make_unique<MarketRiskReport::SensiRunArgs>(ss, shiftCalculator, 0.01, inputs_->covarianceData());
+            std::make_unique<MarketRiskReport::SensiRunArgs>(ss, shiftCalculator, Real(0.01), inputs_->covarianceData());
 
         varReport_ = ext::make_shared<ParametricVarReport>(
             inputs_->baseCurrency(), analytic()->portfolio(), inputs_->portfolioFilter(), scenarios,

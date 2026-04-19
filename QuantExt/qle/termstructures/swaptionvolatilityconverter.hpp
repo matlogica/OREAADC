@@ -28,6 +28,7 @@
 #include <ql/termstructures/volatility/volatilitytype.hpp>
 
 #include <ql/shared_ptr.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

@@ -26,6 +26,7 @@
 #include <ql/option.hpp>
 #include <ql/position.hpp>
 #include <ql/time/schedule.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

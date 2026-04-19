@@ -221,7 +221,7 @@ const std::map<std::string,QuantLib::ext::any>& CommoditySwap::additionalData() 
                         std::vector<Real> priceVec;
                         std::vector<std::string> indexVec;
                         std::vector<Date> indexExpiryVec, pricingDateVec;
-                        double averagePrice = 0;
+                        Real averagePrice = 0.0;
                         for (const auto& pd : indexedFlow->spotAveragingPricingDates()) {
                             if (pd > asof) {
                                 auto index = indexedFlow->index();
@@ -276,7 +276,7 @@ const std::map<std::string,QuantLib::ext::any>& CommoditySwap::additionalData() 
                         if (!weights.empty()) {
                             auto weight = weights.find(kv.first);
                             // Add null for missing weight, dont throw here
-                            weightsVector.push_back(weight != weights.end() ? weight->second : Null<Real>());
+                            weightsVector.push_back(weight != weights.end() ? weight->second : Real(Null<Real>()));
                         }
                     }
                     additionalData_["index[" + label + "]"] = indexVec;
@@ -350,7 +350,7 @@ QuantLib::Real CommoditySwap::notional() const {
             QuantLib::ext::shared_ptr<CashFlow> flow = legs_[i][j];
             // pick flow with earliest payment date on this leg
             if (flow->date() > asof) {
-                if (currentAmount == Null<Real>())
+                if (AAD_BRANCH(currentAmount == Null<Real>()))
                     currentAmount = flow->amount();
                 else // set on a previous leg already, set to maximum
                     currentAmount = std::max(currentAmount, flow->amount());
@@ -538,7 +538,7 @@ QuantLib::Leg CommoditySwap::fxSettledLeg(const QuantLib::Leg& leg, const ore::d
                                                        << " added to required fixings for trade " << id());
 
         legFxConverted.push_back(
-            ext::make_shared<QuantExt::IndexWrappedCashFlow>(cf, 1.0, fxIndex, adjustedFixingDate));
+            ext::make_shared<QuantExt::IndexWrappedCashFlow>(cf, Real(1.0), fxIndex, adjustedFixingDate));
     }
 
     return legFxConverted;

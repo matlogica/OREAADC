@@ -443,7 +443,7 @@ QuantLib::ext::shared_ptr<MarketDatum> parseMarketDatum(const Date& asof, const 
         } else if (tokens.size() == 8) {
             docClause = tokens[5];
             term = parsePeriod(tokens[6]);
-            runningSpread = parseReal(tokens[7]) / 10000;
+            runningSpread = parseReal(tokens[7]) / 10000.0;
         } else {
             // 7 tokens => [5]/[6] = doc/term or term/runningSpread
             CdsDocClause cdsDocClause;
@@ -452,7 +452,7 @@ QuantLib::ext::shared_ptr<MarketDatum> parseMarketDatum(const Date& asof, const 
                 term = parsePeriod(tokens[6]);
             } else {
                 term = parsePeriod(tokens[5]);
-                runningSpread = parseReal(tokens[6]) / 10000;
+                runningSpread = parseReal(tokens[6]) / 10000.0;
             }
         }
 
@@ -758,7 +758,7 @@ QuantLib::ext::shared_ptr<MarketDatum> parseMarketDatum(const Date& asof, const 
         Period term = parsePeriod(tokens[3]);
         Real detachmentPoint = parseReal(tokens[4]);
         return QuantLib::ext::make_shared<BaseCorrelationQuote>(value, asof, newDatumName, quoteType, cdsIndexName,
-                                                                term, 0.0, detachmentPoint);
+                                                                term, Real(0.0), detachmentPoint);
     }
 
     case MarketDatum::InstrumentType::INDEX_CDS_TRANCHE: {
@@ -771,7 +771,7 @@ QuantLib::ext::shared_ptr<MarketDatum> parseMarketDatum(const Date& asof, const 
                    "5 tokens expected for BASECORRELAITON or 6 tokens for PRICE, got datum " << datumName);
         const string& cdsIndexName = tokens[2];
         Period term = parsePeriod(tokens[3]);
-        Real attachmentPoint = isBaseCorrelationQuote ? 0.0 : parseReal(tokens[4]);
+        Real attachmentPoint = isBaseCorrelationQuote ? Real(0.0) : parseReal(tokens[4]);
         Real detachmentPoint = isBaseCorrelationQuote ? parseReal(tokens[4]) : parseReal(tokens[5]);
         return QuantLib::ext::make_shared<BaseCorrelationQuote>(value, asof, datumName, quoteType, cdsIndexName, term,
                                                                 attachmentPoint, detachmentPoint);

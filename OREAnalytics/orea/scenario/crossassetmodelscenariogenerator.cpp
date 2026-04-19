@@ -678,7 +678,7 @@ std::vector<QuantLib::ext::shared_ptr<Scenario>> CrossAssetModelScenarioGenerato
         for (Size k = 0; k < n_survivalweights_; ++k) {
             string name = simMarketConfig_->additionalScenarioDataSurvivalWeights()[k];
             Real rr = survivalWeightsDefaultCurves_[k]->recovery().empty()
-                          ? 0.0
+                          ? Real(0.0)
                           : survivalWeightsDefaultCurves_[k]->recovery()->value();
             scenarios[i]->add(survivalWeightKeys_[k],
                               survivalWeightsDefaultCurves_[k]->curve()->survivalProbability(dates_[i]));

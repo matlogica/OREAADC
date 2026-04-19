@@ -35,7 +35,7 @@ CrossAssetModelImpliedFxVolTermStructure::CrossAssetModelImpliedFxVolTermStructu
     registerWith(model_);
     engine_->cache(false);
     Real fxSpot = model_->fxbs(fxIndex_)->fxSpotToday()->value();
-    QL_REQUIRE(fxSpot > 0, "FX Spot for index " << fxIndex_ << " must be positive");
+    QL_REQUIRE(fxSpot > 0.0, "FX Spot for index " << fxIndex_ << " must be positive");
     state(0.0, 0.0, std::log(fxSpot));
     update();
 }
@@ -49,11 +49,11 @@ Real CrossAssetModelImpliedFxVolTermStructure::blackVarianceImpl(Time t, Real st
     Real forDisc = model_->discountBond(fxIndex_ + 1, relativeTime_, relativeTime_ + t, irFor_);
     Real atm = fxSpot * forDisc / domDisc;
 
-    if (tmpStrike == Null<Real>()) {
+    if (AAD_BRANCH(tmpStrike == Null<Real>())) {
         tmpStrike = atm;
     }
 
-    Option::Type type = tmpStrike >= atm ? Option::Call : Option::Put;
+    Option::Type type = AAD_BRANCH(tmpStrike >= atm) ? Option::Call : Option::Put;
 
     QuantLib::ext::shared_ptr<StrikedTypePayoff> payoff = QuantLib::ext::make_shared<PlainVanillaPayoff>(type, tmpStrike);
 

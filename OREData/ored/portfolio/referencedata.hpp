@@ -33,6 +33,7 @@
 #include <ql/time/period.hpp>
 #include <set>
 #include <tuple>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -279,14 +280,14 @@ public:
     XMLNode* toXML(ore::data::XMLDocument& doc) const override;
 
     // Get all underlyings (names and weights)
-    const map<string, double> underlyings() const { return data_; }
+    const map<string, Real> underlyings() const { return data_; }
     // Set all underlying (or reset)
-    void setUnderlyings(const std::map<string, double>& data) { data_ = data; }
+    void setUnderlyings(const std::map<string, Real>& data) { data_ = data; }
     // add a new underlying
-    void addUnderlying(const string& name, double weight) { data_[name]+=weight; }
+    void addUnderlying(const string& name, Real weight) { data_[name]+=weight; }
 
 private:
-    std::map<std::string, double> data_;
+    std::map<std::string, Real> data_;
 };
 
 //! EquityIndex Reference data, contains the names and weights of an equity index
@@ -368,7 +369,7 @@ public:
     QuantLib::Calendar hedgeCalendar() const { return hedgeCalendar_; }
     const std::map<std::string, std::string>& fxIndexes() const { return fxIndexes_; }
     //! Returns the currency weights at the last rebalancing date
-    const std::map<string, double>& currencyWeights() const { return data_; }
+    const std::map<string, Real>& currencyWeights() const { return data_; }
 
     Date referenceDate(const Date& asof);
     Date rebalancingDate(const Date& asof);
@@ -384,7 +385,7 @@ private:
 
     QuantLib::Calendar hedgeCalendar_;
     std::map<std::string, std::string> fxIndexes_;
-    map<string, double> data_;
+    map<string, Real> data_;
 };
 
 /*

@@ -33,7 +33,7 @@ void DiscountingBondRepoEngine::calculate() const {
     Real securityLegNpv = -multiplier * arguments_.security->NPV() * arguments_.securityMultiplier;
     results_.additionalResults["CashLegNPV"] = cashLegNpv;
     results_.additionalResults["SecurityLegNPV"] = securityLegNpv;
-    results_.value = cashLegNpv + (includeSecurityLeg_ ? securityLegNpv : 0.0);
+    results_.value = cashLegNpv + (includeSecurityLeg_ ? securityLegNpv : Real(0.0));
 }
 
 } // namespace QuantExt

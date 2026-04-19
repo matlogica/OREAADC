@@ -35,6 +35,7 @@
 #include <qle/pricingengines/forwardenabledbondengine.hpp>
 
 #include <tuple>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

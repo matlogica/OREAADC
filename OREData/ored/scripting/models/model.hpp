@@ -37,6 +37,7 @@
 
 #include <ql/any.hpp>
 #include <boost/enable_shared_from_this.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

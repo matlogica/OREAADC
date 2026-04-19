@@ -27,6 +27,7 @@
 #include <qle/termstructures/parametricvolatility.hpp>
 
 #include <ql/termstructures/volatility/smilesection.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

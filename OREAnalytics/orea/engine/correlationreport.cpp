@@ -76,7 +76,7 @@ void CorrelationReport::calculate(const ext::shared_ptr<Report>& report) {
             RiskFactorKey b = deltaKeys[row];
             //The cube has plenty of 0 values, meaning 0 correlations
             //We filter them
-            if (correlationMatrix_[col][row] != 0) {
+            if (AAD_BRANCH(correlationMatrix_[col][row] != 0.0)) {
                 correlationPairs_[std::make_pair(a, b)] = correlationMatrix_[col][row];
                 TLOG("CorrelationReport:"<<a<<","<<b<<","<<correlationMatrix_[col][row]);
             }
@@ -89,7 +89,7 @@ void CorrelationReport::writeReports(const ext::shared_ptr<Report>& report) {
 
     report->addColumn("RiskFactor1", string())
          .addColumn("RiskFactor2", string())
-         .addColumn("Correlation", Real(), 6);
+         .addColumn("Correlation", Real(Real()), 6);
 
     for (auto const& entry : correlationPairs_) {
         const auto& key = entry.first;

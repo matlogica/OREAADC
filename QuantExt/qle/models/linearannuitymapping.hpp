@@ -23,6 +23,7 @@
 #pragma once
 
 #include <qle/models/annuitymapping.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

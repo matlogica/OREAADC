@@ -28,6 +28,7 @@
 #include <ql/patterns/lazyobject.hpp>
 #include <ql/termstructures/interpolatedcurve.hpp>
 #include <qle/termstructures/correlationtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -75,9 +76,9 @@ protected:
 
 template <class T> Real InterpolatedCorrelationCurve<T>::correlationImpl(Time t, Real) const {
     calculate();
-    if (t <= this->times_[0]) {
+    if (AAD_BRANCH(t <= this->times_[0])) {
         return this->data_[0];
-    } else if (t <= this->times_.back()) {
+    } else if (AAD_BRANCH(t <= this->times_.back())) {
         return this->interpolation_(t, true);
     }
     // flat extrapolation

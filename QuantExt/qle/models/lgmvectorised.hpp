@@ -30,6 +30,7 @@
 #include <ql/indexes/bmaindex.hpp>
 #include <ql/indexes/iborindex.hpp>
 #include <ql/option.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

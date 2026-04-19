@@ -26,9 +26,9 @@ FxVolatilityTimeWeighting::FxVolatilityTimeWeighting(const FxVolatilityTimeWeigh
     : FxVolatilityTimeWeighting(w.asof(), w.dayCounter(), w.weekdayWeights(), w.tradingCenters(), w.events()) {}
 
 FxVolatilityTimeWeighting::FxVolatilityTimeWeighting(const Date& asof, const DayCounter& dayCounter,
-                                                     const std::vector<double>& weekdayWeights,
-                                                     const std::vector<std::pair<Calendar, double>>& tradingCenters,
-                                                     const std::map<Date, double>& events)
+                                                     const std::vector<Real>& weekdayWeights,
+                                                     const std::vector<std::pair<Calendar, Real>>& tradingCenters,
+                                                     const std::map<Date, Real>& events)
     : asof_(asof), dayCounter_(dayCounter), weekdayWeights_(weekdayWeights), tradingCenters_(tradingCenters),
       events_(events) {
     QL_REQUIRE(weekdayWeights_.empty() || asof_ != Date(),
@@ -50,7 +50,7 @@ FxVolatilityTimeWeighting::FxVolatilityTimeWeighting(const Date& asof, const Day
     }
 }
 
-void FxVolatilityTimeWeighting::update(const double t) const {
+void FxVolatilityTimeWeighting::update(const Real t) const {
 
     bool hasDataChanged = false;
 
@@ -99,7 +99,7 @@ void FxVolatilityTimeWeighting::update(const double t) const {
             }
         }
 
-        if (weight != lastSlope_) {
+        if (AAD_BRANCH(weight != lastSlope_)) {
             Date prevDate = maxDate_ - 1 * Days;
             if (lastDateInInterpolation_ != prevDate) {
                 Real prevTime = dayCounter_.yearFraction(asof_, prevDate);
@@ -112,7 +112,7 @@ void FxVolatilityTimeWeighting::update(const double t) const {
             hasDataChanged = true;
         }
 
-    } while (maxTime_ < t);
+    } while (AAD_BRANCH(maxTime_ < t));
 
     if (hasDataChanged) {
         w_ = std::make_unique<LinearInterpolation>(x_.begin(), x_.end(), y_.begin());
@@ -120,10 +120,10 @@ void FxVolatilityTimeWeighting::update(const double t) const {
     }
 }
 
-Real FxVolatilityTimeWeighting::operator()(const double t) const {
+Real FxVolatilityTimeWeighting::operator()(const Real t) const {
     if (weekdayWeights_.empty())
         return t;
-    if (t > maxTime_)
+    if (AAD_BRANCH(t > maxTime_))
         update(t);
     return w_->operator()(t);
 }

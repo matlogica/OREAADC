@@ -26,6 +26,7 @@
 #include <ored/portfolio/optiondata.hpp>
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/underlying.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -56,9 +57,9 @@ public:
     string longShort() { return longShort_; }
     const string& eqName() const { return equityUnderlying_.name(); }
     string currency() { return currency_; }
-    double quantity() { return quantity_; }
+    Real quantity() { return quantity_; }
     string maturityDate() { return maturityDate_; }
-    double strike() { return strike_; }
+    Real strike() { return strike_; }
     string strikeCurrency() { return strikeCurrency_; }
     const string& fxIndex() const { return fxIndex_; }
     const string& paymentDate() const { return payDate_; }

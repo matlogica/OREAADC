@@ -167,7 +167,7 @@ Real SimmHelper::initialMargin(const std::string& nettingSetId, const Size dateI
     auto fxVegaIM = std::vector<std::vector<QuantExt::RandomVariable>>(
         currencies_.size() - 1, std::vector<RandomVariable>(ssm_->fxVegaTerms().size(), RandomVariable(1, 0.0)));
     for (Size i = 0; i < currencies_.size() - 1; ++i) {
-        Real sum = 0;
+        Real sum = 0.0;
         for (Size j = 0; j < ssm_->fxVegaTerms().size(); ++j) {
             // The SIMM calculator expects shift size 0.01 absolute (!)
             fxVegaIM[i][j].set(0, fxVega[i][j] * 0.01);

@@ -54,8 +54,8 @@ struct anyGetterCg : public boost::static_visitor<QuantLib::ext::any> {
 
 QuantLib::ext::any valueToAnyCg(const ValueType& v) { return boost::apply_visitor(anyGetterCg(), v); }
 
-double externalAverage(const std::vector<double>& v) {
-    boost::accumulators::accumulator_set<double, boost::accumulators::stats<boost::accumulators::tag::mean>> acc;
+Real externalAverage(const std::vector<Real>& v) {
+    boost::accumulators::accumulator_set<Real, boost::accumulators::stats<boost::accumulators::tag::mean>> acc;
     for (auto const& x : v) {
         acc(x);
     }
@@ -74,8 +74,8 @@ ScriptedInstrumentPricingEngineCG::ScriptedInstrumentPricingEngineCG(
     const QuantLib::ext::shared_ptr<ModelCG>& model, const std::set<std::string>& minimalModelCcys,
     const std::vector<std::string>& amcCgComponents, const std::string& amcCgTargetValue,
     const std::string& amcCgTargetDerivative, const ASTNodePtr ast, const QuantLib::ext::shared_ptr<Context>& context,
-    const Model::Params& params, const double indicatorSmoothingForValues,
-    const double indicatorSmoothingForDerivatives, const std::string& script, const bool interactive,
+    const Model::Params& params, const Real indicatorSmoothingForValues,
+    const Real indicatorSmoothingForDerivatives, const std::string& script, const bool interactive,
     const bool generateAdditionalResults, const bool includePastCashflows, const bool useCachedSensis,
     const bool useExternalComputeFramework, const bool useDoublePrecisionForExternalCalculation)
     : npv_(npv), additionalResults_(additionalResults), model_(model), minimalModelCcys_(minimalModelCcys),
@@ -339,7 +339,7 @@ void ScriptedInstrumentPricingEngineCG::calculate() const {
 
         baseModelParams_.clear();
         for (auto const& p : model_->modelParameters()) {
-            double v = p.eval();
+            Real v = p.eval();
             TLOG("setting model parameter " << p << "  at node " << p.node() << " to value " << std::setprecision(16)
                                             << v);
             baseModelParams_.push_back(std::make_pair(p.node(), v));
@@ -433,8 +433,8 @@ void ScriptedInstrumentPricingEngineCG::calculate() const {
                 forwardEvaluation(*g, valuesExternal, opsExternal_, ExternalRandomVariable::deleter, useCachedSensis_,
                                   opNodeRequirements_, keepNodes);
                 valuesExternal[baseNpvNode].declareAsOutput();
-                externalOutput_ = std::vector<std::vector<double>>(1, std::vector<double>(model_->size()));
-                externalOutputPtr_ = std::vector<double*>(1, &externalOutput_.front()[0]);
+                externalOutput_ = std::vector<std::vector<Real>>(1, std::vector<Real>(model_->size()));
+                externalOutputPtr_ = std::vector<Real*>(1, &externalOutput_.front()[0]);
                 DLOG("ran forward evaluation");
             }
         } else {
@@ -483,7 +483,7 @@ void ScriptedInstrumentPricingEngineCG::calculate() const {
                                                << r.first << "' referencing script variable '" << r.second
                                                << "' appears both as a scalar and an array, this is unexpected");
                     QL_REQUIRE(!v->second.empty(), "result variable '" << v->first << "' is an empty array.");
-                    std::vector<double> tmpdouble;
+                    std::vector<Real> tmpdouble;
                     std::vector<std::string> tmpstring;
                     std::vector<QuantLib::Date> tmpdate;
                     for (Size i = 0; i < v->second.size(); ++i) {
@@ -587,12 +587,12 @@ void ScriptedInstrumentPricingEngineCG::calculate() const {
 
         // useCachedSensis => calculate npv from stored base npv, sensis, model params
 
-        std::vector<std::pair<std::size_t, double>> modelParams;
+        std::vector<std::pair<std::size_t, Real>> modelParams;
         for (auto const& p : model_->modelParameters()) {
             modelParams.push_back(std::make_pair(p.node(), p.eval()));
         }
 
-        double npv = baseNpv_;
+        Real npv = baseNpv_;
         DLOG("computing npv using baseNpv " << baseNpv_ << " and sensis.");
 
         for (Size i = 0; i < baseModelParams_.size(); ++i) {

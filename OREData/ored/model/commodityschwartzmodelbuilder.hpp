@@ -33,6 +33,7 @@
 #include <qle/models/modelbuilder.hpp>
 
 #include <qle/models/crossassetmodel.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

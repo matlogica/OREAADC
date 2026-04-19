@@ -25,6 +25,7 @@
 #include <ql/time/date.hpp>
 #include <ql/time/daycounter.hpp>
 #include <ql/time/period.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

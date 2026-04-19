@@ -122,8 +122,8 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
         Real currentVolLower = lowerNotionalBound[i];
         if (!QuantLib::close_enough(currentVolUpper, currentVolLower)) {
             for (Size j = i; j < fixedNominal.size(); ++j) {
-                Real nextNotional = j == fixedNominal.size() - 1 ? 0.0 : fixedNominal[j + 1];
-                if (nextNotional < currentVolUpper && !QuantLib::close_enough(currentVolLower, currentVolUpper)) {
+                Real nextNotional = j == fixedNominal.size() - 1 ? Real(0.0) : fixedNominal[j + 1];
+                if (AAD_BRANCH(nextNotional < currentVolUpper) && !QuantLib::close_enough(currentVolLower, currentVolUpper)) {
                     Real tmpVol = std::min(currentVolUpper - nextNotional, currentVolUpper - currentVolLower);
                     if (!QuantLib::close_enough(tmpVol, 0.0)) {
                         swaptionStartIdx.push_back(i);
@@ -153,7 +153,7 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
     Method effectiveMethod =
         method_ != Method::Automatic
             ? method_
-            : (fullGridSwaptions < singleSwaptionThreshold_ ? Method::SingleSwaptions : Method::SwaptionArray);
+            : (AAD_BRANCH(fullGridSwaptions < singleSwaptionThreshold_) ? Method::SingleSwaptions : Method::SwaptionArray);
     // if we do not have any swaptions, swaption array is the only method that works (and which is fast also,
     // since the operations on empty arrays do not cost much)
     if (m == 0)
@@ -191,8 +191,8 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
     std::vector<Array> u_a, v_a;
     std::vector<Real> u_s, v_s;
     if (effectiveMethod == Method::SingleSwaptions) {
-        u_s.resize(gridSize(), 0.0);
-        v_s.resize(gridSize(), 0.0);
+        u_s.resize(gridSize(), Real(0.0));
+        v_s.resize(gridSize(), Real(0.0));
     } else {
         u_a.resize(gridSize(), Array(m, 0.0));
         v_a.resize(gridSize(), Array(m, 0.0));
@@ -232,7 +232,7 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
                 v_s[k] = exerciseIndicator[n - 1][sw] * std::max(-phi * u_s[k], 0.0);
             } else {
                 u_a[k] = tmp * underlyingMultiplier[n - 1];
-                v_a[k] = exerciseIndicator[n - 1] * max(-phi * u_a[k], 0.0);
+                v_a[k] = exerciseIndicator[n - 1] * max(-phi * u_a[k], Real(0.0));
             }
         }
 
@@ -265,7 +265,7 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
             for (Size k = 0; k < gridSize(); ++k) {
                 Real tmp = underlyingValue(states[k], times[j - 1], dates[j - 1], fltCpnIndex[j - 1],
                                            fixCpnIndex[j - 1], fltPayTime[j - 1], fixPayTime[j - 1]);
-                uAll[k] += (j < undValAllIdx ? tmp * floatingNominal[fltCpnIndex[j - 1]] : 0.0);
+                uAll[k] += (j < undValAllIdx ? tmp * floatingNominal[fltCpnIndex[j - 1]] : Real(0.0));
                 if (effectiveMethod == Method::SingleSwaptions) {
                     u_s[k] += tmp * underlyingMultiplier[j - 1][sw];
                     v_s[k] = exerciseIndicator[j - 1][sw] * std::max(v_s[k], -phi * u_s[k]) +
@@ -281,11 +281,11 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
         // roll back to time zero
 
         if (effectiveMethod == Method::SingleSwaptions) {
-            v_s = rollback(v_s, times[minIndex], 0.0);
+            v_s = rollback(v_s, times[minIndex], Real(0.0));
         } else {
-            v_a = rollback(v_a, times[minIndex], 0.0, Array(m, 0.0));
+            v_a = rollback(v_a, times[minIndex], Real(0.0), Array(m, 0.0));
         }
-        uAll = rollback(uAll, times[minIndex], 0.0);
+        uAll = rollback(uAll, times[minIndex], Real(0.0));
 
         // update undValAllIndx
         undValAllIdx = minIndex + 1;
@@ -326,7 +326,7 @@ std::pair<Real, Real> NumericLgmFlexiSwapEngineBase::calculate() const {
     }
 
     // sum over option values
-    Real sumOptions = std::accumulate(value0.begin(), value0.end(), 0.0);
+    Real sumOptions = std::accumulate(value0.begin(), value0.end(), Real(0.0));
 
     // debug logging
     // std::cerr << "Flexi-Swap pricing engine log:\n";

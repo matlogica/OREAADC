@@ -31,6 +31,7 @@
 #include <qle/cashflows/trscashflow.hpp>
 #include <qle/indexes/bondindex.hpp>
 #include <qle/indexes/fxindex.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

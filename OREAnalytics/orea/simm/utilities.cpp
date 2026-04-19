@@ -114,12 +114,12 @@ std::vector<std::string> loadFactorList(const std::string& inputFileName, const 
     return result;
 } // loadFactorList
 
-std::vector<std::vector<double>> loadScenarios(const std::string& inputFileName, const char delim) {
+std::vector<std::vector<Real>> loadScenarios(const std::string& inputFileName, const char delim) {
     LOG("Load scenarios from file " << inputFileName);
     std::ifstream file;
     file.open(inputFileName);
     QL_REQUIRE(file.is_open(), "error opening file " << inputFileName);
-    std::vector<std::vector<double>> result;
+    std::vector<std::vector<Real>> result;
     try {
         while (!file.eof()) {
             Size currentScenario = Null<Size>(); //, currentFactor;// = Null<Size>();
@@ -134,11 +134,11 @@ std::vector<std::vector<double>> loadScenarios(const std::string& inputFileName,
             Size tmpSc = parseInteger(tokens[0]);
             // Size tmpFc = parseInteger(tokens[1]);
             if (currentScenario != tmpSc) {
-                result.push_back(std::vector<double>());
+                result.push_back(std::vector<Real>());
                 currentScenario = tmpSc;
             }
             // currentFactor = tmpFc;
-            double move = parseReal(tokens[2]);
+            Real move = parseReal(tokens[2]);
             result.back().push_back(move);
         }
     } catch (std::exception& e) {
@@ -156,7 +156,7 @@ Matrix loadCovarianceMatrix(const std::string& inputFileName, const char delim) 
     file.open(inputFileName);
     QL_REQUIRE(file.is_open(), "error opening file " << inputFileName);
     std::vector<std::pair<Size, Size>> pos;
-    std::vector<double> val;
+    std::vector<Real> val;
     Size maxI = 0, maxJ = 0;
     try {
         while (!file.eof()) {
@@ -170,7 +170,7 @@ Matrix loadCovarianceMatrix(const std::string& inputFileName, const char delim) 
             QL_REQUIRE(tokens.size() == 3, "loadCovarianceMatrix, expected 3 tokens in line: " << line);
             Size i = parseInteger(tokens[0]);
             Size j = parseInteger(tokens[1]);
-            double tmp = parseReal(tokens[2]);
+            Real tmp = parseReal(tokens[2]);
             pos.push_back(std::make_pair(i, j));
             val.push_back(tmp);
             maxI = std::max(maxI, i);
@@ -477,7 +477,7 @@ std::string simmStandardCurrency(const std::string& ccy) {
     }
 }
 
-void convertToSimmStandardCurrency(double& npv, std::string& ccy, const QuantLib::ext::shared_ptr<ore::data::Market> market) {
+void convertToSimmStandardCurrency(Real& npv, std::string& ccy, const QuantLib::ext::shared_ptr<ore::data::Market> market) {
     if (!isSimmNonStandardCurrency(ccy))
         return;
     std::string target = simmStandardCurrency(ccy);

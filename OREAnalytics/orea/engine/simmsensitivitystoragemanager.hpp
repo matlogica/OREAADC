@@ -24,6 +24,7 @@
 #pragma once
 
 #include <orea/engine/sensitivitystoragemanager.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

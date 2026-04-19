@@ -26,6 +26,7 @@
 #include <ored/portfolio/bond.hpp>
 #include <ored/portfolio/referencedata.hpp>
 #include <ored/portfolio/trsunderlyingbuilder.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -45,7 +46,7 @@ public:
 
         const std::vector<std::string>& styles() const { return styles_; }
         const std::vector<std::string>& styleDates() const { return styleDates_; }
-        const std::vector<double>& prices() const { return prices_; }
+        const std::vector<Real>& prices() const { return prices_; }
         const std::vector<std::string>& priceDates() const { return priceDates_; }
         const std::vector<std::string>& priceTypes() const { return priceTypes_; }
         const std::vector<std::string>& priceTypeDates() const { return priceTypeDates_; }
@@ -62,7 +63,7 @@ public:
         ScheduleData dates_;
         std::vector<std::string> styles_;
         std::vector<std::string> styleDates_;
-        std::vector<double> prices_;
+        std::vector<Real> prices_;
         std::vector<std::string> priceDates_;
         std::vector<std::string> priceTypes_;
         std::vector<std::string> priceTypeDates_;
@@ -83,7 +84,7 @@ public:
     void fromXML(ore::data::XMLNode* node) override;
     ore::data::XMLNode* toXML(ore::data::XMLDocument& doc) const override;
 
-    void populateFromBondReferenceData(const boost::shared_ptr<ore::data::ReferenceDataManager>& referenceData);
+    void populateFromBondReferenceData(const QuantLib::ext::shared_ptr<ore::data::ReferenceDataManager>& referenceData);
 
 private:
     ore::data::BondData bondData_;
@@ -101,13 +102,13 @@ public:
     CallableBond(const Envelope& env, const CallableBondData& data)
         : Trade("CallableBond", env), originalData_(data), data_(data) {}
 
-    void build(const boost::shared_ptr<ore::data::EngineFactory>&) override;
+    void build(const QuantLib::ext::shared_ptr<ore::data::EngineFactory>&) override;
     void fromXML(XMLNode* node) override;
     XMLNode* toXML(XMLDocument& doc) const override;
 
     //! Add underlying Bond names
     std::map<AssetClass, std::set<std::string>>
-    underlyingIndices(const boost::shared_ptr<ReferenceDataManager>& referenceDataManager = nullptr) const override;
+    underlyingIndices(const QuantLib::ext::shared_ptr<ReferenceDataManager>& referenceDataManager = nullptr) const override;
 
     const CallableBondData& data() const { return data_; }
     const BondData& bondData() const { return data_.bondData(); }
@@ -123,7 +124,7 @@ struct CallableBondTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
           const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates,
           const std::string& fundingCurrency, const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
           QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-          std::map<std::string, double>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
+          std::map<std::string, Real>& indexQuantities, std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices,
           Real& initialPrice, std::string& assetCurrency, std::string& creditRiskCurrency,
           std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,
           const std::function<QuantLib::ext::shared_ptr<QuantExt::FxIndex>(
@@ -136,8 +137,8 @@ struct CallableBondTrsUnderlyingBuilder : public TrsUnderlyingBuilder {
 };
 
 struct CallableBondBuilder : public BondBuilder {
-    Result build(const boost::shared_ptr<EngineFactory>& engineFactory,
-                 const boost::shared_ptr<ReferenceDataManager>& referenceData,
+    Result build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
+                 const QuantLib::ext::shared_ptr<ReferenceDataManager>& referenceData,
                  const std::string& securityId) const override;
 };
 

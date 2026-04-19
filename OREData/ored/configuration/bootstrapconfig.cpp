@@ -26,7 +26,7 @@ namespace data {
 
 BootstrapConfig::BootstrapConfig(Real accuracy, Real globalAccuracy, bool dontThrow, Size maxAttempts, Real maxFactor,
                                  Real minFactor, Size dontThrowSteps, bool global, Real smoothnessLambda)
-    : accuracy_(accuracy), globalAccuracy_(globalAccuracy == Null<Real>() ? accuracy_ : globalAccuracy),
+    : accuracy_(accuracy), globalAccuracy_(AAD_BRANCH(globalAccuracy == Null<Real>()) ? accuracy_ : globalAccuracy),
       dontThrow_(dontThrow), maxAttempts_(maxAttempts), maxFactor_(maxFactor), minFactor_(minFactor),
       dontThrowSteps_(dontThrowSteps), global_(global), smoothnessLambda_(smoothnessLambda) {}
 
@@ -37,13 +37,13 @@ void BootstrapConfig::fromXML(XMLNode* node) {
     accuracy_ = 1e-12;
     if (XMLNode* n = XMLUtils::getChildNode(node, "Accuracy")) {
         accuracy_ = parseReal(XMLUtils::getNodeValue(n));
-        QL_REQUIRE(accuracy_ > 0, "Accuracy (" << accuracy_ << ") must be a positive number");
+        QL_REQUIRE(accuracy_ > 0.0, "Accuracy (" << accuracy_ << ") must be a positive number");
     }
 
     globalAccuracy_ = accuracy_;
     if (XMLNode* n = XMLUtils::getChildNode(node, "GlobalAccuracy")) {
         globalAccuracy_ = parseReal(XMLUtils::getNodeValue(n));
-        QL_REQUIRE(globalAccuracy_ > 0, "GlobalAccuracy (" << globalAccuracy_ << ") must be a positive number");
+        QL_REQUIRE(globalAccuracy_ > 0.0, "GlobalAccuracy (" << globalAccuracy_ << ") must be a positive number");
     }
 
     dontThrow_ = false;

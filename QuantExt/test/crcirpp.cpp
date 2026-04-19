@@ -73,14 +73,14 @@ using namespace boost::accumulators;
 namespace {
 struct CreditModelTestData_flat: public qle::test::TopLevelFixture {
     CreditModelTestData_flat()
-        : referenceDate(29, July, 2017), dts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, 0.04, ActualActual(ActualActual::ISDA))),
-          yts(QuantLib::ext::make_shared<FlatForward>(referenceDate, 0.02, ActualActual(ActualActual::ISDA))) {
+        : referenceDate(29, July, 2017), dts(QuantLib::ext::make_shared<FlatHazardRate>(referenceDate, Real(0.04), ActualActual(ActualActual::ISDA))),
+          yts(QuantLib::ext::make_shared<FlatForward>(referenceDate, Real(0.02), ActualActual(ActualActual::ISDA))) {
 
         Settings::instance().evaluationDate() = referenceDate;
 
         kappa = 0.206;
         theta = 0.04;
-        sigma = sqrt(2 * kappa * theta) - 1E-10;
+        sigma = sqrt(2.0 * kappa * theta) - 1E-10;
         y0 = theta;
         shifted = true;
 
@@ -92,13 +92,13 @@ struct CreditModelTestData_flat: public qle::test::TopLevelFixture {
 
         model = QuantLib::ext::make_shared<CrCirpp>(cirParametrization);
         BOOST_TEST_MESSAGE("CIR++ parameters: ");
-        BOOST_TEST_MESSAGE("Kappa: \t" << model->parametrization()->kappa(0));
-        BOOST_TEST_MESSAGE("Theta: \t" << model->parametrization()->theta(0));
-        BOOST_TEST_MESSAGE("Sigma: \t" << model->parametrization()->sigma(0));
-        BOOST_TEST_MESSAGE("y0: \t" << model->parametrization()->y0(0));
+        BOOST_TEST_MESSAGE("Kappa: \t" << model->parametrization()->kappa(Real(0.0)));
+        BOOST_TEST_MESSAGE("Theta: \t" << model->parametrization()->theta(Real(0.0)));
+        BOOST_TEST_MESSAGE("Sigma: \t" << model->parametrization()->sigma(Real(0.0)));
+        BOOST_TEST_MESSAGE("y0: \t" << model->parametrization()->y0(Real(0.0)));
         BOOST_TEST_MESSAGE("Feller condition is (>1 ok) "
-                           << 2.0 * model->parametrization()->kappa(0) * model->parametrization()->theta(0) /
-                                  model->parametrization()->sigma(0) / model->parametrization()->sigma(0));
+                           << 2.0 * model->parametrization()->kappa(Real(0.0)) * model->parametrization()->theta(Real(0.0)) /
+                                  model->parametrization()->sigma(Real(0.0)) / model->parametrization()->sigma(Real(0.0)));
     }
 
     SavedSettings backup;
@@ -137,19 +137,19 @@ BOOST_AUTO_TEST_CASE(testMartingaleProperty) {
     Time T2 = 20.0; // zerobond maturity
     // QL_REQUIRE(T2 == model->maxSimulationHorizon(), "Forward measure horizon must be equalt to the maturity of the
     // zero bond");
-    Size steps = static_cast<Size>(T * 52); // number of steps taken (euler)
+    Size steps = static_cast<Size>(T * 52.0); // number of steps taken (euler)
 
     TimeGrid grid(T, steps);
     // LowDiscrepancy::rsg_type sg = LowDiscrepancy::make_sequence_generator( 9 * steps, seed);
     // MultiPathGenerator<LowDiscrepancy::rsg_type> pg(process, grid, sg, false);
     MultiPathGeneratorMersenneTwister pg(process, grid, seed, true);
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean>>> meanTest_y;
-    accumulator_set<double, stats<tag::variance, tag::error_of<tag::mean>>> varTest_y;
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean>>> meanTest_y;
+    accumulator_set<Real, stats<tag::variance, tag::error_of<tag::mean>>> varTest_y;
 
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean>>> sp;
-    accumulator_set<double, stats<tag::mean, tag::error_of<tag::mean>>> numeraire;
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean>>> sp;
+    accumulator_set<Real, stats<tag::mean, tag::error_of<tag::mean>>> numeraire;
 
-    accumulator_set<double, stats<tag::density>> histXAcc(tag::density::cache_size = 10000,
+    accumulator_set<Real, stats<tag::density>> histXAcc(tag::density::cache_size = 10000,
                                                           tag::density::num_bins = 50);
 
     // typedef boost::iterator_range<std::vector<std::pair<double, double>>::iterator> histogram_type;
@@ -215,10 +215,10 @@ BOOST_AUTO_TEST_CASE(testMartingaleProperty) {
     Real tol2 = 12.0E-4;
     Real expectedSP = dts->survivalProbability(T);
     Real expectedCondSP = dts->survivalProbability(T2);
-    if (std::abs(mean(numeraire) - expectedSP) > tol2)
+    if (AAD_BRANCH(std::abs(mean(numeraire) - expectedSP) > tol2))
         BOOST_FAIL("Martingale test failed for SP(t) (Brigo-Alfonsi discr.), expected "
                    << expectedSP << ", got " << mean(numeraire) << ", tolerance " << tol2);
-    if (std::abs(mean(sp) - expectedCondSP) > tol2)
+    if (AAD_BRANCH(std::abs(mean(sp) - expectedCondSP) > tol2))
         BOOST_FAIL("Martingale test failed for  SP(t,T) (Brigo-Alfonsi discr.), expected "
                    << expectedCondSP << ", got " << mean(sp) << ", tolerance " << tol2);
 

@@ -367,7 +367,7 @@ void CapFloor::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
 
         
         // If any cap/floor rates are provided, ensure they align with the number of schedule periods
-        vector < double> effectiveFloors_ = floors_;
+        vector < Real> effectiveFloors_ = floors_;
         if (floors_.size() > 0) {
             effectiveFloors_.resize(legs_[0].size(), floors_.back());
             for (int d = 0; d < floorDates_.size(); d++) {
@@ -376,7 +376,7 @@ void CapFloor::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
             }
         }
 
-        vector<double> effectiveCaps_ = caps_;
+        vector<Real> effectiveCaps_ = caps_;
         if (caps_.size() > 0) {
             effectiveCaps_.resize(legs_[0].size(), caps_.back());
             for (int d = 0; d < capDates_.size(); d++) {
@@ -465,7 +465,7 @@ void CapFloor::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
         legs_.push_back(makeYoYLeg(legData_, yoyIndex.currentLink(), engineFactory));
 
         // If any cap/floor rates are provided, ensure they align with the number of schedule periods
-        vector<double> effectiveFloors_ = floors_;
+        vector<Real> effectiveFloors_ = floors_;
         if (floors_.size() > 0) {
             effectiveFloors_.resize(legs_[0].size(), floors_.back());
             for (int d = 0; d < floorDates_.size(); d++) {
@@ -474,7 +474,7 @@ void CapFloor::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
             }
         }
 
-        vector<double> effectiveCaps_ = caps_;
+        vector<Real> effectiveCaps_ = caps_;
         if (caps_.size() > 0) {
             effectiveCaps_.resize(legs_[0].size(), caps_.back());
             DLOG(capDates_.back().c_str());
@@ -568,7 +568,7 @@ const std::map<std::string, QuantLib::ext::any>& CapFloor::additionalData() cons
         // pick flow with the earliest future accrual period end date on this leg
         if ((coupon && coupon->accrualEndDate() > asof) || flow->date() > asof) {
             if (coupon) {
-                Real currentNotional = 0;
+                Real currentNotional = 0.0;
                 try {
                     currentNotional = coupon->nominal();
                 } catch (std::exception& e) {

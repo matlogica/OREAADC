@@ -362,7 +362,7 @@ QuantLib::ext::shared_ptr<Trade> buildCrossCcyBasisSwap(
     // amortizing
     std::vector<AmortizationData> amortizationData = std::vector<AmortizationData>();
     if (amortizingNotional) {
-        AmortizationData ad("FixedAmount", 10000, startDate, endDate, amortizingTerm, false);
+        AmortizationData ad("FixedAmount", 10000.0, startDate, endDate, amortizingTerm, false);
         amortizationData.push_back(ad);
     }
     // rec float leg
@@ -376,7 +376,7 @@ QuantLib::ext::shared_ptr<Trade> buildCrossCcyBasisSwap(
     } else {
         recFloatingLeg = LegData(recFloatingLegData, false, recCcy, recSchedule, recDC, recNotionals, vector<string>(),
                                  conv, notionalInitialExchange, notionalFinalExchange, notionalAmortizingExchange, true,
-                                 "", 0, "", "", amortizationData);
+                                 "", 0.0, "", "", amortizationData);
     }
     // pay float leg
     auto payFloatingLegData = QuantLib::ext::make_shared<FloatingLegData>(payIndex, spotDays, false, recSpreads);
@@ -551,7 +551,7 @@ QuantLib::ext::shared_ptr<Trade> buildCmsCapFloor(string id, string ccy, string 
     LegData cmsLeg(QuantLib::ext::make_shared<CMSLegData>(indexId, 0, isInArrears, spreads, vector<string>(1, startDate)),
                    isPayer, ccy, schedule, dc, notionals, vector<string>(1, startDate));
 
-    QuantLib::ext::shared_ptr<Trade> trade(new ore::data::CapFloor(env, longShort, cmsLeg, vector<double>(), floors));
+    QuantLib::ext::shared_ptr<Trade> trade(new ore::data::CapFloor(env, longShort, cmsLeg, vector<Real>(), floors));
 
     trade->id() = id;
 
@@ -830,8 +830,8 @@ QuantLib::ext::shared_ptr<Trade> buildFxBarrierOption(string id, string longShor
     // option data
     OptionData option(longShort, putCall, "European", false, vector<string>(1, expiryDate), "Cash");
     // barrier data
-    vector<double> barrierLevels = {barrierLevel};
-    double rebate = 0;
+    vector<Real> barrierLevels = {barrierLevel};
+    Real rebate = 0.0;
     vector<TradeBarrier> tradeBarrier = {TradeBarrier(barrierLevel, "")};
     ore::data::BarrierData barrier(barrierType, barrierLevels, rebate, tradeBarrier);
 
@@ -860,8 +860,8 @@ QuantLib::ext::shared_ptr<Trade> buildFxTouchOption(string id, string longShort,
     // option data
     OptionData option(longShort, "", "European", false, vector<string>(1, expiryDate), "Cash");
     // barrier data
-    vector<double> barrierLevels = {barrierLevel};
-    double rebate = 0;
+    vector<Real> barrierLevels = {barrierLevel};
+    Real rebate = 0.0;
     vector<TradeBarrier> tradeBarrier = {TradeBarrier(barrierLevel, "")};
     ore::data::BarrierData barrier(barrierType, barrierLevels, rebate, tradeBarrier);
 

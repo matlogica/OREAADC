@@ -93,26 +93,26 @@ Real FdDefaultableEquityJumpDiffusionConvertibleBondEngine::softCallBarrier(cons
     Real N = cd.softTriggerN;
     Real M = cd.softTriggerM;
     Real D;
-    if (t > M || QuantLib::close_enough(t, M)) {
+    if (AAD_BRANCH(t > M) || QuantLib::close_enough(t, M)) {
         // lookback does not reach into the past
         D = N;
     } else {
         // lookback overlaps with past, correct D by past trigger hits
         Date d = today - 1;
         Real triggerPastHit = 0.0;
-        for (Real pastDt = static_cast<double>(today - d) / 365.25;
-             pastDt < M - t || QuantLib::close_enough(pastDt, M - t);
-             d = d - 1 * Days, pastDt = static_cast<double>(today - d) / 365.25) {
-            if (model_->equity()->fixing(model_->equity()->fixingCalendar().adjust(d, Preceding)) > r * n / cr)
+        for (Real pastDt = static_cast<Real>(today - d) / 365.25;
+             AAD_BRANCH(pastDt < M - t) || QuantLib::close_enough(pastDt, M - t);
+             d = d - 1 * Days, pastDt = static_cast<Real>(today - d) / 365.25) {
+            if (AAD_BRANCH(model_->equity()->fixing(model_->equity()->fixingCalendar().adjust(d, Preceding)) > r * n / cr))
                 triggerPastHit += 1.0 / 365.25;
         }
         D = std::max(0.0, N - triggerPastHit);
     }
-    if (D > t && !QuantLib::close_enough(D, t)) {
+    if (AAD_BRANCH(D > t) && !QuantLib::close_enough(D, t)) {
         // we can not meet the trigger condition at t
         return QL_MAX_REAL;
     }
-    if (D > 0.0) {
+    if (AAD_BRANCH(D > 0.0)) {
         // From: Jasper Anderluh and Hans van der Weide: Parisian Options – The Implied Barrier Concept
         // M. Bubak et al. (Eds.): ICCS 2004, LNCS 3039, pp. 851–858, 2004. Springer-Verlag Berlin Heidelberg 2004.
         Real sigma = std::sqrt(model_->variance(t) / t);
@@ -238,13 +238,13 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
 
     auto notional = [&notionalTimes, &notionals](const Real t) {
         auto cn = std::upper_bound(notionalTimes.begin(), notionalTimes.end(), t,
-                                   [](Real s, Real t) { return s < t && !close_enough(s, t); });
+                                   [](Real s, Real t) { return AAD_BRANCH(s < t) && !close_enough(s, t); });
         return notionals[std::max<Size>(std::distance(notionalTimes.begin(), cn), 1) - 1];
     };
 
     auto recovery = [this, &notional, N0](const Real t, const Real S, const Real conversionRatio) {
         Real currentBondNotional = notional(t);
-        Real rr = this->recoveryRate_.empty() ? 0.0 : this->recoveryRate_->value();
+        Real rr = this->recoveryRate_.empty() ? Real(0.0) : this->recoveryRate_->value();
         Real conversionValue = 0.0;
         if (conversionRatio != Null<Real>())
             conversionValue = currentBondNotional / N0 * conversionRatio * S * (1.0 - this->model_->eta());
@@ -261,7 +261,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
     if (arguments_.exchangeableData.isExchangeable) {
         addRecovery = [this, &notional, N0](const Real t, const Real S, const Real conversionRatio) {
             Real currentBondNotional = notional(t);
-            Real rr = this->recoveryRate_.empty() ? 0.0 : this->recoveryRate_->value();
+            Real rr = this->recoveryRate_.empty() ? Real(0.0) : this->recoveryRate_->value();
             Real conversionValue = 0.0;
             if (conversionRatio != Null<Real>())
                 conversionValue = currentBondNotional / N0 * conversionRatio * S * (1.0 - this->model_->eta());
@@ -278,7 +278,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
     auto accrual = [&couponAmounts, &couponPayTimes, &couponAccrualStartTimes, &couponAccrualEndTimes](const Real t) {
         Real accruals = 0.0;
         for (Size i = 0; i < couponAmounts.size(); ++i) {
-            if (couponPayTimes[i] > t && t > couponAccrualStartTimes[i]) {
+            if (AAD_BRANCH(couponPayTimes[i] > t) && AAD_BRANCH(t > couponAccrualStartTimes[i])) {
                 accruals += (t - couponAccrualStartTimes[i]) / (couponAccrualEndTimes[i] - couponAccrualStartTimes[i]) *
                             couponAmounts[i];
             }
@@ -352,7 +352,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
                 for (Size j = 0; j < n; ++j) {
                     bool cocoTriggered = true;
                     if (events.hasContingentConversion(i) && !events.hasNoConversionPlane(i)) {
-                        cocoTriggered = cr * S[j] > events.getConversionData(i).cocoBarrier;
+                        cocoTriggered = AAD_BRANCH(cr * S[j] > events.getConversionData(i).cocoBarrier);
                         // update value from no conversion plane, if there is one and coco is not triggered
                         if (!valueNoConversion.empty()) {
                             if (!cocoTriggered) {
@@ -364,7 +364,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
                     }
                     Real exerciseValue = S[j] * cr * notional(grid[i]) / N0 + accrual(grid[i]);
                     // see 11.9, if we do not exercise, we are entitled to receive the final redempion flow
-                    if (cocoTriggered && exerciseValue > value[plane][j] + events.getBondFinalRedemption(i)) {
+                    if (cocoTriggered && AAD_BRANCH(exerciseValue > value[plane][j] + events.getBondFinalRedemption(i))) {
                         value[plane][j] = exerciseValue;
                         conversionExercised[plane][j] = true;
                         if (!conversionIndicator.empty())
@@ -400,11 +400,11 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
                         cr = events.getInitialConversionRatio();
                     }
                     if (close_enough(cr, 0.0)) {
-                        std::fill(adjustedConversionRatio.begin(), adjustedConversionRatio.end(), 0.0);
+                        std::fill(adjustedConversionRatio.begin(), adjustedConversionRatio.end(), Real(0.0));
                     } else {
                         Real referenceCP = N0 / cr;
                         for (Size j = 0; j < n; ++j) {
-                            if (S[j] < rd.threshold * referenceCP) {
+                            if (AAD_BRANCH(S[j] < rd.threshold * referenceCP)) {
                                 adjustedConversionRatio[j] = QL_MAX_REAL;
                                 if (!close_enough(rd.gearing, 0.0)) {
                                     adjustedConversionRatio[j] =
@@ -419,8 +419,8 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
                                         std::min(adjustedConversionRatio[j], N0 / (rd.globalFloor * referenceCP));
                                 }
                                 adjustedConversionRatio[j] =
-                                    std::max(cr, adjustedConversionRatio[j] != QL_MAX_REAL ? adjustedConversionRatio[j]
-                                                                                           : -QL_MAX_REAL);
+                                    std::max(cr, AAD_BRANCH(adjustedConversionRatio[j] != QL_MAX_REAL) ? adjustedConversionRatio[j]
+                                                                                           : Real(-QL_MAX_REAL));
                             }
                         }
                     }
@@ -432,7 +432,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
                     Real t = grid[i];
                     for (Size j = 0; j < n; ++j) {
                         // we might have adjusted the cr already above
-                        if (adjustedConversionRatio[j] == Null<Real>()) {
+                        if (AAD_BRANCH(adjustedConversionRatio[j] == Null<Real>())) {
                             adjustedConversionRatio[j] = value.size() > 1 ? stochasticConversionRatios[plane]
                                                                           : events.getCurrentConversionRatio(i);
                         }
@@ -519,9 +519,9 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
                     // PEPS
                     const auto& d = events.getMandatoryConversionData(i);
                     Real payoff = 0.0;
-                    if (S[j] < d.pepsLowerBarrier) {
+                    if (AAD_BRANCH(S[j] < d.pepsLowerBarrier)) {
                         payoff = d.pepsLowerConversionRatio * S[j] * notional(grid[i]) / N0 + accrual(grid[i]);
-                    } else if (S[j] > d.pepsUpperBarrier) {
+                    } else if (AAD_BRANCH(S[j] > d.pepsUpperBarrier)) {
                         payoff = d.pepsUpperConversionRatio * S[j] * notional(grid[i]) / N0 + accrual(grid[i]);
                     } else {
                         payoff = notional(grid[i]) + accrual(grid[i]);
@@ -546,14 +546,14 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
                 for (Size j = 0; j < n; ++j) {
                     if (!conversionExercised[plane][j]) {
                         // check soft call trigger if applicable
-                        if (!events.getCallData(i).isSoft || S[j] > effectiveSoftBarrier) {
+                        if (!events.getCallData(i).isSoft || AAD_BRANCH(S[j] > effectiveSoftBarrier)) {
                             // apply mw cr increase if applicable
                             Real cr = cr0;
                             if (events.getCallData(i).mwCr)
                                 cr = events.getCallData(i).mwCr(S[j], cr0);
                             // compuate forced conversion value and update npv node
                             Real forcedConversionValue = S[j] * cr * notional(grid[i]) / N0 + accrual(grid[i]);
-                            if (forcedConversionValue > c && forcedConversionValue < value[plane][j]) {
+                            if (AAD_BRANCH(forcedConversionValue > c) && AAD_BRANCH(forcedConversionValue < value[plane][j])) {
                                 // the issuer executes the call and triggers a forced conversion because
                                 // a) the forced conversion value is greater than the issuer call price but
                                 // b) the forced conversion value is still below the current continuation value
@@ -574,7 +574,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
             if (events.hasPut(i)) {
                 Real c = getCallPriceAmount(events.getPutData(i), notional(t_from), accrual(t_from));
                 for (Size j = 0; j < n; ++j) {
-                    if (c > value[plane][j]) {
+                    if (AAD_BRANCH(c > value[plane][j])) {
                         // put is more favorable than conversion (if that happened above)
                         value[plane][j] = c;
                         if (!conversionIndicator.empty())
@@ -782,7 +782,7 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
                 divAmt +=
                     cd.accruedHistoricalDividends + (std::exp(model_->dividendYield(s, t) * (t - s)) - 1.0) * eqFwd;
             }
-            if (events.getCurrentConversionRatio(i) == Null<Real>()) {
+            if (AAD_BRANCH(events.getCurrentConversionRatio(i) == Null<Real>())) {
                 currentConvStr << "NA";
             } else {
                 currentConvStr << events.getCurrentConversionRatio(i);
@@ -829,14 +829,14 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
         discountingCurve_.empty() ? model_->equity()->equityForecastCurve()->zeroRate(tMax, Continuous).rate()
                                   : discountingCurve_->zeroRate(tMax, Continuous).rate();
     results_.additionalResults["market.discountingSpread"] =
-        discountingSpread_.empty() ? 0.0 : discountingSpread_->value();
+        discountingSpread_.empty() ? Real(0.0) : discountingSpread_->value();
     results_.additionalResults["market.creditSpread(tMax)"] =
         -std::log(model_->creditCurve()->survivalProbability(tMax)) / tMax;
     if (!creditCurve_.empty()) {
         results_.additionalResults["market.exchangeableBondSpread(tMax)"] =
             -std::log(creditCurve_->survivalProbability(tMax)) / tMax;
     }
-    results_.additionalResults["market.recoveryRate"] = recoveryRate_.empty() ? 0.0 : recoveryRate_->value();
+    results_.additionalResults["market.recoveryRate"] = recoveryRate_.empty() ? Real(0.0) : recoveryRate_->value();
     results_.additionalResults["market.equitySpot"] = model_->equity()->equitySpot()->value();
     results_.additionalResults["market.equityForward(tMax)"] = eqFwd;
     results_.additionalResults["market.equityVolaility(tMax)"] =

@@ -28,6 +28,7 @@
 #include <ored/portfolio/trade.hpp>
 
 #include <ql/instruments/nonstandardswap.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

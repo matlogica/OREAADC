@@ -48,6 +48,7 @@
 #include <ored/utilities/dategrid.hpp>
 #include <ored/utilities/xmlutils.hpp>
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

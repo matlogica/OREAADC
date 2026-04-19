@@ -21,11 +21,11 @@
 
 namespace QuantExt {
 
-YoYOptionletStripperSolverWithFallBack::YoYOptionletStripperSolverWithFallBack(double minVol, double maxVol,
+YoYOptionletStripperSolverWithFallBack::YoYOptionletStripperSolverWithFallBack(Real minVol, Real maxVol,
                                                                                size_t steps)
     : minVol_(minVol), maxVol_(maxVol), steps_(steps) {}
 
-double YoYOptionletStripperSolverWithFallBack::solveForImpliedVol(
+Real YoYOptionletStripperSolverWithFallBack::solveForImpliedVol(
     QuantLib::YoYInflationCapFloor::Type type, QuantLib::Real slope, QuantLib::Rate K, QuantLib::Period& lag,
     QuantLib::Natural fixingDays, const QuantLib::ext::shared_ptr<QuantLib::YoYInflationIndex>& anIndex,
     const QuantLib::ext::shared_ptr<QuantLib::YoYCapFloorTermPriceSurface>& surf,

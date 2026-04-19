@@ -37,10 +37,10 @@ static void fillMatrixImpl(Matrix& mat, Real blank) {
         vector<Real> yDesired(xAxis.size()); // interpolated y over defined x_axis
 
         // flat extrapolate short end
-        if (mat[i][0] == blank) {
+        if (AAD_BRANCH(mat[i][0] == blank)) {
             Size pos1 = mat.columns();
             for (Size j = 1; j < mat.columns(); j++) {
-                if (mat[i][j] != blank) {
+                if (AAD_BRANCH(mat[i][j] != blank)) {
                     pos1 = j;
                     break;
                 }
@@ -52,10 +52,10 @@ static void fillMatrixImpl(Matrix& mat, Real blank) {
         }
 
         // flat extrapolate far end
-        if (mat[i][mat.columns() - 1] == blank) {
+        if (AAD_BRANCH(mat[i][mat.columns() - 1] == blank)) {
             int pos1 = -1;
             for (Size j = mat.columns() - 2; j >= 0; j--) {
-                if (mat[i][j] != blank) {
+                if (AAD_BRANCH(mat[i][j] != blank)) {
                     pos1 = j;
                     break;
                 }
@@ -67,7 +67,7 @@ static void fillMatrixImpl(Matrix& mat, Real blank) {
 
         // build x and y for row
         for (unsigned int j = 0; j < mat.columns(); j++) {
-            if (mat[i][j] != blank) {
+            if (AAD_BRANCH(mat[i][j] != blank)) {
                 x.push_back(j);
                 y.push_back(mat[i][j]);
             }
@@ -91,7 +91,7 @@ void fillIncompleteMatrix(Matrix& mat, bool interpRows = true, Real blank = Quan
     bool isFull = true;
     for (Size i = 0; i < mat.rows(); i++) {
         for (Size j = 0; j < mat.columns(); j++) {
-            if (mat[i][j] == blank) {
+            if (AAD_BRANCH(mat[i][j] == blank)) {
                 isFull = false;
             }
             if (!isFull) {

@@ -73,7 +73,7 @@ void BaCvaCalculator::calculate() {
             Real effMaturity = effectiveMaturity(n);
 
             // Calculte discount factor - assume non IMM bank
-            Real discountFactor = (1 - std::exp(-0.05 * effMaturity)) / (0.05 * effMaturity);
+            Real discountFactor = (1.0 - std::exp(-0.05 * effMaturity)) / (0.05 * effMaturity);
             discountFactor_[n] = discountFactor;
 
             // add to sCVA number;
@@ -89,7 +89,7 @@ void BaCvaCalculator::calculate() {
         sCvaSum += cp.second;
         sCvaSumSquare += cp.second * cp.second;
     }
-    cvaResult_ = discount_ * std::sqrt(rho_ * rho_ * sCvaSum * sCvaSum + (1 - rho_ * rho_) * sCvaSumSquare);
+    cvaResult_ = discount_ * std::sqrt(rho_ * rho_ * sCvaSum * sCvaSum + (1.0 - rho_ * rho_) * sCvaSumSquare);
     timer_.stop("calculate()");
 }
 
@@ -175,7 +175,7 @@ void BaCvaCalculator::calculateEffectiveMaturity() {
                             if (!ptrFlow->hasOccurred(today)) {
                                 Real amount = ptrFlow->amount();
                                 // update amount if there is a multiplier
-                                amount = amount * (amount == Null<Real>() ? 1.0 : multiplier);
+                                amount = amount * (AAD_BRANCH(amount == Null<Real>()) ? Real(1.0) : multiplier);
 
                                 // look up the netting set
                                 QL_REQUIRE(nettingSetMap.find(tid) != nettingSetMap.end(),
@@ -197,7 +197,7 @@ void BaCvaCalculator::calculateEffectiveMaturity() {
 
                                 // add amount the numerator and denominator if cashflow is received
                                 Real recAmount = payer ? -amount : amount;
-                                if (recAmount > 0) {
+                                if (AAD_BRANCH(recAmount > 0.0)) {
                                     // only set to false if we are recording the cashflows
                                     noCashflows = false;
                                     auto itr = matNumerator.find(nettingSet);
@@ -277,7 +277,7 @@ void BaCvaCalculator::calculateEffectiveMaturity() {
     for (auto n : matNumerator) {
         QL_REQUIRE(matDenominator.find(n.first) != matDenominator.end(),
                    "Could not find denominator for nettingSet " << n.first);
-        if (std::abs(n.second) > 0.0 && std::abs(matDenominator[n.first]) > 0.0) {
+        if (AAD_BRANCH(std::abs(n.second) > 0.0) && AAD_BRANCH(std::abs(matDenominator[n.first]) > 0.0)) {
             effectiveMaturityMap_[n.first] = n.second / matDenominator[n.first];
         } else {
             effectiveMaturityMap_[n.first] = 0.0;

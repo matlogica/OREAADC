@@ -27,6 +27,7 @@
 #include <qle/models/cirppparametrization.hpp>
 
 #include <ql/errors.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -74,12 +75,12 @@ CirppConstantParametrization<TS>::CirppConstantParametrization(const Currency& c
 }
 
 template <class TS> inline Real CirppConstantParametrization<TS>::direct(const Size i, const Real x) const {
-    constexpr Real eps = 1E-10;
+    constexpr double eps = 1E-10;
     return x * x + eps;
 }
 
 template <class TS> inline Real CirppConstantParametrization<TS>::inverse(const Size i, const Real y) const {
-    constexpr Real eps = 1E-10;
+    constexpr double eps = 1E-10;
     return std::sqrt(y - eps);
 }
 

@@ -31,6 +31,7 @@
 #include <qle/pricingengines/amccalculator.hpp>
 
 #include <ored/configuration/conventions.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

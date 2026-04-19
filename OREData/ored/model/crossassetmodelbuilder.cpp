@@ -183,7 +183,7 @@ void CrossAssetModelBuilder::resetModelParams(const CrossAssetModel::AssetType t
                                               const Size i) const {
     auto mp = model_->MoveParameter(t, param, index, i);
     for (Size idx = 0; idx < mp.size(); ++idx) {
-        if (!mp[idx]) {
+        if (!bool(bool(mp[idx]))) {
             model_->setParam(idx, params_[idx]);
         }
     }
@@ -196,10 +196,10 @@ void CrossAssetModelBuilder::copyModelParams(const CrossAssetModel::AssetType t0
     auto mp1 = model_->MoveParameter(t1, param1, index1, i1);
     auto s0 = 0, s1 = 0;
     for (Size i = 0; i < mp0.size(); ++i)
-        if (!mp0[i])
+        if (!bool(bool(mp0[i])))
             s0++;
     for (Size i = 0; i < mp1.size(); ++i)
-        if (!mp1[i])
+        if (!bool(bool(mp1[i])))
             s1++;
     QL_REQUIRE(s0 == s1, "CrossAssetModelBuilder::copyModelParams(): source range size ("
                              << s0 << ") does not match target range size (" << s1 << ") when copying (" << t0 << ","
@@ -207,12 +207,12 @@ void CrossAssetModelBuilder::copyModelParams(const CrossAssetModel::AssetType t0
                              << "," << i1 << ")");
     std::vector<Real> sourceValues(s0);
     for (Size idx0 = 0, count = 0; idx0 < mp0.size(); ++idx0) {
-        if (!mp0[idx0]) {
+        if (!bool(bool(mp0[idx0]))) {
             sourceValues[count++] = params_[idx0];
         }
     }
     for (Size idx1 = 0, count = 0; idx1 < mp1.size(); ++idx1) {
-        if (!mp1[idx1]) {
+        if (!bool(bool(mp1[idx1]))) {
             model_->setParam(idx1, sourceValues[count++] * mult);
         }
     }
@@ -232,7 +232,7 @@ void CrossAssetModelBuilder::relinkIrDiscountCurves(const std::vector<QuantLib::
                 context + "'. Using a fallback, results depending on this object will be invalid.",
                 e.what(), id_);
             yts = Handle<YieldTermStructure>(
-                QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
+                QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
         }
         irDiscountCurves[i].linkTo(*yts);
         DLOG("Relinked discounting curve for " << p->currency().code() << " for " << context);
@@ -670,7 +670,7 @@ void CrossAssetModelBuilder::buildModel() const {
             DLOG("FX " << fx->foreignCcy() << " calibration errors:");
             fxOptionCalibrationErrors_[i] = getCalibrationError(fxOptionBaskets_[i]);
             if (fx->calibrationType() == CalibrationType::Bootstrap) {
-                if (fabs(fxOptionCalibrationErrors_[i]) < config_->bootstrapTolerance()) {
+                if (AAD_BRANCH(fabs(fxOptionCalibrationErrors_[i]) < config_->bootstrapTolerance())) {
                     DLOGGERSTREAM("Calibration details:");
                     DLOGGERSTREAM(
                         getCalibrationDetails(fxOptionBaskets_[i], fxParametrizations[i], irParametrizations[0]));
@@ -679,7 +679,7 @@ void CrossAssetModelBuilder::buildModel() const {
                     std::string exceptionMessage = "FX BS " + fx->foreignCcy() + " index " + std::to_string(i) + " calibration error " +
                                                    std::to_string(fxOptionCalibrationErrors_[i]) +
                                                    " exceeds tolerance " +
-                                                   std::to_string(config_->bootstrapTolerance());
+                                                   std::to_string(AAD_PASSIVE(config_->bootstrapTolerance()));
                     StructuredModelWarningMessage("Failed to calibrate FX BS Model", exceptionMessage, id_).log();
                     WLOGGERSTREAM("Calibration details:");
                     WLOGGERSTREAM(
@@ -738,7 +738,7 @@ void CrossAssetModelBuilder::buildModel() const {
             DLOG("EQ " << eq->eqName() << " calibration errors:");
             eqOptionCalibrationErrors_[i] = getCalibrationError(eqOptionBaskets_[i]);
             if (eq->calibrationType() == CalibrationType::Bootstrap) {
-                if (fabs(eqOptionCalibrationErrors_[i]) < config_->bootstrapTolerance()) {
+                if (AAD_BRANCH(fabs(eqOptionCalibrationErrors_[i]) < config_->bootstrapTolerance())) {
                     DLOGGERSTREAM("Calibration details:");
                     DLOGGERSTREAM(
                         getCalibrationDetails(eqOptionBaskets_[i], eqParametrizations[i], irParametrizations[0]));
@@ -747,7 +747,7 @@ void CrossAssetModelBuilder::buildModel() const {
                     std::string exceptionMessage = "EQ BS " + eq->eqName() + " index " + std::to_string(i) + " calibration error " +
                                                    std::to_string(eqOptionCalibrationErrors_[i]) +
                                                    " exceeds tolerance " +
-                                                   std::to_string(config_->bootstrapTolerance());
+                                                   std::to_string(AAD_PASSIVE(config_->bootstrapTolerance()));
                     StructuredModelWarningMessage("Failed to calibrate EQ BS Model", exceptionMessage, id_).log();
                     WLOGGERSTREAM("Calibration details:");
                     WLOGGERSTREAM(
@@ -830,7 +830,7 @@ void CrossAssetModelBuilder::buildModel() const {
              
             DLOG("COM " << comData->name() << " calibration errors:");
             comOptionCalibrationErrors_[i] = getCalibrationError(comOptionBaskets_[i]);
-            if (fabs(comOptionCalibrationErrors_[i]) < config_->bootstrapTolerance()) {
+            if (AAD_BRANCH(fabs(comOptionCalibrationErrors_[i]) < config_->bootstrapTolerance())) {
                 TLOGGERSTREAM("Calibration details:");
                 TLOGGERSTREAM(
                     getCalibrationDetails(comOptionBaskets_[i], comParametrizations[i]));
@@ -839,7 +839,7 @@ void CrossAssetModelBuilder::buildModel() const {
                 std::string exceptionMessage = "COM " + comData->name() + " index " + std::to_string(i) + " calibration error " +
                                                 std::to_string(comOptionCalibrationErrors_[i]) +
                                                 " exceeds tolerance " +
-                                                std::to_string(config_->bootstrapTolerance());
+                                                std::to_string(AAD_PASSIVE(config_->bootstrapTolerance()));
                 StructuredModelWarningMessage("Failed to calibrate COM Model", exceptionMessage, id_).log();
                 WLOGGERSTREAM("Calibration details:");
                 WLOGGERSTREAM(
@@ -923,7 +923,7 @@ void CrossAssetModelBuilder::calibrateInflation(
 
     Handle<ZeroInflationIndex> zInfIndex =
         market_.value()->zeroInflationIndex(model_->infdk(modelIdx)->name(), configurationInfCalibration_);
-    Real baseCPI = dontCalibrate_ ? 100. : zInfIndex->fixing(zInfIndex->zeroInflationTermStructure()->baseDate());
+    Real baseCPI = dontCalibrate_ ? Real(100.) : zInfIndex->fixing(zInfIndex->zeroInflationTermStructure()->baseDate());
     auto engine = QuantLib::ext::make_shared<QuantExt::AnalyticDkCpiCapFloorEngine>(*model_, modelIdx, baseCPI);
     for (Size j = 0; j < cb.size(); j++)
         cb[j]->setPricingEngine(engine);
@@ -954,14 +954,14 @@ void CrossAssetModelBuilder::calibrateInflation(
     DLOG("INF (DK) " << data.index() << " calibration errors:");
     inflationCalibrationErrors_[modelIdx] = getCalibrationError(cb);
     if (data.calibrationType() == CalibrationType::Bootstrap) {
-        if (fabs(inflationCalibrationErrors_[modelIdx]) < config_->bootstrapTolerance()) {
+        if (AAD_BRANCH(fabs(inflationCalibrationErrors_[modelIdx]) < config_->bootstrapTolerance())) {
             DLOGGERSTREAM("Calibration details:");
             DLOGGERSTREAM(getCalibrationDetails(cb, inflationParam, false));
             DLOGGERSTREAM("rmse = " << inflationCalibrationErrors_[modelIdx]);
         } else {
             string exceptionMessage = "INF (DK) " + data.index() + " index " + std::to_string(modelIdx) + " calibration error " +
                                       std::to_string(inflationCalibrationErrors_[modelIdx]) + " exceeds tolerance " +
-                                      std::to_string(config_->bootstrapTolerance());
+                                      std::to_string(AAD_PASSIVE(config_->bootstrapTolerance()));
             StructuredModelWarningMessage("Failed to calibrate INF DK Model", exceptionMessage, id_).log();
             WLOGGERSTREAM("Calibration details:");
             WLOGGERSTREAM(getCalibrationDetails(cb, inflationParam, false));
@@ -1103,8 +1103,8 @@ void CrossAssetModelBuilder::calibrateInflation(
             resetModelParams(CrossAssetModel::AssetType::INF, 2, modelIdx, Null<Size>());
             resetModelParams(CrossAssetModel::AssetType::INF, rrIdx, modelIdx, Null<Size>());
 
-            while (inflationCalibrationErrors_[modelIdx] >
-                       std::min(cc.rmseTolerance(), config_->bootstrapTolerance()) &&
+            while (AAD_BRANCH(inflationCalibrationErrors_[modelIdx] >
+                       std::min(cc.rmseTolerance(), config_->bootstrapTolerance())) &&
                    numIts < cc.maxIterations()) {
                 model_->calibrateInfJyIterative(modelIdx, 2, idxBasket, *optimizationMethod_, endCriteria_);
                 model_->calibrateInfJyIterative(modelIdx, rrIdx, rrBasket, *optimizationMethod_, endCriteria_);
@@ -1134,7 +1134,7 @@ void CrossAssetModelBuilder::calibrateInflation(
     DLOG("INF (JY) " << data.index() << " calibration errors:");
     inflationCalibrationErrors_[modelIdx] = getCalibrationError(allHelpers);
     if (data.calibrationType() == CalibrationType::Bootstrap) {
-        if (fabs(inflationCalibrationErrors_[modelIdx]) < config_->bootstrapTolerance()) {
+        if (AAD_BRANCH(fabs(inflationCalibrationErrors_[modelIdx]) < config_->bootstrapTolerance())) {
             DLOGGERSTREAM("Calibration details:");
             DLOGGERSTREAM(getCalibrationDetails(rrBasket, idxBasket, inflationParam, rrVol.calibrate()));
             DLOGGERSTREAM("rmse = " << inflationCalibrationErrors_[modelIdx]);

@@ -52,9 +52,9 @@ BOOST_AUTO_TEST_CASE(testBlackVolSurfaceDeltaConstantVol) {
     Matrix blackVolMatrix(2, 2, constVol);
 
     // dummy spot and zero yield curve
-    Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(1.0));
-    Handle<YieldTermStructure> dts(QuantLib::ext::make_shared<FlatForward>(0, TARGET(), 0.011, ActualActual(ActualActual::ISDA)));
-    Handle<YieldTermStructure> fts(QuantLib::ext::make_shared<FlatForward>(0, TARGET(), 0.012, ActualActual(ActualActual::ISDA)));
+    Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
+    Handle<YieldTermStructure> dts(QuantLib::ext::make_shared<FlatForward>(0, TARGET(), Real(0.011), ActualActual(ActualActual::ISDA)));
+    Handle<YieldTermStructure> fts(QuantLib::ext::make_shared<FlatForward>(0, TARGET(), Real(0.012), ActualActual(ActualActual::ISDA)));
 
     // build a vol surface
     BOOST_TEST_MESSAGE("Build Surface");
@@ -64,7 +64,7 @@ BOOST_AUTO_TEST_CASE(testBlackVolSurfaceDeltaConstantVol) {
     // ask for volatility at lots of points, should be constVol at every point
     // make sure we ask for vols outside 25D and 2Y
     for (Time t : { 0.25, 0.5, 1.0, 1.5, 2.0, 2.5, 10.0 }) {
-        for (Real k = 0.5; k < 2.0; k += 0.05) {
+        for (Real k = 0.5; AAD_BRANCH(k < 2.0); k += 0.05) {
             Volatility vol = surface.blackVol(t, k);
             BOOST_CHECK_EQUAL(vol, constVol);
         }
@@ -75,11 +75,11 @@ BOOST_AUTO_TEST_CASE(testInterpolatedSmileSectionConstruction) {
 
     BOOST_TEST_MESSAGE("Testing QuantExt::InterpolatedSmileSection...");
     // Set up the parameters with some arbitrary data
-    Real spot = 100;
+    Real spot = 100.0;
     Real rd = 0.05;
     Real rf = 0.03;
     Time t = 1.0;
-    vector<Real> strikes = { 90, 100, 110 };
+    vector<Real> strikes = { 90.0, 100.0, 110.0 };
     vector<Volatility> vols = { 0.15, 0.1, 0.15 };
     vector<InterpolatedSmileSection::InterpolationMethod> methods = {
         InterpolatedSmileSection::InterpolationMethod::Linear,

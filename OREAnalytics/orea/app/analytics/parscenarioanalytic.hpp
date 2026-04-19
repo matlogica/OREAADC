@@ -22,6 +22,7 @@
 #pragma once
 
 #include <orea/app/analytic.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -42,10 +43,10 @@ public:
 
     void setUpConfigurations() override;
 
-    const std::map<RiskFactorKey, double>& parRates() const { return parRates_; }
+    const std::map<RiskFactorKey, Real>& parRates() const { return parRates_; }
 
 private:
-    std::map<RiskFactorKey, double> parRates_;
+    std::map<RiskFactorKey, Real> parRates_;
 };
 
 class ParScenarioAnalytic : public Analytic {

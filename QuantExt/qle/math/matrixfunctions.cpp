@@ -41,7 +41,7 @@ inline Eigen::MatrixXd ql2eigen(const QuantLib::Matrix& m) {
     Eigen::MatrixXd res(m.rows(), m.columns());
     for (size_t i = 0; i < m.rows(); ++i)
         for (size_t j = 0; j < m.columns(); ++j)
-            res(i, j) = m(i, j);
+            res(i, j) = AAD_PASSIVE(m(i, j));
     return res;
 }
 

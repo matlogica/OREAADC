@@ -242,7 +242,7 @@ void DependencyGraph::buildDependencyGraph(const std::string& configuration,
             TLOG("add vertex in reduced graph #" << index[rv] << ": " << rg[rv]);
         } else {
             std::size_t cycleIndex = std::distance(cyclesIndices.begin(), c);
-            if (haveCycleVertex[cycleIndex]) {
+            if (bool(bool(haveCycleVertex[cycleIndex]))) {
                 vertexMap[*v] = cycleReducedVertices[cycleIndex];
             } else {
                 ReducedVertex rv = boost::add_vertex(rg);

@@ -190,18 +190,18 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
     portfolio->add(buildFloor("10_Floor_USD", "USD", "Long", 0.01, 1000000.0, 0, 10, "3M", "A360", "USD-LIBOR-3M"));
     portfolio->add(buildZeroBond("11_ZeroBond_EUR", "EUR", 1.0, 10, "0"));
     portfolio->add(buildZeroBond("12_ZeroBond_USD", "USD", 1.0, 10, "0"));
-    portfolio->add(buildEquityOption("14_EquityOption_SP5", "Long", "Call", 2, "SP5", "USD", 2147.56, 775));
+    portfolio->add(buildEquityOption("14_EquityOption_SP5", "Long", "Call", 2, "SP5", "USD", 2147.56, 775.0));
     portfolio->add(buildCPIInflationSwap("15_CPIInflationSwap_UKRPI", "GBP", true, 100000.0, 0, 10, 0.0, "6M",
                                          "ACT/ACT", "GBP-LIBOR-6M", "1Y", "ACT/ACT", "UKRPI", 201.0, "2M", false,
                                          0.005));
     portfolio->add(buildYYInflationSwap("16_YoYInflationSwap_UKRPI", "GBP", true, 100000.0, 0, 10, 0.0, "1Y", "ACT/ACT",
                                         "GBP-LIBOR-6M", "1Y", "ACT/ACT", "UKRPI", "2M", 2));
-    portfolio->add(buildCommodityForward("17_CommodityForward_GOLD", "Long", 1, "COMDTY_GOLD_USD", "USD", 1170.0, 100));
-    portfolio->add(buildCommodityForward("18_CommodityForward_OIL", "Short", 4, "COMDTY_WTI_USD", "USD", 46.0, 100000));
+    portfolio->add(buildCommodityForward("17_CommodityForward_GOLD", "Long", 1, "COMDTY_GOLD_USD", "USD", 1170.0, 100.0));
+    portfolio->add(buildCommodityForward("18_CommodityForward_OIL", "Short", 4, "COMDTY_WTI_USD", "USD", 46.0, 100000.0));
     portfolio->add(
-        buildCommodityOption("19_CommodityOption_GOLD", "Long", "Call", 1, "COMDTY_GOLD_USD", "USD", 1170.0, 100));
+        buildCommodityOption("19_CommodityOption_GOLD", "Long", "Call", 1, "COMDTY_GOLD_USD", "USD", 1170.0, 100.0));
     portfolio->add(
-        buildCommodityOption("20_CommodityOption_OIL", "Short", "Put", 4, "COMDTY_WTI_USD", "USD", 46.0, 100000));
+        buildCommodityOption("20_CommodityOption_OIL", "Short", "Put", 4, "COMDTY_WTI_USD", "USD", 46.0, 100000.0));
     portfolio->build(factory);
 
     BOOST_TEST_MESSAGE("Portfolio size after build: " << portfolio->size());
@@ -229,72 +229,72 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
 
     // clang-format off
     std::vector<Results> cachedResults = {
-        {"1_Swap_EUR", "Up:DiscountCurve/EUR/0/6M", -928826, -2.51631},
-        {"1_Swap_EUR", "Up:DiscountCurve/EUR/1/1Y", -928826, 14.6846},
-        {"1_Swap_EUR", "Up:DiscountCurve/EUR/2/2Y", -928826, 19.0081},
-        {"1_Swap_EUR", "Up:DiscountCurve/EUR/3/3Y", -928826, 46.1186},
-        {"1_Swap_EUR", "Up:DiscountCurve/EUR/4/5Y", -928826, 85.1033},
-        {"1_Swap_EUR", "Up:DiscountCurve/EUR/5/7Y", -928826, 149.43},
-        {"1_Swap_EUR", "Up:DiscountCurve/EUR/6/10Y", -928826, 205.064},
-        {"1_Swap_EUR", "Down:DiscountCurve/EUR/0/6M", -928826, 2.51644},
-        {"1_Swap_EUR", "Down:DiscountCurve/EUR/1/1Y", -928826, -14.6863},
-        {"1_Swap_EUR", "Down:DiscountCurve/EUR/2/2Y", -928826, -19.0137},
-        {"1_Swap_EUR", "Down:DiscountCurve/EUR/3/3Y", -928826, -46.1338},
-        {"1_Swap_EUR", "Down:DiscountCurve/EUR/4/5Y", -928826, -85.1406},
-        {"1_Swap_EUR", "Down:DiscountCurve/EUR/5/7Y", -928826, -149.515},
-        {"1_Swap_EUR", "Down:DiscountCurve/EUR/6/10Y", -928826, -205.239},
-        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/0/6M", -928826, -495.013},
-        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/1/1Y", -928826, 14.7304},
-        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/2/2Y", -928826, 38.7816},
-        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/3/3Y", -928826, 94.186},
-        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/4/5Y", -928826, 173.125},
-        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/5/7Y", -928826, 304.648},
-        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/6/10Y", -928826, 8479.55},
-        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/0/6M", -928826, 495.037},
-        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/1/1Y", -928826, -14.5864},
-        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/2/2Y", -928826, -38.4045},
-        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/3/3Y", -928826, -93.532},
-        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/4/5Y", -928826, -171.969},
-        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/5/7Y", -928826, -302.864},
-        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/6/10Y", -928826, -8478.14},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/0/6M", 980404, -1.04797},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/1/1Y", 980404, -6.06931},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/2/2Y", 980404, -15.8605},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/3/3Y", 980404, -38.0708},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/4/5Y", 980404, -68.7288},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/5/7Y", 980404, -118.405},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/6/10Y", 980404, -244.946},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/7/15Y", 980404, -202.226},
-        {"2_Swap_USD", "Up:DiscountCurve/USD/8/20Y", 980404, 0.0148314},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/0/6M", 980404, 1.04797},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/1/1Y", 980404, 6.06959},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/2/2Y", 980404, 15.8623},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/3/3Y", 980404, 38.0784},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/4/5Y", 980404, 68.7502},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/5/7Y", 980404, 118.458},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/6/10Y", 980404, 245.108},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/7/15Y", 980404, 202.42},
-        {"2_Swap_USD", "Down:DiscountCurve/USD/8/20Y", 980404, -0.0148314},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/0/6M", 980404, -201.015},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/1/1Y", 980404, 18.134},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/2/2Y", 980404, 47.3066},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/3/3Y", 980404, 113.4},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/4/5Y", 980404, 205.068},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/5/7Y", 980404, 352.859},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/6/10Y", 980404, 730.076},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/7/15Y", 980404, 8626.78},
-        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/8/20Y", 980404, 5.86437},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/0/6M", 980404, 201.03},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/1/1Y", 980404, -18.0746},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/2/2Y", 980404, -47.1526},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/3/3Y", 980404, -113.136},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/4/5Y", 980404, -204.611},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/5/7Y", 980404, -352.166},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/6/10Y", 980404, -729.248},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/7/15Y", 980404, -8626.13},
-        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/8/20Y", 980404, -5.86436},
-        {"2_Swap_USD", "Up:FXSpot/EURUSD/0/spot", 980404, -9706.97},
-        {"2_Swap_USD", "Down:FXSpot/EURUSD/0/spot", 980404, 9903.07},
+        {"1_Swap_EUR", "Up:DiscountCurve/EUR/0/6M", -928826.0, -2.51631},
+        {"1_Swap_EUR", "Up:DiscountCurve/EUR/1/1Y", -928826.0, 14.6846},
+        {"1_Swap_EUR", "Up:DiscountCurve/EUR/2/2Y", -928826.0, 19.0081},
+        {"1_Swap_EUR", "Up:DiscountCurve/EUR/3/3Y", -928826.0, 46.1186},
+        {"1_Swap_EUR", "Up:DiscountCurve/EUR/4/5Y", -928826.0, 85.1033},
+        {"1_Swap_EUR", "Up:DiscountCurve/EUR/5/7Y", -928826.0, 149.43},
+        {"1_Swap_EUR", "Up:DiscountCurve/EUR/6/10Y", -928826.0, 205.064},
+        {"1_Swap_EUR", "Down:DiscountCurve/EUR/0/6M", -928826.0, 2.51644},
+        {"1_Swap_EUR", "Down:DiscountCurve/EUR/1/1Y", -928826.0, -14.6863},
+        {"1_Swap_EUR", "Down:DiscountCurve/EUR/2/2Y", -928826.0, -19.0137},
+        {"1_Swap_EUR", "Down:DiscountCurve/EUR/3/3Y", -928826.0, -46.1338},
+        {"1_Swap_EUR", "Down:DiscountCurve/EUR/4/5Y", -928826.0, -85.1406},
+        {"1_Swap_EUR", "Down:DiscountCurve/EUR/5/7Y", -928826.0, -149.515},
+        {"1_Swap_EUR", "Down:DiscountCurve/EUR/6/10Y", -928826.0, -205.239},
+        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/0/6M", -928826.0, -495.013},
+        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/1/1Y", -928826.0, 14.7304},
+        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/2/2Y", -928826.0, 38.7816},
+        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/3/3Y", -928826.0, 94.186},
+        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/4/5Y", -928826.0, 173.125},
+        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/5/7Y", -928826.0, 304.648},
+        {"1_Swap_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/6/10Y", -928826.0, 8479.55},
+        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/0/6M", -928826.0, 495.037},
+        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/1/1Y", -928826.0, -14.5864},
+        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/2/2Y", -928826.0, -38.4045},
+        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/3/3Y", -928826.0, -93.532},
+        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/4/5Y", -928826.0, -171.969},
+        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/5/7Y", -928826.0, -302.864},
+        {"1_Swap_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/6/10Y", -928826.0, -8478.14},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/0/6M", 980404.0, -1.04797},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/1/1Y", 980404.0, -6.06931},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/2/2Y", 980404.0, -15.8605},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/3/3Y", 980404.0, -38.0708},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/4/5Y", 980404.0, -68.7288},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/5/7Y", 980404.0, -118.405},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/6/10Y", 980404.0, -244.946},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/7/15Y", 980404.0, -202.226},
+        {"2_Swap_USD", "Up:DiscountCurve/USD/8/20Y", 980404.0, 0.0148314},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/0/6M", 980404.0, 1.04797},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/1/1Y", 980404.0, 6.06959},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/2/2Y", 980404.0, 15.8623},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/3/3Y", 980404.0, 38.0784},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/4/5Y", 980404.0, 68.7502},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/5/7Y", 980404.0, 118.458},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/6/10Y", 980404.0, 245.108},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/7/15Y", 980404.0, 202.42},
+        {"2_Swap_USD", "Down:DiscountCurve/USD/8/20Y", 980404.0, -0.0148314},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/0/6M", 980404.0, -201.015},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/1/1Y", 980404.0, 18.134},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/2/2Y", 980404.0, 47.3066},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/3/3Y", 980404.0, 113.4},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/4/5Y", 980404.0, 205.068},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/5/7Y", 980404.0, 352.859},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/6/10Y", 980404.0, 730.076},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/7/15Y", 980404.0, 8626.78},
+        {"2_Swap_USD", "Up:IndexCurve/USD-LIBOR-3M/8/20Y", 980404.0, 5.86437},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/0/6M", 980404.0, 201.03},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/1/1Y", 980404.0, -18.0746},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/2/2Y", 980404.0, -47.1526},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/3/3Y", 980404.0, -113.136},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/4/5Y", 980404.0, -204.611},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/5/7Y", 980404.0, -352.166},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/6/10Y", 980404.0, -729.248},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/7/15Y", 980404.0, -8626.13},
+        {"2_Swap_USD", "Down:IndexCurve/USD-LIBOR-3M/8/20Y", 980404.0, -5.86436},
+        {"2_Swap_USD", "Up:FXSpot/EURUSD/0/spot", 980404.0, -9706.97},
+        {"2_Swap_USD", "Down:FXSpot/EURUSD/0/spot", 980404.0, 9903.07},
         {"3_Swap_GBP", "Up:DiscountCurve/GBP/0/6M", 69795.3, 2.12392},
         {"3_Swap_GBP", "Up:DiscountCurve/GBP/1/1Y", 69795.3, -0.646097},
         {"3_Swap_GBP", "Up:DiscountCurve/GBP/2/2Y", 69795.3, -1.75066},
@@ -369,30 +369,30 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
         {"5_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/8/20Y", 37497.4, -713.454},
         {"5_Swaption_EUR", "Up:SwaptionVolatility/EUR/5/10Y/10Y/ATM", 37497.4, 367.34},
         {"5_Swaption_EUR", "Down:SwaptionVolatility/EUR/5/10Y/10Y/ATM", 37497.4, -367.339},
-        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/2/2Y", 10728, -0.485565},
-        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/3/3Y", 10728, -1.08915},
-        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/4/5Y", 10728, -1.98536},
-        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/5/7Y", 10728, -0.589162},
-        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/6/10Y", 10728, 0.00671364},
-        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/2/2Y", 10728, 0.485627},
-        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/3/3Y", 10728, 1.08927},
-        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/4/5Y", 10728, 1.9858},
-        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/5/7Y", 10728, 0.589199},
-        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/6/10Y", 10728, -0.00671365},
-        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/2/2Y", 10728, -97.3815},
-        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/3/3Y", 10728, 4.02331},
-        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/4/5Y", 10728, 8.90295},
-        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/5/7Y", 10728, 322.905},
-        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/6/10Y", 10728, 1.2365},
-        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/2/2Y", 10728, 97.9503},
-        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/3/3Y", 10728, -3.98884},
-        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/4/5Y", 10728, -8.83939},
-        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/5/7Y", 10728, -316.852},
-        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/6/10Y", 10728, -1.23641},
-        {"6_Swaption_EUR", "Up:SwaptionVolatility/EUR/0/2Y/5Y/ATM", 10728, 102.403},
-        {"6_Swaption_EUR", "Up:SwaptionVolatility/EUR/2/5Y/5Y/ATM", 10728, 0.187171},
-        {"6_Swaption_EUR", "Down:SwaptionVolatility/EUR/0/2Y/5Y/ATM", 10728, -102.402},
-        {"6_Swaption_EUR", "Down:SwaptionVolatility/EUR/2/5Y/5Y/ATM", 10728, -0.187171},
+        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/2/2Y", 10728.0, -0.485565},
+        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/3/3Y", 10728.0, -1.08915},
+        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/4/5Y", 10728.0, -1.98536},
+        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/5/7Y", 10728.0, -0.589162},
+        {"6_Swaption_EUR", "Up:DiscountCurve/EUR/6/10Y", 10728.0, 0.00671364},
+        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/2/2Y", 10728.0, 0.485627},
+        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/3/3Y", 10728.0, 1.08927},
+        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/4/5Y", 10728.0, 1.9858},
+        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/5/7Y", 10728.0, 0.589199},
+        {"6_Swaption_EUR", "Down:DiscountCurve/EUR/6/10Y", 10728.0, -0.00671365},
+        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/2/2Y", 10728.0, -97.3815},
+        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/3/3Y", 10728.0, 4.02331},
+        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/4/5Y", 10728.0, 8.90295},
+        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/5/7Y", 10728.0, 322.905},
+        {"6_Swaption_EUR", "Up:IndexCurve/EUR-EURIBOR-6M/6/10Y", 10728.0, 1.2365},
+        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/2/2Y", 10728.0, 97.9503},
+        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/3/3Y", 10728.0, -3.98884},
+        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/4/5Y", 10728.0, -8.83939},
+        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/5/7Y", 10728.0, -316.852},
+        {"6_Swaption_EUR", "Down:IndexCurve/EUR-EURIBOR-6M/6/10Y", 10728.0, -1.23641},
+        {"6_Swaption_EUR", "Up:SwaptionVolatility/EUR/0/2Y/5Y/ATM", 10728.0, 102.403},
+        {"6_Swaption_EUR", "Up:SwaptionVolatility/EUR/2/5Y/5Y/ATM", 10728.0, 0.187171},
+        {"6_Swaption_EUR", "Down:SwaptionVolatility/EUR/0/2Y/5Y/ATM", 10728.0, -102.402},
+        {"6_Swaption_EUR", "Down:SwaptionVolatility/EUR/2/5Y/5Y/ATM", 10728.0, -0.187171},
         {"17_Swaption_EUR", "Up:DiscountCurve/EUR/2/2Y", 9574.97, -0.255216},
         {"17_Swaption_EUR", "Up:DiscountCurve/EUR/3/3Y", 9574.97, -1.08915},
         {"17_Swaption_EUR", "Up:DiscountCurve/EUR/4/5Y", 9574.97, -1.98536},
@@ -463,16 +463,16 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
         {"7_FxOption_EUR_USD", "Down:DiscountCurve/USD/4/5Y", 1.36968e+06, -3.10717},
         {"7_FxOption_EUR_USD", "Up:FXSpot/EURUSD/0/spot", 1.36968e+06, 56850.7},
         {"7_FxOption_EUR_USD", "Down:FXSpot/EURUSD/0/spot", 1.36968e+06, -56537.6},
-        {"7_FxOption_EUR_USD", "Up:FXVolatility/EURUSD/0/5Y/ATM", 1.36968e+06, 672236},
-        {"7_FxOption_EUR_USD", "Down:FXVolatility/EURUSD/0/5Y/ATM", 1.36968e+06, -329688},
-        {"8_FxOption_EUR_GBP", "Up:DiscountCurve/EUR/5/7Y", 798336, -2435.22},
-        {"8_FxOption_EUR_GBP", "Up:DiscountCurve/GBP/5/7Y", 798336, 1880.89},
-        {"8_FxOption_EUR_GBP", "Down:DiscountCurve/EUR/5/7Y", 798336, 2441.08},
-        {"8_FxOption_EUR_GBP", "Down:DiscountCurve/GBP/5/7Y", 798336, -1878.05},
-        {"8_FxOption_EUR_GBP", "Up:FXSpot/EURGBP/0/spot", 798336, 27009.9},
-        {"8_FxOption_EUR_GBP", "Down:FXSpot/EURGBP/0/spot", 798336, -26700.2},
-        {"8_FxOption_EUR_GBP", "Up:FXVolatility/EURGBP/0/5Y/ATM", 798336, 1.36635e+06},
-        {"8_FxOption_EUR_GBP", "Down:FXVolatility/EURGBP/0/5Y/ATM", 798336, -798336},
+        {"7_FxOption_EUR_USD", "Up:FXVolatility/EURUSD/0/5Y/ATM", 1.36968e+06, 672236.0},
+        {"7_FxOption_EUR_USD", "Down:FXVolatility/EURUSD/0/5Y/ATM", 1.36968e+06, -329688.0},
+        {"8_FxOption_EUR_GBP", "Up:DiscountCurve/EUR/5/7Y", 798336.0, -2435.22},
+        {"8_FxOption_EUR_GBP", "Up:DiscountCurve/GBP/5/7Y", 798336.0, 1880.89},
+        {"8_FxOption_EUR_GBP", "Down:DiscountCurve/EUR/5/7Y", 798336.0, 2441.08},
+        {"8_FxOption_EUR_GBP", "Down:DiscountCurve/GBP/5/7Y", 798336.0, -1878.05},
+        {"8_FxOption_EUR_GBP", "Up:FXSpot/EURGBP/0/spot", 798336.0, 27009.9},
+        {"8_FxOption_EUR_GBP", "Down:FXSpot/EURGBP/0/spot", 798336.0, -26700.2},
+        {"8_FxOption_EUR_GBP", "Up:FXVolatility/EURGBP/0/5Y/ATM", 798336.0, 1.36635e+06},
+        {"8_FxOption_EUR_GBP", "Down:FXVolatility/EURGBP/0/5Y/ATM", 798336.0, -798336.0},
         {"9_Cap_EUR", "Up:DiscountCurve/EUR/2/2Y", 289.105, -7.28588e-07},
         {"9_Cap_EUR", "Up:DiscountCurve/EUR/3/3Y", 289.105, -0.000381869},
         {"9_Cap_EUR", "Up:DiscountCurve/EUR/4/5Y", 289.105, -0.00790528},
@@ -568,16 +568,16 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
         {"12_ZeroBond_USD", "Up:FXSpot/EURUSD/0/spot", 0.505492, -0.00500487}, // OK, diff < 1e-8
         // sensi to EURUSD down shift d=-1%: 0.00510598521942907
         {"12_ZeroBond_USD", "Down:FXSpot/EURUSD/0/spot", 0.505492, 0.00510598}, // OK, diff < 1e-8
-        {"14_EquityOption_SP5", "Up:DiscountCurve/USD/2/2Y", 216085, 123.022},
-        {"14_EquityOption_SP5", "Up:DiscountCurve/USD/3/3Y", 216085, 1.0169},
-        {"14_EquityOption_SP5", "Down:DiscountCurve/USD/2/2Y", 216085, -122.988},
-        {"14_EquityOption_SP5", "Down:DiscountCurve/USD/3/3Y", 216085, -1.0169},
-        {"14_EquityOption_SP5", "Up:EquitySpot/SP5/0/spot", 216085, 8423.66},
-        {"14_EquityOption_SP5", "Down:EquitySpot/SP5/0/spot", 216085, -8277.55},
-        {"14_EquityOption_SP5", "Up:FXSpot/EURUSD/0/spot", 216085, -2139.45},
-        {"14_EquityOption_SP5", "Down:FXSpot/EURUSD/0/spot", 216085, 2182.67},
-        {"14_EquityOption_SP5", "Up:EquityVolatility/SP5/0/5Y/ATM", 216085, 1849.98},
-        {"14_EquityOption_SP5", "Down:EquityVolatility/SP5/0/5Y/ATM", 216085, -1850.33},
+        {"14_EquityOption_SP5", "Up:DiscountCurve/USD/2/2Y", 216085.0, 123.022},
+        {"14_EquityOption_SP5", "Up:DiscountCurve/USD/3/3Y", 216085.0, 1.0169},
+        {"14_EquityOption_SP5", "Down:DiscountCurve/USD/2/2Y", 216085.0, -122.988},
+        {"14_EquityOption_SP5", "Down:DiscountCurve/USD/3/3Y", 216085.0, -1.0169},
+        {"14_EquityOption_SP5", "Up:EquitySpot/SP5/0/spot", 216085.0, 8423.66},
+        {"14_EquityOption_SP5", "Down:EquitySpot/SP5/0/spot", 216085.0, -8277.55},
+        {"14_EquityOption_SP5", "Up:FXSpot/EURUSD/0/spot", 216085.0, -2139.45},
+        {"14_EquityOption_SP5", "Down:FXSpot/EURUSD/0/spot", 216085.0, 2182.67},
+        {"14_EquityOption_SP5", "Up:EquityVolatility/SP5/0/5Y/ATM", 216085.0, 1849.98},
+        {"14_EquityOption_SP5", "Down:EquityVolatility/SP5/0/5Y/ATM", 216085.0, -1850.33},
         {"15_CPIInflationSwap_UKRPI", "Up:DiscountCurve/GBP/0/6M", -32068.5, -0.0306304},
         {"15_CPIInflationSwap_UKRPI", "Up:DiscountCurve/GBP/1/1Y", -32068.5, -0.279201},
         {"15_CPIInflationSwap_UKRPI", "Up:DiscountCurve/GBP/2/2Y", -32068.5, -0.772336},
@@ -729,7 +729,7 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
             Real npv = cube->get(currentTradeIdx, 0, j, 0);
             Real sensi = npv - npv0;
             string label = to_string(desc[j]);
-            if (fabs(sensi) > tiny) {
+            if (AAD_BRANCH(fabs(sensi) > tiny)) {
                 count++;
                 BOOST_TEST_MESSAGE("{ \"" << tradeId << "\", \"" << label << "\", " << std::fixed
                                           << std::setprecision(12) << npv0 << ", " << sensi << " },");
@@ -738,11 +738,11 @@ void testPortfolioSensitivity(ObservationMode::Mode om) {
                            "pair (" << p.first << ", " << p.second << ") not found in npv map");
                 QL_REQUIRE(sensiMap.find(p) != sensiMap.end(),
                            "pair (" << p.first << ", " << p.second << ") not found in sensi map");
-                BOOST_CHECK_MESSAGE(fabs(npv0 - npvMap[p]) < tolerance || fabs((npv0 - npvMap[p]) / npv0) < tolerance,
+                BOOST_CHECK_MESSAGE(AAD_BRANCH(fabs(npv0 - npvMap[p]) < tolerance) || AAD_BRANCH(fabs((npv0 - npvMap[p]) / npv0) < tolerance),
                                     "npv regression failed for pair (" << p.first << ", " << p.second << "): " << npv0
                                                                        << " vs " << npvMap[p]);
-                BOOST_CHECK_MESSAGE(fabs(sensi - sensiMap[p]) < tolerance ||
-                                        fabs((sensi - sensiMap[p]) / sensi) < tolerance,
+                BOOST_CHECK_MESSAGE(AAD_BRANCH(fabs(sensi - sensiMap[p]) < tolerance) ||
+                                        AAD_BRANCH(fabs((sensi - sensiMap[p]) / sensi) < tolerance),
                                     "sensitivity regression failed for pair ("
                                         << p.first << ", " << p.second << "): " << sensi << " vs " << sensiMap[p]);
                 coveredSensis.insert(p);
@@ -1105,15 +1105,15 @@ BOOST_AUTO_TEST_CASE(testEquityOptionDeltaGamma) {
 
     QuantLib::ext::shared_ptr<Portfolio> portfolio(new Portfolio());
     Size trnCount = 0;
-    portfolio->add(buildEquityOption("Call_SP5", "Long", "Call", 2, "SP5", "USD", 2147.56, 1000));
+    portfolio->add(buildEquityOption("Call_SP5", "Long", "Call", 2, "SP5", "USD", 2147.56, 1000.0));
     trnCount++;
-    portfolio->add(buildEquityOption("Put_SP5", "Long", "Put", 2, "SP5", "USD", 2147.56, 1000));
+    portfolio->add(buildEquityOption("Put_SP5", "Long", "Put", 2, "SP5", "USD", 2147.56, 1000.0));
     trnCount++;
     // portfolio->add(buildEquityForward("Fwd_SP5", "Long", 2, "SP5", "USD", 2147.56, 1000));
     // trnCount++;
-    portfolio->add(buildEquityOption("Call_Luft", "Short", "Call", 2, "Lufthansa", "EUR", 12.75, 1000));
+    portfolio->add(buildEquityOption("Call_Luft", "Short", "Call", 2, "Lufthansa", "EUR", 12.75, 1000.0));
     trnCount++;
-    portfolio->add(buildEquityOption("Put_Luft", "Short", "Put", 2, "Lufthansa", "EUR", 12.75, 1000));
+    portfolio->add(buildEquityOption("Put_Luft", "Short", "Put", 2, "Lufthansa", "EUR", 12.75, 1000.0));
     trnCount++;
     // portfolio->add(buildEquityForward("Fwd_Luft", "Short", 2, "Lufthansa", "EUR", 12.75, 1000));
     // trnCount++;
@@ -1206,7 +1206,7 @@ BOOST_AUTO_TEST_CASE(testEquityOptionDeltaGamma) {
             res.baseNpv = sa->sensiCube()->npv(sensiTrnId);
             string sensiId = it2.first.second;
             Real sensiVal = it2.second;
-            if (std::fabs(sensiVal) < epsilon) // not interested in zero sensis
+            if (AAD_BRANCH(std::fabs(sensiVal) < epsilon)) // not interested in zero sensis
                 continue;
             vector<string> tokens;
             boost::split(tokens, sensiId, boost::is_any_of("/-"));
@@ -1245,7 +1245,7 @@ BOOST_AUTO_TEST_CASE(testEquityOptionDeltaGamma) {
                                      << ", spotDelta=" << (qlInfo.delta * qlInfo.fx * bp * qlInfo.spot));
 
         Real eqVol =
-            initMarket->equityVol(qlInfo.name)->blackVol(1.0, 1.0, true); // TO-DO more appropriate vol extraction
+            initMarket->equityVol(qlInfo.name)->blackVol(Real(1.0), 1.0, true); // TO-DO more appropriate vol extraction
         BOOST_CHECK_CLOSE(res.equityVolDelta, qlInfo.vega * qlInfo.fx * (bp * eqVol), tol);
 
         BOOST_CHECK_CLOSE(res.equitySpotDelta, qlInfo.delta * qlInfo.fx * (bp * qlInfo.spot), tol);
@@ -1370,7 +1370,7 @@ BOOST_AUTO_TEST_CASE(testFxOptionDeltaGamma) {
         info.vega = qlOpt->vega() * fxoTrn->boughtAmount() * bsInd;
         info.rho = qlOpt->rho() * fxoTrn->boughtAmount() * bsInd;
         info.divRho = qlOpt->dividendRho() * fxoTrn->boughtAmount() * bsInd;
-        BOOST_CHECK_CLOSE(info.fx, info.baseNpv / info.qlNpv, 0.01);
+        BOOST_CHECK_CLOSE(info.fx, info.baseNpv / info.qlNpv, Real(0.01));
         qlInfoMap[info.id] = info;
     }
 
@@ -1438,7 +1438,7 @@ BOOST_AUTO_TEST_CASE(testFxOptionDeltaGamma) {
             res.baseNpv = sa->sensiCube()->npv(sensiTrnId);
             string sensiId = it2.first.second;
             Real sensiVal = it2.second;
-            if (std::fabs(sensiVal) < epsilon) // not interested in zero sensis
+            if (AAD_BRANCH(std::fabs(sensiVal) < epsilon)) // not interested in zero sensis
                 continue;
             vector<string> tokens;
             boost::split(tokens, sensiId, boost::is_any_of("/-"));
@@ -1526,10 +1526,10 @@ BOOST_AUTO_TEST_CASE(testFxOptionDeltaGamma) {
         }
         // HERE COME THE ACTUAL SENSI COMPARISONS
         // index and yc sensis not expected
-        BOOST_CHECK_EQUAL(res.forIndexDelta, 0.0);
-        BOOST_CHECK_EQUAL(res.domIndexDelta, 0.0);
-        BOOST_CHECK_EQUAL(res.forYcDelta, 0.0);
-        BOOST_CHECK_EQUAL(res.domYcDelta, 0.0);
+        BOOST_CHECK_EQUAL(res.forIndexDelta, Real(0.0));
+        BOOST_CHECK_EQUAL(res.domIndexDelta, Real(0.0));
+        BOOST_CHECK_EQUAL(res.forYcDelta, Real(0.0));
+        BOOST_CHECK_EQUAL(res.domYcDelta, Real(0.0));
         BOOST_TEST_MESSAGE(
             "SA: id=" << res.id << ", npv=" << res.baseNpv << ", forDiscountDelta=" << res.forDiscountDelta
                       << ", domDiscountDelta=" << res.domDiscountDelta << ", fxSpotDeltaFor=" << res.fxSpotDeltaFor
@@ -1549,7 +1549,7 @@ BOOST_AUTO_TEST_CASE(testFxOptionDeltaGamma) {
         BOOST_CHECK_CLOSE(res.domDiscountDelta, qlInfo.rho * qlInfo.fx * bp, tol);
         BOOST_CHECK_CLOSE(res.forDiscountDelta, qlInfo.divRho * qlInfo.fx * bp, tol);
         Real fxVol = initMarket->fxVol(qlInfo.forCcy + qlInfo.domCcy)
-                         ->blackVol(1.0, 1.0, true); // TO-DO more appropriate vol extraction
+                         ->blackVol(Real(1.0), 1.0, true); // TO-DO more appropriate vol extraction
         BOOST_CHECK_CLOSE(res.fxVolDelta, qlInfo.vega * qlInfo.fx * (bp * fxVol), tol);
         if (res.hasFxSpotDomSensi) {
             Real qlGamma = qlInfo.gamma;
@@ -1557,7 +1557,7 @@ BOOST_AUTO_TEST_CASE(testFxOptionDeltaGamma) {
                 // the QL sensi is relative to the inverted FX quote, so we need to convert to the sensi that we want
                 // (via chain rule)
                 Real ql_fx = qlInfo.trnFx;
-                qlGamma = 2 * pow(ql_fx, 3) * qlInfo.delta + pow(ql_fx, 4) * qlInfo.gamma;
+                qlGamma = 2.0 * pow(ql_fx, 3) * qlInfo.delta + pow(ql_fx, 4) * qlInfo.gamma;
             } else if ((res.fxSensiForCcy == qlInfo.forCcy) && (res.fxSensiDomCcy == qlInfo.domCcy)) {
                 qlGamma = qlInfo.gamma;
             } else {
@@ -1574,7 +1574,7 @@ BOOST_AUTO_TEST_CASE(testFxOptionDeltaGamma) {
                 // the QL sensi is relative to the inverted FX quote, so we need to convert to the sensi that we want
                 // (via chain rule)
                 Real ql_fx = qlInfo.trnFx;
-                qlGamma = 2 * pow(ql_fx, 3) * qlInfo.delta + pow(ql_fx, 4) * qlInfo.gamma;
+                qlGamma = 2.0 * pow(ql_fx, 3) * qlInfo.delta + pow(ql_fx, 4) * qlInfo.gamma;
             } else if ((res.fxSensiForCcy == qlInfo.forCcy) && (res.fxSensiDomCcy == qlInfo.domCcy)) {
                 qlGamma = qlInfo.gamma;
             } else {
@@ -1987,7 +1987,7 @@ BOOST_AUTO_TEST_CASE(testCrossGamma) {
                 string keyStr = os.str();
                 tuple<string, string, string> key = make_tuple(tradeId, factor1, factor2);
                 Real crossgamma = sa->sensiCube()->crossGamma(tradeId, make_pair(s.key1(), s.key2()));
-                if (fabs(crossgamma) >= threshold) {
+                if (AAD_BRANCH(fabs(crossgamma) >= threshold)) {
                     ids.push_back(make_tuple(tradeId, factor1, factor2));
                     // BOOST_TEST_MESSAGE("{ \"" << tradeId << std::setprecision(9) << "\", \"" << factor1 << "\", \""
                     //                           << factor2 << "\", " << crossgamma << " },");

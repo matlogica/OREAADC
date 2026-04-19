@@ -28,6 +28,7 @@
 #include <ql/experimental/credit/randomdefaultmodel.hpp>
 #include <ql/math/distributions/bivariatenormaldistribution.hpp>
 #include <ql/math/distributions/normaldistribution.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -58,7 +59,7 @@ public:
         //! Discretization for resulting distributions
         Size bins = 20,
         //! npvError tolerance
-        double errorTolerance = 1.0e-6,
+        Real errorTolerance = 1.0e-6,
         //! Periods from valuation date for which to return loss distributions
         std::vector<QuantLib::Period> lossDistributionPeriods = std::vector<QuantLib::Period>())
         : rdm_(rdm), samples_(samples), bins_(bins), errorTolerance_(errorTolerance),
@@ -94,7 +95,7 @@ private:
     QuantLib::ext::shared_ptr<RandomDefaultModel> rdm_;
     Size samples_;
     Size bins_;
-    double errorTolerance_;
+    Real errorTolerance_;
 
     //! Periods from valuation date for which to return loss distributions
     std::vector<QuantLib::Period> lossDistributionPeriods_;

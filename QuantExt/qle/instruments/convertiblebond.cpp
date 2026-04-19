@@ -78,7 +78,7 @@ void ConvertibleBond::option::setupArguments(PricingEngine::arguments* args) con
 
     moreArgs->conversionRatio = bond_->conversionRatio();
     moreArgs->conversionValue = close_enough(bond_->conversionRatio(), 0.0)
-                                    ? Null<Real>()
+                                    ? Real(Null<Real>())
                                     : bond_->notionals().front() / bond_->conversionRatio();
 
     Date settlement = bond_->settlementDate();
@@ -153,7 +153,7 @@ void ConvertibleBond::option::arguments::validate() const {
     OneAssetOption::arguments::validate();
 
     QL_REQUIRE(conversionRatio != Null<Real>(), "null conversion ratio");
-    QL_REQUIRE(conversionRatio > 0.0 || close_enough(conversionRatio, 0.0),
+    QL_REQUIRE(AAD_BRANCH(conversionRatio > 0.0) || close_enough(conversionRatio, 0.0),
                "non-negative conversion ratio required: " << conversionRatio << " not allowed");
 
     QL_REQUIRE(settlementDate != Date(), "null settlement date");

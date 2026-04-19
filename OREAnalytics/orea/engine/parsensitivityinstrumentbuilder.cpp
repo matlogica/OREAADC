@@ -401,7 +401,7 @@ void ParSensitivityInstrumentBuilder::createParInstruments(
             Size n_expiries = data.shiftExpiries.size();
 
             // Determine if the cap floor is ATM
-            bool isAtm = data.shiftStrikes.size() == 1 && data.shiftStrikes[0] == 0.0;
+            bool isAtm = data.shiftStrikes.size() == 1 && AAD_BRANCH(data.shiftStrikes[0] == 0.0);
 
             for (Size j = 0; j < n_strikes; ++j) {
                 Real strike = data.shiftStrikes[j];
@@ -855,13 +855,13 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
     }
     QuantLib::ext::shared_ptr<Deposit> helper;
     if (index != nullptr) {
-        helper = QuantLib::ext::make_shared<Deposit>(1.0, 0.0, term, index->fixingDays(), index->fixingCalendar(),
+        helper = QuantLib::ext::make_shared<Deposit>(Real(1.0), Real(0.0), term, index->fixingDays(), index->fixingCalendar(),
                                                      index->businessDayConvention(), index->endOfMonth(),
                                                      index->dayCounter(), asof, true, 0 * Days);
     } else {
         QL_REQUIRE(!conv->indexBased(),
                    "ParSensitivityInstrumentBuilder::makeDeposit(): expected non-index-based deposit convention");
-        helper = QuantLib::ext::make_shared<Deposit>(1.0, 0.0, term, conv->settlementDays(), conv->calendar(),
+        helper = QuantLib::ext::make_shared<Deposit>(Real(1.0), Real(0.0), term, conv->settlementDays(), conv->calendar(),
                                                      conv->convention(), conv->eom(), conv->dayCounter(), asof, true,
                                                      0 * Days);
     }
@@ -949,11 +949,11 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
     } else {
         // FRA instrument requires non-empty curves for its construction below
         ytsTmp = Handle<YieldTermStructure>(
-            QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.00, Actual365Fixed()));
+            QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.00), Actual365Fixed()));
         fraConvIdx = fraConvIdx->clone(ytsTmp);
     }
-    auto helper = QuantLib::ext::make_shared<QuantLib::ForwardRateAgreement>(fraConvIdx, valueDate, Position::Long, 0.0,
-                                                                             1.0, ytsTmp);
+    auto helper = QuantLib::ext::make_shared<QuantLib::ForwardRateAgreement>(fraConvIdx, valueDate, Position::Long, Real(0.0),
+                                                                             Real(1.0), ytsTmp);
     // set pillar date
     // yieldCurvePillars_[indexName == "" ? ccy : indexName].push_back((maturityDate - asof) *
     // Days);
@@ -992,7 +992,7 @@ ParSensitivityInstrumentBuilder::makeOIS(const QuantLib::ext::shared_ptr<Market>
                "ParSensitivityInstrumentBuilder::makeOIS(): expected OIS index, got  \"" << conv->indexName() << "\"");
     // makeOIS below requires non-empty ts
     Handle<YieldTermStructure> indexTs =
-        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.00, Actual365Fixed()));
+        Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.00), Actual365Fixed()));
     if (market != nullptr) {
         if (singleCurve) {
             if (indexName != "") {
@@ -1120,7 +1120,7 @@ std::pair<QuantLib::ext::shared_ptr<QuantLib::Instrument>, Date> ParSensitivityI
 
     bool telescopicValueDates = true;
     auto helper = QuantLib::ext::make_shared<TenorBasisSwap>(
-        settlementDate, 1.0, term, payIndex, 0.0, conv->payFrequency(), receiveIndex, 0.0, conv->receiveFrequency(),
+        settlementDate, Real(1.0), term, payIndex, Real(0.0), conv->payFrequency(), receiveIndex, Real(0.0), conv->receiveFrequency(),
         DateGeneration::Backward, conv->includeSpread(), conv->spreadOnRec(), conv->subPeriodsCouponType(),
         telescopicValueDates);
 
@@ -1290,8 +1290,8 @@ QuantLib::ext::shared_ptr<CapFloor> ParSensitivityInstrumentBuilder::makeCapFloo
         Rate atmRate = inst->atmRate(**discount);
         // bool isAtm = strike == Null<Real>();
         // strike = isAtm ? atmRate : strike;
-        strike = strike == Null<Real>() ? atmRate : strike;
-        CapFloor::Type type = strike >= atmRate ? CapFloor::Cap : CapFloor::Floor;
+        strike = AAD_BRANCH(strike == Null<Real>()) ? atmRate : strike;
+        CapFloor::Type type = AAD_BRANCH(strike >= atmRate) ? CapFloor::Cap : CapFloor::Floor;
 
         // Create the actual cap or floor instrument that we will use
         if (isAtm) {
@@ -1365,7 +1365,7 @@ QuantLib::ext::shared_ptr<QuantLib::Swap> ParSensitivityInstrumentBuilder::makeO
         // Create a dummy cap just to get the ATM rate
         // Note this construction excludes the first caplet which is what we want
         Date effDate = ois->fixingCalendar().advance(ois->fixingCalendar().adjust(ovs->referenceDate()), 0 * Days);
-        double K = isAtm ? Null<Real>() : strike;
+        Real K = isAtm ? Real(Null<Real>()) : strike;
         // CapFloorHelper::Type type = K >= atmRate ? CapFloorHelper::Cap : CapFloorHelper::Floor;
 
         // Create the actual cap or floor instrument that we will use
@@ -1465,7 +1465,7 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
         market != nullptr
             // use instantaneous fx rate
             ? market->fxRate(ccy + baseCcy, marketConfiguration)
-            : Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0)); // multiplicative conversion into base ccy
+            : Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0))); // multiplicative conversion into base ccy
     Real notional = 1.0 / fxSpot->value();
 
     RelinkableHandle<YieldTermStructure> baseDiscountCurve;
@@ -1490,8 +1490,8 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
         if (conv->isResettable() && conv->flatIndexIsResettable()) { // i.e. flat index leg is resettable
             DLOG("create resettable xccy par instrument (1), convention " << conv->id());
             helper = QuantLib::ext::make_shared<CrossCcyBasisMtMResetSwap>(
-                baseNotional, baseCurrency, baseSchedule, *baseIndex, 0.0, // spread index leg => use fairForeignSpread
-                currency, schedule, *index, 0.0, reversedFxIndex, true,    // resettable flat index leg
+                baseNotional, baseCurrency, baseSchedule, *baseIndex, Real(0.0), // spread index leg => use fairForeignSpread
+                currency, schedule, *index, Real(0.0), reversedFxIndex, true,    // resettable flat index leg
                 conv->paymentLag(), conv->flatPaymentLag(), conv->includeSpread(), conv->lookback(), conv->fixingDays(),
                 conv->rateCutoff(), conv->isAveraged(), conv->flatIncludeSpread(), conv->flatLookback(),
                 conv->flatFixingDays(), conv->flatRateCutoff(), conv->flatIsAveraged(), telescopicValueDates,
@@ -1499,8 +1499,8 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
         } else if (conv->isResettable() && !conv->flatIndexIsResettable()) { // i.e. spread index leg is resettable
             DLOG("create resettable xccy par instrument (2), convention " << conv->id());
             helper = QuantLib::ext::make_shared<CrossCcyBasisMtMResetSwap>(
-                notional, currency, schedule, *index, 0.0, // flat index leg
-                baseCurrency, baseSchedule, *baseIndex, 0.0, fxIndex,
+                notional, currency, schedule, *index, Real(0.0), // flat index leg
+                baseCurrency, baseSchedule, *baseIndex, Real(0.0), fxIndex,
                 true, // resettable spread index leg => use fairDomesticSpread
                 conv->flatPaymentLag(), conv->paymentLag(), conv->flatIncludeSpread(), conv->flatLookback(),
                 conv->flatFixingDays(), conv->flatRateCutoff(), conv->flatIsAveraged(), conv->includeSpread(),
@@ -1509,8 +1509,8 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
         } else {        // not resettable
             DLOG("create non-resettable xccy par instrument (3), convention " << conv->id());
             helper = QuantLib::ext::make_shared<CrossCcyBasisSwap>(
-                baseNotional, baseCurrency, baseSchedule, *baseIndex, 0.0, 1.0, // spread index leg => use fairPaySpread
-                notional, currency, schedule, *index, 0.0, 1.0,                 // flat index leg
+                baseNotional, baseCurrency, baseSchedule, *baseIndex, Real(0.0), Real(1.0), // spread index leg => use fairPaySpread
+                notional, currency, schedule, *index, Real(0.0), Real(1.0),                 // flat index leg
                 conv->paymentLag(), conv->flatPaymentLag(), conv->includeSpread(), conv->lookback(), conv->fixingDays(),
                 conv->rateCutoff(), conv->isAveraged(), conv->flatIncludeSpread(), conv->flatLookback(),
                 conv->flatFixingDays(), conv->flatRateCutoff(), conv->flatIsAveraged(), telescopicValueDates);
@@ -1520,8 +1520,8 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
             DLOG("create resettable xccy par instrument (4), convention " << conv->id());
             // second leg is resettable, so the second leg is the base currency leg
             helper = QuantLib::ext::make_shared<CrossCcyBasisMtMResetSwap>(
-                notional, currency, schedule, *index, 0.0,                  // spread index leg => use fairForeignSpread
-                baseCurrency, baseSchedule, *baseIndex, 0.0, fxIndex, true, // resettable flat index leg
+                notional, currency, schedule, *index, Real(0.0),                  // spread index leg => use fairForeignSpread
+                baseCurrency, baseSchedule, *baseIndex, Real(0.0), fxIndex, true, // resettable flat index leg
                 conv->paymentLag(), conv->flatPaymentLag(), conv->includeSpread(), conv->lookback(), conv->fixingDays(),
                 conv->rateCutoff(), conv->isAveraged(), conv->flatIncludeSpread(), conv->flatLookback(),
                 conv->flatFixingDays(), conv->flatRateCutoff(), conv->flatIsAveraged(), telescopicValueDates,
@@ -1530,8 +1530,8 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
             DLOG("create resettable xccy par instrument (5), convention " << conv->id());
             // second leg is resettable, so the second leg is the non-base non-flat spread leg
             helper = QuantLib::ext::make_shared<CrossCcyBasisMtMResetSwap>(
-                baseNotional, baseCurrency, baseSchedule, *baseIndex, 0.0, // flat index leg
-                currency, schedule, *index, 0.0, reversedFxIndex,
+                baseNotional, baseCurrency, baseSchedule, *baseIndex, Real(0.0), // flat index leg
+                currency, schedule, *index, Real(0.0), reversedFxIndex,
                 true, // resettable spread index leg => use fairDomesticSpread
                 conv->flatPaymentLag(), conv->paymentLag(), conv->flatIncludeSpread(), conv->flatLookback(),
                 conv->flatFixingDays(), conv->flatRateCutoff(), conv->flatIsAveraged(), conv->includeSpread(),
@@ -1540,8 +1540,8 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
         } else {        // not resettable
             DLOG("create non-resettable xccy par instrument (6), convention " << conv->id());
             helper = QuantLib::ext::make_shared<CrossCcyBasisSwap>(
-                notional, currency, schedule, *index, 0.0, 1.0,                 // spread index leg => use fairPaySpread
-                baseNotional, baseCurrency, baseSchedule, *baseIndex, 0.0, 1.0, // flat index leg
+                notional, currency, schedule, *index, Real(0.0), Real(1.0),                 // spread index leg => use fairPaySpread
+                baseNotional, baseCurrency, baseSchedule, *baseIndex, Real(0.0), Real(1.0), // flat index leg
                 conv->paymentLag(), conv->flatPaymentLag(), conv->includeSpread(), conv->lookback(), conv->fixingDays(),
                 conv->rateCutoff(), conv->isAveraged(), conv->flatIncludeSpread(), conv->flatLookback(),
                 conv->flatFixingDays(), conv->flatRateCutoff(), conv->flatIsAveraged(), telescopicValueDates);
@@ -1612,7 +1612,7 @@ std::pair<QuantLib::ext::shared_ptr<Instrument>, Date> ParSensitivityInstrumentB
     Date maturity = conv->advanceCalendar().advance(spot, term);
     Real baseNotional = 1.0;
     Handle<Quote> fxSpot = market != nullptr ? market->fxRate(forCcy + domCcy, marketConfiguration)
-                                             : Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
+                                             : Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
     Real notional = 1.0 / fxSpot->value();
     QuantLib::ext::shared_ptr<FxForward> helper = QuantLib::ext::make_shared<FxForward>(
         baseNotional, parseCurrency(domCcy), notional, parseCurrency(forCcy), maturity, true);
@@ -1655,7 +1655,7 @@ ParSensitivityInstrumentBuilder::makeCDS(const QuantLib::ext::shared_ptr<Market>
 
     QuantLib::ext::shared_ptr<QuantExt::CreditDefaultSwap> helper =
         MakeCreditDefaultSwap(term, 0.1)
-            .withNominal(1)
+            .withNominal(1.0)
             .withCouponTenor(Period(conv->frequency()))
             .withDayCounter(conv->dayCounter())
             .withDateGenerationRule(conv->rule())
@@ -1904,8 +1904,8 @@ void ParSensitivityInstrumentBuilder::makeYoYCapFloor(ParSensitivityInstrumentBu
     QuantLib::ext::shared_ptr<YoYInflationCapFloor> atmHelper = QuantLib::ext::make_shared<YoYInflationCapFloor>(
         YoYInflationCapFloor::Cap, yoyLeg, std::vector<Real>(yoyLeg.size(), strike));
     Rate atmRate = atmHelper->atmRate(**discountCurve);
-    strike = strike == Null<Real>() ? atmRate : strike;
-    YoYInflationCapFloor::Type type = strike >= atmRate ? YoYInflationCapFloor::Cap : YoYInflationCapFloor::Floor;
+    strike = AAD_BRANCH(strike == Null<Real>()) ? atmRate : strike;
+    YoYInflationCapFloor::Type type = AAD_BRANCH(strike >= atmRate) ? YoYInflationCapFloor::Cap : YoYInflationCapFloor::Floor;
     auto helper =
         QuantLib::ext::make_shared<YoYInflationCapFloor>(type, yoyLeg, std::vector<Real>(yoyLeg.size(), strike));
     helper->setPricingEngine(engine);

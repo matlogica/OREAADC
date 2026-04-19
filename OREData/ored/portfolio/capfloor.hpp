@@ -27,6 +27,7 @@
 #include <ored/portfolio/legdata.hpp>
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/tradefactory.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -37,8 +38,8 @@ namespace data {
 class CapFloor : public Trade {
 public:
     CapFloor() : Trade("CapFloor") {}
-    CapFloor(const Envelope& env, const string& longShort, const LegData& leg, const vector<double>& caps,
-             const vector<double>& floors, const PremiumData& premiumData = {})
+    CapFloor(const Envelope& env, const string& longShort, const LegData& leg, const vector<Real>& caps,
+             const vector<Real>& floors, const PremiumData& premiumData = {})
         : Trade("CapFloor", env), longShort_(longShort), legData_(leg), caps_(caps), floors_(floors),
           premiumData_(premiumData) {}
 
@@ -48,8 +49,8 @@ public:
     //@{
     const string& longShort() const { return longShort_; }
     const LegData& leg() const { return legData_; }
-    const vector<double>& caps() const { return caps_; }
-    const vector<double>& floors() const { return floors_; }
+    const vector<Real>& caps() const { return caps_; }
+    const vector<Real>& floors() const { return floors_; }
     //@}
 
     virtual void fromXML(XMLNode* node) override;
@@ -60,9 +61,9 @@ public:
 private:
     string longShort_;
     LegData legData_;
-    vector<double> caps_;
+    vector<Real> caps_;
     vector<string> capDates_;
-    vector<double> floors_;
+    vector<Real> floors_;
     vector<string> floorDates_;
     PremiumData premiumData_;
 };

@@ -25,7 +25,7 @@ using namespace QuantLib;
 
 SpreadedBaseCorrelationCurve::SpreadedBaseCorrelationCurve(const Handle<BaseCorrelationTermStructure>& baseCurve,
                                                            const std::vector<Period>& tenors,
-                                                           const std::vector<double>& detachmentPoints,
+                                                           const std::vector<Real>& detachmentPoints,
                                                            const std::vector<std::vector<Handle<Quote>>>& corrSpreads,
                                                            const Date& startDate,
                                                            QuantLib::ext::optional<DateGeneration::Rule> rule)

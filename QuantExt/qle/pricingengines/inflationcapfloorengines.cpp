@@ -81,7 +81,7 @@ void YoYInflationCapFloorEngine::calculate() const {
 
             if (type == YoYInflationCapFloor::Cap || type == YoYInflationCapFloor::Collar) {
                 Rate strike = arguments_.capRates[i];
-                if (sqrtTime > 0.0) {
+                if (AAD_BRANCH(sqrtTime > 0.0)) {
                     stdDevs[i] = std::sqrt(volatility_->totalVariance(fixingDate, strike, Period(0, Days)));
                 }
 
@@ -91,7 +91,7 @@ void YoYInflationCapFloorEngine::calculate() const {
             }
             if (type == YoYInflationCapFloor::Floor || type == YoYInflationCapFloor::Collar) {
                 Rate strike = arguments_.floorRates[i];
-                if (sqrtTime > 0.0) {
+                if (AAD_BRANCH(sqrtTime > 0.0)) {
                     stdDevs[i] = std::sqrt(volatility_->totalVariance(fixingDate, strike, Period(0, Days)));
                 }
                 Real floorlet = optionletImpl(Option::Put, strike, forward, stdDevs[i], d);

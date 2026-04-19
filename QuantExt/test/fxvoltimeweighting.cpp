@@ -57,32 +57,32 @@ BOOST_AUTO_TEST_CASE(testSimpleWeights) {
     FxVolatilityTimeWeighting w(refDate, Actual365Fixed(), {0.3, 1.0, 1.0, 1.0, 1.0, 1.0, 0.3}, {{c1, 0.5}, {c2, 0.4}},
                                 {{Date(23, Jul, 2024), 8.0}});
 
-    double tol = 1E-12;
+    Real tol = 1E-12;
 
-    BOOST_CHECK_CLOSE(w(Date(10, Jul, 2024)), 1.0 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(11, Jul, 2024)), 2.0 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(12, Jul, 2024)), 3.0 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(13, Jul, 2024)), 3.3 / 365.0, tol); // weekend
-    BOOST_CHECK_CLOSE(w(Date(14, Jul, 2024)), 3.6 / 365.0, tol); // weekend
-    BOOST_CHECK_CLOSE(w(Date(15, Jul, 2024)), 4.6 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(16, Jul, 2024)), 5.6 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(17, Jul, 2024)), 6.6 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(18, Jul, 2024)), 7.6 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(19, Jul, 2024)), 8.6 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(20, Jul, 2024)), 8.9 / 365.0, tol); // weekend
-    BOOST_CHECK_CLOSE(w(Date(21, Jul, 2024)), 9.2 / 365.0, tol); // weekend
-    BOOST_CHECK_CLOSE(w(Date(22, Jul, 2024)), 10.2 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(23, Jul, 2024)), 18.2 / 365.0, tol); // event
-    BOOST_CHECK_CLOSE(w(Date(24, Jul, 2024)), 19.2 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(25, Jul, 2024)), 19.7 / 365.0, tol); // c1
-    BOOST_CHECK_CLOSE(w(Date(26, Jul, 2024)), 20.7 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(27, Jul, 2024)), 21.0 / 365.0, tol); // weekend
-    BOOST_CHECK_CLOSE(w(Date(28, Jul, 2024)), 21.3 / 365.0, tol); // weekend
-    BOOST_CHECK_CLOSE(w(Date(29, Jul, 2024)), 21.7 / 365.0, tol); // c2
-    BOOST_CHECK_CLOSE(w(Date(30, Jul, 2024)), 22.7 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(31, Jul, 2024)), 22.9 / 365.0, tol); // c1, c2
-    BOOST_CHECK_CLOSE(w(Date(1, Aug, 2024)), 23.9 / 365.0, tol);
-    BOOST_CHECK_CLOSE(w(Date(2, Aug, 2024)), 24.9 / 365.0, tol);
+    BOOST_CHECK_CLOSE(w(Date(10, Jul, 2024)), Real(1.0 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(11, Jul, 2024)), Real(2.0 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(12, Jul, 2024)), Real(3.0 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(13, Jul, 2024)), Real(3.3 / 365.0), tol); // weekend
+    BOOST_CHECK_CLOSE(w(Date(14, Jul, 2024)), Real(3.6 / 365.0), tol); // weekend
+    BOOST_CHECK_CLOSE(w(Date(15, Jul, 2024)), Real(4.6 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(16, Jul, 2024)), Real(5.6 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(17, Jul, 2024)), Real(6.6 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(18, Jul, 2024)), Real(7.6 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(19, Jul, 2024)), Real(8.6 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(20, Jul, 2024)), Real(8.9 / 365.0), tol); // weekend
+    BOOST_CHECK_CLOSE(w(Date(21, Jul, 2024)), Real(9.2 / 365.0), tol); // weekend
+    BOOST_CHECK_CLOSE(w(Date(22, Jul, 2024)), Real(10.2 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(23, Jul, 2024)), Real(18.2 / 365.0), tol); // event
+    BOOST_CHECK_CLOSE(w(Date(24, Jul, 2024)), Real(19.2 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(25, Jul, 2024)), Real(19.7 / 365.0), tol); // c1
+    BOOST_CHECK_CLOSE(w(Date(26, Jul, 2024)), Real(20.7 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(27, Jul, 2024)), Real(21.0 / 365.0), tol); // weekend
+    BOOST_CHECK_CLOSE(w(Date(28, Jul, 2024)), Real(21.3 / 365.0), tol); // weekend
+    BOOST_CHECK_CLOSE(w(Date(29, Jul, 2024)), Real(21.7 / 365.0), tol); // c2
+    BOOST_CHECK_CLOSE(w(Date(30, Jul, 2024)), Real(22.7 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(31, Jul, 2024)), Real(22.9 / 365.0), tol); // c1, c2
+    BOOST_CHECK_CLOSE(w(Date(1, Aug, 2024)), Real(23.9 / 365.0), tol);
+    BOOST_CHECK_CLOSE(w(Date(2, Aug, 2024)), Real(24.9 / 365.0), tol);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

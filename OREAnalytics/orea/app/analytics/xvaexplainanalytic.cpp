@@ -36,12 +36,12 @@ namespace ore {
 namespace analytics {
 
 void curveShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData::CurveShiftData>>& data, const RiskFactorKey& key,
-                    double shift, const std::vector<Period>& tenors) {
+                    Real shift, const std::vector<Period>& tenors) {
     if (data.count(key.name) == 0) {
         StressTestScenarioData::CurveShiftData shiftData;
         shiftData.shiftType = ShiftType::Absolute;
         shiftData.shiftTenors = tenors;
-        shiftData.shifts = std::vector<double>(tenors.size(), 0.0);
+        shiftData.shifts = std::vector<Real>(tenors.size(), 0.0);
         data[key.name] = ext::make_shared<StressTestScenarioData::CurveShiftData>(shiftData);
     }
     data[key.name]->shifts[key.index] = shift;
@@ -49,12 +49,12 @@ void curveShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData
 
 void volShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData::VolShiftData>>& volData,
                   const RiskFactorKey& key,
-                  double shift, const std::vector<QuantLib::Period>& tenors) {
+                  Real shift, const std::vector<QuantLib::Period>& tenors) {
     if (volData.count(key.name) == 0) {
         StressTestScenarioData::VolShiftData shiftData;
         shiftData.shiftType = ShiftType::Absolute;
         shiftData.shiftExpiries = tenors;
-        shiftData.shifts = std::vector<double>(shiftData.shiftExpiries.size(), 0.0);
+        shiftData.shifts = std::vector<Real>(shiftData.shiftExpiries.size(), 0.0);
         volData[key.name] = ext::make_shared<StressTestScenarioData::VolShiftData>(shiftData);
     }
     volData[key.name]->shifts[key.index] = shift;
@@ -62,13 +62,13 @@ void volShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData::
 
 void fxVolShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData::FXVolShiftData>>& volData,
                     const RiskFactorKey& key,
-                  double shift, const std::vector<QuantLib::Period>& tenors) {
+                  Real shift, const std::vector<QuantLib::Period>& tenors) {
     if (volData.count(key.name) == 0) {
         StressTestScenarioData::FXVolShiftData shiftData;
         shiftData.mode = StressTestScenarioData::FXVolShiftData::AtmShiftMode::Explicit;
         shiftData.shiftType = ShiftType::Absolute;
         shiftData.shiftExpiries = tenors;
-        shiftData.shifts = std::vector<double>(shiftData.shiftExpiries.size(), 0.0);
+        shiftData.shifts = std::vector<Real>(shiftData.shiftExpiries.size(), 0.0);
         volData[key.name] = ext::make_shared<StressTestScenarioData::FXVolShiftData>(shiftData);
     }
     QL_REQUIRE(volData[key.name]->mode == StressTestScenarioData::FXVolShiftData::AtmShiftMode::Explicit,
@@ -78,7 +78,7 @@ void fxVolShiftData(std::map<std::string, ext::shared_ptr<StressTestScenarioData
 
 void swaptionVolShiftData(std::map < std::string,
                           ext::shared_ptr<StressTestScenarioData::SwaptionVolShiftData>>& volData,
-                          const RiskFactorKey& key, double shift,
+                          const RiskFactorKey& key, Real shift,
                           const QuantLib::ext::shared_ptr<ScenarioSimMarketParameters>& simParameters) {
 
     if (volData.count(key.name) == 0) {
@@ -89,7 +89,7 @@ void swaptionVolShiftData(std::map < std::string,
         shiftData.shiftTerms = simParameters->swapVolTerms(key.name);
         for (const auto& expiry : shiftData.shiftExpiries) {
             for (const auto& term : shiftData.shiftTerms) {
-                shiftData.shifts[std::make_pair(expiry, term)] = 0;
+                shiftData.shifts[std::make_pair(expiry, term)] = 0.0;
             }
         }
         volData[key.name] = ext::make_shared<StressTestScenarioData::SwaptionVolShiftData>(shiftData);
@@ -105,7 +105,7 @@ void swaptionVolShiftData(std::map < std::string,
 
 void capFloorVolShiftData(std::map < std::string,
                           ext::shared_ptr<StressTestScenarioData::CapFloorVolShiftData>>& volData,
-                          const RiskFactorKey& key, double shift,
+                          const RiskFactorKey& key, Real shift,
                           const QuantLib::ext::shared_ptr<ScenarioSimMarketParameters>& simParameters) {
     if (volData.count(key.name) == 0) {
 
@@ -114,7 +114,7 @@ void capFloorVolShiftData(std::map < std::string,
         shiftData.shiftExpiries = simParameters->capFloorVolExpiries(key.name);
         shiftData.shiftStrikes = simParameters->capFloorVolStrikes(key.name);
         for (const auto& expiry : shiftData.shiftExpiries) {
-            shiftData.shifts[expiry] = std::vector<double>(shiftData.shiftStrikes.size(), 0.0);
+            shiftData.shifts[expiry] = std::vector<Real>(shiftData.shiftStrikes.size(), 0.0);
         }
         volData[key.name] = ext::make_shared<StressTestScenarioData::CapFloorVolShiftData>(shiftData);
     }
@@ -124,7 +124,7 @@ void capFloorVolShiftData(std::map < std::string,
     volData[key.name]->shifts[expiry][strikeIndex] = shift;
 }
 
-ext::shared_ptr<StressTestScenarioData::SpotShiftData> spotShiftData(const RiskFactorKey& key, double shift) {
+ext::shared_ptr<StressTestScenarioData::SpotShiftData> spotShiftData(const RiskFactorKey& key, Real shift) {
     ext::shared_ptr<StressTestScenarioData::SpotShiftData> shiftData =
         ext::make_shared<StressTestScenarioData::SpotShiftData>();
     shiftData->shiftType = ShiftType::Absolute;
@@ -145,7 +145,7 @@ XvaExplainResults::XvaExplainResults(const QuantLib::ext::shared_ptr<InMemoryRep
 
         const std::string& nettingset = boost::get<std::string>(xvaReport->data(nettingSetIdColumn, i));
 
-        const double cva = boost::get<double>(xvaReport->data(cvaColumn, i));
+        const Real cva = boost::get<Real>(xvaReport->data(cvaColumn, i));
 
         const auto key = XvaReportKey{tradeId, nettingset};
         if (scenario != "BASE" && scenario != "t1") {
@@ -270,12 +270,12 @@ XvaExplainAnalyticImpl::createStressTestData(const QuantLib::ext::shared_ptr<ore
 
     // Write out par rates
     QuantLib::ext::shared_ptr<SimpleScenario> todayScenario = 
-        QuantLib::ext::make_shared<SimpleScenario>(inputs_->asof(), "today", 1.0);
+        QuantLib::ext::make_shared<SimpleScenario>(inputs_->asof(), "today", Real(1.0));
     for (const auto& [key, value] : todaysRates)
         todayScenario->add(key, value);
     
     QuantLib::ext::shared_ptr<SimpleScenario> mporScenario =
-        QuantLib::ext::make_shared<SimpleScenario>(inputs_->asof(), "mpor", 1.0);
+        QuantLib::ext::make_shared<SimpleScenario>(inputs_->asof(), "mpor", Real(1.0));
     for (const auto& [key, value] : mporRates)
         mporScenario->add(key, value);
 
@@ -301,9 +301,9 @@ XvaExplainAnalyticImpl::createStressTestData(const QuantLib::ext::shared_ptr<ore
         auto t0Value = todaysRates.find(key);
         QL_REQUIRE(t0Value != todaysRates.end(), "XVAExplain: Mismatch between t0 and mpor riskfactors, can not find "
                                                      << key << " in todays riskfactors");
-        double shift = mporValue - t0Value->second;
+        Real shift = mporValue - t0Value->second;
 
-        if (std::abs(shift) > inputs_->xvaExplainShiftThreshold()) {
+        if (AAD_BRANCH(std::abs(shift) > inputs_->xvaExplainShiftThreshold())) {
             StressTestScenarioData::StressTestData scenario;
             scenario.label = to_string(key);
             scenario.irCurveParShifts = true;

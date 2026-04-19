@@ -25,6 +25,7 @@
 #define quantext_cpi_bachelier_capfloor_engine_hpp
 
 #include <qle/pricingengines/cpiblackcapfloorengine.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -37,8 +38,8 @@ public:
     virtual ~CPIBachelierCapFloorEngine() = default;
 
 protected:
-    virtual double optionPriceImpl(QuantLib::Option::Type type, double forward, double strike, double stdDev,
-                                   double discount) const override;
+    virtual Real optionPriceImpl(QuantLib::Option::Type type, Real forward, Real strike, Real stdDev,
+                                   Real discount) const override;
 };
 
 } // namespace QuantExt

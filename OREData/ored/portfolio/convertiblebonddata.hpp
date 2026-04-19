@@ -27,6 +27,7 @@
 #include <ored/portfolio/referencedata.hpp>
 #include <ored/portfolio/schedule.hpp>
 #include <ored/portfolio/underlying.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -51,8 +52,8 @@ public:
                 bool initialised() const { return initialised_; }
 
                 const std::string& cap() const { return cap_; }
-                const std::vector<double>& stockPrices() const { return stockPrices_; }
-                const std::vector<std::vector<double>>& crIncrease() const { return crIncrease_; }
+                const std::vector<Real>& stockPrices() const { return stockPrices_; }
+                const std::vector<std::vector<Real>>& crIncrease() const { return crIncrease_; }
                 const std::vector<std::string>& crIncreaseDates() const { return crIncreaseDates_; }
 
                 void fromXML(ore::data::XMLNode* node) override;
@@ -61,8 +62,8 @@ public:
             private:
                 bool initialised_;
                 std::string cap_;
-                std::vector<double> stockPrices_;
-                std::vector<std::vector<double>> crIncrease_;
+                std::vector<Real> stockPrices_;
+                std::vector<std::vector<Real>> crIncrease_;
                 std::vector<std::string> crIncreaseDates_;
             };
 
@@ -92,7 +93,7 @@ public:
 
         const std::vector<std::string>& styles() const { return styles_; }
         const std::vector<std::string>& styleDates() const { return styleDates_; }
-        const std::vector<double>& prices() const { return prices_; }
+        const std::vector<Real>& prices() const { return prices_; }
         const std::vector<std::string>& priceDates() const { return priceDates_; }
         const std::vector<std::string>& priceTypes() const { return priceTypes_; }
         const std::vector<std::string>& priceTypeDates() const { return priceTypeDates_; }
@@ -100,7 +101,7 @@ public:
         const std::vector<std::string>& includeAccrualDates() const { return includeAccrualDates_; }
         const std::vector<bool>& isSoft() const { return isSoft_; }
         const std::vector<std::string>& isSoftDates() const { return isSoftDates_; }
-        const std::vector<double>& triggerRatios() const { return triggerRatios_; }
+        const std::vector<Real>& triggerRatios() const { return triggerRatios_; }
         const std::vector<std::string>& triggerRatioDates() const { return triggerRatioDates_; }
         const std::vector<std::string>& nOfMTriggers() const { return nOfMTriggers_; }
         const std::vector<std::string>& nOfMTriggerDates() const { return nOfMTriggerDates_; }
@@ -116,7 +117,7 @@ public:
         ScheduleData dates_;
         std::vector<std::string> styles_;
         std::vector<std::string> styleDates_;
-        std::vector<double> prices_;
+        std::vector<Real> prices_;
         std::vector<std::string> priceDates_;
         std::vector<std::string> priceTypes_;
         std::vector<std::string> priceTypeDates_;
@@ -124,7 +125,7 @@ public:
         std::vector<std::string> includeAccrualDates_;
         std::vector<bool> isSoft_;
         std::vector<std::string> isSoftDates_;
-        std::vector<double> triggerRatios_;
+        std::vector<Real> triggerRatios_;
         std::vector<std::string> triggerRatioDates_;
         std::vector<std::string> nOfMTriggers_;
         std::vector<std::string> nOfMTriggerDates_;
@@ -145,7 +146,7 @@ public:
 
             const std::vector<std::string>& observations() const { return observations_; }
             const std::vector<std::string>& observationDates() const { return observationDates_; }
-            const std::vector<double>& barriers() const { return barriers_; }
+            const std::vector<Real>& barriers() const { return barriers_; }
             const std::vector<std::string>& barrierDates() const { return barrierDates_; }
 
             void fromXML(ore::data::XMLNode* node) override;
@@ -156,7 +157,7 @@ public:
 
             std::vector<std::string> observations_;
             std::vector<std::string> observationDates_;
-            std::vector<double> barriers_;
+            std::vector<Real> barriers_;
             std::vector<std::string> barrierDates_;
         };
 
@@ -170,10 +171,10 @@ public:
 
                 bool initialised() const { return initialised_; }
 
-                double upperBarrier() const { return upperBarrier_; }
-                double lowerBarrier() const { return lowerBarrier_; }
-                double upperConversionRatio() const { return upperConversionRatio_; }
-                double lowerConversionRatio() const { return lowerConversionRatio_; }
+                Real upperBarrier() const { return upperBarrier_; }
+                Real lowerBarrier() const { return lowerBarrier_; }
+                Real upperConversionRatio() const { return upperConversionRatio_; }
+                Real lowerConversionRatio() const { return lowerConversionRatio_; }
 
                 void fromXML(ore::data::XMLNode* node) override;
                 ore::data::XMLNode* toXML(ore::data::XMLDocument& doc) const override;
@@ -181,10 +182,10 @@ public:
             private:
                 bool initialised_;
 
-                double upperBarrier_;
-                double lowerBarrier_;
-                double upperConversionRatio_;
-                double lowerConversionRatio_;
+                Real upperBarrier_;
+                Real lowerBarrier_;
+                Real upperConversionRatio_;
+                Real lowerConversionRatio_;
             };
 
             MandatoryConversionData() : initialised_(false) {}
@@ -219,13 +220,13 @@ public:
             const ScheduleData& dates() const { return dates_; }
             const std::vector<std::string>& references() const { return references_; }
             const std::vector<std::string>& referenceDates() const { return referenceDates_; }
-            const std::vector<double>& thresholds() const { return thresholds_; }
+            const std::vector<Real>& thresholds() const { return thresholds_; }
             const std::vector<std::string>& thresholdDates() const { return thresholdDates_; }
-            const std::vector<double>& gearings() const { return gearings_; }
+            const std::vector<Real>& gearings() const { return gearings_; }
             const std::vector<std::string>& gearingDates() const { return gearingDates_; }
-            const std::vector<double>& floors() const { return floors_; }
+            const std::vector<Real>& floors() const { return floors_; }
             const std::vector<std::string>& floorDates() const { return floorDates_; }
-            const std::vector<double>& globalFloors() const { return globalFloors_; }
+            const std::vector<Real>& globalFloors() const { return globalFloors_; }
             const std::vector<std::string>& globalFloorDates() const { return globalFloorDates_; }
 
             void fromXML(ore::data::XMLNode* node) override;
@@ -237,13 +238,13 @@ public:
             ScheduleData dates_;
             std::vector<std::string> references_;
             std::vector<std::string> referenceDates_;
-            std::vector<double> thresholds_;
+            std::vector<Real> thresholds_;
             std::vector<std::string> thresholdDates_;
-            std::vector<double> gearings_;
+            std::vector<Real> gearings_;
             std::vector<std::string> gearingDates_;
-            std::vector<double> floors_;
+            std::vector<Real> floors_;
             std::vector<std::string> floorDates_;
-            std::vector<double> globalFloors_;
+            std::vector<Real> globalFloors_;
             std::vector<std::string> globalFloorDates_;
         };
 
@@ -281,7 +282,7 @@ public:
 
             const std::string& currency() const { return currency_; }
 
-            const std::vector<double>& amounts() const { return amounts_; }
+            const std::vector<Real>& amounts() const { return amounts_; }
             const std::vector<std::string>& amountDates() const { return amountDates_; }
 
             void fromXML(ore::data::XMLNode* node) override;
@@ -291,7 +292,7 @@ public:
             bool initialised_;
 
             std::string currency_;
-            std::vector<double> amounts_;
+            std::vector<Real> amounts_;
             std::vector<std::string> amountDates_;
         };
 
@@ -304,7 +305,7 @@ public:
         const ScheduleData& dates() const { return dates_; }
         const std::vector<std::string>& styles() const { return styles_; }
         const std::vector<std::string>& styleDates() const { return styleDates_; }
-        const std::vector<double>& conversionRatios() const { return conversionRatios_; }
+        const std::vector<Real>& conversionRatios() const { return conversionRatios_; }
         const std::vector<std::string>& conversionRatioDates() const { return conversionRatioDates_; }
 
         const ContingentConversionData& contingentConversionData() const { return contingentConversionData_; }
@@ -325,7 +326,7 @@ public:
         ScheduleData dates_;
         std::vector<std::string> styles_;
         std::vector<std::string> styleDates_;
-        std::vector<double> conversionRatios_;
+        std::vector<Real> conversionRatios_;
         std::vector<std::string> conversionRatioDates_;
 
         ContingentConversionData contingentConversionData_;
@@ -350,7 +351,7 @@ public:
         const std::vector<std::string>& adjustmentStyleDates() const { return adjustmentStyleDates_; }
         const std::vector<std::string>& dividendTypes() const { return dividendTypes_; }
         const std::vector<std::string>& dividendTypeDates() const { return dividendTypeDates_; }
-        const std::vector<double>& thresholds() const { return thresholds_; }
+        const std::vector<Real>& thresholds() const { return thresholds_; }
         const std::vector<std::string>& thresholdDates() const { return thresholdDates_; }
 
         void fromXML(ore::data::XMLNode* node) override;
@@ -364,7 +365,7 @@ public:
         std::vector<std::string> adjustmentStyleDates_;
         std::vector<std::string> dividendTypes_;
         std::vector<std::string> dividendTypeDates_;
-        std::vector<double> thresholds_;
+        std::vector<Real> thresholds_;
         std::vector<std::string> thresholdDates_;
     };
 

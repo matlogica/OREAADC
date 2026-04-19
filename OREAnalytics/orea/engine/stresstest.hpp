@@ -36,6 +36,7 @@
 #include <map>
 #include <set>
 #include <tuple>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -57,7 +58,7 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
                    const QuantLib::ext::shared_ptr<ScenarioSimMarketParameters>& simMarketData,
                    const QuantLib::ext::shared_ptr<StressTestScenarioData>& stressData,
                    const QuantLib::ext::shared_ptr<ore::data::Report>& report,
-                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport = nullptr, const double threshold = 0.0,
+                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport = nullptr, const Real threshold = 0.0,
                    const Size precision = 2, const bool includePastCashflows = false,
                    const ore::data::CurveConfigurations& curveConfigs = ore::data::CurveConfigurations(),
                    const ore::data::TodaysMarketParameters& todaysMarketParams = ore::data::TodaysMarketParameters(),
@@ -75,7 +76,7 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
                    const QuantLib::ext::shared_ptr<ScenarioSimMarketParameters>& simMarketData,
                    const QuantLib::ext::shared_ptr<ScenarioReader>& scenarioReader,
                    const QuantLib::ext::shared_ptr<ore::data::Report>& report,
-                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport = nullptr, const double threshold = 0.0,
+                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport = nullptr, const Real threshold = 0.0,
                    const Size precision = 2, const bool includePastCashflows = false,
                    const ore::data::CurveConfigurations& curveConfigs = ore::data::CurveConfigurations(),
                    const ore::data::TodaysMarketParameters& todaysMarketParams = ore::data::TodaysMarketParameters(),
@@ -91,7 +92,7 @@ void runStressTest(const QuantLib::ext::shared_ptr<ore::data::Portfolio>& portfo
                    const QuantLib::ext::shared_ptr<ore::data::EngineData>& engineData, const string& baseCcy,
                    const QuantLib::ext::shared_ptr<ShiftScenarioGenerator>& scenarioGenerator,
                    const QuantLib::ext::shared_ptr<ore::data::Report>& report,
-                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport = nullptr, const double threshold = 0.0,
+                   const QuantLib::ext::shared_ptr<ore::data::Report>& cfReport = nullptr, const Real threshold = 0.0,
                    const Size precision = 2, const bool includePastCashflows = false,
                    const ore::data::CurveConfigurations& curveConfigs = ore::data::CurveConfigurations(),
                    const ore::data::TodaysMarketParameters& todaysMarketParams = ore::data::TodaysMarketParameters(),

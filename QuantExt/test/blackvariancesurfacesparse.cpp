@@ -94,8 +94,8 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurface) {
         Real strike = spot * vd[0];
         for (Size i = 1; i < vd.size(); i++) {
             Volatility vol = vd[i] / 100.0;
-            if (vol > 0.0001) {
-                Date d = today + int(all_times[i - 1] * 365); // Roughly correct
+            if (AAD_BRANCH(vol > 0.0001)) {
+                Date d = today + int(all_times[i - 1] * 365.0); // Roughly correct
                 // we have a triple
                 dates.push_back(d);
                 strikes.push_back(strike);
@@ -114,10 +114,10 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurface) {
         Real strike = spot * vd[0];
         for (Size i = 1; i < vd.size(); i++) {
             Volatility expectedVol = vd[i] / 100.0;
-            if (expectedVol > 0.0001) {
-                Date d = today + int(all_times[i - 1] * 365); // Same as above
+            if (AAD_BRANCH(expectedVol > 0.0001)) {
+                Date d = today + int(all_times[i - 1] * 365.0); // Same as above
                 Volatility vol = surface->blackVol(d, strike);
-                BOOST_CHECK_CLOSE(vol, expectedVol, 1e-12);
+                BOOST_CHECK_CLOSE(vol, expectedVol, Real(1e-12));
             }
         }
     }
@@ -128,7 +128,7 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurface) {
     for (auto vd : volData)
         all_strikes.push_back(spot * vd[0]);
     for (auto t : all_times)
-        all_dates.push_back(today + int(t * 365));
+        all_dates.push_back(today + int(t * 365.0));
 
     for (auto strike : all_strikes) {
         for (auto d : all_dates)
@@ -152,7 +152,7 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceConstantVol) {
     // any point, i.e. a flat surface
     vector<Date> dates = { Date(1, Mar, 2011), Date(1, Mar, 2011), Date(1, Mar, 2012), Date(1, Mar, 2012),
                            Date(1, Mar, 2013) };
-    vector<Real> strikes = { 2000, 3000, 2500, 3500, 3000 };
+    vector<Real> strikes = { 2000.0, 3000.0, 2500.0, 3500.0, 3000.0 };
     vector<Volatility> vols(strikes.size(), 0.1); // 10% everywhere
 
     Calendar cal = TARGET();
@@ -161,9 +161,9 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceConstantVol) {
     QuantExt::BlackVarianceSurfaceSparse surface(today, cal, dates, strikes, vols, dc);
 
     // Check we don't throw for all points and get a vol of 10%
-    for (Time t = 0.2; t < 20; t += 0.2) {
-        for (Real strike = 1500; strike < 6000; strike += 100) {
-            BOOST_CHECK_CLOSE(surface.blackVol(t, strike), 0.1, 1e-12);
+    for (Time t = 0.2; AAD_BRANCH(t < 20.0); t += 0.2) {
+        for (Real strike = 1500.0; AAD_BRANCH(strike < 6000.0); strike += 100.0) {
+            BOOST_CHECK_CLOSE(surface.blackVol(t, strike), Real(0.1), Real(1e-12));
         }
     }
 }
@@ -179,7 +179,7 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceInputs) {
     // the 3 vectors we pass into the vol term structure
     // We insure that the vectors don't match in size.
     vector<Date> dates = { Date(1, Mar, 2011), Date(1, Mar, 2011), Date(1, Mar, 2012), Date(1, Mar, 2012) };
-    vector<Real> strikes = { 2000, 3000, 2500, 3500, 3000 };
+    vector<Real> strikes = { 2000.0, 3000.0, 2500.0, 3500.0, 3000.0 };
     vector<Volatility> vols(strikes.size(), 0.1);
 
     Calendar cal = TARGET();
@@ -202,7 +202,7 @@ BOOST_AUTO_TEST_CASE(testBalckVarianceEdgeCases) {
     // any point, i.e. a flat surface
     vector<Date> dates = { Date(1, Mar, 2011), Date(1, Mar, 2011), Date(1, Mar, 2012), Date(1, Mar, 2012),
                            Date(1, Mar, 2013) };
-    vector<Real> strikes = { 2000, 3000, 2500, 3500, 3000 };
+    vector<Real> strikes = { 2000.0, 3000.0, 2500.0, 3500.0, 3000.0 };
     vector<Volatility> vols(strikes.size(), 0.1); // 10% everywhere
 
     Calendar cal = TARGET();
@@ -214,18 +214,18 @@ BOOST_AUTO_TEST_CASE(testBalckVarianceEdgeCases) {
     Real strike3 = 1500.0;          // between strikes strike
     Real strike4 = strikes.back();  // highest strike
 
-    Real strikeNeg = -1000;
+    Real strikeNeg = -1000.0;
     // at reference date
     QuantExt::BlackVarianceSurfaceSparse surface(today, cal, dates, strikes, vols, dc);
-    BOOST_CHECK_CLOSE(surface.blackVol(t, strike1), 0.1, 1e-12);
-    BOOST_CHECK_CLOSE(surface.blackVol(t, strike2), 0.1, 1e-12);
-    BOOST_CHECK_CLOSE(surface.blackVol(t, strike3), 0.1, 1e-12);
-    BOOST_CHECK_CLOSE(surface.blackVol(t, strike4), 0.1, 1e-12);
+    BOOST_CHECK_CLOSE(surface.blackVol(t, strike1), Real(0.1), Real(1e-12));
+    BOOST_CHECK_CLOSE(surface.blackVol(t, strike2), Real(0.1), Real(1e-12));
+    BOOST_CHECK_CLOSE(surface.blackVol(t, strike3), Real(0.1), Real(1e-12));
+    BOOST_CHECK_CLOSE(surface.blackVol(t, strike4), Real(0.1), Real(1e-12));
 
     // passed reference date
     Time t1 = surface.timeFromReference(Date(1, Mar, 2014));
     Real expectedVol = 0.1;
-    BOOST_CHECK_CLOSE(surface.blackVol(t1, strike2), expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(surface.blackVol(t1, strike2), expectedVol, Real(1e-12));
 
     // negative strike
     BOOST_CHECK_THROW(surface.blackVol(t, strikeNeg), QuantLib::Error);
@@ -243,7 +243,7 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSinglePoint) {
     // the 3 vectors we pass into the vol term structure
     // We setup a single point with 10% - should be a flat surface
     vector<Date> dates = { Date(1, Mar, 2011) };
-    vector<Real> strikes = { 2500 };
+    vector<Real> strikes = { 2500.0 };
     vector<Volatility> vols(strikes.size(), 0.1); // 10% everywhere
 
     Calendar cal = TARGET();
@@ -252,9 +252,9 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSinglePoint) {
     QuantExt::BlackVarianceSurfaceSparse surface(today, cal, dates, strikes, vols, dc);
 
     // Check we don't throw for all points and get a vol of 10%
-    for (Time t = 0.0; t < 20; t += 0.2) {
-        for (Real strike = 1500; strike < 6000; strike += 100) {
-            BOOST_CHECK_CLOSE(surface.blackVol(t, strike), 0.1, 1e-12);
+    for (Time t = 0.0; AAD_BRANCH(t < 20.0); t += 0.2) {
+        for (Real strike = 1500.0; AAD_BRANCH(strike < 6000.0); strike += 100.0) {
+            BOOST_CHECK_CLOSE(surface.blackVol(t, strike), Real(0.1), Real(1e-12));
         }
     }
 }
@@ -272,7 +272,7 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceAxisInterp) {
     // We setup a 4 X 4 grid with different vols everywhere.
     // We test interpolations on grid edges and in centre
     vector<Date> dates = { Date(1, Mar, 2011), Date(1, Mar, 2011), Date(1, Mar, 2012), Date(1, Mar, 2012) };
-    vector<Real> strikes = { 2000, 3000, 2000, 3000 };
+    vector<Real> strikes = { 2000.0, 3000.0, 2000.0, 3000.0 };
     vector<Volatility> vols = { 0.105, 0.12, 0.17, 0.15 };
 
     Calendar cal = TARGET();
@@ -284,9 +284,9 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceAxisInterp) {
     auto t1 = surface->timeFromReference(Date(1, Mar, 2011)); // on first date
     auto t2 = surface->timeFromReference(Date(1, Sep, 2011)); // between 2 dates
     auto t3 = surface->timeFromReference(Date(1, Mar, 2012)); // on last date
-    Real s1 = 2000;                                           // on first strike
-    Real s2 = 2500;                                           // between 2 strikes
-    Real s3 = 3000;                                           // on last strike
+    Real s1 = 2000.0;                                           // on first strike
+    Real s2 = 2500.0;                                           // between 2 strikes
+    Real s3 = 3000.0;                                           // on last strike
 
     // expected vals
     Volatility e1 = 0.151634737915710;
@@ -296,11 +296,11 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceAxisInterp) {
     Volatility e5 = 0.140795255664746;
 
     // checks
-    BOOST_CHECK_CLOSE(e1, surface->blackVol(t2, s1), 1e-12);
-    BOOST_CHECK_CLOSE(e2, surface->blackVol(t1, s2), 1e-12);
-    BOOST_CHECK_CLOSE(e3, surface->blackVol(t2, s2), 1e-12);
-    BOOST_CHECK_CLOSE(e4, surface->blackVol(t3, s2), 1e-12);
-    BOOST_CHECK_CLOSE(e5, surface->blackVol(t2, s3), 1e-12);
+    BOOST_CHECK_CLOSE(e1, surface->blackVol(t2, s1), Real(1e-12));
+    BOOST_CHECK_CLOSE(e2, surface->blackVol(t1, s2), Real(1e-12));
+    BOOST_CHECK_CLOSE(e3, surface->blackVol(t2, s2), Real(1e-12));
+    BOOST_CHECK_CLOSE(e4, surface->blackVol(t3, s2), Real(1e-12));
+    BOOST_CHECK_CLOSE(e5, surface->blackVol(t2, s3), Real(1e-12));
 }
 
 BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceFlatExtrapolation) {
@@ -315,7 +315,7 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceFlatExtrapolation) {
     // the 3 vectors we pass into the vol term structure
     // We setup a 4 X 4 grid with different vols everywhere.
     vector<Date> dates = { Date(1, Mar, 2011), Date(1, Mar, 2011), Date(1, Mar, 2012), Date(1, Mar, 2012) };
-    vector<Real> strikes = { 2000, 3000, 2000, 3000 };
+    vector<Real> strikes = { 2000.0, 3000.0, 2000.0, 3000.0 };
     vector<Volatility> vols = { 0.105, 0.12, 0.17, 0.15 };
 
     Calendar cal = TARGET();
@@ -324,9 +324,9 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceFlatExtrapolation) {
     auto surface = QuantLib::ext::make_shared<QuantExt::BlackVarianceSurfaceSparse<>>(today, cal, dates, strikes, vols, dc, true,
                                                                             true, QuantLib::BlackVolTimeExtrapolation::FlatVolatility);
 
-    Real s1 = 2000; // on first strike
-    Real s2 = 2500; // between 2 strikes
-    Real s3 = 3000; // on last strike
+    Real s1 = 2000.0; // on first strike
+    Real s2 = 2500.0; // between 2 strikes
+    Real s3 = 3000.0; // on last strike
 
     Time tb = surface->times().back();
     Real edgeVol1 = surface->blackVol(tb, s1);
@@ -337,14 +337,14 @@ BOOST_AUTO_TEST_CASE(testBlackVarianceSurfaceFlatExtrapolation) {
     Real edgeVar2 = surface->blackVariance(tb, s2);
     Real edgeVar3 = surface->blackVariance(tb, s3);
 
-    for (Real t = 1; t < 10; t++) {
-        BOOST_CHECK_CLOSE(edgeVol1, surface->blackVol(tb + t, s1), 1e-12);
-        BOOST_CHECK_CLOSE(edgeVol2, surface->blackVol(tb + t, s2), 1e-12);
-        BOOST_CHECK_CLOSE(edgeVol3, surface->blackVol(tb + t, s3), 1e-12);
+    for (Real t = 1.0; AAD_BRANCH(t < 10.0); t++) {
+        BOOST_CHECK_CLOSE(edgeVol1, surface->blackVol(tb + t, s1), Real(1e-12));
+        BOOST_CHECK_CLOSE(edgeVol2, surface->blackVol(tb + t, s2), Real(1e-12));
+        BOOST_CHECK_CLOSE(edgeVol3, surface->blackVol(tb + t, s3), Real(1e-12));
 
-        BOOST_CHECK_CLOSE(edgeVar1, surface->blackVariance(tb + t, s1) * tb / (tb + t), 1e-12);
-        BOOST_CHECK_CLOSE(edgeVar2, surface->blackVariance(tb + t, s2) * tb / (tb + t), 1e-12);
-        BOOST_CHECK_CLOSE(edgeVar3, surface->blackVariance(tb + t, s3) * tb / (tb + t), 1e-12);
+        BOOST_CHECK_CLOSE(edgeVar1, surface->blackVariance(tb + t, s1) * tb / (tb + t), Real(1e-12));
+        BOOST_CHECK_CLOSE(edgeVar2, surface->blackVariance(tb + t, s2) * tb / (tb + t), Real(1e-12));
+        BOOST_CHECK_CLOSE(edgeVar3, surface->blackVariance(tb + t, s3) * tb / (tb + t), Real(1e-12));
     }
 }
 

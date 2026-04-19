@@ -8,8 +8,8 @@ namespace QuantExt {
 QuantLib::ext::shared_ptr<QuantLib::YoYOptionletVolatilitySurface> YoYOptionletSurfaceStripper::operator()(
     const QuantLib::ext::shared_ptr<QuantLib::YoYCapFloorTermPriceSurface>& priceSurface,
     const QuantLib::ext::shared_ptr<QuantLib::YoYInflationIndex>& index,
-    const QuantLib::Handle<QuantLib::YieldTermStructure>& discountCurve, double accuracy, double globalAccuracy,
-    size_t maxAttemps, double maxFactor, double minFactor, bool dontThrow, size_t dontThrowSteps) const {
+    const QuantLib::Handle<QuantLib::YieldTermStructure>& discountCurve, Real accuracy, Real globalAccuracy,
+    size_t maxAttemps, Real maxFactor, Real minFactor, bool dontThrow, size_t dontThrowSteps) const {
     QL_REQUIRE(priceSurface != nullptr, "YoYOptionletSurfaceStripper: missing price surface");
     QL_REQUIRE(index != nullptr, "YoYOptionletSurfaceStripper: missing yoy index");
     QL_REQUIRE(!discountCurve.empty(), "YoYOptionletSurfaceStripper: missing discount curve");
@@ -17,7 +17,7 @@ QuantLib::ext::shared_ptr<QuantLib::YoYOptionletVolatilitySurface> YoYOptionletS
 
     if (dontThrow) {
         firstCapletSolver =
-            std::make_unique<QuantExt::YoYOptionletStripperSolverWithFallBack>(1e-8, 0.3, dontThrowSteps);
+            std::make_unique<QuantExt::YoYOptionletStripperSolverWithFallBack>(Real(1e-8), Real(0.3), dontThrowSteps);
     } else {
         firstCapletSolver = std::make_unique<QuantLib::YoYOptionletSolver>();
     }
@@ -33,7 +33,7 @@ QuantLib::ext::shared_ptr<QuantLib::YoYOptionletVolatilitySurface> YoYOptionletS
     QuantLib::ext::shared_ptr<QuantLib::YoYOptionletVolatilitySurface> ovs =
         QuantLib::ext::dynamic_pointer_cast<QuantLib::YoYOptionletVolatilitySurface>(
             QuantLib::ext::make_shared<QuantLib::ConstantYoYOptionletVolatility>(
-                0.0, priceSurface->settlementDays(), priceSurface->calendar(), priceSurface->businessDayConvention(),
+                Real(0.0), priceSurface->settlementDays(), priceSurface->calendar(), priceSurface->businessDayConvention(),
                 priceSurface->dayCounter(), priceSurface->observationLag(), priceSurface->frequency(),
                 priceSurface->indexIsInterpolated()));
     QuantLib::Handle<QuantLib::YoYOptionletVolatilitySurface> hovs(ovs);

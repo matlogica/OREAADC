@@ -34,6 +34,7 @@
 #include <ql/time/calendar.hpp>
 #include <ql/time/daycounter.hpp>
 #include <qle/termstructures/fxsmilesection.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -107,7 +108,7 @@ public:
     //@}
     //! \name VolatilityTermStructure interface
     //@{
-    Real minStrike() const override { return 0; }
+    Real minStrike() const override { return 0.0; }
     Real maxStrike() const override { return QL_MAX_REAL; }
     //@}
     //! \name Visitability

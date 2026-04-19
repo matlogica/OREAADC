@@ -25,6 +25,7 @@
 //#include <ql/experimental/credit/basket.hpp>
 
 #include <ql/utilities/null_deleter.hpp>
+#include <ql/types.hpp>
 
 /* Intended to replace LossDistribution in
     ql/experimental/credit/lossdistribution, not sure its covering all the

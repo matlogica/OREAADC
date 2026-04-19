@@ -294,8 +294,8 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
     string fixDC = "30/360";
     string floatDC = "ACT/365";
 
-    vector<double> notional(1, 1000000);
-    vector<double> spread(1, 0);
+    vector<Real> notional(1, 1000000.0);
+    vector<Real> spread(1, 0.0);
 
     for (Size i = 0; i < portfolioSize; i++) {
         Size term = portfolioSize == 1 ? 20 : randInt(rng, minTerm, maxTerm);
@@ -319,7 +319,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         string floatFreq = portfolioSize == 1 ? "6M" : index.substr(index.find('-', 4) + 1);
 
         // fixed details
-        Real fixedRate = portfolioSize == 1 ? 0.02 : randInt(rng, minFixedBps, maxFixedBps) / 100.0;
+        Real fixedRate = portfolioSize == 1 ? Real(0.02) : Real(randInt(rng, minFixedBps, maxFixedBps) / 100.0);
         string fixFreq = portfolioSize == 1 ? "1Y" : randString(rng, fixedTenors);
 
         // envelope
@@ -332,11 +332,11 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         bool isPayer = randBoolean(rng);
 
         // fixed Leg - with dummy rate
-        LegData fixedLeg(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate)), isPayer, ccy, fixedSchedule,
+        LegData fixedLeg(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate)), isPayer, ccy, fixedSchedule,
                          fixDC, notional);
 
         // float Leg
-        vector<double> spreads(1, 0);
+        vector<Real> spreads(1, 0.0);
         LegData floatingLeg(QuantLib::ext::make_shared<FloatingLegData>(index, days, false, spread), !isPayer, ccy,
                             floatSchedule, floatDC, notional);
 
@@ -358,7 +358,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         BOOST_ERROR("Failed to build portfolio (got " << portfolio->size() << " expected " << portfolioSize << ")");
 
     // Dump stats about portfolio
-    Time maturity = 0;
+    Time maturity = 0.0;
     DayCounter dc = ActualActual(ActualActual::ISDA);
     map<string, Size> fixedFreqs;
     map<string, Size> floatFreqs;
@@ -448,7 +448,7 @@ BOOST_AUTO_TEST_CASE(testDoublePrecisionInMemoryCubeFileIO) {
     vector<Date> dates(100, d);
     Size samples = 1000;
     auto c = QuantLib::ext::make_shared<DoublePrecisionInMemoryCube>(d, ids, dates, samples);
-    testCubeFileIO<DoublePrecisionInMemoryCube>(c, "DoublePrecisionInMemoryCube", 1e-14);
+    testCubeFileIO<DoublePrecisionInMemoryCube>(c, "DoublePrecisionInMemoryCube", Real(1e-14));
 }
 
 BOOST_AUTO_TEST_CASE(testDoublePrecisionInMemoryCubeFileNIO) {
@@ -458,7 +458,7 @@ BOOST_AUTO_TEST_CASE(testDoublePrecisionInMemoryCubeFileNIO) {
     Size samples = 200;
     Size depth = 6;
     auto c = QuantLib::ext::make_shared<DoublePrecisionInMemoryCubeN>(d, ids, dates, samples, depth);
-    testCubeFileIO<DoublePrecisionInMemoryCubeN>(c, "DoublePrecisionInMemoryCubeN", 1e-14);
+    testCubeFileIO<DoublePrecisionInMemoryCubeN>(c, "DoublePrecisionInMemoryCubeN", Real(1e-14));
 }
 
 BOOST_AUTO_TEST_CASE(testInMemoryCubeGetSetbyDateID) {
@@ -534,7 +534,7 @@ BOOST_AUTO_TEST_CASE(testDoublePrecisionJaggedCube) {
     QuantLib::ext::shared_ptr<Portfolio> portfolio = buildPortfolio(portfolioSize, factory);
 
     Size samples = 10;
-    JaggedCube<double> jaggedCube(today, portfolio, d->dates(), samples, depth);
+    JaggedCube<Real> jaggedCube(today, portfolio, d->dates(), samples, depth);
     testCube(jaggedCube, "DoublePrecisionJaggedCube", 1e-5, portfolio, d);
     IndexManager::instance().clearHistories();
 }

@@ -84,7 +84,7 @@ void BondIndexBuilder::buildIndex(const bool relative, const Calendar& fixingCal
                                                              engineFactory->configuration(MarketContext::pricing));
     }
 
-    Handle<Quote> spread(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    Handle<Quote> spread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     try {
         spread =
             engineFactory->market()->securitySpread(securityId, engineFactory->configuration(MarketContext::pricing));
@@ -127,12 +127,12 @@ void BondIndexBuilder::addRequiredFixings(RequiredFixings& requiredFixings, Leg 
 }
 
 Real BondIndexBuilder::priceAdjustment(Real price) {
-    if (price == Null<Real>())
+    if (AAD_BRANCH(price == Null<Real>()))
         return price;
 
     Real adj = bondData_.priceQuoteMethod() == QuantExt::BondIndex::PriceQuoteMethod::CurrencyPerUnit
                    ? 1.0 / bondData_.priceQuoteBaseValue()
-                   : 1.0;
+                   : Real(1.0);
     return price * adj;
 }
 

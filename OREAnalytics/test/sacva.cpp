@@ -135,36 +135,36 @@ vector<BucketCorrelationData> cachedBucketCorrelationData() {
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",     "4",         0.25 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",     "5",         0.2 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",     "6",         0.15 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",     "7",         0 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",     "7",         0.0 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",     "8",         0.45 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "2",     "2",         1.00 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "2",     "3",         0.05 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "2",     "4",         0.15 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "2",     "5",         0.2 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "2",     "6",         0.05 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "2",     "7",         0 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "2",     "7",         0.0 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "2",     "8",         0.45 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "3",     "3",         1 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "3",     "3",         1.0 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "3",     "4",         0.2 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "3",     "5",         0.25 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "3",     "6",         0.05 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "3",     "7",         0 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "3",     "7",         0.0 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "3",     "8",         0.45 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "4",     "4",         1.00 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "4",     "5",         0.25 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "4",     "6",         0.05 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "4",     "7",         0 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "4",     "7",         0.0 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "4",     "8",         0.45 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "5",     "5",         1.00 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "5",     "6",         0.05 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "5",     "7",         0 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "5",     "7",         0.0 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "5",     "8",         0.45 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "6",     "6",         1.00 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "6",     "7",         0 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "6",     "7",         0.0 },
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "6",     "8",         0.45 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "7",     "7",         1 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "7",     "8",         0 },
-        { CvaRiskFactorKey::KeyType::CreditCounterparty, "8",     "8",         1 }
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "7",     "7",         1.0 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "7",     "8",         0.0 },
+        { CvaRiskFactorKey::KeyType::CreditCounterparty, "8",     "8",         1.0 }
 
     };
     // clang-format on
@@ -192,12 +192,12 @@ vector<RiskWeightData> cachedRiskWeightData() {
         { CvaRiskFactorKey::KeyType::InterestRate, "USD",  CvaRiskFactorKey::MarginType::Delta,  "Inflation",0.0111 },
         { CvaRiskFactorKey::KeyType::InterestRate, "NOK",  CvaRiskFactorKey::MarginType::Delta,  "30Y",      0.0158 },
         { CvaRiskFactorKey::KeyType::InterestRate, "NOK",  CvaRiskFactorKey::MarginType::Delta,  "Inflation",0.0158 },
-        { CvaRiskFactorKey::KeyType::InterestRate, "USD",  CvaRiskFactorKey::MarginType::Vega,  "IRVolatility",  1 },
-        { CvaRiskFactorKey::KeyType::InterestRate, "USD",  CvaRiskFactorKey::MarginType::Vega,  "InflationVolatilty",  1 },
-        { CvaRiskFactorKey::KeyType::InterestRate, "NOK",  CvaRiskFactorKey::MarginType::Vega,  "IRVolatility",  1 },
-        { CvaRiskFactorKey::KeyType::InterestRate, "NOK",  CvaRiskFactorKey::MarginType::Vega,  "InflationVolatilty",  1 },
+        { CvaRiskFactorKey::KeyType::InterestRate, "USD",  CvaRiskFactorKey::MarginType::Vega,  "IRVolatility",  1.0 },
+        { CvaRiskFactorKey::KeyType::InterestRate, "USD",  CvaRiskFactorKey::MarginType::Vega,  "InflationVolatilty",  1.0 },
+        { CvaRiskFactorKey::KeyType::InterestRate, "NOK",  CvaRiskFactorKey::MarginType::Vega,  "IRVolatility",  1.0 },
+        { CvaRiskFactorKey::KeyType::InterestRate, "NOK",  CvaRiskFactorKey::MarginType::Vega,  "InflationVolatilty",  1.0 },
         { CvaRiskFactorKey::KeyType::ForeignExchange, "NOK",  CvaRiskFactorKey::MarginType::Delta, "FXSpot", 0.11 },
-        { CvaRiskFactorKey::KeyType::ForeignExchange, "NOK",  CvaRiskFactorKey::MarginType::Vega,  "FXVolatility", 1},
+        { CvaRiskFactorKey::KeyType::ForeignExchange, "NOK",  CvaRiskFactorKey::MarginType::Vega,  "FXVolatility", 1.0},
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",  CvaRiskFactorKey::MarginType::Delta,  "CPTY_A/1Y", 0.6},
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",  CvaRiskFactorKey::MarginType::Delta,  "CPTY_B/5Y", 0.7},
         { CvaRiskFactorKey::KeyType::CreditCounterparty, "1",  CvaRiskFactorKey::MarginType::Delta,  "CPTY_C/5Y", 0.8}
@@ -328,16 +328,16 @@ void SaCvaTest::testSACVA_RiskFactorCorrelation() {
         QuantLib::ext::make_shared<ore::data::CounterpartyManager>();
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_a =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, 0.6, 0.5);
+            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, Real(0.6), Real(0.5));
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_b =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_B", false, ore::data::CounterpartyCreditQuality::HY, 0.7, 0.5);
+            "CPTY_B", false, ore::data::CounterpartyCreditQuality::HY, Real(0.7), Real(0.5));
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_c =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_C", false, ore::data::CounterpartyCreditQuality::NR, 0.8, 0.5);
+            "CPTY_C", false, ore::data::CounterpartyCreditQuality::NR, Real(0.8), Real(0.5));
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_d =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_D", false, ore::data::CounterpartyCreditQuality::HY, 0.8, 0.5);
+            "CPTY_D", false, ore::data::CounterpartyCreditQuality::HY, Real(0.8), Real(0.5));
     countypartyManager->add(cp_a);
     countypartyManager->add(cp_b);
     countypartyManager->add(cp_c);
@@ -406,13 +406,13 @@ void SaCvaTest::testSACVA_RiskWeight() {
         QuantLib::ext::make_shared<ore::data::CounterpartyManager>();
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_a =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, 0.6, 0.5);
+            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, Real(0.6), Real(0.5));
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_b =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_B", false, ore::data::CounterpartyCreditQuality::HY, 0.7, 0.5);
+            "CPTY_B", false, ore::data::CounterpartyCreditQuality::HY, Real(0.7), Real(0.5));
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_c =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_C", false, ore::data::CounterpartyCreditQuality::NR, 0.8, 0.5);
+            "CPTY_C", false, ore::data::CounterpartyCreditQuality::NR, Real(0.8), Real(0.5));
     countypartyManager->add(cp_a);
     countypartyManager->add(cp_b);
     countypartyManager->add(cp_c);
@@ -441,7 +441,7 @@ void SaCvaTest::testSACVA_FxDeltaCalc() {
         QuantLib::ext::make_shared<ore::data::CounterpartyManager>();
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_a =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, 0.05, 0.5);
+            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, Real(0.05), Real(0.5));
     countypartyManager->add(cp_a);
 
     SaCvaSensitivityLoader cvaLoader;
@@ -481,7 +481,7 @@ void SaCvaTest::testSACVA_FxVegaCalc() {
         QuantLib::ext::make_shared<ore::data::CounterpartyManager>();
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_a =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, 0.05, 0.5);
+            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, Real(0.05), Real(0.5));
     countypartyManager->add(cp_a);
 
     SaCvaSensitivityLoader cvaLoader;
@@ -521,7 +521,7 @@ void SaCvaTest::testSACVA_IrVegaCalc() {
         QuantLib::ext::make_shared<ore::data::CounterpartyManager>();
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_a =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, 0.05, 0.5);
+            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, Real(0.05), Real(0.5));
     countypartyManager->add(cp_a);
 
     SaCvaSensitivityLoader cvaLoader;
@@ -561,7 +561,7 @@ void SaCvaTest::testSACVA_IrDeltaCalc() {
         QuantLib::ext::make_shared<ore::data::CounterpartyManager>();
     QuantLib::ext::shared_ptr<ore::data::CounterpartyInformation> cp_a =
         QuantLib::ext::make_shared<ore::data::CounterpartyInformation>(
-            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, 0.05, 0.5);
+            "CPTY_A", false, ore::data::CounterpartyCreditQuality::HY, Real(0.05), Real(0.5));
     countypartyManager->add(cp_a);
 
     SaCvaSensitivityLoader cvaLoader;

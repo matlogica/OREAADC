@@ -72,9 +72,9 @@ void VarSwap::build(const QuantLib::ext::shared_ptr<ore::data::EngineFactory>& e
         cal_ = ore::data::parseCalendar(ccy.code());
     }
 
-    QL_REQUIRE(strike_ > 0 && !close_enough(strike_, 0.0),
+    QL_REQUIRE(AAD_BRANCH(strike_ > 0.0) && !close_enough(strike_, 0.0),
                "VarSwap::build() strike must be positive (" << strike_ << ")");
-    QL_REQUIRE(notional_ > 0 || close_enough(notional_, 0.0),
+    QL_REQUIRE(AAD_BRANCH(notional_ > 0.0) || close_enough(notional_, 0.0),
                "VarSwap::build() notional must be non-negative (" << notional_ << ")");
 
     // Input strike is annualised Vol
@@ -113,9 +113,9 @@ QuantLib::Real VarSwap::notional() const {
     MomentType momentType = parseMomentType(momentType_);
     if (momentType == MomentType::Variance) {
         Real varianceNotional = notional_ / (2 * 100 * strike_);
-        return varianceNotional * 10000;
+        return varianceNotional * 10000.0;
     } else
-        return notional_ * 100;
+        return notional_ * 100.0;
 }
 
 void VarSwap::fromXML(XMLNode* node) {

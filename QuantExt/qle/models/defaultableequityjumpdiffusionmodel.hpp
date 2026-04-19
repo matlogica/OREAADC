@@ -186,7 +186,7 @@ private:
     mutable Real totalBlackVariance_ = 1.0;
 
     // step size to compute r, q with finite differences
-    static constexpr Real fh_ = 1E-4;
+    static constexpr double fh_ = 1E-4;
 };
 
 } // namespace QuantExt

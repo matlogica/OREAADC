@@ -215,17 +215,17 @@ string to_string(const InterpolationType& interpolationType) {
 vector<Date> cachedDates = list_of(Date(5, Feb, 2016))(Date(7, Feb, 2017))(Date(6, Aug, 2020))(Date(5, Aug, 2022))(Date(7, Aug, 2025))(Date(7, Aug, 2035));
 map<Size, vector<Real> > cachedValues = map_list_of
     // Linear, flat first = false
-    (0, list_of(0.000000000000)(0.009939243164)(0.008398540935)(0.008216105988)(0.006859464219)(0.006598726907).convert_to_container<vector<Real> >())
+    (0, list_of(Real(0.000000000000))(0.009939243164)(0.008398540935)(0.008216105988)(0.006859464219)(0.006598726907).convert_to_container<vector<Real> >())
     // Linear, flat first = true
-    (1, list_of(0.009938000000)(0.009938000000)(0.008399019469)(0.008215852284)(0.006859635836)(0.006598586367).convert_to_container<vector<Real> >())
+    (1, list_of(Real(0.009938000000))(0.009938000000)(0.008399019469)(0.008215852284)(0.006859635836)(0.006598586367).convert_to_container<vector<Real> >())
     // BackwardFlat, flat first = false
-    (2, list_of(0.000000000000)(0.009938000000)(0.008799306892)(0.008279139515)(0.007401656494)(0.006715983817).convert_to_container<vector<Real> >())
+    (2, list_of(Real(0.000000000000))(0.009938000000)(0.008799306892)(0.008279139515)(0.007401656494)(0.006715983817).convert_to_container<vector<Real> >())
     // BackwardFlat, flat first = true
-    (3, list_of(0.009938000000)(0.009938000000)(0.008799306892)(0.008279139515)(0.007401656494)(0.006715983817).convert_to_container<vector<Real> >())
+    (3, list_of(Real(0.009938000000))(0.009938000000)(0.008799306892)(0.008279139515)(0.007401656494)(0.006715983817).convert_to_container<vector<Real> >())
     // LinearFlat, flat first = false
-    (4, list_of(0.000000000000)(0.009939243164)(0.008398540935)(0.008216105988)(0.006859464219)(0.006598726907).convert_to_container<vector<Real> >())
+    (4, list_of(Real(0.000000000000))(0.009939243164)(0.008398540935)(0.008216105988)(0.006859464219)(0.006598726907).convert_to_container<vector<Real> >())
     // LinearFlat, flat first = true
-    (5, list_of(0.009938000000)(0.009938000000)(0.008399019469)(0.008215852284)(0.006859635836)(0.006598586367).convert_to_container<vector<Real> >());
+    (5, list_of(Real(0.009938000000))(0.009938000000)(0.008399019469)(0.008215852284)(0.006859635836)(0.006598586367).convert_to_container<vector<Real> >());
 // clang-format on
 
 // Cached values, on dates that are not curve nodes, for comparison below.
@@ -235,17 +235,17 @@ map<Size, vector<Real> > cachedValues = map_list_of
 vector<Date> cachedNonNodeDates = list_of(Date(5, Aug, 2016))(Date(6, Aug, 2021))(Date(7, Aug, 2036));
 map<Size, vector<Real> > cachedNonNodeValues = map_list_of
     // Linear, flat first = false
-    (0, list_of(0.004915603956)(0.008307198335)(0.006572596059).convert_to_container<vector<Real> >())
+    (0, list_of(Real(0.004915603956))(0.008307198335)(0.006572596059).convert_to_container<vector<Real> >())
     // Linear, flat first = true
-    (1, list_of(0.009938000000)(0.008307310247)(0.006572424235).convert_to_container<vector<Real> >())
+    (1, list_of(Real(0.009938000000))(0.008307310247)(0.006572424235).convert_to_container<vector<Real> >())
     // BackwardFlat, flat first = false
-    (2, list_of(0.009938000000)(0.008279139515)(0.006715983817).convert_to_container<vector<Real> >())
+    (2, list_of(Real(0.009938000000))(0.008279139515)(0.006715983817).convert_to_container<vector<Real> >())
     // BackwardFlat, flat first = true
-    (3, list_of(0.009938000000)(0.008279139515)(0.006715983817).convert_to_container<vector<Real> >())
+    (3, list_of(Real(0.009938000000))(0.008279139515)(0.006715983817).convert_to_container<vector<Real> >())
     // LinearFlat, flat first = false
-    (4, list_of(0.004915603956)(0.008307198335)(0.006598726907).convert_to_container<vector<Real> >())
+    (4, list_of(Real(0.004915603956))(0.008307198335)(0.006598726907).convert_to_container<vector<Real> >())
     // LinearFlat, flat first = true
-    (5, list_of(0.009938000000)(0.008307310247)(0.006598586367).convert_to_container<vector<Real> >());
+    (5, list_of(Real(0.009938000000))(0.008307310247)(0.006598586367).convert_to_container<vector<Real> >());
 // clang-format on
 
 } // namespace

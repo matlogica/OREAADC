@@ -28,6 +28,7 @@
 #include <ored/scripting/scriptedinstrument.hpp>
 
 #include <ored/configuration/conventions.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

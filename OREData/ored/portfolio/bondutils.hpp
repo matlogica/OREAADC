@@ -28,6 +28,7 @@
 #include <ored/portfolio/legdata.hpp>
 
 #include <ored/portfolio/referencedata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -106,7 +107,7 @@ struct BondFutureUtils {
     enum BondFutureType { ShortTenorUS, LongTenorUS };
 
     static std::pair<QuantLib::Date, QuantLib::Date>
-    deduceDates(const boost::shared_ptr<BondFutureReferenceDatum>& refData);
+    deduceDates(const QuantLib::ext::shared_ptr<BondFutureReferenceDatum>& refData);
 
     static std::pair<QuantLib::Date, QuantLib::Date>
     deduceDates(const std::string& currency, const std::string& contractMonth, const std::string& rootDateStr,
@@ -117,10 +118,10 @@ struct BondFutureUtils {
 
     static void checkDates(const QuantLib::Date& expiry, const QuantLib::Date& settlementDate);
 
-    static double conversionFactor(const BondFutureUtils::BondFutureType& type, const Date& futureExpiry,
-                                   const double fixedRate, const Date bondMaturity);
+    static Real conversionFactor(const BondFutureUtils::BondFutureType& type, const Date& futureExpiry,
+                                   const Real fixedRate, const Date bondMaturity);
 
-    static std::pair<std::string, double> identifyCtdBond(const ext::shared_ptr<EngineFactory>& engineFactory,
+    static std::pair<std::string, Real> identifyCtdBond(const ext::shared_ptr<EngineFactory>& engineFactory,
                                                           const std::string& futureContract, const bool pricing = true);
 
     //! deprecated, strip a bond to cashflows after given expiry (throws for non-vanilla bonds)

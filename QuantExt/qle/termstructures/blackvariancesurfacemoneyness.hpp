@@ -31,6 +31,7 @@
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <ql/time/daycounters/actual365fixed.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -71,7 +72,7 @@ public:
     //@}
     //! \name VolatilityTermStructure interface
     //@{
-    Real minStrike() const override { return 0; }
+    Real minStrike() const override { return 0.0; }
     Real maxStrike() const override { return QL_MAX_REAL; }
     //@}
     //! \name Observer interface

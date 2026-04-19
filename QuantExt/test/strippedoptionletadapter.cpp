@@ -65,10 +65,10 @@ public:
         strikes[1] = 0.04;
 
         // clang-format off
-        vols[0].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0091)));
-        vols[0].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0092)));
-        vols[1].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0070)));
-        vols[1].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0088)));
+        vols[0].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0091))));
+        vols[0].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0092))));
+        vols[1].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0070))));
+        vols[1].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0088))));
         // clang-format on
 
         // Create the optionlet surface
@@ -96,22 +96,22 @@ BOOST_FIXTURE_TEST_CASE(testFlatExtrapAfterLastExpiry, F) {
     // Check flat extrapolation on the pillar strikes
     for (Size i = 0; i < strikes.size(); i++) {
         Volatility testVol = adapter->volatility(testDate, strikes[i], true);
-        BOOST_CHECK_CLOSE(testVol, vols.back()[i]->value(), 1e-12);
+        BOOST_CHECK_CLOSE(testVol, vols.back()[i]->value(), Real(1e-12));
     }
 
     // Check flat extrapolation below first strike
     Volatility testVol = adapter->volatility(testDate, strikes.front() / 2.0, true);
-    BOOST_CHECK_CLOSE(testVol, vols.back().front()->value(), 1e-12);
+    BOOST_CHECK_CLOSE(testVol, vols.back().front()->value(), Real(1e-12));
 
     // Check flat extrapolation above last strike
     testVol = adapter->volatility(testDate, 2.0 * strikes.back(), true);
-    BOOST_CHECK_CLOSE(testVol, vols.back().back()->value(), 1e-12);
+    BOOST_CHECK_CLOSE(testVol, vols.back().back()->value(), Real(1e-12));
 
     // Check flat extrapolation between two strikes
     Rate avgStrike = (strikes[0] + strikes[1]) / 2.0;
     Volatility expectedVol = (vols.back()[0]->value() + vols.back()[1]->value()) / 2.0;
     testVol = adapter->volatility(testDate, avgStrike, true);
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 }
 
 BOOST_FIXTURE_TEST_CASE(testFlatExtrapBetweenFirstLastExpiry, F) {
@@ -124,10 +124,10 @@ BOOST_FIXTURE_TEST_CASE(testFlatExtrapBetweenFirstLastExpiry, F) {
     for (Size i = 0; i < expiries.size(); i++) {
         // Below first strike
         Volatility testVol = adapter->volatility(expiries[i], strikes.front() / 2.0, true);
-        BOOST_CHECK_CLOSE(testVol, vols[i].front()->value(), 1e-12);
+        BOOST_CHECK_CLOSE(testVol, vols[i].front()->value(), Real(1e-12));
         // Above last strike
         testVol = adapter->volatility(expiries[i], 2.0 * strikes.back(), true);
-        BOOST_CHECK_CLOSE(testVol, vols[i].back()->value(), 1e-12);
+        BOOST_CHECK_CLOSE(testVol, vols[i].back()->value(), Real(1e-12));
     }
 
     // Pick a date between first expiry and last expiry
@@ -137,12 +137,12 @@ BOOST_FIXTURE_TEST_CASE(testFlatExtrapBetweenFirstLastExpiry, F) {
     // Check flat extrapolation below first strike
     Volatility testVol = adapter->volatility(testDate, strikes.front() / 2.0, true);
     Volatility expectedVol = adapter->volatility(testDate, strikes.front(), true);
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
     // Check flat extrapolation above last strike
     testVol = adapter->volatility(testDate, 2.0 * strikes.back(), true);
     expectedVol = adapter->volatility(testDate, strikes.back(), true);
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 }
 
 BOOST_FIXTURE_TEST_CASE(testFlatExtrapBeforeFirstExpiry, F) {
@@ -158,22 +158,22 @@ BOOST_FIXTURE_TEST_CASE(testFlatExtrapBeforeFirstExpiry, F) {
     // Check flat extrapolation on the pillar strikes
     for (Size i = 0; i < strikes.size(); i++) {
         Volatility testVol = adapter->volatility(testDate, strikes[i], true);
-        BOOST_CHECK_CLOSE(testVol, vols.front()[i]->value(), 1e-12);
+        BOOST_CHECK_CLOSE(testVol, vols.front()[i]->value(), Real(1e-12));
     }
 
     // Check flat extrapolation below first strike
     Volatility testVol = adapter->volatility(testDate, strikes.front() / 2.0, true);
-    BOOST_CHECK_CLOSE(testVol, vols.front().front()->value(), 1e-12);
+    BOOST_CHECK_CLOSE(testVol, vols.front().front()->value(), Real(1e-12));
 
     // Check flat extrapolation above last strike
     testVol = adapter->volatility(testDate, 2.0 * strikes.back(), true);
-    BOOST_CHECK_CLOSE(testVol, vols.front().back()->value(), 1e-12);
+    BOOST_CHECK_CLOSE(testVol, vols.front().back()->value(), Real(1e-12));
 
     // Check flat extrapolation between two strikes
     Rate avgStrike = (strikes[0] + strikes[1]) / 2.0;
     Volatility expectedVol = (vols.front()[0]->value() + vols.front()[1]->value()) / 2.0;
     testVol = adapter->volatility(testDate, avgStrike, true);
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 }
 
 BOOST_AUTO_TEST_CASE(testOneStrikeColumn) {
@@ -192,11 +192,11 @@ BOOST_AUTO_TEST_CASE(testOneStrikeColumn) {
     QuantLib::ext::shared_ptr<IborIndex> dummyIborIndex;
     VolatilityType type = Normal;
     vector<Date> expiries = list_of(Date(17, Jul, 2019))(Date(17, Oct, 2019));
-    vector<Rate> strikes = list_of(0.0);
+    vector<Rate> strikes = list_of(Real(0.0));
 
     vector<vector<Handle<Quote> > > vols(2);
-    vols[0].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0091)));
-    vols[1].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0070)));
+    vols[0].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0091))));
+    vols[1].push_back(Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0070))));
 
     // Create the optionlet surface
     QuantLib::ext::shared_ptr<StrippedOptionlet> optionletSurface = QuantLib::ext::make_shared<StrippedOptionlet>(
@@ -210,23 +210,23 @@ BOOST_AUTO_TEST_CASE(testOneStrikeColumn) {
     Volatility strikeShift = 0.10;
     Volatility testVol = adapter->volatility(expiries[0], 0.0, true);
     Volatility expectedVol = vols[0][0]->value();
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
     testVol = adapter->volatility(expiries[0], 0.0 + strikeShift, true);
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
     testVol = adapter->volatility(expiries[0], 0.0 - strikeShift, true);
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
     testVol = adapter->volatility(expiries[0] - 1 * Weeks, 0.0, true);
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
     testVol = adapter->volatility(expiries[1], 0.0, true);
     expectedVol = vols[1][0]->value();
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 
     testVol = adapter->volatility(expiries[1] + 1 * Weeks, 0.0, true);
-    BOOST_CHECK_CLOSE(testVol, expectedVol, 1e-12);
+    BOOST_CHECK_CLOSE(testVol, expectedVol, Real(1e-12));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

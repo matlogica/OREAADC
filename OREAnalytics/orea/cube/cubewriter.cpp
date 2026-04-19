@@ -62,8 +62,8 @@ void CubeWriter::write(const QuantLib::ext::shared_ptr<NPVCube>& cube, const std
         else
             nettingSetIds[idx] = "";
 
-        fprintf(fp, fmt, id.c_str(), nettingSetIds[idx], static_cast<Size>(0), asofString.c_str(),
-                static_cast<Size>(0), static_cast<Size>(0), cube->getT0(idx));        
+        fprintf(fp, fmt, AAD_PASSIVE(id.c_str()), AAD_PASSIVE(nettingSetIds[idx]), AAD_PASSIVE(static_cast<Size>(0)), AAD_PASSIVE(asofString.c_str()),
+                AAD_PASSIVE(static_cast<Size>(0)), AAD_PASSIVE(static_cast<Size>(0)), AAD_PASSIVE(cube->getT0(idx)));        
     }
     // Cube
     
@@ -71,8 +71,8 @@ void CubeWriter::write(const QuantLib::ext::shared_ptr<NPVCube>& cube, const std
         for (Size j = 0; j < cube->numDates(); j++) {
             for (Size k = 0; k < cube->samples(); k++) {
                 for (Size l = 0; l < cube->depth(); l++) {
-                    fprintf(fp, fmt, id.c_str(), nettingSetIds[idx], j + 1, dateStrings[j].c_str(), k + 1, l,
-                            cube->get(idx, j, k, l));
+                    fprintf(fp, fmt, AAD_PASSIVE(id.c_str()), AAD_PASSIVE(nettingSetIds[idx]), AAD_PASSIVE(j + 1), AAD_PASSIVE(dateStrings[j].c_str()), AAD_PASSIVE(k + 1), AAD_PASSIVE(l),
+                            AAD_PASSIVE(cube->get(idx, j, k, l)));
                 }
             }
         }

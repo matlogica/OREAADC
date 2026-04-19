@@ -26,6 +26,7 @@
 #include <ored/portfolio/creditdefaultswap.hpp>
 #include <ored/portfolio/optiondata.hpp>
 #include <ql/optional.hpp>
+#include <ql/types.hpp>
 
 /*! Serializable Credit Default Swap Option
     \ingroup tradedata

@@ -26,10 +26,10 @@ bool CrCirData::operator==(const CrCirData& rhs) {
 
     if (name_ != rhs.name_ || currency_ != rhs.currency_ ||
         calibrationType_ != rhs.calibrationType_ || calibrationStrategy_ != rhs.calibrationStrategy_ ||
-        startValue_ != rhs.startValue_ ||
-        reversionValue_ != rhs.reversionValue_ || longTermValue_ != rhs.longTermValue_ ||
-        volatility_ != rhs.volatility_ || relaxedFeller_ != rhs.relaxedFeller_ ||
-        fellerFactor_ != rhs.fellerFactor_ || tolerance_ != rhs.tolerance_ ||
+        AAD_BRANCH(startValue_ != rhs.startValue_) ||
+        AAD_BRANCH(reversionValue_ != rhs.reversionValue_) || AAD_BRANCH(longTermValue_ != rhs.longTermValue_) ||
+        AAD_BRANCH(volatility_ != rhs.volatility_) || relaxedFeller_ != rhs.relaxedFeller_ ||
+        AAD_BRANCH(fellerFactor_ != rhs.fellerFactor_) || AAD_BRANCH(tolerance_ != rhs.tolerance_) ||
         optionExpiries_ != rhs.optionExpiries_ || optionTerms_ != rhs.optionTerms_ ||
         optionStrikes_ != rhs.optionStrikes_) {
         return false;

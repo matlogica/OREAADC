@@ -96,8 +96,8 @@ void DiscountingFxForwardEngine::calculate() const {
 
         Real discNear = settleCcy1 ? disc1near : disc2near;
         Real discFar = settleCcy1 ? disc1far : disc2far;
-        Real fx1 = settleCcy1 ? 1.0 : fxfwd;
-        Real fx2 = settleCcy1 ? 1 / fxfwd : 1.0;
+        Real fx1 = settleCcy1 ? Real(1.0) : fxfwd;
+        Real fx2 = settleCcy1 ? 1.0 / fxfwd : Real(1.0);
 
         QL_REQUIRE(arguments_.isPhysicallySettled || arguments_.payDate <= arguments_.fixingDate ||
                        arguments_.fxIndex != nullptr,
@@ -105,8 +105,8 @@ void DiscountingFxForwardEngine::calculate() const {
                                    << "), an FX Index must be given for a cash-settled FX Forward.");
         if (!arguments_.isPhysicallySettled && arguments_.payDate >= arguments_.fixingDate &&
             arguments_.fxIndex != nullptr) {
-            fx1 = settleCcy1 ? 1.0 : arguments_.fxIndex->fixing(arguments_.fixingDate);
-            fx2 = settleCcy1 ? arguments_.fxIndex->fixing(arguments_.fixingDate) : 1.0;
+            fx1 = settleCcy1 ? Real(1.0) : arguments_.fxIndex->fixing(arguments_.fixingDate);
+            fx2 = settleCcy1 ? arguments_.fxIndex->fixing(arguments_.fixingDate) : Real(1.0);
             fxfwd = arguments_.fxIndex->fixing(arguments_.fixingDate);
         }
 
@@ -170,7 +170,7 @@ void DiscountingFxForwardEngine::calculate() const {
         // set notional
         if (arguments_.isPhysicallySettled) {
             // Align notional with ISDA AANA/GRID guidance as of November 2020 for deliverable forwards
-            if (tmpNominal1 > tmpNominal2 * fxfwd) {
+            if (AAD_BRANCH(tmpNominal1 > tmpNominal2 * fxfwd)) {
                 results_.additionalResults["currentNotional"] = tmpNominal1;
                 results_.additionalResults["notionalCurrency"] = ccy1_.code();
             } else {

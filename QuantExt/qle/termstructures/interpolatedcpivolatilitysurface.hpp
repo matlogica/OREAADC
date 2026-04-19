@@ -30,6 +30,7 @@
 #include <ql/termstructures/volatility/inflation/constantcpivolatility.hpp>
 #include <qle/termstructures/inflation/cpivolatilitystructure.hpp>
 #include <qle/utilities/inflation.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -52,7 +53,7 @@ public:
                                      const Date& capFloorStartDate = Date(),
                                      const Interpolator2D& interpolator2d = Interpolator2D(),
                                      const QuantLib::VolatilityType volType = QuantLib::ShiftedLognormal,
-                                     const double displacement = 0.0);
+                                     const Real displacement = 0.0);
 
     //! \name LazyObject interface
     //@{
@@ -105,7 +106,7 @@ InterpolatedCPIVolatilitySurface<Interpolator2D>::InterpolatedCPIVolatilitySurfa
     const std::vector<std::vector<Handle<Quote>>> quotes, const QuantLib::ext::shared_ptr<QuantLib::ZeroInflationIndex>& index,
     const bool quotedInstrumentsOberserveInterpolated, const Natural settlementDays, const Calendar& cal, BusinessDayConvention bdc, const DayCounter& dc,
     const Period& observationLag, const Date& capFloorStartDate, const Interpolator2D& interpolator2d,
-    const QuantLib::VolatilityType volType, const double displacement)
+    const QuantLib::VolatilityType volType, const Real displacement)
     : CPIVolatilitySurface(settlementDays, cal, bdc, dc, observationLag, index->frequency(),
                            quotedInstrumentsOberserveInterpolated,
                            capFloorStartDate, volType, displacement),
@@ -161,11 +162,11 @@ QuantLib::Real InterpolatedCPIVolatilitySurface<Interpolator2D>::atmStrike(const
                                                                            const QuantLib::Period& obsLag) const {
     QuantLib::Period lag = obsLag == -1 * QuantLib::Days ? observationLag() : obsLag;
     QuantLib::Date fixingDate = ZeroInflation::fixingDate(maturity, lag, frequency(), indexIsInterpolated());
-    double forwardCPI = ZeroInflation::cpiFixing(index_, maturity, lag, indexIsInterpolated());
-    double baseCPI = ZeroInflation::cpiFixing(
+    Real forwardCPI = ZeroInflation::cpiFixing(index_, maturity, lag, indexIsInterpolated());
+    Real baseCPI = ZeroInflation::cpiFixing(
         index_, capFloorStartDate(), observationLag(), indexIsInterpolated());
-    double atm = forwardCPI / baseCPI;
-    double ttm =
+    Real atm = forwardCPI / baseCPI;
+    Real ttm =
         QuantLib::inflationYearFraction(frequency(), indexIsInterpolated(), dayCounter(), baseDate(), fixingDate);
     return std::pow(atm, 1.0 / ttm) - 1.0;
 }

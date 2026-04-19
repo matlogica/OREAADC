@@ -132,7 +132,7 @@ std::ostream& operator<<(std::ostream& out, const Strike& s) {
     }
     if (s.type == Strike::Type::ATM_Offset || s.type == Strike::Type::Absolute || s.type == Strike::Type::Delta ||
         s.type == Strike::Type::ATMF_Moneyness || s.type == Strike::Type::ATM_Moneyness) {
-        if (s.value >= 0.0)
+        if (AAD_BRANCH(s.value >= 0.0))
             out << "+";
         else
             out << "-";

@@ -211,7 +211,7 @@ Rate BlackInterpolatedIborCouponPricer::computeFixingAdjustment(
             adjustment = 0.0;
         // if d4 < d2 (payment before index start) we just apply the
         // Black76 in arrears adjustment
-        if (tau2 > 0.0) {
+        if (AAD_BRANCH(tau2 > 0.0)) {
             Real fixing2 =
                 (index_->shortIndex()->forwardingTermStructure()->discount(d5) /
                         index_->shortIndex()->forwardingTermStructure()->discount(d4) -

@@ -71,7 +71,7 @@ ostream& operator<<(ostream& os, const ExpiryStrike& es) {
 struct ExpiryStrikeComp {
     bool operator() (const ExpiryStrike& lhs, const ExpiryStrike& rhs) const {
         return (lhs.expiry < rhs.expiry) || (!(rhs.expiry < lhs.expiry) && 
-            !close(lhs.strike, rhs.strike) && (lhs.strike < rhs.strike));
+            !close(lhs.strike, rhs.strike) && AAD_BRANCH((lhs.strike < rhs.strike)));
     }
 };
 
@@ -103,7 +103,7 @@ struct CallPutData {
             // Already have call or put data for the (expiry, strike)
             CallPutDatum& cpd = it->second;
             Real& toUpdate = optionType == Option::Call ? cpd.call : cpd.put;
-            if (toUpdate == Null<Real>()) {
+            if (AAD_BRANCH(toUpdate == Null<Real>())) {
                 toUpdate = value;
                 TLOG("Updated " << optionType << " option data point with value " << fixed <<
                     setprecision(9) << value << " for expiry strike pair " << node << ".");
@@ -530,7 +530,7 @@ void CommodityVolCurve::buildVolatility(const Date& asof, CommodityVolatilityCon
     if (!strkWc) {
         // Parse the list of absolute strikes
         configuredStrikes = parseVectorOfValues<Real>(vssc.strikes(), &parseReal);
-        sort(configuredStrikes.begin(), configuredStrikes.end(), [](Real x, Real y) { return !close(x, y) && x < y; });
+        sort(configuredStrikes.begin(), configuredStrikes.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x < y); });
         QL_REQUIRE(adjacent_find(configuredStrikes.begin(), configuredStrikes.end(),
                                  [](Real x, Real y) { return close(x, y); }) == configuredStrikes.end(),
                    "The configured strikes contain duplicates");
@@ -716,7 +716,7 @@ void CommodityVolCurve::buildVolatility(const Date& asof, CommodityVolatilityCon
                 auto it = fwdCurve.find(expiry);
                 QL_REQUIRE(it != fwdCurve.end(), "CommodityVolCurve: expected forwards for all expiries.");
                 const Real& fwd = it->second;
-                useCall = (preferOutOfTheMoney && stk >= fwd) || (!preferOutOfTheMoney && stk <= fwd);
+                useCall = (preferOutOfTheMoney && AAD_BRANCH(stk >= fwd)) || (!preferOutOfTheMoney && AAD_BRANCH(stk <= fwd));
                 TLOG("(Forward,Strike,UseCall) = (" << fixed << setprecision(6) <<
                     fwd << "," << stk << "," << to_string(useCall) << ").");
             }
@@ -1017,7 +1017,7 @@ void CommodityVolCurve::buildVolatility(const Date& asof, CommodityVolatilityCon
 
     // Parse, sort and check the vector of configured put deltas
     vector<Real> putDeltas = parseVectorOfValues<Real>(vdsc.putDeltas(), &parseReal);
-    sort(putDeltas.begin(), putDeltas.end(), [](Real x, Real y) { return !close(x, y) && x < y; });
+    sort(putDeltas.begin(), putDeltas.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x < y); });
     QL_REQUIRE(adjacent_find(putDeltas.begin(), putDeltas.end(), [](Real x, Real y) { return close(x, y); }) ==
                    putDeltas.end(),
                "The configured put deltas contain duplicates");
@@ -1026,7 +1026,7 @@ void CommodityVolCurve::buildVolatility(const Date& asof, CommodityVolatilityCon
 
     // Parse, sort descending and check the vector of configured call deltas
     vector<Real> callDeltas = parseVectorOfValues<Real>(vdsc.callDeltas(), &parseReal);
-    sort(callDeltas.begin(), callDeltas.end(), [](Real x, Real y) { return !close(x, y) && x > y; });
+    sort(callDeltas.begin(), callDeltas.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x > y); });
     QL_REQUIRE(adjacent_find(callDeltas.begin(), callDeltas.end(), [](Real x, Real y) { return close(x, y); }) ==
                    callDeltas.end(),
                "The configured call deltas contain duplicates");
@@ -1882,7 +1882,7 @@ vector<Real> CommodityVolCurve::checkMoneyness(const vector<string>& strMoneynes
     using boost::algorithm::join;
 
     vector<Real> moneynessLevels = parseVectorOfValues<Real>(strMoneynessLevels, &parseReal);
-    sort(moneynessLevels.begin(), moneynessLevels.end(), [](Real x, Real y) { return !close(x, y) && x < y; });
+    sort(moneynessLevels.begin(), moneynessLevels.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x < y); });
     QL_REQUIRE(adjacent_find(moneynessLevels.begin(), moneynessLevels.end(),
                              [](Real x, Real y) { return close(x, y); }) == moneynessLevels.end(),
                "The configured moneyness levels contain duplicates");
@@ -1983,7 +1983,7 @@ void CommodityVolCurve::buildVolCalibrationInfo(const Date& asof, QuantLib::ext:
                 dt = deltaType;
                 // for times after the last quoted expiry we use artificial conventions to avoid problems with strike
                 // (as in equities) from delta conversions: we use fwd delta always and ATM DNS
-                if (t > maxTime) {
+                if (AAD_BRANCH(t > maxTime)) {
                     at = DeltaVolQuote::AtmDeltaNeutral;
                     dt = DeltaVolQuote::Fwd;
                 }
@@ -2084,7 +2084,7 @@ void CommodityVolCurve::buildVolCalibrationInfo(const Date& asof, QuantLib::ext:
                                 ? bachelierBlackFormula(Option::Call, strike, forwards[i], stddev)
                                 : blackFormula(Option::Call, strike, forwards[i], stddev, 1.0, volatility_->shift());
                         info->moneynessGridImpliedVolatility[i][j] = stddev / std::sqrt(t);
-                        if ((!isNormalVol && moneyness[j] >= 1) || (isNormalVol && moneyness[j] >= 0)) {
+                        if ((!isNormalVol && AAD_BRANCH(moneyness[j] >= 1.0)) || (isNormalVol && AAD_BRANCH(moneyness[j] >= 0.0))) {
                             calibrationInfo_->moneynessCallPrices[i][j] =
                                 isNormalVol ? bachelierBlackFormula(Option::Call, strike, forwards[i], stddev,
                                                                     yts_->discount(t))

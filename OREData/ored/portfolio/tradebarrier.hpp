@@ -20,6 +20,7 @@
 
 #include <ored/utilities/xmlutils.hpp>
 #include <ored/portfolio/trademonetary.hpp>
+#include <ql/types.hpp>
 
 using ore::data::XMLNode;
 using ore::data::XMLSerializable;

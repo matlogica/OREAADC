@@ -423,7 +423,7 @@ void CommodityOptionStrip::buildStandardOptions(const Leg& leg, const QuantLib::
 
             // Check that gearing, strike and spread make sense
             QL_REQUIRE(cf->gearing() > 0.0, "Gearing (" << cf->gearing() << ") should be positive.");
-            QL_REQUIRE(cf->spread() < tempDatum.strike || QuantLib::close_enough(cf->spread(), tempDatum.strike),
+            QL_REQUIRE(AAD_BRANCH(cf->spread() < tempDatum.strike) || QuantLib::close_enough(cf->spread(), tempDatum.strike),
                        "Spread (" << cf->spread() << ") should be less than strike (" << tempDatum.strike << ").");
 
             TradeStrike effectiveStrike(TradeStrike::Type::Price, (tempDatum.strike - cf->spread()) / cf->gearing());

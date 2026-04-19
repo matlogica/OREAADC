@@ -51,10 +51,10 @@ XvaResults::XvaResults(const QuantLib::ext::shared_ptr<InMemoryReport>& xvaRepor
     for (size_t i = 0; i < xvaReport->rows(); ++i) {
         const std::string& tradeId = boost::get<std::string>(xvaReport->data(tradeIdColumn, i));
         const std::string& nettingset = boost::get<std::string>(xvaReport->data(nettingSetIdColumn, i));
-        const double cva = boost::get<double>(xvaReport->data(cvaColumn, i));
-        const double dva = boost::get<double>(xvaReport->data(dvaColumn, i));
-        const double fba = boost::get<double>(xvaReport->data(fbaColumn, i));
-        const double fca = boost::get<double>(xvaReport->data(fcaColumn, i));
+        const Real cva = boost::get<Real>(xvaReport->data(cvaColumn, i));
+        const Real dva = boost::get<Real>(xvaReport->data(dvaColumn, i));
+        const Real fba = boost::get<Real>(xvaReport->data(fbaColumn, i));
+        const Real fca = boost::get<Real>(xvaReport->data(fcaColumn, i));
         nettingSetIds_.insert(nettingset);
         if(!tradeId.empty()){
             tradeIds_.insert(tradeId);
@@ -206,7 +206,7 @@ ZeroSensiResults XvaSensitivityAnalyticImpl::convertXvaResultsToSensiCubes(
 
     // Populate cubes
     auto populateCube = [](ext::shared_ptr<NPVSensiCube>& cube, const std::string& tradeId, const size_t& scenarioIdx,
-                           const std::map<std::string, double>& xvas) {
+                           const std::map<std::string, Real>& xvas) {
         auto it = xvas.find(tradeId);
         QL_REQUIRE(it != xvas.end(),
                    "XVA values for trade id " << tradeId << " under scenario " << scenarioIdx << " not found ");
@@ -464,12 +464,12 @@ void XvaSensitivityAnalyticImpl::createDetailReport(
             QuantLib::ext::shared_ptr<ore::data::InMemoryReport> descReport =
                 QuantLib::ext::make_shared<ore::data::InMemoryReport>(inputs_->reportBufferSize());
             auto desc = scenarioGenerator->scenarioDescriptions()[idx];
-            double shiftSize1 = 0.0;
+            Real shiftSize1 = 0.0;
             auto itShiftSize1 = scenarioGenerator->shiftSizes().find(desc.key1());
             if (itShiftSize1 != scenarioGenerator->shiftSizes().end()) {
                 shiftSize1 = (itShiftSize1->second);
             }
-            double shiftSize2 = 0.0;
+            Real shiftSize2 = 0.0;
             auto itShiftSize2 = scenarioGenerator->shiftSizes().find(desc.key2());
             if (itShiftSize2 != scenarioGenerator->shiftSizes().end()) {
                 shiftSize2 = (itShiftSize2->second);
@@ -477,9 +477,9 @@ void XvaSensitivityAnalyticImpl::createDetailReport(
             descReport->addColumn("Type", string());
             descReport->addColumn("IsPar", string());
             descReport->addColumn("Factor_1", string());
-            descReport->addColumn("ShiftSize_1", double(), 8);
+            descReport->addColumn("ShiftSize_1", Real(Real()), 8);
             descReport->addColumn("Factor_2", string());
-            descReport->addColumn("ShiftSize_2", double(), 8);
+            descReport->addColumn("ShiftSize_2", Real(Real()), 8);
             descReport->addColumn("Currency", string());
             descReport->next();
             descReport->add(ore::data::to_string(desc.type()));

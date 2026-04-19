@@ -34,7 +34,7 @@ void CounterpartyCorrelationMatrix::addCorrelation(const std::string& cpty1, con
                                               QuantLib::Real correlation) {
     key k = buildkey(cpty1, cpty2);
     QL_REQUIRE(data_.find(k) == data_.end(), "Correlation for key " << k.first << "," << k.second << " already set");
-    QL_REQUIRE(correlation >= -1.0 && correlation <= 1.0,
+    QL_REQUIRE(AAD_BRANCH(correlation >= -1.0) && AAD_BRANCH(correlation <= 1.0),
                "Invalid correlation " << correlation);
     data_[k] = correlation;
 }
@@ -72,7 +72,7 @@ void CounterpartyCorrelationMatrix::fromXML(XMLNode* node) {
         string c2 = XMLUtils::getAttribute(nodes[i], "cpty2");
         string v = XMLUtils::getNodeValue(nodes[i]);
         if (c1 != "" && c2 != "" && v != "") {
-            addCorrelation(c1, c2, boost::lexical_cast<Real>(v));
+            addCorrelation(c1, c2, boost::lexical_cast<pReal>(v));
         }
     }
     

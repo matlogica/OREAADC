@@ -130,7 +130,7 @@ BOOST_AUTO_TEST_CASE(testFxVolWildCards) {
         auto portfolioWCIt = portfolio_wc->trades().begin();
 
         for (Size i = 0; i < portfolio_full->trades().size(); i++) {
-            BOOST_CHECK_CLOSE(portfolioFullIt->second->instrument()->NPV(), portfolioWCIt->second->instrument()->NPV(), 0.001);
+            BOOST_CHECK_CLOSE(portfolioFullIt->second->instrument()->NPV(), portfolioWCIt->second->instrument()->NPV(), Real(0.001));
             portfolioFullIt++;
             portfolioWCIt++;
         }

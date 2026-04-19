@@ -67,14 +67,14 @@ namespace analytics {
 
 VolatilityDataCrif::VolatilityDataCrif(const QuantLib::ext::shared_ptr<CrifMarket>& crifMarket) : crifMarket_(crifMarket) {}
 
-double VolatilityDataCrif::vegaTimesVol(ore::analytics::RiskFactorKey::KeyType rfType, const std::string& rfName,
-                                        double sensitivity, const std::string& expiryTenor,
+Real VolatilityDataCrif::vegaTimesVol(ore::analytics::RiskFactorKey::KeyType rfType, const std::string& rfName,
+                                        Real sensitivity, const std::string& expiryTenor,
                                         const std::string& underlyingTerm) {
     auto shiftData = getShiftData(rfType, rfName);
     if (shiftData.shiftType == ShiftType::Relative) {
         return sensitivity / shiftData.shiftSize;
     } else {
-        double vol = getVolatility(rfType, rfName, expiryTenor, underlyingTerm);
+        Real vol = getVolatility(rfType, rfName, expiryTenor, underlyingTerm);
         TLOG("For (" << rfType << ") sensitivity (" << rfName << "," << expiryTenor << "," << underlyingTerm << "), "
                      << std::fixed << std::setprecision(2) << "(sensi, atm_vol, shift_size) is (" << sensitivity
                      << std::setprecision(9) << "," << vol << "," << shiftData.shiftSize << ").");
@@ -125,13 +125,13 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
                    "VolatilityDataCrif : need non - empty zeroInflationIndex for index " << rfName);
 
         auto maturity = cpivs->optionDateFromTenor(parsePeriod(expiryTenor));
-        double baseCPI = QuantExt::ZeroInflation::cpiFixing(*index, cpivs->baseDate() + cpivs->observationLag(),
+        Real baseCPI = QuantExt::ZeroInflation::cpiFixing(*index, cpivs->baseDate() + cpivs->observationLag(),
                                                             cpivs->observationLag(), cpivs->indexIsInterpolated());
-        double forwardCPI =
+        Real forwardCPI =
             QuantExt::ZeroInflation::cpiFixing(*index, maturity, cpivs->observationLag(), cpivs->indexIsInterpolated());
-        double ttm = inflationYearFraction(cpivs->frequency(), cpivs->indexIsInterpolated(), cpivs->dayCounter(),
+        Real ttm = inflationYearFraction(cpivs->frequency(), cpivs->indexIsInterpolated(), cpivs->dayCounter(),
                                            cpivs->baseDate(), maturity - cpivs->observationLag());
-        double atmStrike = std::pow(forwardCPI / baseCPI, 1. / ttm) - 1;
+        Real atmStrike = std::pow(forwardCPI / baseCPI, 1. / ttm) - 1.0;
 
         vol = cpivs->volatility(parsePeriod(expiryTenor), atmStrike);
         break;
@@ -154,7 +154,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
         if (yoyvs->indexIsInterpolated()) {
             fixingDate = inflationPeriod(fixingDate, yoyvs->frequency()).first;
         }
-        double forwardYoY = index->fixing(fixingDate);
+        Real forwardYoY = index->fixing(fixingDate);
         vol = yoyvs->volatility(fixingDate, forwardYoY, 0 * Days);
         break;
     }
@@ -164,12 +164,12 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
             QL_REQUIRE(crifMarket_->simMarket(), "VolatilityDataCrif: crifMarket need non-empty simMarket");
             std::string forCcy = rfName.substr(0,3);
             std::string domCcy = rfName.substr(3);
-            double spot = crifMarket_->simMarket()->fxSpot(rfName)->value();
+            Real spot = crifMarket_->simMarket()->fxSpot(rfName)->value();
             auto fxVolSurface = crifMarket_->simMarket()->fxVol(rfName);
             auto foreignDiscountCurve = crifMarket_->simMarket()->discountCurve(forCcy);
             auto domesticDiscountCurve = crifMarket_->simMarket()->discountCurve(domCcy);
             QuantLib::Date optionExpiryDate = fxVolSurface->optionDateFromTenor(parsePeriod(expiryTenor));
-            double forward = spot * foreignDiscountCurve->discount(optionExpiryDate) / domesticDiscountCurve->discount(optionExpiryDate);
+            Real forward = spot * foreignDiscountCurve->discount(optionExpiryDate) / domesticDiscountCurve->discount(optionExpiryDate);
             vol = fxVolSurface->blackVol(optionExpiryDate, forward);
             break;
     } case RiskFactorKey::KeyType::EquityVolatility: {
@@ -178,7 +178,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
             auto equityCurve = crifMarket_->simMarket()->equityCurve(rfName);
             auto eqVolSurface = crifMarket_->simMarket()->equityVol(rfName);
             QuantLib::Date optionExpiryDate = eqVolSurface->optionDateFromTenor(parsePeriod(expiryTenor));
-            double forward = equityCurve->forecastFixing(optionExpiryDate);
+            Real forward = equityCurve->forecastFixing(optionExpiryDate);
             vol = eqVolSurface->blackVol(optionExpiryDate, forward);
             break;
     }case RiskFactorKey::KeyType::CommodityVolatility: {
@@ -187,7 +187,7 @@ Volatility VolatilityDataCrif::getVolatility(RiskFactorKey::KeyType rfType, cons
             auto commodityCurve = crifMarket_->simMarket()->commodityPriceCurve(rfName);
             auto commVolSurface = crifMarket_->simMarket()->commodityVolatility(rfName);
             QuantLib::Date optionExpiryDate = commVolSurface->optionDateFromTenor(parsePeriod(expiryTenor));
-            double forward = commodityCurve->price(optionExpiryDate);
+            Real forward = commodityCurve->price(optionExpiryDate);
             vol = commVolSurface->blackVol(optionExpiryDate, forward);
             break;
     } case RiskFactorKey::KeyType::YieldVolatility: {
@@ -268,7 +268,7 @@ CrifRecordGenerator::CrifRecordGenerator(const QuantLib::ext::shared_ptr<ore::an
 ore::analytics::CrifRecord CrifRecordGenerator::record(const SensitivityRecord& sr, CrifRecord::RiskType riskType,
                                                        const std::string& qualifier, const std::string& bucket,
                                                        const std::string& label1, const std::string& label2,
-                                                       double sensitivity) {
+                                                       Real sensitivity) {
     const ore::data::NettingSetDetails& tradeNettingSetDetails = tradeData_->nettingSetDetails(sr.tradeId);
     return CrifRecord(sr.tradeId, "", tradeNettingSetDetails, CrifRecord::ProductClass::Empty, riskType, qualifier,
                       bucket, label1, label2, currency_, sensitivity, usdSpot_ * sensitivity);
@@ -535,7 +535,7 @@ CrifRecordData CrifRecordGenerator::irVolatilityImpl(const ore::analytics::Sensi
     // Also feedback from ISDA in ticket 1017 in openxva.
 
     auto shiftData = volatilityData_.getShiftData(sr.key_1.keytype, volKey);
-    double shiftSize = shiftData.shiftSize;
+    Real shiftSize = shiftData.shiftSize;
     if (shiftData.shiftType == ShiftType::Relative) {
         data.sensitivity = sr.delta / shiftSize;
     } else {
@@ -631,7 +631,7 @@ CrifRecordData CrifRecordGenerator::inflationVolatilityImpl(const ore::analytics
 }
 
 //! Handle special case if all non basecurrency discount curves are treated as xccy basis risk
-CrifRecordData CrifRecordGenerator::xccyBasisImpl(const std::string qualifier, double sensitivity) {
+CrifRecordData CrifRecordGenerator::xccyBasisImpl(const std::string qualifier, Real sensitivity) {
     CrifRecordData data;
     data.riskType = CrifRecord::RiskType::XCcyBasis;
     data.sensitivity = sensitivity;
@@ -661,7 +661,7 @@ CrifRecordData CrifRecordGenerator::yieldVolatilityImpl(const ore::analytics::Se
     return data;
 }
 
-std::optional<double> CrifRecordGenerator::CdsAtmVol(const std::string& tradeId, const std::string& optionExpiryTenor) const {
+std::optional<Real> CrifRecordGenerator::CdsAtmVol(const std::string& tradeId, const std::string& optionExpiryTenor) const {
     Real atmVol = 0.0;
     QL_FAIL("CrifRecordGenerator::CdsAtmVol not implemented");
     return atmVol;
@@ -696,7 +696,7 @@ CrifRecordData SimmRecordGenerator::baseCorrelationImpl(const ore::analytics::Se
 ore::analytics::CrifRecord SimmRecordGenerator::record(const SensitivityRecord& sr, CrifRecord::RiskType riskType,
                                                        const std::string& qualifier, const std::string& bucket,
                                                        const std::string& label1, const std::string& label2,
-                                                       double sensitivity) {
+                                                       Real sensitivity) {
     const std::string tradeId = sr.tradeId;
     CrifRecord::ProductClass productClass = CrifRecord::ProductClass::Empty;
     if (tradeData_->hasAttributes(tradeId))

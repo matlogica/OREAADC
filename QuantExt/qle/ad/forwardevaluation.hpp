@@ -79,7 +79,7 @@ void forwardEvaluation(const ComputationGraph& g, std::vector<T>& values,
                     // is the node marked as to be kept ?
 
                     if ((!keepNodes.empty() && keepNodes[p]) ||
-                        (!keepNodesDerivatives.empty() && keepNodesDerivatives[p] &&
+                        (!keepNodesDerivatives.empty() && bool(bool(keepNodesDerivatives[p])) &&
                          (g.redBlockId(p) == 0 || redBlockReconstruction)))
                         continue;
 

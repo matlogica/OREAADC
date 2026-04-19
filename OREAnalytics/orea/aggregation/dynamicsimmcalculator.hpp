@@ -25,6 +25,7 @@
 
 #include <orea/aggregation/dimcalculator.hpp>
 #include <orea/aggregation/simmhelper.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

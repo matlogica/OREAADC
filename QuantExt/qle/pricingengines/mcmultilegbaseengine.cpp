@@ -104,7 +104,7 @@ RandomVariable McMultiLegBaseEngine::cashflowPathValue(const McCashflowInfo& cf,
     std::vector<std::vector<const RandomVariable*>> states(cf.simulationTimes.size());
     for (Size i = 0; i < cf.simulationTimes.size(); ++i) {
         std::vector<const RandomVariable*> tmp(cf.modelIndices[i].size());
-        if (cf.simulationTimes[i] == 0.0) {
+        if (AAD_BRANCH(cf.simulationTimes[i] == 0.0)) {
             for (Size j = 0; j < cf.modelIndices[i].size(); ++j) {
                 tmp[j] = &initialValues[cf.modelIndices[i][j]];
             }
@@ -173,12 +173,12 @@ void McMultiLegBaseEngine::calculateModels(
             */
 
             bool isPartOfExercise =
-                cashflowInfo[i].payTime >
-                    *t - (includeTodaysCashflows_ || exerciseIntoIncludeSameDayFlows_ ? tinyTime : 0.0) &&
+                AAD_BRANCH(cashflowInfo[i].payTime >
+                    *t - (includeTodaysCashflows_ || exerciseIntoIncludeSameDayFlows_ ? tinyTime : 0.0)) &&
                 (previousExerciseTime == exerciseTimes.rend() ||
-                 cashflowInfo[i].exIntoCriterionTime > *previousExerciseTime);
+                 AAD_BRANCH(cashflowInfo[i].exIntoCriterionTime > *previousExerciseTime));
 
-            bool isPartOfUnderlying = cashflowInfo[i].payTime > *t - (includeTodaysCashflows_ ? tinyTime : 0.0);
+            bool isPartOfUnderlying = AAD_BRANCH(cashflowInfo[i].payTime > *t - (includeTodaysCashflows_ ? tinyTime : 0.0));
 
             if (cfStatus[i] == CfStatus::open) {
                 if (isPartOfExercise) {
@@ -204,10 +204,10 @@ void McMultiLegBaseEngine::calculateModels(
         // update path value rebate
 
         if (isExerciseTime && rebatedExercise != nullptr) {
-            if (rebatedExercise->rebate(rebateIndex) != 0.0) {
+            if (AAD_BRANCH(rebatedExercise->rebate(rebateIndex) != 0.0)) {
                 Size simulationTimes_idx = std::distance(simulationTimes.begin(), simulationTimes.find(*t));
                 Real payTime = time(rebatedExercise->rebatePaymentDate(rebateIndex));
-                if (payTime >= 0.0) {
+                if (AAD_BRANCH(payTime >= 0.0)) {
                     pathValueRebate = lgmVectorised_[0].reducedDiscountBond(
                                           *t, payTime, pathValues[simulationTimes_idx][0], discountCurves_[0]) *
                                       RandomVariable(calibrationSamples_, rebatedExercise->rebate(rebateIndex));
@@ -444,7 +444,7 @@ void McMultiLegBaseEngine::calculate() const {
     std::set<Real> xvaTimes;
 
     for (auto const& d : simulationDates_) {
-        if (auto t = time(d); t < maxTime + tinyTime) {
+        if (auto t = time(d); AAD_BRANCH(t < maxTime + tinyTime)) {
             xvaTimes.insert(time(d));
         }
     }
@@ -775,7 +775,7 @@ std::vector<QuantExt::RandomVariable> McMultiLegBaseEngine::MultiLegBaseAmcCalcu
                     regModelUndDirty_[regModelIndex][counter].apply(initialState_, effPaths, xvaTimes_));
             } else {
                 for (auto it = cashSettlements.begin(); it != cashSettlements.end();) {
-                    if (t < it->first + (includeTodaysCashflows_ ? tinyTime : -tinyTime)) {
+                    if (AAD_BRANCH(t < it->first + (includeTodaysCashflows_ ? tinyTime : -tinyTime))) {
                         exercisedValue += it->second;
                         ++it;
                     } else {

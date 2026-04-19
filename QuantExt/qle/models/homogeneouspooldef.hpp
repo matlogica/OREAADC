@@ -26,6 +26,7 @@
 #include <qle/models/constantlosslatentmodel.hpp>
 //#include <ql/experimental/credit/defaultlossmodel.hpp>
 #include <qle/models/defaultlossmodel.hpp>
+#include <ql/types.hpp>
 
 // Intended to replace HomogeneousPoolCDOEngine in syntheticcdoengines.hpp
 
@@ -47,7 +48,7 @@ private:
 
 public:
     HomogeneousPoolLossModel(const QuantLib::ext::shared_ptr<ConstantLossLatentmodel<copulaPolicy>>& copula, Size nBuckets,
-                             Real max = 5., Real min = -5., Real nSteps = 50)
+                             Real max = 5., Real min = -5., Real nSteps = 50.0)
         : copula_(copula), nBuckets_(nBuckets), max_(max), min_(min), nSteps_(nSteps), delta_((max - min) / nSteps) {
         QL_REQUIRE(copula->numFactors() == 1, "Inhomogeneous model not implemented for multifactor");
     }
@@ -62,14 +63,14 @@ public:
         Distribution dist = lossDistrib(d, zeroRecovery);
         // RL: dist.trancheExpectedValue() using x = dist.average(i)
         // FIXME: some remaining inaccuracy in dist.cumulativeDensity(detachAmount_)
-        Real expectedLoss = 0;
+        Real expectedLoss = 0.0;
         dist.normalize();
         for (Size i = 0; i < dist.size(); i++) {
             // Real x = dist.x(i) + dist.dx(i)/2; // in QL distribution.cpp
             Real x = dist.average(i);
-            if (x < attachAmount_)
+            if (AAD_BRANCH(x < attachAmount_))
                 continue;
-            if (x > detachAmount_)
+            if (AAD_BRANCH(x > detachAmount_))
                 break;
             expectedLoss += (x - attachAmount_) * dist.dx(i) * dist.density(i);
         }
@@ -141,14 +142,14 @@ template <class CP> Distribution HomogeneousPoolLossModel<CP>::lossDistrib(const
     std::transform(lgd.begin(), lgd.end(), notionals_.begin(), lgd.begin(), std::multiplies<Real>());
     std::vector<Real> prob = basket_->remainingProbabilities(d);
     for (Size iName = 0; iName < prob.size(); iName++)
-        prob[iName] = copula_->inverseCumulativeY(prob[iName], iName);
+        prob[iName] = AAD_PASSIVE(AAD_PASSIVE(copula_->inverseCumulativeY(prob[iName], iName)));
 
     // integrate locally (1 factor).
     // use explicitly a 1D latent model object?
     Distribution dist(nBuckets_, 0.0, detachAmount_);
     // notional_);
     std::vector<Real> mkft(1, min_ + delta_ / 2.);
-    for (Size i = 0; i < nSteps_; i++) {
+    for (Size i = 0; AAD_BRANCH(i < nSteps_); i++) {
         std::vector<Real> conditionalProbs;
         for (Size iName = 0; iName < notionals_.size(); iName++)
             conditionalProbs.push_back(copula_->conditionalDefaultProbabilityInvP(prob[iName], iName, mkft));

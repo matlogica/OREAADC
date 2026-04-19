@@ -26,6 +26,7 @@
 #include <ql/option.hpp>
 #include <ql/event.hpp>
 #include <qle/indexes/fxindex.hpp>
+#include <ql/types.hpp>
 
 
 namespace QuantLib {

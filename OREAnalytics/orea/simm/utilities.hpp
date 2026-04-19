@@ -30,6 +30,7 @@
 #include <ql/math/matrix.hpp>
 #include <string>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -38,7 +39,7 @@ CrifRecord::ProductClass scheduleProductClassFromOreTrade(const QuantLib::ext::s
 
 std::vector<std::string> loadFactorList(const std::string& inputFileName, const char delim = '\n');
 
-std::vector<std::vector<double>> loadScenarios(const std::string& inputFileName, const char delim = '\n');
+std::vector<std::vector<Real>> loadScenarios(const std::string& inputFileName, const char delim = '\n');
 
 QuantLib::Matrix loadCovarianceMatrix(const std::string& inputFileName, const char delim = '\n');
 
@@ -70,7 +71,7 @@ bool isIsin(const string& s);
 std::string simmStandardCurrency(const std::string& ccy);
 
 //! update given npv and ccy to standard ccy using market's fx rate
-void convertToSimmStandardCurrency(double& npv, std::string& ccy, const QuantLib::ext::shared_ptr<ore::data::Market> market);
+void convertToSimmStandardCurrency(Real& npv, std::string& ccy, const QuantLib::ext::shared_ptr<ore::data::Market> market);
 
 //! update given ccy to standard ccy
 void convertToSimmStandardCurrency(std::string& ccy);

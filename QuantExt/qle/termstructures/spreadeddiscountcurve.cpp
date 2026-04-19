@@ -62,7 +62,7 @@ void SpreadedDiscountCurve::performCalculations() const {
         for (Size j = 0; j < bases_.size(); ++j) {
             data_[i] *= std::pow(bases_[j]->discount(times_[i]) / basesOffset_[j][i], multiplier_[j]);
         }
-        QL_REQUIRE(data_[i] > 0, "SpreadedDiscountCurve: invalid value " << data_[i] << " at index " << i);
+        QL_REQUIRE(data_[i] > 0.0, "SpreadedDiscountCurve: invalid value " << data_[i] << " at index " << i);
     }
     if (interpolation_ == Interpolation::linearZero) {
         for (Size i = 0; i < times_.size(); ++i) {
@@ -77,7 +77,7 @@ DiscountFactor SpreadedDiscountCurve::discountImpl(Time t) const {
     Time tMax = this->times_.back();
     DiscountFactor dMax =
         interpolation_ == Interpolation::logLinear ? this->data_.back() : std::exp(-this->data_.back() * tMax);
-    if (t <= this->times_.back()) {
+    if (AAD_BRANCH(t <= this->times_.back())) {
         Real tmp = (*dataInterpolation_)(t, true);
         if (interpolation_ == Interpolation::logLinear)
             return referenceCurve_->discount(t) * tmp;
@@ -93,7 +93,7 @@ DiscountFactor SpreadedDiscountCurve::discountImpl(Time t) const {
 }
 
 void SpreadedDiscountCurve::makeThisCurveSpreaded(const std::vector<Handle<YieldTermStructure>>& bases,
-                                                  const std::vector<double>& multiplier) {
+                                                  const std::vector<Real>& multiplier) {
 
     for (auto const& b : bases_)
         unregisterWith(b);
@@ -111,7 +111,7 @@ void SpreadedDiscountCurve::makeThisCurveSpreaded(const std::vector<Handle<Yield
     for (Size i = 0; i < bases_.size(); ++i) {
         basesOffset_[i].resize(times_.size());
         for (Size j = 0; j < times_.size(); ++j) {
-            basesOffset_[i][j] = bases_[i].empty() ? 1.0 : bases_[i]->discount(times_[j]);
+            basesOffset_[i][j] = bases_[i].empty() ? Real(1.0) : bases_[i]->discount(times_[j]);
         }
     }
 

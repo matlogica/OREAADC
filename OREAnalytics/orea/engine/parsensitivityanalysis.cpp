@@ -95,25 +95,25 @@ Real applyRegularisation(const ore::data::ParConversionMatrixRegularisation& reg
                          Real originalValue,
                          const std::string& elementType = "") {
     
-    if (std::abs(originalValue) >= ParSensitivityAnalysis::regularisationThreshold) {
+    if (AAD_BRANCH(std::abs(originalValue) >= ParSensitivityAnalysis::regularisationThreshold)) {
         return originalValue; // No regularisation needed
     }
     
     std::string message = "Small diagonal " + elementType + " sensitivity " + to_string(riskFactor) + " w.r.t. " + 
-                         to_string(key) + " (got " + std::to_string(originalValue) + ")";
+                         to_string(key) + " (got " + std::to_string(AAD_PASSIVE(originalValue)) + ")";
     
     if (regularisation == ore::data::ParConversionMatrixRegularisation::Silent) {
         return ParSensitivityAnalysis::regularisationThreshold;
     } else if (regularisation == ore::data::ParConversionMatrixRegularisation::Warning) {
         WLOG("Setting diagonal " << elementType << " sensitivity " << riskFactor << " w.r.t. " << key 
-             << " to " << ParSensitivityAnalysis::regularisationThreshold << " (got " << originalValue << ")");
+             << " to " << Real(ParSensitivityAnalysis::regularisationThreshold) << " (got " << originalValue << ")");
         StructuredAnalyticsWarningMessage(
             "ParSensitivityAnalysis",
             "Small diagonal " + elementType + " element",
             message,
             {{"RiskFactor", to_string(riskFactor)},
              {"Key", to_string(key)},
-             {"OriginalValue", std::to_string(originalValue)},
+             {"OriginalValue", std::to_string(AAD_PASSIVE(originalValue))},
              {"CorrectedValue", std::to_string(ParSensitivityAnalysis::regularisationThreshold)}}
         ).log();
         return ParSensitivityAnalysis::regularisationThreshold;
@@ -567,8 +567,8 @@ void ParSensitivityAnalysis::computeParInstrumentSensitivities(const QuantLib::e
             zeroFactorValue = simMarket->baseScenarioAbsolute()->get(k);
         WLOG("zero/par relation problem for key '"
              << k << "', type " + type + ", par value = "
-             << (parHelperValue == Null<Real>() ? "na" : std::to_string(parHelperValue))
-             << ", zero value = " << (zeroFactorValue == Null<Real>() ? "na" : std::to_string(zeroFactorValue)));
+             << (AAD_BRANCH(parHelperValue == Null<Real>()) ? "na" : std::to_string(AAD_PASSIVE(parHelperValue)))
+             << ", zero value = " << (AAD_BRANCH(zeroFactorValue == Null<Real>()) ? "na" : std::to_string(AAD_PASSIVE(zeroFactorValue))));
     }
 
     LOG("Computing par rate and flat vol sensitivities done");
@@ -662,8 +662,8 @@ void ParSensitivityAnalysis::writeParRatesReport(ore::data::Report& report) {
     
     // Report headers
     report.addColumn("ParKey", string());
-    report.addColumn("BaseParRate", double(), 12);
-    report.addColumn("ScenarioParRate", double(), 12);
+    report.addColumn("BaseParRate", Real(Real()), 12);
+    report.addColumn("ScenarioParRate", Real(Real()), 12);
 
     // Report body
     for (const auto& p : parRatesBaseAndScenarioValue_) {
@@ -816,7 +816,7 @@ ParSensitivityConverter::ParSensitivityConverter(const ParSensitivityAnalysis::P
                                 foundMatchingIndex = true;
                                 if (close_enough(*it2b, 0.0, nOp)) {
                                     dependent = false;
-                                } else if (ratio == Null<Real>()) {
+                                } else if (AAD_BRANCH(ratio == Null<Real>())) {
                                     ratio = *it2b / *it2;
                                 } else if (!close_enough(*it2b / *it2, ratio, nOp)) {
                                     dependent = false;
@@ -859,7 +859,7 @@ ParSensitivityConverter::ParSensitivityConverter(const ParSensitivityAnalysis::P
                                 foundMatchingIndex = true;
                                 if (close_enough(*it2b, 0.0, nOp)) {
                                     dependent = false;
-                                } else if (ratio == Null<Real>()) {
+                                } else if (AAD_BRANCH(ratio == Null<Real>())) {
                                     ratio = *it2b / *it2;
                                 } else if (!close_enough(*it2b / *it2, ratio, nOp)) {
                                     dependent = false;
@@ -887,11 +887,11 @@ ParSensitivityConverter::ParSensitivityConverter(const ParSensitivityAnalysis::P
         Size smallDiagonalCount = 0;
         for (Size j = 0; j < jacobi_transp.size1(); ++j) {
             Real diagonalValue = jacobi_transp(j, j);
-            if (std::abs(diagonalValue) < ParSensitivityAnalysis::regularisationThreshold) {
+            if (AAD_BRANCH(std::abs(diagonalValue) < ParSensitivityAnalysis::regularisationThreshold)) {
                 if (!foundSmallDiagonal) {
                     foundSmallDiagonal = true;
                     WLOG("Found small diagonal entries in Jacobi matrix (threshold = " 
-                         << ParSensitivityAnalysis::regularisationThreshold << "):");
+                         << Real(ParSensitivityAnalysis::regularisationThreshold) << "):");
                 }
                 WLOG("  diagonal[" << j << "] = " << diagonalValue);
                 smallDiagonalCount++;
@@ -949,7 +949,7 @@ void ParSensitivityConverter::writeConversionMatrix(Report& report) const {
     // Report headers
     report.addColumn("RawFactor(z)", string());
     report.addColumn("ParFactor(c)", string());
-    report.addColumn("dz/dc", double(), 12);
+    report.addColumn("dz/dc", Real(Real()), 12);
 
     // Write report contents i.e. entries where sparse matrix is non-zero
     Size parIdx = 0;
@@ -976,7 +976,7 @@ void writeParConversionMatrix(const ParSensitivityAnalysis::ParContainer& parSen
     // Report headers
     report.addColumn("ParFactor", string());
     report.addColumn("RawFactor", string());
-    report.addColumn("ParSensitivity", double(), 12);
+    report.addColumn("ParSensitivity", Real(Real()), 12);
 
     // Report body
     for (const auto& parSensitivity : parSensitivities) {

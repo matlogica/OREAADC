@@ -823,7 +823,7 @@ void CommodityCurve::addOffPeakPowerInstruments(const Date& asof, const Loader& 
         if (expiry == asof) {
             TLOG("The off-peak power expiry date " << io::iso_date(expiry) << " is equal to asof" <<
                 " so not adding to instruments. Attempt to add fixing(s) instead.");
-            if (peakCalendar.isHoliday(expiry) && kv.second.second == Null<Real>()) {
+            if (peakCalendar.isHoliday(expiry) && AAD_BRANCH(kv.second.second == Null<Real>())) {
                 DLOG("The peak portion of the quote on holiday " << io::iso_date(expiry) <<
                     " is missing so can't add fixings.");
             } else {
@@ -839,7 +839,7 @@ void CommodityCurve::addOffPeakPowerInstruments(const Date& asof, const Loader& 
         Real quote = 0.0;
         if (peakCalendar.isHoliday(expiry)) {
             Real peakValue = kv.second.second;
-            if (peakValue == Null<Real>()) {
+            if (AAD_BRANCH(peakValue == Null<Real>())) {
                 DLOG("The peak portion of the quote on holiday " << io::iso_date(expiry) << " is missing so skip.");
                 continue;
             } else {

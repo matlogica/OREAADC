@@ -71,14 +71,14 @@ Real conditionalProb(const Real p, const Real m, const Real v) {
         return 1.0;
     Real icnP = icn(p);
     if (close_enough(v, 1.0))
-        return icnP >= m ? 1.0 : 0.0;
+        return Real(AAD_BRANCH(icnP >= m) ? 1.0 : 0.0);
     return nd((icnP - m) / std::sqrt(1.0 - v));
 }
 
 Real prob_tauA_lt_tauB_lt_T(const Real pa, const Real pb, const Real T) {
     Real l1 = -std::log(1.0 - pa) / T;
     Real l2 = -std::log(1.0 - pb) / T;
-    Real res = (1.0 - std::exp(-l2 * T)) - l2 / (l1 + l2) * (1 - std::exp(-(l1 + l2) * T));
+    Real res = (1.0 - std::exp(-l2 * T)) - l2 / (l1 + l2) * (1.0 - std::exp(-(l1 + l2) * T));
     return res;
 }
 
@@ -159,7 +159,7 @@ void CreditMigrationHelper::init() {
 
     const std::vector<Array>& loadings = parameters_->factorLoadings();
     Size f = globalFactorCorrelation_.rows();
-    globalVar_.resize(parameters_->entities().size(), 0.0);
+    globalVar_.resize(parameters_->entities().size(), Real(0.0));
     for (Size i = 0; i < parameters_->entities().size(); ++i) {
         // variance of global factors
         QL_REQUIRE(parameters_->factorLoadings()[i].size() == f, "wrong size for loadings for entity "

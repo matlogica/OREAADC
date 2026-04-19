@@ -26,6 +26,7 @@
 #include <qle/pricingengines/mcmultilegbaseengine.hpp>
 
 #include <ql/instruments/bond.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -74,7 +75,7 @@ public:
     void calculate() const override;
 
     RandomVariable
-    overwritePathValueUndDirty(double t, const RandomVariable& pathValueUndDirty,
+    overwritePathValueUndDirty(Real t, const RandomVariable& pathValueUndDirty,
                                const std::set<Real>& exerciseXvaTimes,
                                const std::vector<std::vector<QuantExt::RandomVariable>>& paths) const override;
 

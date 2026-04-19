@@ -35,7 +35,7 @@ BlackVarianceSurfaceStdDevs::BlackVarianceSurfaceStdDevs(
       index_(index), flatExtrapolateMoneyness_(flatExtrapMoneyness) {
 
     // set up atm variance curve - maybe just take ATM vols in
-    vector<Real>::const_iterator it = find(stdDevs.begin(), stdDevs.end(), 0.0);
+    vector<Real>::const_iterator it = find(stdDevs.begin(), stdDevs.end(), Real(0.0));
     QL_REQUIRE(it != stdDevs.end(), "atm D is required."); // this might fail
     atmVariances_.push_back(Real(0.0));
     atmTimes_.push_back(0.0);
@@ -63,13 +63,13 @@ Real BlackVarianceSurfaceStdDevs::moneyness(Time t, Real strike) const {
     Real fwd;
     Real reqD; // for flat extrapolation
     Real atmVolAtT;
-    if (t == 0) {
-        atmVolAtT = 0;
+    if (AAD_BRANCH(t == 0.0)) {
+        atmVolAtT = 0.0;
     } else {
         atmVolAtT = sqrt(atmVarCurve_(t, true) / t);
     }
 
-    if (strike == Null<Real>() || strike == 0) {
+    if (AAD_BRANCH(strike == Null<Real>()) || AAD_BRANCH(strike == 0.0)) {
         return 0.0;
     } else {
         if (stickyStrike_)
@@ -81,9 +81,9 @@ Real BlackVarianceSurfaceStdDevs::moneyness(Time t, Real strike) const {
         reqD = num / denom;
 
         if (flatExtrapolateMoneyness_) {
-            if (reqD < moneyness_.front()) {
+            if (AAD_BRANCH(reqD < moneyness_.front())) {
                 reqD = moneyness_.front();
-            } else if (reqD > moneyness_.back()) {
+            } else if (AAD_BRANCH(reqD > moneyness_.back())) {
                 reqD = moneyness_.back();
             }
         }

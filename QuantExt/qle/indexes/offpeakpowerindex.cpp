@@ -38,7 +38,7 @@ OffPeakPowerIndex::OffPeakPowerIndex(const string& underlyingName,
       offPeakIndex_(offPeakIndex), peakIndex_(peakIndex), offPeakHours_(offPeakHours),
       peakCalendar_(peakCalendar) {
     string msgPrefix = "Constructing " + underlyingName + ": ";
-    QL_REQUIRE(0.0 < offPeakHours_ && offPeakHours_ < 24.0, msgPrefix << "off-peak hours must be in (0, 24.0)");
+    QL_REQUIRE(AAD_BRANCH(0.0 < offPeakHours_) && AAD_BRANCH(offPeakHours_ < 24.0), msgPrefix << "off-peak hours must be in (0, 24.0)");
     QL_REQUIRE(expiryDate_ == offPeakIndex_->expiryDate(), msgPrefix << "the expiry date (" <<
         io::iso_date(expiryDate_) << ") should equal the off-peak index expiry date (" <<
         io::iso_date(offPeakIndex_->expiryDate()) << ").");

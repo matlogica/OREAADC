@@ -26,7 +26,7 @@ CPIVolatilitySurface::CPIVolatilitySurface(QuantLib::Natural settlementDays, con
                                            QuantLib::BusinessDayConvention bdc, const QuantLib::DayCounter& dc,
                                            const QuantLib::Period& observationLag, QuantLib::Frequency frequency,
                                            bool indexIsInterpolated, const QuantLib::Date& startDate,
-                                           QuantLib::VolatilityType volType, double displacement)
+                                           QuantLib::VolatilityType volType, Real displacement)
     : QuantLib::CPIVolatilitySurface(settlementDays, cal, bdc, dc, observationLag, frequency, indexIsInterpolated),
       volType_(volType), displacement_(displacement), capFloorStartDate_(startDate) {}
 
@@ -54,13 +54,13 @@ QuantLib::Date CPIVolatilitySurface::baseDate() const {
     }
 }
 
-double CPIVolatilitySurface::fixingTime(const QuantLib::Date& maturityDate) const {
+Real CPIVolatilitySurface::fixingTime(const QuantLib::Date& maturityDate) const {
     return timeFromReference(ZeroInflation::fixingDate(maturityDate, observationLag(), frequency(), indexIsInterpolated()));
 }
 
 QuantLib::Volatility CPIVolatilitySurface::volatility(const QuantLib::Date& maturityDate, QuantLib::Rate strike,
                                                       const QuantLib::Period& obsLag, bool extrapolate) const {
-    if (strike == QuantLib::Null<QuantLib::Real>()) {
+    if (AAD_BRANCH(strike == QuantLib::Null<QuantLib::Real>())) {
         strike = atmStrike(maturityDate, obsLag);
     }
     return QuantLib::CPIVolatilitySurface::volatility(maturityDate, strike, obsLag, extrapolate);

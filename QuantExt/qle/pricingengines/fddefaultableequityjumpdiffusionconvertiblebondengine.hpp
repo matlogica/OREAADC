@@ -26,6 +26,7 @@
 #include <qle/pricingengines/fdconvertiblebondevents.hpp>
 
 #include <ql/methods/finitedifferences/meshers/fdm1dmesher.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

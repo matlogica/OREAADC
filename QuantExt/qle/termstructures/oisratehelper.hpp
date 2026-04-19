@@ -26,6 +26,7 @@
 
 #include <ql/instruments/overnightindexedswap.hpp>
 #include <ql/termstructures/yield/ratehelpers.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

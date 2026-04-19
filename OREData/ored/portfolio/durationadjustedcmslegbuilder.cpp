@@ -49,11 +49,11 @@ Leg DurationAdjustedCmsLegBuilder::buildLeg(
     DayCounter dc = parseDayCounter(data.dayCounter());
     BusinessDayConvention bdc = parseBusinessDayConvention(data.paymentConvention());
 
-    vector<double> spreads =
-        ore::data::buildScheduledVectorNormalised(cmsData->spreads(), cmsData->spreadDates(), schedule, 0.0);
-    vector<double> gearings =
-        ore::data::buildScheduledVectorNormalised(cmsData->gearings(), cmsData->gearingDates(), schedule, 1.0);
-    vector<double> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
+    vector<Real> spreads =
+        ore::data::buildScheduledVectorNormalised(cmsData->spreads(), cmsData->spreadDates(), schedule, Real(0.0));
+    vector<Real> gearings =
+        ore::data::buildScheduledVectorNormalised(cmsData->gearings(), cmsData->gearingDates(), schedule, Real(1.0));
+    vector<Real> notionals = buildScheduledVector(data.notionals(), data.notionalDates(), schedule);
     Size fixingDays = cmsData->fixingDays() == Null<Size>() ? index->fixingDays() : cmsData->fixingDays();
 
     applyAmortization(notionals, data, schedule, false);

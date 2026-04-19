@@ -30,6 +30,7 @@
 #include <orea/simm/crifrecord.hpp>
 #include <set>
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore{
 namespace analytics {

@@ -75,7 +75,7 @@ void CommodityAveragePriceOption::build(const QuantLib::ext::shared_ptr<EngineFa
     additionalData_["isdaTransaction"] = std::string();
 
     QL_REQUIRE(gearing_ > 0.0, "Gearing (" << gearing_ << ") should be positive.");
-    QL_REQUIRE(spread_ < strike_ || QuantLib::close_enough(spread_, strike_),
+    QL_REQUIRE(AAD_BRANCH(spread_ < strike_) || QuantLib::close_enough(spread_, strike_),
                "Spread (" << spread_ << ") should be less than strike (" << strike_ << ").");
 
     additionalData_["quantity"] = quantity_;
@@ -240,7 +240,7 @@ Leg CommodityAveragePriceOption::buildLeg(const QuantLib::ext::shared_ptr<Engine
     // Create the LegData. All defaults are as in the LegData ctor.
     vector<string> paymentDates = paymentDate_.empty() ? vector<string>() : vector<string>(1, paymentDate_);
     LegData legData(commLegData, true, currency_, scheduleData, "", vector<Real>(), vector<string>(),
-                    paymentConvention_, false, false, false, true, "", 0, "", "", vector<AmortizationData>(), 
+                    paymentConvention_, false, false, false, true, "", 0.0, "", "", vector<AmortizationData>(), 
                     paymentLag_, "", paymentCalendar_, paymentDates);
 
     // Get the leg builder, set the allAveraging_ flag and build the leg

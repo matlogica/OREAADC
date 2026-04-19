@@ -45,7 +45,7 @@ void PremiumData::fromXML(XMLNode* node) {
     if (depr_amount_node != nullptr) {
         std::string amountStr = XMLUtils::getNodeValue(depr_amount_node);
         if (!amountStr.empty()) {
-            double amount = parseReal(amountStr);
+            Real amount = parseReal(amountStr);
             if (!close_enough(amount, 0.0)) {
                 QL_REQUIRE(depr_ccy_node, "PremiumAmount (" << amount << ") given, but no PremiumCurrency");
                 QL_REQUIRE(depr_date_node, "PremiumAmount (" << amount << ") given, but no PremiumPayDate");

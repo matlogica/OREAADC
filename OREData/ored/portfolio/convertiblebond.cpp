@@ -101,23 +101,23 @@ buildCallabilityData(const ConvertibleBondData::CallabilityData& callData, Requi
         callDatesPlusInf.push_back(Date::maxDate());
         auto styles = buildScheduledVectorNormalised<std::string>(callData.styles(), callData.styleDates(),
                                                                   callDatesPlusInf, "Bermudan", true);
-        auto prices = buildScheduledVectorNormalised<double>(callData.prices(), callData.priceDates(), callDatesPlusInf,
-                                                             1.0, true);
+        auto prices = buildScheduledVectorNormalised<Real>(callData.prices(), callData.priceDates(), callDatesPlusInf,
+                                                             Real(1.0), true);
         auto priceTypes = buildScheduledVectorNormalised<std::string>(callData.priceTypes(), callData.priceTypeDates(),
                                                                       callDatesPlusInf, "Clean", true);
         auto includeAccrual = buildScheduledVectorNormalised<bool>(
             callData.includeAccrual(), callData.includeAccrualDates(), callDatesPlusInf, true, true);
         auto isSoft = buildScheduledVectorNormalised<bool>(callData.isSoft(), callData.isSoftDates(), callDatesPlusInf,
                                                            false, true);
-        auto triggerRatios = buildScheduledVectorNormalised<double>(
-            callData.triggerRatios(), callData.triggerRatioDates(), callDatesPlusInf, 0.0, true);
+        auto triggerRatios = buildScheduledVectorNormalised<Real>(
+            callData.triggerRatios(), callData.triggerRatioDates(), callDatesPlusInf, Real(0.0), true);
         auto nOfMTriggers = buildScheduledVectorNormalised<std::string>(
             callData.nOfMTriggers(), callData.nOfMTriggerDates(), callDatesPlusInf, "1-of-1", true);
 
         std::vector<std::pair<Real, Real>> triggerNofM(nOfMTriggers.size());
         std::transform(nOfMTriggers.begin(), nOfMTriggers.end(), triggerNofM.begin(), [](const std::string& s) {
             auto [N, M] = parseTriggerPeriod(s);
-            return std::make_pair(static_cast<double>(N - 1) / 365.25, static_cast<double>(M - 1) / 365.25);
+            return std::make_pair(static_cast<Real>(N - 1) / 365.25, static_cast<Real>(M - 1) / 365.25);
         });
 
         for (Size i = 0; i < callDatesPlusInf.size() - 1; ++i) {
@@ -167,7 +167,7 @@ ConvertibleBond2::MakeWholeData buildMakeWholeData(const ConvertibleBondData::Ca
         auto const& crData = callData.makeWholeData().conversionRatioIncreaseData();
         if (crData.initialised()) {
             d.crIncreaseData = ConvertibleBond2::MakeWholeData::CrIncreaseData();
-            (*d.crIncreaseData).cap = crData.cap().empty() ? Null<Real>() : parseReal(crData.cap());
+            (*d.crIncreaseData).cap = crData.cap().empty() ? Real(Null<Real>()) : parseReal(crData.cap());
             (*d.crIncreaseData).stockPrices = crData.stockPrices();
             std::vector<Date> dates;
             std::transform(crData.crIncreaseDates().begin(), crData.crIncreaseDates().end(), std::back_inserter(dates),
@@ -236,9 +236,9 @@ buildConversionData(const ConvertibleBondData::ConversionData& conversionData, R
         auto cocoObservations = buildScheduledVectorNormalised<std::string>(
             conversionData.contingentConversionData().observations(),
             conversionData.contingentConversionData().observationDates(), conversionDatesPlusInf, "None", true);
-        auto cocoBarriers = buildScheduledVectorNormalised<double>(
+        auto cocoBarriers = buildScheduledVectorNormalised<Real>(
             conversionData.contingentConversionData().barriers(),
-            conversionData.contingentConversionData().barrierDates(), conversionDatesPlusInf, 0.0, true);
+            conversionData.contingentConversionData().barrierDates(), conversionDatesPlusInf, Real(0.0), true);
 
         for (Size i = 0; i < conversionDatesPlusInf.size() - 1; ++i) {
             ConvertibleBond2::ConversionData::ExerciseType exerciseType;
@@ -324,26 +324,26 @@ buildConversionResetData(const ConvertibleBondData::ConversionData& conversionDa
         auto references = buildScheduledVectorNormalised<std::string>(
             conversionData.conversionResetData().references(), conversionData.conversionResetData().referenceDates(),
             resetDatesPlusInf, "InitialConversionPrice", true);
-        auto thresholds = buildScheduledVectorNormalised<double>(conversionData.conversionResetData().thresholds(),
+        auto thresholds = buildScheduledVectorNormalised<Real>(conversionData.conversionResetData().thresholds(),
                                                                  conversionData.conversionResetData().thresholdDates(),
-                                                                 resetDatesPlusInf, 0.0, true);
-        auto gearings = buildScheduledVectorNormalised<double>(conversionData.conversionResetData().gearings(),
+                                                                 resetDatesPlusInf, Real(0.0), true);
+        auto gearings = buildScheduledVectorNormalised<Real>(conversionData.conversionResetData().gearings(),
                                                                conversionData.conversionResetData().gearingDates(),
-                                                               resetDatesPlusInf, 0.0, true);
-        auto floors = buildScheduledVectorNormalised<double>(conversionData.conversionResetData().floors(),
+                                                               resetDatesPlusInf, Real(0.0), true);
+        auto floors = buildScheduledVectorNormalised<Real>(conversionData.conversionResetData().floors(),
                                                              conversionData.conversionResetData().floorDates(),
-                                                             resetDatesPlusInf, 0.0, true);
-        auto globalFloors = buildScheduledVectorNormalised<double>(
+                                                             resetDatesPlusInf, Real(0.0), true);
+        auto globalFloors = buildScheduledVectorNormalised<Real>(
             conversionData.conversionResetData().globalFloors(),
-            conversionData.conversionResetData().globalFloorDates(), resetDatesPlusInf, 0.0, true);
+            conversionData.conversionResetData().globalFloorDates(), resetDatesPlusInf, Real(0.0), true);
         for (Size i = 0; i < resetDatesPlusInf.size() - 1; ++i) {
-            QL_REQUIRE(gearings[i] > 0.0 || close_enough(gearings[i], 0.0),
+            QL_REQUIRE(AAD_BRANCH(gearings[i] > 0.0) || close_enough(gearings[i], 0.0),
                        "conversion reset gearing at " << QuantLib::io::iso_date(resetDatesPlusInf[i])
                                                       << " must be non-negative (got " << gearings[i] << ")");
-            QL_REQUIRE(floors[i] > 0.0 || close_enough(floors[i], 0.0),
+            QL_REQUIRE(AAD_BRANCH(floors[i] > 0.0) || close_enough(floors[i], 0.0),
                        "conversion reset floor at " << QuantLib::io::iso_date(resetDatesPlusInf[i])
                                                     << " must be non-negative (got " << floors[i]);
-            QL_REQUIRE(globalFloors[i] > 0.0 || close_enough(globalFloors[i], 0.0),
+            QL_REQUIRE(AAD_BRANCH(globalFloors[i] > 0.0) || close_enough(globalFloors[i], 0.0),
                        "conversion reset global floor at " << QuantLib::io::iso_date(resetDatesPlusInf[i])
                                                            << " must be non-negative (got " << globalFloors[i]);
             ConvertibleBond2::ConversionResetData::ReferenceType referenceType;
@@ -390,8 +390,8 @@ buildDividendProtectionData(const ConvertibleBondData::DividendProtectionData& d
         auto types = buildScheduledVectorNormalised<std::string>(dividendProtectionData.dividendTypes(),
                                                                  dividendProtectionData.dividendTypeDates(), divDates,
                                                                  "Absolute", true);
-        auto thresholds = buildScheduledVectorNormalised<double>(
-            dividendProtectionData.thresholds(), dividendProtectionData.thresholdDates(), divDates, 0.0, true);
+        auto thresholds = buildScheduledVectorNormalised<Real>(
+            dividendProtectionData.thresholds(), dividendProtectionData.thresholdDates(), divDates, Real(0.0), true);
         for (Size i = 0; i < divDates.size() - 1; ++i) {
             ConvertibleBond2::DividendProtectionData::AdjustmentStyle adjustmentStyle;
             ConvertibleBond2::DividendProtectionData::DividendType dividendType;
@@ -644,7 +644,7 @@ void ConvertibleBondTrsUnderlyingBuilder::build(
     const std::vector<Date>& valuationDates, const std::vector<Date>& paymentDates, const std::string& fundingCurrency,
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory,
     QuantLib::ext::shared_ptr<QuantLib::Index>& underlyingIndex, Real& underlyingMultiplier,
-    std::map<std::string, double>& indexQuantities,
+    std::map<std::string, Real>& indexQuantities,
     std::map<std::string, QuantLib::ext::shared_ptr<QuantExt::FxIndex>>& fxIndices, Real& initialPrice,
     std::string& assetCurrency, std::string& creditRiskCurrency,
     std::map<std::string, SimmCreditQualifierMapping>& creditQualifierMapping,

@@ -29,6 +29,7 @@
 #include <ored/model/modelparameter.hpp>
 #include <string>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

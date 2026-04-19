@@ -48,7 +48,7 @@ public:
         // valuation date
         asof_ = Date(18, July, 2016);
 
-        spotSP5 = Handle<Quote>(QuantLib::ext::shared_ptr<SimpleQuote>(new SimpleQuote(2100)));
+        spotSP5 = Handle<Quote>(QuantLib::ext::shared_ptr<SimpleQuote>(new SimpleQuote(2100.0)));
         forecastSP5 = flatRateYts(0.03);
         dividendSP5 = flatRateYts(0.01);
 
@@ -105,8 +105,8 @@ struct CommonVars {
     Real initialPrice;
     Integer settlementDays;
     bool isinarrears;
-    vector<double> notionals;
-    vector<double> spread;
+    vector<Real> notionals;
+    vector<Real> spread;
 
     // utilities
     QuantLib::ext::shared_ptr<ore::data::Swap> makeEquitySwap(EquityReturnType returnType, bool notionalReset = false) {
@@ -171,7 +171,7 @@ struct CommonVars {
         settlementDays = 0;
         days = 0;
         isinarrears = false;
-        notionals.push_back(10000000);
+        notionals.push_back(10000000.0);
         spread.push_back(0.0);
     }
 };
@@ -217,7 +217,7 @@ BOOST_AUTO_TEST_CASE(testEquitySwapPriceReturn) {
     BOOST_TEST_MESSAGE("Leg 2 NPV: ORE = "
                        << QuantLib::ext::static_pointer_cast<QuantLib::Swap>(eqSwap->instrument()->qlInstrument())->legNPV(1)
                        << " QL = " << qlSwap->legNPV(1));
-    BOOST_CHECK_CLOSE(eqSwap->instrument()->NPV(), qlSwap->NPV(), 1E-8); // this is 1E-10 rel diff
+    BOOST_CHECK_CLOSE(eqSwap->instrument()->NPV(), qlSwap->NPV(), Real(1E-8)); // this is 1E-10 rel diff
 }
 
 BOOST_AUTO_TEST_CASE(testEquitySwapTotalReturn) {
@@ -255,7 +255,7 @@ BOOST_AUTO_TEST_CASE(testEquitySwapTotalReturn) {
     BOOST_TEST_MESSAGE("Leg 2 NPV: ORE = "
                        << QuantLib::ext::static_pointer_cast<QuantLib::Swap>(eqSwap->instrument()->qlInstrument())->legNPV(1)
                        << " QL = " << qlSwap->legNPV(1));
-    BOOST_CHECK_CLOSE(eqSwap->instrument()->NPV(), qlSwap->NPV(), 1E-8);
+    BOOST_CHECK_CLOSE(eqSwap->instrument()->NPV(), qlSwap->NPV(), Real(1E-8));
 }
 
 BOOST_AUTO_TEST_CASE(testEquitySwapNotionalReset) {
@@ -289,7 +289,7 @@ BOOST_AUTO_TEST_CASE(testEquitySwapNotionalReset) {
     BOOST_TEST_MESSAGE("Initial notional = " << eqSwap->notional());
 
     // Add equity fixing after portfolio build, this allows us to test notional without fixing
-    market->equityCurve("SP5")->addFixing(Date(18, October, 2016), 2100);
+    market->equityCurve("SP5")->addFixing(Date(18, October, 2016), 2100.0);
 
     auto dscEngine = QuantLib::ext::make_shared<DiscountingSwapEngine>(market->discountCurve("USD"));
     qlSwap->setPricingEngine(dscEngine);
@@ -299,7 +299,7 @@ BOOST_AUTO_TEST_CASE(testEquitySwapNotionalReset) {
     BOOST_TEST_MESSAGE("Leg 2 NPV: ORE = "
                        << QuantLib::ext::static_pointer_cast<QuantLib::Swap>(eqSwap->instrument()->qlInstrument())->legNPV(1)
                        << " QL = " << qlSwap->legNPV(1));
-    BOOST_CHECK_CLOSE(eqSwap->instrument()->NPV(), qlSwap->NPV(), 1E-8);
+    BOOST_CHECK_CLOSE(eqSwap->instrument()->NPV(), qlSwap->NPV(), Real(1E-8));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -24,6 +24,7 @@
 #pragma once
 
 #include <orea/aggregation/dimcalculator.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -61,7 +62,7 @@ public:
         //! Number of local regression evaluation windows across all paths, up to number of samples
         Size localRegressionEvaluations = 0,
         //! Local regression band width in standard deviations of the regression variable
-        Real localRegressionBandWidth = 0,
+        Real localRegressionBandWidth = 0.0,
 	//! Actual t0 IM by netting set used to scale the DIM evolution, no scaling if the argument is omitted
 	const std::map<std::string, Real>& currentIM = std::map<std::string, Real>());
 
@@ -101,7 +102,7 @@ private:
 inline bool lessThan(const Array& a, const Array& b) {
     QL_REQUIRE(a.size() > 0, "array a is empty");
     QL_REQUIRE(b.size() > 0, "array a is empty");
-    return a[0] < b[0];
+    return AAD_BRANCH(a[0] < b[0]);
 }
 
 } // namespace analytics

@@ -27,6 +27,7 @@
 
 #include <ql/discretizedasset.hpp>
 #include <ql/processes/blackscholesprocess.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

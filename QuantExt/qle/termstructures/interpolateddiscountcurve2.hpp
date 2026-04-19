@@ -29,6 +29,7 @@
 #include <ql/time/calendars/nullcalendar.hpp>
 
 #include <boost/make_shared.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -58,7 +59,7 @@ public:
     //@}
 
     void makeThisCurveSpreaded(const std::vector<Handle<YieldTermStructure>>& bases,
-                               const std::vector<double>& multiplier);
+                               const std::vector<Real>& multiplier);
 
     Date maxDate() const override { return Date::maxDate(); }
     void update() override;
@@ -81,7 +82,7 @@ private:
     mutable Date today_;
     QuantLib::ext::shared_ptr<QuantLib::Interpolation> dataInterpolation_;
     std::vector<Handle<YieldTermStructure>> bases_;
-    std::vector<double> multiplier_;
+    std::vector<Real> multiplier_;
     std::vector<std::vector<Real>> basesOffset_;
 };
 

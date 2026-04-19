@@ -33,6 +33,7 @@
 #include <boost/serialization/assume_abstract.hpp>
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/archive/binary_oarchive.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

@@ -27,6 +27,7 @@
 #include <ql/termstructures/volatility/swaption/swaptionvolcube.hpp>
 
 #include <ql/shared_ptr.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;
@@ -81,7 +82,7 @@ protected:
 
     // Here we check if strike is Null<Real>() and ask the ATM surface if so.
     Volatility volatilityImpl(Time optionTime, Time swapLength, Rate strike) const override {
-        if (strike == Null<Real>() && useAtmSubStructure_) {
+        if (AAD_BRANCH(strike == Null<Real>()) && useAtmSubStructure_) {
             return cube_->atmVol()->volatility(optionTime, swapLength, 0.0);
         } else {
             return cube_->volatility(optionTime, swapLength, strike);

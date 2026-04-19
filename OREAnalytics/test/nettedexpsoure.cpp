@@ -113,8 +113,8 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
     string fixDC = "30/360";
     string floatDC = "ACT/365";
 
-    vector<double> notional(1, 1000000);
-    vector<double> spread(1, 0);
+    vector<Real> notional(1, 1000000.0);
+    vector<Real> spread(1, 0.0);
 
     for (Size i = 0; i < portfolioSize; i++) {
         Size term = 1;
@@ -155,11 +155,11 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         bool isPayer = true;
 
         // fixed Leg - with dummy rate
-        LegData fixedLeg(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate)), isPayer, ccy, fixedSchedule,
+        LegData fixedLeg(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate)), isPayer, ccy, fixedSchedule,
                          fixDC, notional);
 
         // float Leg
-        vector<double> spreads(1, 0);
+        vector<Real> spreads(1, 0.0);
         LegData floatingLeg(QuantLib::ext::make_shared<FloatingLegData>(index, days, false, spread), !isPayer, ccy,
                             floatSchedule, floatDC, notional);
 
@@ -181,7 +181,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         BOOST_ERROR("Failed to build portfolio (got " << portfolio->size() << " expected " << portfolioSize << ")");
 
     // Dump stats about portfolio
-    Time maturity = 0;
+    Time maturity = 0.0;
     DayCounter dc = ActualActual(ActualActual::ISDA);
     map<string, Size> fixedFreqs;
     map<string, Size> floatFreqs;
@@ -235,13 +235,13 @@ QuantLib::ext::shared_ptr<CrossAssetModel> buildCrossAssetModel(QuantLib::ext::s
     vector<Real> aValues = {0.008};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "EUR", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.03};
     aValues = {0.009};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "USD", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
 
     // Compile FX configurations
@@ -258,7 +258,7 @@ QuantLib::ext::shared_ptr<CrossAssetModel> buildCrossAssetModel(QuantLib::ext::s
     map<CorrelationKey, Handle<Quote>> corr;
     CorrelationFactor f_1{ CrossAssetModel::AssetType::IR, "EUR", 0 };
     CorrelationFactor f_2{ CrossAssetModel::AssetType::IR, "USD", 0 };
-    corr[make_pair(f_1, f_2)] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.6));
+    corr[make_pair(f_1, f_2)] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.6)));
 
     QuantLib::ext::shared_ptr<CrossAssetModelData> config(QuantLib::ext::make_shared<CrossAssetModelData>(irConfigs, fxConfigs, corr));
 
@@ -356,7 +356,7 @@ QuantLib::ext::shared_ptr<NPVCube> buildNPVCube(QuantLib::ext::shared_ptr<DateGr
     // Calculate Cube
     boost::timer::cpu_timer t;
     //BOOST_TEST_MESSAGE("dg->numDates() " << dateGrid->valuationDates().size()<<", " <<"dg->dates() "<<dateGrid->dates().size());
-    QuantLib::ext::shared_ptr<NPVCube> cube = QuantLib::ext::make_shared<InMemoryCubeOpt<double>>(
+    QuantLib::ext::shared_ptr<NPVCube> cube = QuantLib::ext::make_shared<InMemoryCubeOpt<Real>>(
         today, portfolio->ids(), dateGrid->valuationDates(), samples, depth);
 
     vector<QuantLib::ext::shared_ptr<ValuationCalculator>> calculators;
@@ -367,7 +367,7 @@ QuantLib::ext::shared_ptr<NPVCube> buildNPVCube(QuantLib::ext::shared_ptr<DateGr
     BOOST_TEST_MESSAGE("mporStickyDate "<<mporStickyDate);
     valEngine.buildCube(portfolio, cube, calculators, ValuationEngine::ErrorPolicy::RemoveAll, mporStickyDate);
     t.stop();
-    double elapsed = t.elapsed().wall * 1e-9;
+    Real elapsed = t.elapsed().wall * 1e-9;
     
     if (withCloseOutGrid){
         std::string fileName = "scenarioData_closeout.csv";
@@ -462,8 +462,8 @@ CachedResultsData(){
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     key = make_tuple("13,1M", "1W", "withCloseOutGrid", "ActualDate", "NoLag", "woCompounding");
     defaultDate = {Date(42506),Date(42535),Date(42565),Date(42597),Date(42627),Date(42657),Date(42688),Date(42718),Date(42751),Date(42780),Date(42808),Date(42843),Date(42870)};
-    defaultValue = {-5202.1081,-4824.2195,-4475.0983,-4839.8679,-4781.7627,-10033.828,-10034.132,-10042.506,-10051.002,-10029.219,-10053.942,0,0};
-    closeOutValue = {-5482.992,-4430.4454,-4466.1567,-4952.8999,-4984.8645,-10026.681,-10030.382,-10036.444,-10049.344,-10024.172,-10050.758,0,0};
+    defaultValue = {-5202.1081,-4824.2195,-4475.0983,-4839.8679,-4781.7627,-10033.828,-10034.132,-10042.506,-10051.002,-10029.219,-10053.942,0.0,0.0};
+    closeOutValue = {-5482.992,-4430.4454,-4466.1567,-4952.8999,-4984.8645,-10026.681,-10030.382,-10036.444,-10049.344,-10024.172,-10050.758,0.0,0.0};
     defaultDates[key] = defaultDate;
     defaultValues[key] = defaultValue;
     closeOutDates[key] = closeOutDate;
@@ -471,8 +471,8 @@ CachedResultsData(){
     
     key = make_tuple("13,1M", "1W", "withCloseOutGrid", "ActualDate", "NoLag", "withCompounding");
     defaultDate = {Date(42506),Date(42535),Date(42565),Date(42597),Date(42627),Date(42657),Date(42688),Date(42718),Date(42751),Date(42780),Date(42808),Date(42843),Date(42870)};
-    defaultValue = {-5201.05244612274,-4824.95292840006,-4477.84062127441,-4840.59273964169,-4783.19175595342,-10033.5472051449,-10033.8518374855,-10042.17634737,-10050.6267511171,-10028.9670934353,-10053.5482862015,0,0};
-    closeOutValue = {-5480.43076439459,-4433.281369965,-4468.94866890169,-4953.02218430623,-4985.17359043462,-10026.4183374549,-10030.1017618035,-10036.1263742983,-10048.9573202704,-10023.9263145357,-10050.3607175246,0,0};
+    defaultValue = {-5201.05244612274,-4824.95292840006,-4477.84062127441,-4840.59273964169,-4783.19175595342,-10033.5472051449,-10033.8518374855,-10042.17634737,-10050.6267511171,-10028.9670934353,-10053.5482862015,0.0,0.0};
+    closeOutValue = {-5480.43076439459,-4433.281369965,-4468.94866890169,-4953.02218430623,-4985.17359043462,-10026.4183374549,-10030.1017618035,-10036.1263742983,-10048.9573202704,-10023.9263145357,-10050.3607175246,0.0,0.0};
     defaultDates[key] = defaultDate;
     defaultValues[key] = defaultValue;
     closeOutDates[key] = closeOutDate;
@@ -590,9 +590,9 @@ BOOST_AUTO_TEST_CASE(NettedExposureCalculatorTest) {
         std::vector<std::string> elgColls = {"EUR"};
         QuantLib::ext::shared_ptr<NettingSetDefinition> nettingSetDefinition = QuantLib::ext::make_shared<NettingSetDefinition>(nettingSetDetails, 
                                                                                                                 "Bilateral", "EUR", "EUR-EONIA", 
-                                                                                                                0.0, 0.0, 0.0, 0.0, 0.0, 
+                                                                                                                Real(0.0), Real(0.0), Real(0.0), Real(0.0), Real(0.0), 
                                                                                                                 "FIXED", "1D", "1D",
-                                                                                                                nettingSetMpor, 0.0, 0.0, elgColls);
+                                                                                                                nettingSetMpor, Real(0.0), Real(0.0), elgColls);
         QuantLib::ext::shared_ptr<NettingSetManager> nettingSetManager = QuantLib::ext::make_shared<NettingSetManager>();
         nettingSetManager->add(nettingSetDefinition);
 
@@ -623,14 +623,14 @@ BOOST_AUTO_TEST_CASE(NettedExposureCalculatorTest) {
         if (!withCompounding){
             compoundingStr = "woCompounding";
             for (Size i =0; i<cube->dates().size(); i++)
-                asd->set(i, 0, 0, AggregationScenarioDataType::IndexFixing, "EUR-EONIA");
+                asd->set(i, 0, 0.0, AggregationScenarioDataType::IndexFixing, "EUR-EONIA");
         }
 
         vector<string> regressors = {"EUR-EURIBOR-6M"};
         QuantLib::ext::shared_ptr<InputParameters> inputs = QuantLib::ext::make_shared<TestInputParameters>();
         QuantLib::ext::shared_ptr<RegressionDynamicInitialMarginCalculator> dimCalculator =
             QuantLib::ext::make_shared<RegressionDynamicInitialMarginCalculator>(
-                inputs, portfolio, cube, cubeInterpreter, asd, 0.99, 14, 2, regressors);
+                inputs, portfolio, cube, cubeInterpreter, asd, Real(0.99), 14, 2, regressors);
 
         BOOST_TEST_MESSAGE("initial NPV at "<< QuantLib::io::iso_date(referenceDate)<<": "<<cube->getT0(0));
         for (Size i = 0; i<cube->dates().size(); i++)
@@ -668,7 +668,7 @@ BOOST_AUTO_TEST_CASE(NettedExposureCalculatorTest) {
 
             QuantLib::ext::shared_ptr<ExposureCalculator> exposureCalculator =
                 QuantLib::ext::make_shared<ExposureCalculator>(portfolio, cube, cubeInterpreter, asd, initMarket, false,
-                                                               "EUR", "Market", 0.99, calcType, false, false);
+                                                               "EUR", "Market", Real(0.99), calcType, false, false);
             exposureCalculator->build();
             nettingSetDefaultValue = exposureCalculator->nettingSetDefaultValue();
             nettingSetCloseOutValue = exposureCalculator->nettingSetCloseOutValue();
@@ -676,9 +676,9 @@ BOOST_AUTO_TEST_CASE(NettedExposureCalculatorTest) {
             nettingSetMporNegativeFlow = exposureCalculator->nettingSetMporNegativeFlow();
             QuantLib::ext::shared_ptr<NettedExposureCalculator> nettedExposureCalculator =
                 QuantLib::ext::make_shared<NettedExposureCalculator>(
-                    portfolio, initMarket, cube, "EUR", "Market", 0.99, calcType, false, nettingSetManager,
+                    portfolio, initMarket, cube, "EUR", "Market", Real(0.99), calcType, false, nettingSetManager,
                     collateralBalances, nettingSetDefaultValue, nettingSetCloseOutValue, nettingSetMporPositiveFlow,
-                    nettingSetMporNegativeFlow, asd, cubeInterpreter, false, dimCalculator, false, false, 0.1,
+                    nettingSetMporNegativeFlow, asd, cubeInterpreter, false, dimCalculator, false, false, Real(0.1),
                     exposureCalculator->exposureCube(), 0, 0, false, mporStickyDate, MporCashFlowMode::Unspecified,
                     false);
             nettedExposureCalculator->build();

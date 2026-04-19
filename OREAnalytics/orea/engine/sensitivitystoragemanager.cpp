@@ -274,7 +274,7 @@ CamSensitivityStorageManager::processSwapSwaption(QuantLib::ext::shared_ptr<ore:
         Size ccyIndex = getCcyIndex(currencies[0]);
         Real fx = market->fxRate(currencies[0] + baseCcyCode)->value();
         if (ccyIndex != 0) {
-            Real fxDelta = currencies[0] != baseCcyCode ? tradeMultiplier * qlInstr->NPV() : 0.0;
+            Real fxDelta = currencies[0] != baseCcyCode ? tradeMultiplier * qlInstr->NPV() : Real(0.0);
             // log(fx) delta, i.e. multiply by fx
             delta[n * c + ccyIndex - 1] += fxDelta * fx;
         }
@@ -554,11 +554,11 @@ CamSensitivityStorageManager::processFxForward(QuantLib::ext::shared_ptr<ore::an
     Real npv2 = qlInstr->result<Real>("npvDom");
 
     if (ccyIndex1 != 0) {
-        Real fxDelta1 = fxFwdTrade->boughtCurrency() != baseCcyCode ? tradeMultiplier * npv1 : 0.0;
+        Real fxDelta1 = fxFwdTrade->boughtCurrency() != baseCcyCode ? tradeMultiplier * npv1 : Real(0.0);
         delta[n * c + ccyIndex1 - 1] += fxDelta1 * fx1;
     }
     if (ccyIndex2 != 0) {
-        Real fxDelta2 = fxFwdTrade->soldCurrency() != baseCcyCode ? tradeMultiplier * npv2 : 0.0;
+        Real fxDelta2 = fxFwdTrade->soldCurrency() != baseCcyCode ? tradeMultiplier * npv2 : Real(0.0);
         delta[n * c + ccyIndex2 - 1] += fxDelta2 * fx2;
     }
 

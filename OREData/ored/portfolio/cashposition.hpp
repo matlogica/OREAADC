@@ -25,6 +25,7 @@
 
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/tradefactory.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -38,7 +39,7 @@ public:
     //! Default constructor
     CashPosition() : Trade("CashPosition"), amount_(0.0) {}
     //! Constructor
-    CashPosition(const Envelope& env, const string& currency, double amount)
+    CashPosition(const Envelope& env, const string& currency, Real amount)
         : Trade("CashPosition", env), currency_(currency), amount_(amount) {}
 
     //! Build QuantLib/QuantExt instrument, link pricing engine
@@ -48,7 +49,7 @@ public:
     //! \name Inspectors
     //@{
     const string& currency() const { return currency_; }
-    double amount() const { return amount_; }
+    Real amount() const { return amount_; }
     //@}
 
     //! \name Serialisation
@@ -59,7 +60,7 @@ public:
 
 private:
     string currency_;
-    double amount_;
+    Real amount_;
 };
 } // namespace data
 } // namespace ore

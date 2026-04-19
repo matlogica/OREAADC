@@ -114,7 +114,7 @@ void testFxSpot(QuantLib::ext::shared_ptr<ore::data::Market>& initMarket,
             if (fx_init.empty())
                 BOOST_FAIL("fx_init handle is empty");
 
-            BOOST_CHECK_CLOSE(fx_init->value(), fx_sim->value(), 1e-12);
+            BOOST_CHECK_CLOSE(fx_init->value(), fx_sim->value(), Real(1e-12));
 
             fx_sim = simMarket->fxSpot(ccyReverse);
             fx_init = initMarket->fxSpot(ccyReverse);
@@ -123,7 +123,7 @@ void testFxSpot(QuantLib::ext::shared_ptr<ore::data::Market>& initMarket,
             if (fx_init.empty())
                 BOOST_FAIL("fx_init handle is empty");
 
-            BOOST_CHECK_CLOSE(fx_init->value(), fx_sim->value(), 1e-12);
+            BOOST_CHECK_CLOSE(fx_init->value(), fx_sim->value(), Real(1e-12));
         }
     }
 }
@@ -136,7 +136,7 @@ void testDiscountCurve(QuantLib::ext::shared_ptr<ore::data::Market>& initMarket,
         Handle<YieldTermStructure> simCurve = simMarket->discountCurve(ccy);
         Handle<YieldTermStructure> initCurve = initMarket->discountCurve(ccy);
 
-        BOOST_CHECK_CLOSE(simCurve->discount(0.5), initCurve->discount(0.5), 1e-12);
+        BOOST_CHECK_CLOSE(simCurve->discount(Real(0.5)), initCurve->discount(Real(0.5)), Real(1e-12));
     }
 }
 
@@ -148,7 +148,7 @@ void testIndexCurve(QuantLib::ext::shared_ptr<ore::data::Market>& initMarket,
         Handle<YieldTermStructure> simCurve = simMarket->iborIndex(ind)->forwardingTermStructure();
         Handle<YieldTermStructure> initCurve = initMarket->iborIndex(ind)->forwardingTermStructure();
 
-        BOOST_CHECK_CLOSE(simCurve->discount(1), initCurve->discount(1), 1e-4);
+        BOOST_CHECK_CLOSE(simCurve->discount(Real(1.0)), initCurve->discount(Real(1.0)), Real(1e-4));
     }
 }
 
@@ -161,7 +161,7 @@ void testSwaptionVolCurve(QuantLib::ext::shared_ptr<ore::data::Market>& initMark
         for (const auto& maturity : parameters->swapVolExpiries("")) {
             for (const auto& tenor : parameters->swapVolTerms("")) {
                 BOOST_CHECK_CLOSE(simCurve->volatility(maturity, tenor, 0.0, true),
-                                  initCurve->volatility(maturity, tenor, 0.0, true), 1e-12);
+                                  initCurve->volatility(maturity, tenor, 0.0, true), Real(1e-12));
             }
         }
     }
@@ -180,7 +180,7 @@ void testFxVolCurve(QuantLib::ext::shared_ptr<data::Market>& initMarket,
         }
 
         for (const auto& date : dates) {
-            BOOST_CHECK_CLOSE(simCurve->blackVol(date, 0.0, true), initCurve->blackVol(date, 0.0, true), 1e-12);
+            BOOST_CHECK_CLOSE(simCurve->blackVol(date, 0.0, true), initCurve->blackVol(date, 0.0, true), Real(1e-12));
         }
     }
 }
@@ -201,7 +201,7 @@ void testDefaultCurve(QuantLib::ext::shared_ptr<ore::data::Market>& initMarket,
 
         for (const auto& date : dates) {
             BOOST_CHECK_CLOSE(simCurve->survivalProbability(date, true), initCurve->survivalProbability(date, true),
-                              1e-12);
+                              Real(1e-12));
         }
     }
 }
@@ -223,7 +223,7 @@ void testZeroInflationCurve(QuantLib::ext::shared_ptr<ore::data::Market>& initMa
 
         for (const auto& date : dates) {
             BOOST_CHECK_CLOSE(simCurve->zeroRate(date, simCurve->observationLag()),
-                              initCurve->zeroRate(date, initCurve->observationLag()), 1e-12);
+                              initCurve->zeroRate(date, initCurve->observationLag()), Real(1e-12));
         }
     }
 }
@@ -246,7 +246,7 @@ void testCorrelationCurve(QuantLib::ext::shared_ptr<ore::data::Market>& initMark
         }
 
         for (const auto& date : dates) {
-            BOOST_CHECK_CLOSE(simCurve->correlation(date), initCurve->correlation(date), 1e-12);
+            BOOST_CHECK_CLOSE(simCurve->correlation(date), initCurve->correlation(date), Real(1e-12));
         }
     }
 }

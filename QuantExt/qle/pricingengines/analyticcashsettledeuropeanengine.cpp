@@ -45,7 +45,7 @@ namespace QuantExt {
 
 AnalyticCashSettledEuropeanEngine::AnalyticCashSettledEuropeanEngine(
     const QuantLib::ext::shared_ptr<GeneralizedBlackScholesProcess>& bsp, const bool flipResults,
-    QuantLib::DiffusionModelType model, double displacement)
+    QuantLib::DiffusionModelType model, Real displacement)
     : underlyingEngine_(bsp, model, displacement), bsp_(bsp), flipResults_(flipResults) {
     registerWith(bsp_);
 }
@@ -53,7 +53,7 @@ AnalyticCashSettledEuropeanEngine::AnalyticCashSettledEuropeanEngine(
 AnalyticCashSettledEuropeanEngine::AnalyticCashSettledEuropeanEngine(
     const QuantLib::ext::shared_ptr<GeneralizedBlackScholesProcess>& bsp,
     const Handle<YieldTermStructure>& discountCurve, const bool flipResults, QuantLib::DiffusionModelType model,
-    double displacement)
+    Real displacement)
     : underlyingEngine_(bsp, discountCurve, model, displacement), bsp_(bsp), discountCurve_(discountCurve),
       flipResults_(flipResults) {
     registerWith(bsp_);
@@ -103,7 +103,7 @@ void AnalyticCashSettledEuropeanEngine::calculate() const {
             results_.vega = 0.0;
         }
 
-        double fxRate = 1.0;
+        Real fxRate = 1.0;
         if (arguments_.fxIndex != nullptr) {
             Date fixingDate = arguments_.cashSettlementFxFixingDate.has_value()
                                   ? *arguments_.cashSettlementFxFixingDate
@@ -119,7 +119,7 @@ void AnalyticCashSettledEuropeanEngine::calculate() const {
         results_.value = df_tp * payoffAmount * fxRate;
         results_.rho = -delta_tp * results_.value * fxRate;
         results_.theta = 0.0;
-        if (delta_tp > 0.0 && !close(delta_tp, 0.0)) {
+        if (AAD_BRANCH(delta_tp > 0.0) && !close(delta_tp, 0.0)) {
             results_.theta = -std::log(df_tp) / delta_tp * results_.value * fxRate;
         }
         results_.thetaPerDay = results_.theta / 365.0;
@@ -167,7 +167,7 @@ void AnalyticCashSettledEuropeanEngine::calculate() const {
             dynamic_cast<const CashSettledEuropeanOption::results*>(underlyingEngine_.getResults());
         QL_REQUIRE(underlyingResults, "Underlying engine expected to have compatible results.");
 
-        double fxRate = 1.0;
+        Real fxRate = 1.0;
         Date fixingDate = Date();
         if (arguments_.fxIndex != nullptr) {
             fixingDate = arguments_.cashSettlementFxFixingDate.has_value()

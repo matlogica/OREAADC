@@ -553,7 +553,7 @@ vector<Real> checkMoneyness(const vector<string>& strMoneynessLevels) {
     using boost::algorithm::join;
 
     vector<Real> moneynessLevels = parseVectorOfValues<Real>(strMoneynessLevels, &parseReal);
-    sort(moneynessLevels.begin(), moneynessLevels.end(), [](Real x, Real y) { return !close(x, y) && x < y; });
+    sort(moneynessLevels.begin(), moneynessLevels.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x < y); });
     QL_REQUIRE(adjacent_find(moneynessLevels.begin(), moneynessLevels.end(),
                              [](Real x, Real y) { return close(x, y); }) == moneynessLevels.end(),
                "The configured moneyness levels contain duplicates");
@@ -789,7 +789,7 @@ void EquityVolCurve::buildVolatility(const QuantLib::Date& asof, EquityVolatilit
     }else{
         // Parse, sort and check the vector of configured put deltas
         putDeltas = parseVectorOfValues<Real>(vdsc.putDeltas(), &parseReal);
-        sort(putDeltas.begin(), putDeltas.end(), [](Real x, Real y) { return !close(x, y) && x < y; });
+        sort(putDeltas.begin(), putDeltas.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x < y); });
         QL_REQUIRE(adjacent_find(putDeltas.begin(), putDeltas.end(), [](Real x, Real y) { return close(x, y); }) ==
                     putDeltas.end(),
                 "EquityVolCurve: The configured put deltas contain duplicates");
@@ -809,7 +809,7 @@ void EquityVolCurve::buildVolatility(const QuantLib::Date& asof, EquityVolatilit
     }else{
         // Parse, sort descending and check the vector of configured call deltas
         callDeltas = parseVectorOfValues<Real>(vdsc.callDeltas(), &parseReal);
-        sort(callDeltas.begin(), callDeltas.end(), [](Real x, Real y) { return !close(x, y) && x > y; });
+        sort(callDeltas.begin(), callDeltas.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x > y); });
         QL_REQUIRE(adjacent_find(callDeltas.begin(), callDeltas.end(), [](Real x, Real y) { return close(x, y); }) ==
                     callDeltas.end(),
                 "EquityVolCurve: The configured call deltas contain duplicates");
@@ -860,7 +860,7 @@ void EquityVolCurve::buildVolatility(const QuantLib::Date& asof, EquityVolatilit
         if (callDeltaWc) {
             QL_REQUIRE(!discoveredCallDeltas.empty(), "EquityVolCurve: No call delta quotes found for wildcard configuration");
             callDeltas.assign(discoveredCallDeltas.begin(), discoveredCallDeltas.end());
-            sort(callDeltas.begin(), callDeltas.end(), [](Real x, Real y) { return !close(x, y) && x > y; });
+            sort(callDeltas.begin(), callDeltas.end(), [](Real x, Real y) { return !close(x, y) && AAD_BRANCH(x > y); });
         }
         DLOG("EquityVolCurve: Discovered " << putDeltas.size() << " put deltas and " << callDeltas.size() << " call deltas via wildcard.");
     }
@@ -1221,7 +1221,7 @@ void EquityVolCurve::buildCalibrationInfo(const QuantLib::Date& asof, const Curv
                 dt = deltaType;
                 // for times after the last quoted expiry we use artificial conventions to avoid problems with strike
                 // from delta conversions: we use fwd delta always and ATM DNS
-                if (t > maxTime) {
+                if (AAD_BRANCH(t > maxTime)) {
                     at = DeltaVolQuote::AtmDeltaNeutral;
                     dt = DeltaVolQuote::Fwd;
                 }
@@ -1308,7 +1308,7 @@ void EquityVolCurve::buildCalibrationInfo(const QuantLib::Date& asof, const Curv
                         Real stddev = std::sqrt(vol_->blackVariance(t, strike));
                         callPricesMoneyness[i][j] = blackFormula(Option::Call, strike, forwards[i], stddev);
                         calibrationInfo_->moneynessGridImpliedVolatility[i][j] = stddev / std::sqrt(t);
-                        if (moneyness[j] >= 1) {
+                        if (AAD_BRANCH(moneyness[j] >= 1.0)) {
                             calibrationInfo_->moneynessCallPrices[i][j] = blackFormula(Option::Call, strike, forwards[i], stddev, rfDisc[i]);
                         } else {
                             calibrationInfo_->moneynessPutPrices[i][j] = blackFormula(Option::Put, strike, forwards[i], stddev, rfDisc[i]);

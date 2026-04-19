@@ -69,7 +69,7 @@ void MidPointCDOEngine::calculate() const {
     }
 
     // compute expected loss at the beginning of first relevant period
-    Real zeroRecovery_e1 = 0, recovery_e1 = 0;
+    Real zeroRecovery_e1 = 0.0, recovery_e1 = 0.0;
     // todo add includeSettlement date flows variable to engine.
     // RL: comment the following out, thows a negative time error
     // if (!arguments_.normalizedLeg[0]->hasOccurred(today))
@@ -95,10 +95,10 @@ void MidPointCDOEngine::calculate() const {
         Date defaultDate = startDate + (endDate - startDate) / 2;
 
         Real zeroRecovery_e2 =
-            arguments_.basket->expectedTrancheLoss(endDate, true); // zero recoveries for the coupon leg
+            arguments_.basket->expectedTrancheLoss(endDate, Real(Real(Real(true)))); // zero recoveries for the coupon leg
 
         Real recovery_e2 =
-            arguments_.basket->expectedTrancheLoss(endDate, false); // non-zero recovery for the default leg
+            arguments_.basket->expectedTrancheLoss(endDate, Real(Real(Real(false)))); // non-zero recovery for the default leg
 
         results_.expectedTrancheLoss.push_back(recovery_e2);
         results_.premiumValue += ((inceptionTrancheNotional - zeroRecovery_e2) / inceptionTrancheNotional) *
@@ -135,18 +135,18 @@ void MidPointCDOEngine::calculate() const {
         arguments_.leverageFactor * ;
     */
     if (arguments_.side == Protection::Buyer) {
-        results_.premiumValue *= -1;
-        results_.upfrontPremiumValue *= -1;
+        results_.premiumValue *= -1.0;
+        results_.upfrontPremiumValue *= -1.0;
     } else {
-        results_.protectionValue *= -1;
-        results_.accrualRebateValue *= -1;
+        results_.protectionValue *= -1.0;
+        results_.accrualRebateValue *= -1.0;
     }
     results_.value =
         results_.premiumValue + results_.protectionValue + results_.upfrontPremiumValue + results_.accrualRebateValue;
     results_.errorEstimate = Null<Real>();
     // Fair spread GIVEN the upfront
     Real fairSpread = 0.;
-    if (results_.premiumValue != 0.0) {
+    if (AAD_BRANCH(results_.premiumValue != 0.0)) {
         fairSpread = -(results_.protectionValue + results_.upfrontPremiumValue + results_.accrualRebateValue) *
                      arguments_.runningRate / results_.premiumValue;
     }

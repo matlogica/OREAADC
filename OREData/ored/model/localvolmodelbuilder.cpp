@@ -74,7 +74,7 @@ std::vector<QuantLib::ext::shared_ptr<StochasticProcess>> LocalVolModelBuilder::
         Handle<LocalVolTermStructure> localVol;
         if (dontCalibrate_) {
             localVol = Handle<LocalVolTermStructure>(
-                QuantLib::ext::make_shared<LocalConstantVol>(0, NullCalendar(), 0.10, ActualActual(ActualActual::ISDA)));
+                QuantLib::ext::make_shared<LocalConstantVol>(0, NullCalendar(), Real(0.10), ActualActual(ActualActual::ISDA)));
         } else if (lvType_ == Type::AndreasenHuge) {
             // for checking arbitrage free input prices, just for logging purposes at this point
             // notice that we need a uniform strike grid here, so this is not the same as the one below
@@ -104,7 +104,7 @@ std::vector<QuantLib::ext::shared_ptr<StochasticProcess>> LocalVolModelBuilder::
                         Real strike = atmLevel * std::exp(calibrationMoneyness_[i] * atmMarketVol * std::sqrt(t));
                         Real marketVol = processes_[l]->blackVolatility()->blackVol(t, strike);
                         // skip option with effective moneyness < 0.0001 or > 0.9999 (TODO, hardcoded limits here?)
-                        if (std::fabs(calibrationMoneyness_[i]) > 3.72)
+                        if (AAD_BRANCH(std::fabs(calibrationMoneyness_[i]) > 3.72))
                             continue;
                         auto option = QuantLib::ext::make_shared<VanillaOption>(
                             QuantLib::ext::make_shared<PlainVanillaPayoff>(Option::Call, strike),
@@ -155,7 +155,7 @@ std::vector<QuantLib::ext::shared_ptr<StochasticProcess>> LocalVolModelBuilder::
             localVol = Handle<LocalVolTermStructure>(
                 QuantLib::ext::make_shared<NoExceptLocalVolSurface>(processes_[l]->blackVolatility(), processes_[l]->riskFreeRate(),
                                                             processes_[l]->dividendYield(), processes_[l]->stateVariable(),
-                                                            0.0));
+                                                            Real(0.0)));
         } else {
             QL_FAIL("unexpected local vol type");
         }

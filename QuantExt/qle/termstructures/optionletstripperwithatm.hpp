@@ -39,6 +39,7 @@
 #include <ql/quotes/simplequote.hpp>
 #include <ql/cashflows/cashflows.hpp>
 #include <ql/termstructures/volatility/optionlet/constantoptionletvol.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -259,7 +260,7 @@ void OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::performCalcu
             // Using Null<Rate>() as strike => strike will be set to ATM rate. However, to calculate ATM rate, QL
             // requires a BlackCapFloorEngine to be set (not a BachelierCapFloorEngine)! So, need a temp
             // BlackCapFloorEngine with a dummy vol to calculate ATM rate. Needs to be fixed in QL.
-            QuantLib::ext::shared_ptr<PricingEngine> tempEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(discountCurve, 0.01);
+            QuantLib::ext::shared_ptr<PricingEngine> tempEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(discountCurve, Real(0.01));
             caps_[j] =
                 MakeCapFloor(CapFloor::Cap, atmTenors[j], index_, Null<Rate>(), 0 * Days).withPricingEngine(tempEngine);
 
@@ -342,7 +343,7 @@ OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::ObjectiveFunction
     using QuantLib::SimpleQuote;
 
     // set an implausible value, so that calculation is forced at first operator()(Volatility x) call
-    spreadQuote_ = QuantLib::ext::make_shared<SimpleQuote>(-1.0);
+    spreadQuote_ = QuantLib::ext::make_shared<SimpleQuote>(Real(-1.0));
 
     // Spreaded optionlet volatility structure that will be used to price the ATM cap
     Handle<OptionletVolatilityStructure> spreadedOvs = Handle<OptionletVolatilityStructure>(
@@ -371,7 +372,7 @@ OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::ObjectiveFunction
     using QuantLib::SimpleQuote;
 
     // set an implausible value, so that calculation is forced at first operator()(Volatility x) call
-    spreadQuote_ = QuantLib::ext::make_shared<SimpleQuote>(-1.0);
+    spreadQuote_ = QuantLib::ext::make_shared<SimpleQuote>(Real(-1.0));
 
     // Spreaded optionlet volatility structure that will be used to price the ATM cap
     Handle<OptionletVolatilityStructure> spreadedOvs = Handle<OptionletVolatilityStructure>(
@@ -387,7 +388,7 @@ OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::ObjectiveFunction
 template <class TimeInterpolator, class SmileInterpolator>
 QuantLib::Real OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::ObjectiveFunction::operator()(
     QuantLib::Volatility volSpread) const {
-    if (volSpread != spreadQuote_->value()) {
+    if (AAD_BRANCH(volSpread != spreadQuote_->value())) {
         spreadQuote_->setValue(volSpread);
     }
     return cap_->NPV() - targetValue_;
@@ -396,7 +397,7 @@ QuantLib::Real OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::Ob
 template <class TimeInterpolator, class SmileInterpolator>
 QuantLib::Real OptionletStripperWithAtm<TimeInterpolator, SmileInterpolator>::ObjectiveFunctionOIS::operator()(
     QuantLib::Volatility volSpread) const {
-    if (volSpread != spreadQuote_->value()) {
+    if (AAD_BRANCH(volSpread != spreadQuote_->value())) {
         spreadQuote_->setValue(volSpread);
     }
     return QuantLib::CashFlows::npv(cap_, **discount_, false) - targetValue_;

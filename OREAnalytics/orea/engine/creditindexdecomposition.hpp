@@ -18,6 +18,7 @@
 #pragma once
 #include <ored/portfolio/trade.hpp>
 #include <ored/marketdata/market.hpp>
+#include <ql/types.hpp>
 
 
 namespace ore {

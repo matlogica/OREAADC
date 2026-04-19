@@ -26,6 +26,7 @@
 
 #include <qle/models/crossassetmodel.hpp>
 #include <qle/models/zeroinflationmodeltermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

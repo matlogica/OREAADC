@@ -59,7 +59,7 @@ SwaptionData swaptionData(const QuantLib::ext::shared_ptr<SwaptionHelper>& h) {
 
 // Utility function to create swaption helper. Returns helper and (possibly updated) strike
 template <typename E, typename T>
-std::tuple<QuantLib::ext::shared_ptr<SwaptionHelper>, double, ore::data::IrModelBuilder::FallbackType>
+std::tuple<QuantLib::ext::shared_ptr<SwaptionHelper>, Real, ore::data::IrModelBuilder::FallbackType>
 createSwaptionHelper(const E& expiry, const T& term, const Handle<SwaptionVolatilityStructure>& svts,
                      const Handle<Quote>& vol, const QuantLib::ext::shared_ptr<IborIndex>& iborIndex,
                      const Period& fixedLegTenor, const DayCounter& fixedDayCounter, const DayCounter& floatDayCounter,
@@ -83,12 +83,12 @@ createSwaptionHelper(const E& expiry, const T& term, const Handle<SwaptionVolati
         atmStdDev *= sd.atmForward + shift;
     }
     if (strike != Null<Real>() &&
-        std::abs(strike - sd.atmForward) > ore::data::IrModelBuilder::maxAtmStdDev * atmStdDev) {
+        AAD_BRANCH(std::abs(strike - sd.atmForward) > ore::data::IrModelBuilder::maxAtmStdDev * atmStdDev)) {
         DLOG("Helper with expiry " << expiry << " and term " << term << " has a strike (" << strike
                                    << ") that is too far out of the money (atm = " << sd.atmForward
                                    << ", atmStdDev = " << atmStdDev << "). Adjusting the strike using maxAtmStdDev "
                                    << ore::data::IrModelBuilder::maxAtmStdDev);
-        if (strike > sd.atmForward)
+        if (AAD_BRANCH(strike > sd.atmForward))
             strike = sd.atmForward + ore::data::IrModelBuilder::maxAtmStdDev * atmStdDev;
         else
             strike = sd.atmForward - ore::data::IrModelBuilder::maxAtmStdDev * atmStdDev;
@@ -144,7 +144,7 @@ IrModelBuilder::IrModelBuilder(
     // try to get market objects, if sth fails, we fall back to a default and log a structured error
 
     Handle<YieldTermStructure> dummyYts(
-        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.01, Actual365Fixed()));
+        QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.01), Actual365Fixed()));
 
     try {
         shortSwapIndex_ =
@@ -174,7 +174,7 @@ IrModelBuilder::IrModelBuilder(
     } catch (const std::exception& e) {
         processException("swaption vol surface", e);
         svts_ = Handle<SwaptionVolatilityStructure>(QuantLib::ext::make_shared<ConstantSwaptionVolatility>(
-            0, NullCalendar(), Unadjusted, 0.0010, Actual365Fixed(), Normal, 0.0));
+            0, NullCalendar(), Unadjusted, Real(0.0010), Actual365Fixed(), Normal, Real(0.0)));
     }
 
     // see the comment for dinscountCurve() in the interface
@@ -306,7 +306,7 @@ void IrModelBuilder::getExpiryAndTerm(const Size j, Period& expiryPb, Period& te
         termT = svts_->swapLength(termPb);
         // same as above, make sure the underlying term is at least >= 1 Month, but since Period::operator<
         // throws in certain circumstances, we do the comparison based on termT here:
-        if (termT < 1.0 / 12.0) {
+        if (AAD_BRANCH(termT < 1.0 / 12.0)) {
             termT = 1.0 / 12.0;
             termPb = 1 * Months;
         }
@@ -438,34 +438,34 @@ void IrModelBuilder::buildSwaptionBasket(const bool enforceFullRebuild) const {
         FallbackType fallbackType;
 
         if (expiryDateBased && termDateBased) {
-            double v = svts_->volatility(expiryDb, termT, strikeValue);
+            Real v = svts_->volatility(expiryDb, termT, strikeValue);
             volQuote->setValue(v);
-            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryDb, termT) : 0.0;
+            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryDb, termT) : Real(0.0);
             std::tie(helper, updatedStrike, fallbackType) = createSwaptionHelper(
                 expiryDb, termDb, svts_, vol, iborIndex, fixedLegTenor, fixedDayCounter, floatDayCounter,
                 calibrationDiscountCurve_, calibrationErrorType_, strikeValue, shift, settlementDays, averagingMethod);
         }
         if (expiryDateBased && !termDateBased) {
-            double v = svts_->volatility(expiryDb, termPb, strikeValue);
+            Real v = svts_->volatility(expiryDb, termPb, strikeValue);
             volQuote->setValue(v);
-            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryDb, termPb) : 0.0;
+            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryDb, termPb) : Real(0.0);
             std::tie(helper, updatedStrike, fallbackType) = createSwaptionHelper(
                 expiryDb, termPb, svts_, vol, iborIndex, fixedLegTenor, fixedDayCounter, floatDayCounter,
                 calibrationDiscountCurve_, calibrationErrorType_, strikeValue, shift, settlementDays, averagingMethod);
         }
         if (!expiryDateBased && termDateBased) {
-            double v = svts_->volatility(expiryPb, termT, strikeValue);
+            Real v = svts_->volatility(expiryPb, termT, strikeValue);
             volQuote->setValue(v);
             Date expiry = svts_->optionDateFromTenor(expiryPb);
-            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryPb, termT) : 0.0;
+            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryPb, termT) : Real(0.0);
             std::tie(helper, updatedStrike, fallbackType) = createSwaptionHelper(
                 expiry, termDb, svts_, vol, iborIndex, fixedLegTenor, fixedDayCounter, floatDayCounter,
                 calibrationDiscountCurve_, calibrationErrorType_, strikeValue, shift, settlementDays, averagingMethod);
         }
         if (!expiryDateBased && !termDateBased) {
-            double v = svts_->volatility(expiryPb, termPb, strikeValue);
+            Real v = svts_->volatility(expiryPb, termPb, strikeValue);
             volQuote->setValue(v);
-            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryPb, termPb) : 0.0;
+            Real shift = svts_->volatilityType() == ShiftedLognormal ? svts_->shift(expiryPb, termPb) : Real(0.0);
             std::tie(helper, updatedStrike, fallbackType) = createSwaptionHelper(
                 expiryPb, termPb, svts_, vol, iborIndex, fixedLegTenor, fixedDayCounter, floatDayCounter,
                 calibrationDiscountCurve_, calibrationErrorType_, strikeValue, shift, settlementDays, averagingMethod);

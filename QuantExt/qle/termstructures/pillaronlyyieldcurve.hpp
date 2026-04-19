@@ -28,6 +28,7 @@
 #include <ql/termstructures/yield/forwardstructure.hpp>
 #include <ql/termstructures/yield/zeroyieldstructure.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -187,13 +188,13 @@ template <class Interpolator> Date InterpolatedPillarOnlyDiscountCurve<Interpola
 template <class Interpolator>
 DiscountFactor InterpolatedPillarOnlyDiscountCurve<Interpolator>::discountImpl(Time t) const {
     // At reference date (t=0), return 1.0 by definition
-    if (t <= 0.0 || QuantLib::close_enough(t, 0.0)) {
+    if (AAD_BRANCH(t <= 0.0) || QuantLib::close_enough(t, 0.0)) {
         return 1.0;
     }
 
     // For times between t=0 and first pillar, extrapolate backwards using flat forward from first pillar
     // This ensures continuity: as t approaches 0 from the right, DF approaches 1.0
-    if (t < this->times_.front()) {
+    if (AAD_BRANCH(t < this->times_.front())) {
         Time t1 = this->times_.front();
         DiscountFactor df1 = this->data_.front();
         // Flat forward extrapolation: df(t) = df(t1) * exp(r * (t1 - t)) where r = -ln(df1)/t1
@@ -202,7 +203,7 @@ DiscountFactor InterpolatedPillarOnlyDiscountCurve<Interpolator>::discountImpl(T
     }
 
     // Interpolate on pillars for times within the curve range
-    if (t <= this->times_.back()) {
+    if (AAD_BRANCH(t <= this->times_.back())) {
         return this->interpolation_(t, true);
     }
 
@@ -249,10 +250,10 @@ template <class Interpolator> Date InterpolatedPillarOnlyZeroCurve<Interpolator>
 }
 
 template <class Interpolator> DiscountFactor InterpolatedPillarOnlyZeroCurve<Interpolator>::zeroYieldImpl(Time t) const {
-    if (t < this->times_.front()) {
+    if (AAD_BRANCH(t < this->times_.front())) {
         // For times between t=0 and first pillar, flat extrapolation using first pillar rate
         return this->data_.front();
-    } else if (t <= this->times_.back()) {
+    } else if (AAD_BRANCH(t <= this->times_.back())) {
         // Interpolate on pillars for times within the curve range
         return this->interpolation_(t, true);
     } else {
@@ -301,12 +302,12 @@ template <class Interpolator> Date InterpolatedPillarOnlyForwardCurve<Interpolat
 
 template <class Interpolator>
 DiscountFactor InterpolatedPillarOnlyForwardCurve<Interpolator>::forwardImpl(Time t) const {
-    if (t < this->times_.front()) {
+    if (AAD_BRANCH(t < this->times_.front())) {
         Rate f = this->data_.front();
         return f;
     }
 
-    if (t <= this->times_.back()) {
+    if (AAD_BRANCH(t <= this->times_.back())) {
         return this->interpolation_(t, true);
     } else {
         // flat fwd extrapolation
@@ -327,14 +328,14 @@ DiscountFactor InterpolatedPillarOnlyForwardCurve<Interpolator>::forwardImpl(Tim
 template <class Interpolator>
 DiscountFactor InterpolatedPillarOnlyForwardCurve<Interpolator>::zeroYieldImpl(Time t) const {
     // For times between t=0 and first pillar, use flat forward from first pillar
-    if (t < this->times_.front()) {
+    if (AAD_BRANCH(t < this->times_.front())) {
         Rate f = this->data_.front();
         return f;
     }
 
     // For times within the curve range, integrate forward rates
     Real integral;
-    if (t <= this->times_.back()) {
+    if (AAD_BRANCH(t <= this->times_.back())) {
         integral = this->interpolation_.primitive(t, true);
     } else {
         // flat fwd extrapolation

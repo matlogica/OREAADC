@@ -53,7 +53,7 @@ struct CommonData {
     std::vector<Period> zeroCouponPillars{1 * Years, 2 * Years, 3 * Years, 5 * Years};
     std::vector<Rate> zeroCouponQuotes{0.06, 0.04, 0.03, 0.02};
 
-    QuantLib::ext::shared_ptr<SimpleQuote> flatZero = QuantLib::ext::make_shared<SimpleQuote>(0.01);
+    QuantLib::ext::shared_ptr<SimpleQuote> flatZero = QuantLib::ext::make_shared<SimpleQuote>(Real(0.01));
 
     Handle<YieldTermStructure> discountTS;
 
@@ -77,12 +77,12 @@ struct CommonData {
     std::vector<Period> tenors{1 * Years, 2 * Years, 3 * Years};
 
     vector<vector<Handle<Quote>>> vols{
-        {Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.3)), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.32)),
-         Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.34)), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.36))},
-        {Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.35)), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.37)),
-         Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.39)), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.41))},
-        {Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.40)), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.42)),
-         Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.44)), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.46))}};
+        {Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.3))), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.32))),
+         Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.34))), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.36)))},
+        {Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.35))), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.37))),
+         Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.39))), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.41)))},
+        {Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.40))), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.42))),
+         Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.44))), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.46)))}};
 
     CommonData()
         : today(15, Aug, 2022), tolerance(1e-6), dayCounter(Actual365Fixed()), fixingCalendar(NullCalendar()),
@@ -95,8 +95,8 @@ struct CommonData {
 
 struct CPICapFloorPriceData {
     std::vector<Period> tenors;
-    std::vector<double> cStrikes;
-    std::vector<double> fStrikes;
+    std::vector<Real> cStrikes;
+    std::vector<Real> fStrikes;
     QuantLib::Matrix cPrices;
     QuantLib::Matrix fPrices;
 };
@@ -128,7 +128,7 @@ buildZeroInflationCurve(CommonData& cd, bool useLastKnownFixing, const QuantLib:
         QuantExt::ZeroInflation::curveBaseDate(useLastKnownFixing, today, cd.obsLag, index->frequency(), index);
     QuantLib::ext::shared_ptr<ZeroInflationCurve> curve =
         QuantLib::ext::make_shared<QuantLib::PiecewiseZeroInflationCurve<Linear>>(today, baseDate, cd.obsLag, index->frequency(),
-                                                                                  dc, helpers, seasonality, 1e-10);
+                                                                                  dc, helpers, seasonality, Real(1e-10));
     if (seasonality) {
         curve->setSeasonality(seasonality);
     }
@@ -180,18 +180,18 @@ CPICapFloorPriceData pricesFromVolQuotes(CommonData& cd, const QuantLib::ext::sh
 
     Handle<ZeroInflationIndex> hindex(index);
 
-    double baseCPI = index->fixing(capFloorBaseDate);
+    Real baseCPI = index->fixing(capFloorBaseDate);
 
     for (size_t i = 0; i < cd.strikes.size(); ++i) {
         for (size_t j = 0; j < cd.tenors.size(); ++j) {
-            double vol = cd.vols[j][i]->value();
+            Real vol = cd.vols[j][i]->value();
             Date optionFixingDate = capFloorBaseDate + cd.tenors[j];
             Date optionPaymentDate = cd.today + cd.tenors[j];
-            double ttm = cd.dayCounter.yearFraction(capFloorBaseDate, optionFixingDate);
-            double atmf = index->fixing(optionFixingDate) / baseCPI;
-            double strike = std::pow(1 + cd.strikes[i], ttm);
-            double discountFactor = cd.discountTS->discount(optionPaymentDate);
-            double volTimeFrom = cd.dayCounter.yearFraction(lastKnownFixing, optionFixingDate);
+            Real ttm = cd.dayCounter.yearFraction(capFloorBaseDate, optionFixingDate);
+            Real atmf = index->fixing(optionFixingDate) / baseCPI;
+            Real strike = std::pow(1.0 + cd.strikes[i], ttm);
+            Real discountFactor = cd.discountTS->discount(optionPaymentDate);
+            Real volTimeFrom = cd.dayCounter.yearFraction(lastKnownFixing, optionFixingDate);
 
             QuantLib::BlackCalculator callPricer(Option::Call, strike, atmf, sqrt(volTimeFrom) * vol, discountFactor);
             QuantLib::BlackCalculator putPricer(Option::Put, strike, atmf, sqrt(volTimeFrom) * vol, discountFactor);
@@ -246,7 +246,7 @@ BOOST_AUTO_TEST_CASE(testCPIVolatilitySurface) {
     // Expect the base fixing date of the cap/floor today - 2M
     BOOST_CHECK_EQUAL(volSurface->baseDate(), capFloorBaseDate);
 
-    double baseCPI = index->fixing(volSurface->baseDate());
+    Real baseCPI = index->fixing(volSurface->baseDate());
 
     BOOST_CHECK_CLOSE(baseCPI, cd.cpiFixings[capFloorBaseDate], cd.tolerance);
 
@@ -269,7 +269,7 @@ BOOST_AUTO_TEST_CASE(testCPIBlackCapFloorEngine) {
 
     auto volSurface = buildVolSurface(cd, index);
 
-    double baseCPI = index->fixing(volSurface->baseDate());
+    Real baseCPI = index->fixing(volSurface->baseDate());
 
     auto priceData = pricesFromVolQuotes(cd, index, false, Date());
 
@@ -277,7 +277,7 @@ BOOST_AUTO_TEST_CASE(testCPIBlackCapFloorEngine) {
         cd.discountTS, Handle<CPIVolatilitySurface>(volSurface), true);
 
     for (size_t i = 0; i < priceData.cStrikes.size(); ++i) {
-        double strike = priceData.cStrikes[i];
+        Real strike = priceData.cStrikes[i];
         for (size_t j = 0; j < priceData.tenors.size(); ++j) {
             Period tenor = priceData.tenors[j];
             CPICapFloor cap(Option::Call, 1.0, cd.today, baseCPI, cd.today + tenor, cd.fixingCalendar, cd.bdc,
@@ -288,7 +288,7 @@ BOOST_AUTO_TEST_CASE(testCPIBlackCapFloorEngine) {
     }
 
     for (size_t i = 0; i < priceData.fStrikes.size(); ++i) {
-        double strike = priceData.fStrikes[i];
+        Real strike = priceData.fStrikes[i];
         for (size_t j = 0; j < priceData.tenors.size(); ++j) {
             Period tenor = priceData.tenors[j];
             CPICapFloor put(Option::Put, 1.0, cd.today, baseCPI, cd.today + tenor, cd.fixingCalendar, cd.bdc,
@@ -310,7 +310,7 @@ BOOST_AUTO_TEST_CASE(testCPIBlackCapFloorEngineSeasonedCapFloors) {
 
     auto volSurface = buildVolSurface(cd, index);
 
-    double baseCPI = index->fixing(volSurface->baseDate());
+    Real baseCPI = index->fixing(volSurface->baseDate());
 
     QuantLib::ext::shared_ptr<PricingEngine> engine = QuantLib::ext::make_shared<QuantExt::CPIBlackCapFloorEngine>(
         cd.discountTS, Handle<CPIVolatilitySurface>(volSurface), true);
@@ -319,22 +319,22 @@ BOOST_AUTO_TEST_CASE(testCPIBlackCapFloorEngineSeasonedCapFloors) {
     Date seasonedMaturity(15, Aug, 2024);
     Date seasonedBaseFixingDate(1, Jun, 2021);
     Date seasonedFixingDate(1, Jun, 2024);
-    double seasonedStrike = 0.03;
-    double seasonedBaseCPI = index->fixing(seasonedBaseFixingDate);
+    Real seasonedStrike = 0.03;
+    Real seasonedBaseCPI = index->fixing(seasonedBaseFixingDate);
 
-    double K = pow(1 + seasonedStrike, cd.dayCounter.yearFraction(seasonedBaseFixingDate, seasonedFixingDate));
-    double atm = index->fixing(seasonedFixingDate) / seasonedBaseCPI;
+    Real K = pow(1.0 + seasonedStrike, cd.dayCounter.yearFraction(seasonedBaseFixingDate, seasonedFixingDate));
+    Real atm = index->fixing(seasonedFixingDate) / seasonedBaseCPI;
 
-    double adjustedStrike = std::pow(K * seasonedBaseCPI / baseCPI,
+    Real adjustedStrike = std::pow(K * seasonedBaseCPI / baseCPI,
                                      1.0 / cd.dayCounter.yearFraction(volSurface->baseDate(), seasonedFixingDate)) -
                             1.0;
 
-    double volTimeFrom = cd.dayCounter.yearFraction(lastKnownFixing, seasonedFixingDate);
-    double vol = volSurface->volatility(seasonedFixingDate, adjustedStrike, 0 * Days, false);
-    double discountFactor = cd.discountTS->discount(seasonedMaturity);
+    Real volTimeFrom = cd.dayCounter.yearFraction(lastKnownFixing, seasonedFixingDate);
+    Real vol = volSurface->volatility(seasonedFixingDate, adjustedStrike, 0 * Days, false);
+    Real discountFactor = cd.discountTS->discount(seasonedMaturity);
     QuantLib::BlackCalculator callPricer(Option::Call, K, atm, sqrt(volTimeFrom) * vol, discountFactor);
 
-    QuantLib::CPICapFloor cap(Option::Call, 1.0, seasonedStartDate, Null<double>(), seasonedMaturity, cd.fixingCalendar,
+    QuantLib::CPICapFloor cap(Option::Call, 1.0, seasonedStartDate, Null<Real>(), seasonedMaturity, cd.fixingCalendar,
                               cd.bdc, cd.fixingCalendar, cd.bdc, seasonedStrike, index,
                               cd.obsLag, CPI::Flat);
 
@@ -378,9 +378,9 @@ BOOST_AUTO_TEST_CASE(testCPIPriceVolSurfaceMissingQuoteInterpolation) {
 
             auto volSurface = buildVolSurfaceFromPrices(cd, priceData, index, true, Date(), true);
 
-            double vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes[strikeIdx]);
+            Real vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes[strikeIdx]);
 
-            double expectedVol =
+            Real expectedVol =
                 cd.vols[tenorIdx][strikeIdx - 1]->value() +
                 (cd.vols[tenorIdx][strikeIdx + 1]->value() - cd.vols[tenorIdx][strikeIdx - 1]->value()) *
                     (cd.strikes[strikeIdx] - cd.strikes[strikeIdx - 1]) /
@@ -407,9 +407,9 @@ BOOST_AUTO_TEST_CASE(testCPIPriceVolSurfaceMissingQuoteExtrapolation) {
 
         auto volSurface = buildVolSurfaceFromPrices(cd, priceData, index, true, Date(), true);
 
-        double vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes.front());
+        Real vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes.front());
 
-        double expectedVol = cd.vols[tenorIdx][1]->value();
+        Real expectedVol = cd.vols[tenorIdx][1]->value();
 
         BOOST_CHECK_CLOSE(vol, expectedVol, cd.tolerance);
     }   
@@ -424,9 +424,9 @@ BOOST_AUTO_TEST_CASE(testCPIPriceVolSurfaceMissingQuoteExtrapolation) {
 
         auto volSurface = buildVolSurfaceFromPrices(cd, priceData, index, true, Date(), true);
 
-        double vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes.back());
+        Real vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes.back());
 
-        double expectedVol = cd.vols[tenorIdx][cd.strikes.size() - 2]->value();
+        Real expectedVol = cd.vols[tenorIdx][cd.strikes.size() - 2]->value();
 
         BOOST_CHECK_CLOSE(vol, expectedVol, cd.tolerance);
     }   
@@ -444,9 +444,9 @@ BOOST_AUTO_TEST_CASE(testCPIPriceVolSurfaceMissingQuoteExtrapolation) {
 
         auto volSurface = buildVolSurfaceFromPrices(cd, priceData, index, true, Date(), true);
 
-        double vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes.front());
+        Real vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes.front());
 
-        double expectedVol = cd.vols[tenorIdx][2]->value();
+        Real expectedVol = cd.vols[tenorIdx][2]->value();
 
         BOOST_CHECK_CLOSE(vol, expectedVol, cd.tolerance);
     }
@@ -470,8 +470,8 @@ BOOST_AUTO_TEST_CASE(testCPIPriceVolSurfaceAllButOneQuoteMissing) {
 
     auto volSurface = buildVolSurfaceFromPrices(cd, priceData, index, true, Date(), true);
 
-    double vol = volSurface->volatility(cd.tenors[0], cd.strikes[0]);
-    double expectedVol = cd.vols[0][1]->value();
+    Real vol = volSurface->volatility(cd.tenors[0], cd.strikes[0]);
+    Real expectedVol = cd.vols[0][1]->value();
     BOOST_CHECK_CLOSE(vol, expectedVol, cd.tolerance);
 
     for (Size tenorIdx = 0; tenorIdx < cd.tenors.size(); tenorIdx++) {
@@ -485,8 +485,8 @@ BOOST_AUTO_TEST_CASE(testCPIPriceVolSurfaceAllButOneQuoteMissing) {
 
     volSurface = buildVolSurfaceFromPrices(cd, priceData, index, true, Date(), true);
     for (Size tenorIdx = 0; tenorIdx < cd.tenors.size(); tenorIdx++) {
-        double vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes[0]);
-        double expectedVol = cd.vols[tenorIdx][1]->value();
+        Real vol = volSurface->volatility(cd.tenors[tenorIdx], cd.strikes[0]);
+        Real expectedVol = cd.vols[tenorIdx][1]->value();
         BOOST_CHECK_CLOSE(vol, expectedVol, cd.tolerance);
     }
 }
@@ -500,7 +500,7 @@ BOOST_AUTO_TEST_CASE(testVolatiltiySurfaceWithStartDate) {
     cd.today = today;
     cd.obsLag = 3 * Months;
     Settings::instance().evaluationDate() = today;
-    std::map<Date, double> fixings{{Date(1, Mar, 2022), 100.0}};
+    std::map<Date, Real> fixings{{Date(1, Mar, 2022), 100.0}};
     // the Q2 fixing not published yet, the zciis swaps and caps start on 15th Jun and
     // reference on the Q1 fixing
     Date startDate(15, Jun, 2022);
@@ -526,26 +526,26 @@ BOOST_AUTO_TEST_CASE(testVolatiltiySurfaceWithStartDate) {
 
     BOOST_CHECK_EQUAL(volSurface->baseDate(), Date(1, Jan, 2022));
 
-    double baseCPI = index->fixing(volSurface->baseDate());
+    Real baseCPI = index->fixing(volSurface->baseDate());
 
-    BOOST_CHECK_CLOSE(baseCPI, 100.0, cd.tolerance);
+    BOOST_CHECK_CLOSE(baseCPI, Real(100.0), cd.tolerance);
 
     Matrix cPrices(cd.strikes.size(), cd.tenors.size(), 0.0);
     Matrix fPrices(cd.strikes.size(), cd.tenors.size(), 0.0);
 
     for (size_t i = 0; i < cd.strikes.size(); ++i) {
         for (size_t j = 0; j < cd.tenors.size(); ++j) {
-            double expectedVol = cd.vols[j][i]->value();
+            Real expectedVol = cd.vols[j][i]->value();
             Date optionFixingDate = volSurface->baseDate() + cd.tenors[j];
             Date optionPaymentDate = startDate + cd.tenors[j];
 
-            double vol = volSurface->volatility(optionFixingDate, cd.strikes[i], 0 * Days, false);
+            Real vol = volSurface->volatility(optionFixingDate, cd.strikes[i], 0 * Days, false);
             BOOST_CHECK_CLOSE(vol, expectedVol, cd.tolerance);
-            double ttm = cd.dayCounter.yearFraction(volSurface->baseDate(), optionFixingDate);
-            double atmf = index->fixing(optionFixingDate) / baseCPI;
-            double strike = std::pow(1 + cd.strikes[i], ttm);
-            double discountFactor = cd.discountTS->discount(optionPaymentDate);
-            double volTimeFrom = cd.dayCounter.yearFraction(lastKnownFixing, optionFixingDate);
+            Real ttm = cd.dayCounter.yearFraction(volSurface->baseDate(), optionFixingDate);
+            Real atmf = index->fixing(optionFixingDate) / baseCPI;
+            Real strike = std::pow(1.0 + cd.strikes[i], ttm);
+            Real discountFactor = cd.discountTS->discount(optionPaymentDate);
+            Real volTimeFrom = cd.dayCounter.yearFraction(lastKnownFixing, optionFixingDate);
             QuantLib::BlackCalculator callPricer(Option::Call, strike, atmf, sqrt(volTimeFrom) * vol, discountFactor);
             QuantLib::BlackCalculator putPricer(Option::Put, strike, atmf, sqrt(volTimeFrom) * vol, discountFactor);
 
@@ -565,9 +565,9 @@ BOOST_AUTO_TEST_CASE(testVolatiltiySurfaceWithStartDate) {
 
     for (size_t i = 0; i < cd.strikes.size(); ++i) {
         for (size_t j = 0; j < cd.tenors.size(); ++j) {
-            double expectedVol = cd.vols[j][i]->value();
+            Real expectedVol = cd.vols[j][i]->value();
             Date optionFixingDate = priceSurface->baseDate() + cd.tenors[j];
-            double vol = priceSurface->volatility(optionFixingDate, cd.strikes[i], 0 * Days, false);
+            Real vol = priceSurface->volatility(optionFixingDate, cd.strikes[i], 0 * Days, false);
             BOOST_CHECK_CLOSE(vol, expectedVol, cd.tolerance);
         }
     }

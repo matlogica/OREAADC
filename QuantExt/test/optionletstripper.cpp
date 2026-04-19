@@ -97,7 +97,7 @@ BOOST_AUTO_TEST_CASE(testUsualNormalStripping) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BachelierCapFloorEngine> flatEngine =
         QuantLib::ext::make_shared<BachelierCapFloorEngine>(vars.yieldCurves.discountEonia, quote, vars.dayCounter);
 
@@ -149,7 +149,7 @@ BOOST_AUTO_TEST_CASE(testUsualShiftedLognormalStripping) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BlackCapFloorEngine> flatEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(
         vars.yieldCurves.discountEonia, quote, vars.dayCounter, vars.vols.shift_1);
 
@@ -201,7 +201,7 @@ BOOST_AUTO_TEST_CASE(testNormalToShiftedLognormalStripping) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BachelierCapFloorEngine> flatEngine =
         QuantLib::ext::make_shared<BachelierCapFloorEngine>(vars.yieldCurves.discountEonia, quote, vars.dayCounter);
 
@@ -253,7 +253,7 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToNormalStripping) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BlackCapFloorEngine> flatEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(
         vars.yieldCurves.discountEonia, quote, vars.dayCounter, vars.vols.shift_2);
 
@@ -306,7 +306,7 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToShiftedLognormalStripping) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BlackCapFloorEngine> flatEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(
         vars.yieldCurves.discountEonia, quote, vars.dayCounter, vars.vols.shift_2);
 
@@ -369,7 +369,7 @@ BOOST_AUTO_TEST_CASE(testUsualNormalStrippingWithAtm) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BachelierCapFloorEngine> flatEngine =
         QuantLib::ext::make_shared<BachelierCapFloorEngine>(vars.yieldCurves.discountEonia, quote, vars.dayCounter);
 
@@ -462,7 +462,7 @@ BOOST_AUTO_TEST_CASE(testUsualShiftedLognormalStrippingWithAtm) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BlackCapFloorEngine> flatEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(
         vars.yieldCurves.discountEonia, quote, vars.dayCounter, vars.vols.shift_2);
 
@@ -548,7 +548,7 @@ BOOST_AUTO_TEST_CASE(testNormalToShiftedLognormalStrippingWithAtm) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BachelierCapFloorEngine> flatEngine =
         QuantLib::ext::make_shared<BachelierCapFloorEngine>(vars.yieldCurves.discountEonia, quote, vars.dayCounter);
 
@@ -634,7 +634,7 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToNormalStrippingWithAtm) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BlackCapFloorEngine> flatEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(
         vars.yieldCurves.discountEonia, quote, vars.dayCounter, vars.vols.shift_1);
 
@@ -721,7 +721,7 @@ BOOST_AUTO_TEST_CASE(testShiftedLognormalToShiftedLognormalStrippingWithAtm) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BlackCapFloorEngine> flatEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(
         vars.yieldCurves.discountEonia, quote, vars.dayCounter, vars.vols.shift_1);
 
@@ -831,7 +831,7 @@ BOOST_AUTO_TEST_CASE(testNormalToLognormalWithPositiveForwards) {
             vols[i][j] = vars.vols.nVols[i][j + 2];
 
     // Link ibor index to shifted forward curve
-    Handle<Quote> spread(QuantLib::ext::make_shared<SimpleQuote>(0.015));
+    Handle<Quote> spread(QuantLib::ext::make_shared<SimpleQuote>(Real(0.015)));
     Handle<YieldTermStructure> shiftedForward(
         QuantLib::ext::make_shared<ZeroSpreadedTermStructure>(vars.yieldCurves.forward6M, spread));
     QuantLib::ext::shared_ptr<IborIndex> iborIndex = vars.iborIndex->clone(shiftedForward);
@@ -854,7 +854,7 @@ BOOST_AUTO_TEST_CASE(testNormalToLognormalWithPositiveForwards) {
     // Price a cap at each pillar point with flat cap/floor surface and stripped optionlet surface and compare price
     QuantLib::ext::shared_ptr<CapFloor> cap;
 
-    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+    RelinkableHandle<Quote> quote(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
     QuantLib::ext::shared_ptr<BachelierCapFloorEngine> flatEngine =
         QuantLib::ext::make_shared<BachelierCapFloorEngine>(vars.yieldCurves.discountEonia, quote, vars.dayCounter);
 

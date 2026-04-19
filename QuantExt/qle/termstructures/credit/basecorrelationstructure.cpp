@@ -36,7 +36,7 @@ BaseCorrelationTermStructure::BaseCorrelationTermStructure(const Date& refDate, 
 
 BaseCorrelationTermStructure::BaseCorrelationTermStructure(Natural settlementDays, const Calendar& cal,
                                                            BusinessDayConvention bdc, const std::vector<Period>& tenors,
-                                                           const std::vector<double>& detachmentPoints,
+                                                           const std::vector<Real>& detachmentPoints,
                                                            const DayCounter& dc, const Date& startDate,
                                                            QuantLib::ext::optional<DateGeneration::Rule> rule)
     : CorrelationTermStructure(settlementDays, cal, dc), bdc_(bdc), startDate_(startDate), rule_(rule), tenors_(tenors),
@@ -52,11 +52,11 @@ void BaseCorrelationTermStructure::validate() const {
     }
 
     // Ensure detachmentpoints are sorted and between 0.0 and 1.0
-    double prevDetachmentPoint = 0.0;
+    Real prevDetachmentPoint = 0.0;
     for (size_t i = 0; i < detachmentPoints_.size(); ++i) {
         QL_REQUIRE(detachmentPoints_[i] > prevDetachmentPoint,
                    "Detachmentpoints need to be sorted and between (0, 1].");
-        QL_REQUIRE(detachmentPoints_[i] < 1.0 || QuantLib::close_enough(detachmentPoints_[i], 1.0),
+        QL_REQUIRE(AAD_BRANCH(detachmentPoints_[i] < 1.0) || QuantLib::close_enough(detachmentPoints_[i], 1.0),
                    "Detachmentpoints need to be sorted and between (0, 1].");
     }
 }
@@ -87,7 +87,7 @@ void BaseCorrelationTermStructure::initializeDatesAndTimes() const {
 
 void BaseCorrelationTermStructure::checkRange(Time t, Real strike, bool extrapolate) const {
     bool extrapolationNeeded =
-        t < minTime() || t > maxTime() || strike < minDetachmentPoint() || strike > maxDetachmentPoint();
+        AAD_BRANCH(t < minTime()) || AAD_BRANCH(t > maxTime()) || AAD_BRANCH(strike < minDetachmentPoint()) || AAD_BRANCH(strike > maxDetachmentPoint());
     QL_REQUIRE(extrapolate || allowsExtrapolation() || !extrapolationNeeded,
                "No extrapolation allowed,  require t = "
                    << t << " to be between (" << minTime() << ", " << maxTime() << ") and detachmentPoint = " << strike

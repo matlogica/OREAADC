@@ -25,6 +25,7 @@
 #include <orea/scenario/cvascenario.hpp>
 #include <orea/scenario/shiftscenariogenerator.hpp>
 #include <string>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

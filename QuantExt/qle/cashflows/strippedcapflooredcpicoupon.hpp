@@ -25,6 +25,7 @@ FITNESS FOR A PARTICULAR PURPOSE. See the license for more details.
 
 #include <ql/cashflows/inflationcouponpricer.hpp>
 #include <qle/cashflows/cpicoupon.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

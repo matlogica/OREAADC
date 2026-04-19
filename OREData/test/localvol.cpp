@@ -105,11 +105,11 @@ void testCalibrationInstrumentRepricing(const Model::Type type, const std::vecto
 
             // skip check for options that are too far out of the money
             Real t = process->riskFreeRate()->timeFromReference(expiries[i]);
-            if (std::fabs(moneyness[j]) > 3.72)
+            if (AAD_BRANCH(std::fabs(moneyness[j]) > 3.72))
                 continue;
 
             // set up the option and compute the market price
-            Option::Type optionType = moneyness[j] > 1.0 ? Option::Call : Option::Put;
+            Option::Type optionType = AAD_BRANCH(moneyness[j] > 1.0) ? Option::Call : Option::Put;
             Real strike =
                 atmStrike * std::exp(process->blackVolatility()->blackVol(t, atmStrike) * std::sqrt(t) * moneyness[j]);
             VanillaOption option(QuantLib::ext::make_shared<PlainVanillaPayoff>(optionType, strike),
@@ -149,11 +149,11 @@ BOOST_AUTO_TEST_CASE(testFlatVols) {
 
     std::vector<Real> moneyness{-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0};
 
-    Handle<YieldTermStructure> r(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
-    Handle<YieldTermStructure> q(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.03, Actual365Fixed()));
+    Handle<YieldTermStructure> r(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
+    Handle<YieldTermStructure> q(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.03), Actual365Fixed()));
     Handle<BlackVolTermStructure> vol(
-        QuantLib::ext::make_shared<BlackConstantVol>(0, NullCalendar(), 0.10, Actual365Fixed()));
-    Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(100.0));
+        QuantLib::ext::make_shared<BlackConstantVol>(0, NullCalendar(), Real(0.10), Actual365Fixed()));
+    Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(Real(100.0)));
 
     auto process = QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(spot, q, r, vol);
 
@@ -173,8 +173,8 @@ BOOST_AUTO_TEST_CASE(testSabrVols) {
 
     std::vector<Real> moneyness{-3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0};
 
-    Handle<YieldTermStructure> r(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.02, Actual365Fixed()));
-    Handle<YieldTermStructure> q(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), 0.03, Actual365Fixed()));
+    Handle<YieldTermStructure> r(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.02), Actual365Fixed()));
+    Handle<YieldTermStructure> q(QuantLib::ext::make_shared<FlatForward>(0, NullCalendar(), Real(0.03), Actual365Fixed()));
 
     class SabrTestSurface : public BlackVolatilityTermStructure {
     public:
@@ -200,7 +200,7 @@ BOOST_AUTO_TEST_CASE(testSabrVols) {
         Handle<YieldTermStructure> r_, q_;
     };
 
-    Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(100.0));
+    Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(Real(100.0)));
     Handle<BlackVolTermStructure> vol(QuantLib::ext::make_shared<SabrTestSurface>(spot, r, q));
 
     auto process = QuantLib::ext::make_shared<GeneralizedBlackScholesProcess>(spot, q, r, vol);

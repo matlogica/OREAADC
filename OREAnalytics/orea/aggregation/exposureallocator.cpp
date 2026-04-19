@@ -87,7 +87,7 @@ RelativeFairValueNetExposureAllocator::RelativeFairValueNetExposureAllocator(
         }
         Real npv = npvCube->getT0(i);
         tradeValueToday_[tradeId] = npv;
-        if (npv > 0)
+        if (AAD_BRANCH(npv > 0.0))
             nettingSetPositiveValueToday_[nettingSetId] += npv;
         else
             nettingSetNegativeValueToday_[nettingSetId] += npv;
@@ -189,11 +189,11 @@ NoneExposureAllocator::NoneExposureAllocator(
 
 Real NoneExposureAllocator::calculateAllocatedEpe(const string& tid, const string& nid,
                                                   const Date& date, const Size sample) {
-    return 0;
+    return 0.0;
 }
 Real NoneExposureAllocator::calculateAllocatedEne(const string& tid, const string& nid,
                                                   const Date& date, const Size sample) {
-    return 0;
+    return 0.0;
 }
 
 ExposureAllocator::AllocationMethod parseAllocationMethod(const string& s) {

@@ -58,7 +58,7 @@ Real ScriptedInstrumentPricingEngine::addMcErrorEstimate(const std::string& labe
     if (v.which() != ValueTypeWhich::Number)
         return Null<Real>();
     Real var = variance(boost::get<RandomVariable>(v)).at(0);
-    Real errEst = std::sqrt(var / static_cast<double>(model_->size()));
+    Real errEst = std::sqrt(var / static_cast<Real>(model_->size()));
     if(!label.empty())
         results_.additionalResults[label] = errEst;
     return errEst;
@@ -145,13 +145,15 @@ void ScriptedInstrumentPricingEngine::calculate() const {
                                            << r.first << "' referencing script variable '" << r.second
                                            << "' appears both as a scalar and an array, this is unexpected");
                 QL_REQUIRE(!v->second.empty(), "result variable '" << v->first << "' is an empty array.");
-                std::vector<double> tmpdouble;
+                std::vector<Real> tmpdouble;
                 std::vector<std::string> tmpstring;
                 std::vector<QuantLib::Date> tmpdate;
                 for (auto const& d : v->second) {
                     QuantLib::ext::any t = valueToAny(model_, d);
                     if (t.type() == typeid(double))
-                        tmpdouble.push_back(QuantLib::ext::any_cast<double>(t));
+                        tmpdouble.push_back(Real(QuantLib::ext::any_cast<double>(t)));
+                    else if (t.type() == typeid(Real))
+                        tmpdouble.push_back(QuantLib::ext::any_cast<Real>(t));
                     else if (t.type() == typeid(std::string))
                         tmpstring.push_back(QuantLib::ext::any_cast<std::string>(t));
                     else if (t.type() == typeid(QuantLib::Date))
@@ -176,7 +178,7 @@ void ScriptedInstrumentPricingEngine::calculate() const {
                     QL_FAIL("got empty result vector for result variable '"
                             << r.first << "' referencing script variable '" << r.second << "', this is unexpected");
                 }
-                std::vector<double> errEst;
+                std::vector<Real> errEst;
                 for (auto const& d : v->second) {
                     errEst.push_back(addMcErrorEstimate(std::string(), d));
                 }

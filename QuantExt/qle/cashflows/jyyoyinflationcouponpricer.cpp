@@ -71,7 +71,7 @@ Rate JyYoYInflationCouponPricer::adjustedFixing(Rate) const {
     auto S = inflationTime(denFixingDate, *zts, index->interpolated());
     auto T = inflationTime(numFixingDate, *zts, index->interpolated());
 
-    return jyExpectedIndexRatio(model_, index_, S, T, index->interpolated()) - 1;
+    return jyExpectedIndexRatio(model_, index_, S, T, index->interpolated()) - 1.0;
 }
 
 Real jyExpectedIndexRatio(const QuantLib::ext::shared_ptr<CrossAssetModel>& model, Size index, Time S, Time T,
@@ -92,12 +92,12 @@ Real jyExpectedIndexRatio(const QuantLib::ext::shared_ptr<CrossAssetModel>& mode
     auto H_n_S = model->irlgm1f(irIdx)->H(S);
 
     auto c = H_r_S * rrParam->zeta(S);
-    c -= H_n_S * integral(*model, P(rzy(irIdx, index, 0), az(irIdx), ay(index)), 0.0, S);
+    c -= H_n_S * integral(*model, P(rzy(irIdx, index, 0), az(irIdx), ay(index)), Real(0.0), S);
     c += integral(*model,
-                  LC(0.0, -1.0, P(ay(index), ay(index), Hy(index)), 1.0,
-                     P(rzy(irIdx, index, 0), az(irIdx), ay(index), Hz(irIdx)), -1.0,
+                  LC(Real(0.0), Real(-1.0), P(ay(index), ay(index), Hy(index)), Real(1.0),
+                     P(rzy(irIdx, index, 0), az(irIdx), ay(index), Hz(irIdx)), Real(-1.0),
                      P(ryy(index, index, 0, 1), ay(index), sy(index))),
-                  0.0, S);
+                  Real(0.0), S);
     c *= (H_r_S - H_r_T);
 
     return growthRatio * exp(c);

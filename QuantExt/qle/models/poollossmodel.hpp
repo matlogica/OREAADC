@@ -26,6 +26,7 @@
 #include <qle/models/hullwhitebucketing.hpp>
 #include <functional>
 #include <iostream>
+#include <ql/types.hpp>
 
 // clang-format off
 namespace QuantExt {
@@ -129,7 +130,7 @@ private:
     // Store the conditional distribution and factor density keyed on the market factor.
     struct keyCmp {
         bool operator()(QuantLib::Real x_1, QuantLib::Real x_2) const {
-            return !close(x_1, x_2) && x_1 < x_2;
+            return !close(x_1, x_2) && AAD_BRANCH(x_1 < x_2);
         }
     };
     std::map<QuantLib::Real, std::pair<Distribution, QuantLib::Real>, keyCmp> conditionalDists_;
@@ -170,14 +171,14 @@ QuantLib::Real PoolLossModel<CopulaPolicy>::expectedTrancheLoss(const QuantLib::
 
     // RL: dist.trancheExpectedValue() using x = dist.average(i)
     // FIXME: some remaining inaccuracy in dist.cumulativeDensity(detachAmount_)
-    QuantLib::Real expectedLoss = 0;
+    QuantLib::Real expectedLoss = 0.0;
     dist.normalize();
     for (QuantLib::Size i = 0; i < dist.size(); i++) {
         // Real x = dist.x(i) + dist.dx(i)/2; // in QL distribution.cpp
         QuantLib::Real x = dist.average(i);
-        if (x < attachAmount_)
+        if (AAD_BRANCH(x < attachAmount_))
             continue;
-        if (x > detachAmount_)
+        if (AAD_BRANCH(x > detachAmount_))
             break;
         expectedLoss += (x - attachAmount_) * dist.dx(i) * dist.density(i);
     }
@@ -191,13 +192,13 @@ QuantLib::Real PoolLossModel<CopulaPolicy>::expectedTrancheLoss1(const QuantLib:
 
     // RL: dist.trancheExpectedValue() using x = dist.average(i)
     // FIXME: some remaining inaccuracy in dist.cumulativeDensity(detachAmount_)
-    QuantLib::Real expectedLoss = 0;
+    QuantLib::Real expectedLoss = 0.0;
     for (QuantLib::Size i = 0; i < dist.size(); i++) {
         // Real x = dist.x(i) + dist.dx(i)/2; // in QL distribution.cpp
         QuantLib::Real x = dist.average(i);
-        if (x < attachAmount_)
+        if (AAD_BRANCH(x < attachAmount_))
             continue;
-        if (x > detachAmount_)
+        if (AAD_BRANCH(x > detachAmount_))
             break;
         expectedLoss += (x - attachAmount_) * dist.dx(i) * dist.density(i);
     }
@@ -209,13 +210,13 @@ QuantLib::Real PoolLossModel<CopulaPolicy>::expectedTrancheLoss1(const QuantLib:
 template <class CopulaPolicy>
 QuantLib::Real PoolLossModel<CopulaPolicy>::expectedTrancheLoss2(const QuantLib::Date& d, const Array& p, const Array& A) const {
     // QL_REQUIRE(A.back() > detachAmount_, "A grid (max " << A.back() << ") does not cover the tranche with D " << detachAmount_);
-    QuantLib::Real expectedLoss = 0;
+    QuantLib::Real expectedLoss = 0.0;
     QuantLib::Real cumulative = 0.0;
     for (QuantLib::Size i = 0; i < p.size(); i++) {
         QuantLib::Real x = A[i];
-        if (x < attachAmount_)
+        if (AAD_BRANCH(x < attachAmount_))
             continue;
-        if (x > detachAmount_)
+        if (AAD_BRANCH(x > detachAmount_))
             break;
         expectedLoss += (x - attachAmount_) * p[i];
         cumulative += p[i];
@@ -267,9 +268,9 @@ void PoolLossModel<CopulaPolicy>::updateLGDs(Real recoveryRate) const {
     const std::vector<Real>& recoveries = copula_->recoveries();
     for (QuantLib::Size i = 0; i < notionals_.size(); ++i) {
         if (recoveryRate != Null<Real>())
-            lgd_[i] *= (1 - recoveryRate);
+            lgd_[i] *= (1.0 - recoveryRate);
         else
-            lgd_[i] *= (1 - recoveries[i]);
+            lgd_[i] *= (1.0 - recoveries[i]);
     }
     
     // Initialize the LGD matrix for stochastic recovery
@@ -283,7 +284,7 @@ void PoolLossModel<CopulaPolicy>::updateLGDs(Real recoveryRate) const {
         else {
             const std::vector<Real>& rrGrid = copula_->recoveryRateGrids()[i];
             for (Size j = 0; j < rrGrid.size(); ++j) {                
-                QL_REQUIRE(j == 0 || rrGrid[j] <= rrGrid[j-1], "recovery rates need to be sorted in decreasing order");
+                QL_REQUIRE(j == 0 || AAD_BRANCH(rrGrid[j] <= rrGrid[j-1]), "recovery rates need to be sorted in decreasing order");
                 // j == 0 corresponds to the lowest recovery or largest loss
                 lgdVV_[i].push_back(notionals_[i] * (1.0 - rrGrid[j]));
             }
@@ -302,7 +303,7 @@ void PoolLossModel<CopulaPolicy>::updateThresholds(QuantLib::Date d, Real recove
     q_.resize(notionals_.size());
     c_.resize(notionals_.size());
 
-    if (useStochasticRecovery_ && recoveryRate == Null<Real>()) {
+    if (useStochasticRecovery_ && AAD_BRANCH(recoveryRate == Null<Real>())) {
         Real tiny = 1.0e-10;
         for (Size i = 0; i < notionals_.size(); ++i) {
             QL_REQUIRE(copula_->recoveryProbabilities().size() == notionals_.size(),
@@ -335,7 +336,7 @@ std::vector<std::vector<Real>> PoolLossModel<CopulaPolicy>::marginalProbabilitie
 
     std::vector<QuantLib::Real> prob = basket_->remainingProbabilities(d);
     std::vector<std::vector<QuantLib::Real>> probVV(notionals_.size(), std::vector<Real>());
-    if (!useStochasticRecovery_ || recoveryRate == Null<Real>()) {
+    if (!useStochasticRecovery_ || AAD_BRANCH(recoveryRate == Null<Real>())) {
         for (Size i = 0; i < notionals_.size(); ++i)
             probVV[i].resize(1, prob[i]);
         return probVV;
@@ -345,7 +346,7 @@ std::vector<std::vector<Real>> PoolLossModel<CopulaPolicy>::marginalProbabilitie
         for (Size i = 0; i < notionals_.size(); ++i) {
             Real pd = prob[i];
             std::vector<Real> rrProbs = copula_->recoveryProbabilities()[i];
-            probVV[i].resize(rrProbs.size(), 0.0);
+            probVV[i].resize(rrProbs.size(), Real(0.0));
             for (Size j = 0; j < rrProbs.size(); ++j)
                 probVV[i][j] = pd * rrProbs[j];
         }
@@ -358,7 +359,7 @@ std::vector<Real> PoolLossModel<CopulaPolicy>::updateCPRs(std::vector<QuantLib::
     cprVV_.clear();
 
     Real tiny = 1.0e-10;
-    if (useStochasticRecovery_ && recoveryRate == Null<Real>()) {
+    if (useStochasticRecovery_ && AAD_BRANCH(recoveryRate == Null<Real>())) {
         cprVV_.resize(notionals_.size(), std::vector<Real>());
         for (Size i = 0; i < c_.size(); ++i) {
             cprVV_[i].resize(c_[i].size() - 1, 0.0);
@@ -374,7 +375,7 @@ std::vector<Real> PoolLossModel<CopulaPolicy>::updateCPRs(std::vector<QuantLib::
         }
     }
     else {
-        cprVV_.resize(notionals_.size(), std::vector<Real>(1, 0));
+        cprVV_.resize(notionals_.size(), std::vector<Real>(1, 0.0));
         for (Size i = 0; i < c_.size(); ++i) {
             cprVV_[i][0] = copula_->conditionalDefaultProbabilityInvP(c_[i][0], i, factor);
         }
@@ -497,8 +498,8 @@ QuantLib::Distribution PoolLossModel<CopulaPolicy>::lossDistrib(const QuantLib::
                 // Bucket 0 contains losses up to lowerBound, and bucket 1 from [lowerBound, lowerBound + dx),
                 // together both buckets contains (-inf, lowerBound + dx)
                 // Since we dont have any negative losses in a CDO its [0, dx)
-                double p0 = (hwb.probability()[0] + hwb.probability()[1]);
-                double A0 = 0;
+                Real p0 = (hwb.probability()[0] + hwb.probability()[1]);
+                Real A0 = 0.0;
                 if (!QuantLib::close_enough(p0, 0.0)) {
                     A0 = (hwb.averageLoss()[0] * hwb.probability()[0] + hwb.averageLoss()[1] * hwb.probability()[1]) / p0; 
                 }

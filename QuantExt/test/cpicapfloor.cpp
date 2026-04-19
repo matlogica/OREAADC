@@ -128,7 +128,7 @@ struct CommonVars {
     SavedSettings backup;
 
     // setup
-    CommonVars() : nominals(1, 1000000) {
+    CommonVars() : nominals(1, 1000000.0) {
         // option variables
         frequency = Annual;
         // usual setup
@@ -158,8 +158,8 @@ struct CommonVars {
                                    .withConvention(ModifiedFollowing);
         Real fixData[] = { 206.1, 207.3, 208.0, 208.9, 209.7, 210.9, 209.8, 211.4, 212.1, 214.0, 215.1, 216.8, //  2008
                            216.5, 217.2, 218.4, 217.7, 216.0, 212.9, 210.1, 211.4, 211.3, 211.5, 212.8, 213.4, //  2009
-                           213.4, 214.4, 215.3, 216.0, 216.6, 218.0, 217.9, 219.2, 220.7, 222.8, -999,  -999,  //  2010
-                           -999 };
+                           213.4, 214.4, 215.3, 216.0, 216.6, 218.0, 217.9, 219.2, 220.7, 222.8, -999.0,  -999.0,  //  2010
+                           -999.0 };
 
         // link from cpi index to cpi TS
         ii = QuantLib::ext::make_shared<UKRPI>(hcpi);
@@ -254,7 +254,7 @@ struct CommonVars {
         // cpi CF price surf data
         Period cfMat[] = { 3 * Years, 5 * Years, 7 * Years, 10 * Years, 15 * Years, 20 * Years, 30 * Years };
         Real cStrike[] = { 0.03, 0.04, 0.05, 0.06 };
-        Real fStrike[] = { -0.01, 0, 0.01, 0.02 };
+        Real fStrike[] = { -0.01, 0.0, 0.01, 0.02 };
         Size ncStrikes = 4, nfStrikes = 4, ncfMaturities = 7;
 
         Real cPrice[7][4] = { { 227.6, 100.27, 38.8, 14.94 },    { 345.32, 127.9, 40.59, 14.11 },
@@ -363,18 +363,18 @@ BOOST_AUTO_TEST_CASE(testVolatilitySurface) {
 
             aCap.setPricingEngine(engine);
 
-            Real cached = (*common.cPriceUK)[i][j] * 10000;
-            Real npv1 = aCap.NPV() * 10000;
+            Real cached = (*common.cPriceUK)[i][j] * 10000.0;
+            Real npv1 = aCap.NPV() * 10000.0;
             // QL_REQUIRE(fabs(cached - npv1) < 1e-10,
             //            "InterpolatingCPICapFloorEngine does not reproduce cached price: " << cached << " vs " <<
             //            npv1);
-            BOOST_CHECK_SMALL(fabs(cached - npv1), 1e-10);
+            BOOST_CHECK_SMALL(fabs(cached - npv1), Real(1e-10));
 
             aCap.setPricingEngine(blackEngine);
-            Real npv2 = aCap.NPV() * 10000;
+            Real npv2 = aCap.NPV() * 10000.0;
             // QL_REQUIRE(fabs(cached - npv2) < 0.1,
             //            "CPIBlackCapFloorEngine does not reproduce cached price: " << cached << " vs " << npv2);
-            BOOST_CHECK_SMALL(fabs(cached - npv2), 1e-5); // depends on the default solver tolerance 1e-8
+            BOOST_CHECK_SMALL(fabs(cached - npv2), Real(1e-5)); // depends on the default solver tolerance 1e-8
 
             BOOST_TEST_MESSAGE("Cap " << fixed << std::setprecision(2) << strike << " " << setw(3) << maturity
                                       << ":  cached " << setw(7) << cached << "  QL " << setw(8) << npv1 << "  QLE "
@@ -395,18 +395,18 @@ BOOST_AUTO_TEST_CASE(testVolatilitySurface) {
 
             aFloor.setPricingEngine(engine);
 
-            Real cached = (*common.fPriceUK)[i][j] * 10000;
-            Real npv1 = aFloor.NPV() * 10000;
+            Real cached = (*common.fPriceUK)[i][j] * 10000.0;
+            Real npv1 = aFloor.NPV() * 10000.0;
             // QL_REQUIRE(fabs(cached - npv1) < 1e-10,
             //            "InterpolatingCPICapFloorEngine does not reproduce cached price: " << cached << " vs " <<
             //            npv1);
-            BOOST_CHECK_SMALL(fabs(cached - npv1), 1e-10);
+            BOOST_CHECK_SMALL(fabs(cached - npv1), Real(1e-10));
 
             aFloor.setPricingEngine(blackEngine);
-            Real npv2 = aFloor.NPV() * 10000;
+            Real npv2 = aFloor.NPV() * 10000.0;
             // QL_REQUIRE(fabs(cached - npv2) < 0.1,
             //            "CPIBlackCapFloorEngine does not reproduce cached price: " << cached << " vs " << npv2);
-            BOOST_CHECK_SMALL(fabs(cached - npv2), 1e-5); // depends on the default solver tolerance 1e-8
+            BOOST_CHECK_SMALL(fabs(cached - npv2), Real(1e-5)); // depends on the default solver tolerance 1e-8
 
             BOOST_TEST_MESSAGE("Floor " << fixed << std::setprecision(2) << strike << " " << setw(3) << maturity
                                         << ":  cached " << setw(7) << cached << "  QL " << setw(8) << npv1 << "  QLE "
@@ -472,8 +472,8 @@ BOOST_AUTO_TEST_CASE(testPutCallParity) {
                                observationInterpolation);
             aFloor.setPricingEngine(blackEngine);
 
-            Real capPrice = aCap.NPV() * 10000;
-            Real floorPrice = aFloor.NPV() * 10000;
+            Real capPrice = aCap.NPV() * 10000.0;
+            Real floorPrice = aFloor.NPV() * 10000.0;
 
             // build CPI leg price manually
             Date fixingDate = maturityDate - common.observationLag;
@@ -483,7 +483,7 @@ BOOST_AUTO_TEST_CASE(testPutCallParity) {
             Real K = pow(1.0 + strike[i], timeFromStart);
             Real F = common.ii->fixing(effectiveMaturity) / baseCPI;
             DiscountFactor disc = nominalTS->discount(maturityDate);
-            Real cpilegPrice = disc * (F - K) * 10000;
+            Real cpilegPrice = disc * (F - K) * 10000.0;
 
             Real parity = capPrice - floorPrice - cpilegPrice;
             BOOST_TEST_MESSAGE(std::setprecision(3) << fixed << "strike=" << strike[i] << " mat=" << mat[j] << " cap="
@@ -491,7 +491,7 @@ BOOST_AUTO_TEST_CASE(testPutCallParity) {
                                                     << " parity=cap-floor-cpileg=" << parity);
 
             // FIXME: investigate why the parity check yields ~bp upfront error in some cases
-            BOOST_CHECK_SMALL(fabs(parity), 1.1); // bp upfront parity error
+            BOOST_CHECK_SMALL(fabs(parity), Real(1.1)); // bp upfront parity error
         }
     }
 }
@@ -537,7 +537,7 @@ BOOST_AUTO_TEST_CASE(testInterpolatedVolatilitySurface) {
         for (Size j = 0; j < strikes.size(); ++j) {
             Real vol1 = cpiVolSurface->volatility(d, strikes[j]);
             Real vol2 = interpolatedCpiVol->volatility(d, strikes[j]);
-            BOOST_CHECK_SMALL(fabs(vol1 - vol2), 1.0e-10);
+            BOOST_CHECK_SMALL(fabs(vol1 - vol2), Real(1.0e-10));
         }
     }
 }
@@ -602,7 +602,7 @@ BOOST_AUTO_TEST_CASE(testSimpleCapFloor) {
     index->addFixing(inflationCurve->baseDate(), baseCPI);
 
     // Do cap and floor match at the money?
-    BOOST_CHECK_CLOSE(atmCap.NPV(), atmFloor.NPV(), 1e-8);
+    BOOST_CHECK_CLOSE(atmCap.NPV(), atmFloor.NPV(), Real(1e-8));
 
     // Pedestrian CPI Cap/Floor valuation assuming baseCPI = base fixing
     Real t = 10.0; // time to maturity is 10 (base to effective maturity)
@@ -617,8 +617,8 @@ BOOST_AUTO_TEST_CASE(testSimpleCapFloor) {
     BOOST_TEST_MESSAGE("CPI Cap NPV " << cap.NPV() << " " << expectedCapNPV);
     BOOST_TEST_MESSAGE("CPI Floor NPV " << floor.NPV() << " " << expectedFloorNPV);
 
-    BOOST_CHECK_CLOSE(cap.NPV(), expectedCapNPV, 0.01);     // relative difference of 0.01%
-    BOOST_CHECK_CLOSE(floor.NPV(), expectedFloorNPV, 0.01); // relative difference of 0.01%
+    BOOST_CHECK_CLOSE(cap.NPV(), expectedCapNPV, Real(0.01));     // relative difference of 0.01%
+    BOOST_CHECK_CLOSE(floor.NPV(), expectedFloorNPV, Real(0.01)); // relative difference of 0.01%
 }
 
 BOOST_AUTO_TEST_SUITE_END()

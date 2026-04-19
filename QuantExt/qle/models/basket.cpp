@@ -32,8 +32,8 @@ Basket::Basket(const Date& refDate, const vector<string>& names, const vector<Re
     : notionals_(notionals), pool_(pool), claim_(claim), attachmentRatio_(attachment), detachmentRatio_(detachment),
       basketNotional_(0.0), attachmentAmount_(0.0), detachmentAmount_(0.0), trancheNotional_(0.0), refDate_(refDate) {
     QL_REQUIRE(!notionals_.empty(), "notionals empty");
-    QL_REQUIRE(attachmentRatio_ >= 0 && attachmentRatio_ <= detachmentRatio_ &&
-                   (detachmentRatio_ < 1 || close_enough(detachmentRatio_, 1.0)),
+    QL_REQUIRE(AAD_BRANCH(attachmentRatio_ >= 0.0) && AAD_BRANCH(attachmentRatio_ <= detachmentRatio_) &&
+                   (AAD_BRANCH(detachmentRatio_ < 1.0) || close_enough(detachmentRatio_, 1.0)),
                "invalid attachment/detachment ratio");
 
     QL_REQUIRE(pool_, "Empty pool pointer.");
@@ -162,7 +162,7 @@ std::vector<Size> Basket::liveList(const Date& endDate) const {
 
 Real Basket::remainingNotional(const Date& endDate) const {
     calculate();
-    Real notional = 0;
+    Real notional = 0.0;
     vector<DefaultProbKey> defKeys = defaultKeys();
     for (Size i = 0; i < size(); i++) {
         if (!pool_->get(pool_->names()[i]).defaultedBetween(refDate_, endDate, defKeys[i]))
@@ -277,7 +277,7 @@ Probability Basket::probOverLoss(const Date& d, Real lossFraction) const {
     calculate();
     // if eaten up all the tranche the prob of losing any amount is 1
     //  (we have already lost it)
-    if (evalDateRemainingNot_ == 0.)
+    if (AAD_BRANCH(evalDateRemainingNot_ == 0.))
         return 1.;
 
     // Turn to live (remaining) tranche units to feed into the model request
@@ -285,7 +285,7 @@ Probability Basket::probOverLoss(const Date& d, Real lossFraction) const {
     Real xPrim = (xPtfl - evalDateAttachAmount_) / (detachmentAmount_ - evalDateAttachAmount_);
     // in live tranche fractional units
     // if the level falls within realized losses the prob is 1.
-    if (xPtfl < 0.)
+    if (AAD_BRANCH(xPtfl < 0.))
         return 1.;
 
     return lossModel_->probOverLoss(d, xPrim);

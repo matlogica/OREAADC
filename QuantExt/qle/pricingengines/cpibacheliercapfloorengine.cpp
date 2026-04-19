@@ -32,8 +32,8 @@ using namespace QuantLib;
 
 namespace QuantExt {
 
-double CPIBachelierCapFloorEngine::optionPriceImpl(QuantLib::Option::Type type, double strike, double forward,
-                                               double stdDev, double discount) const {
+Real CPIBachelierCapFloorEngine::optionPriceImpl(QuantLib::Option::Type type, Real strike, Real forward,
+                                               Real stdDev, Real discount) const {
     return bachelierBlackFormula(type, strike, forward, stdDev, discount);
 }
 

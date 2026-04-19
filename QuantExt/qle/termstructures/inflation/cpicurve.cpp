@@ -55,7 +55,7 @@ Real CPICurve::CPI(const Date& d, bool extrapolate) const {
 
 Rate CPICurve::zeroRateImpl(Time t) const {
     auto tb = timeFromReference(baseDate());
-    if (t <= tb || close_enough(t, tb)) {
+    if (AAD_BRANCH(t <= tb) || close_enough(t, tb)) {
         return Null<Real>();
     }
     Rate cpi = forwardCPIImpl(t);
@@ -64,7 +64,7 @@ Rate CPICurve::zeroRateImpl(Time t) const {
 }
 
 void CPICurve::check() const {
-    QL_REQUIRE(baseCPI_ >= 0 && !close_enough(baseCPI_, 0.0), "Base CPI must be greater than 0");
+    QL_REQUIRE(AAD_BRANCH(baseCPI_ >= 0.0) && !close_enough(baseCPI_, 0.0), "Base CPI must be greater than 0");
 }
 
 } // namespace QuantExt

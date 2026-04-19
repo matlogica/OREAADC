@@ -31,6 +31,7 @@
 #include <ql/math/integrals/integral.hpp>
 #include <ql/termstructures/yieldtermstructure.hpp>
 #include <map>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

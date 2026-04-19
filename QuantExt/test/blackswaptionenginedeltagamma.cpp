@@ -45,9 +45,9 @@ struct TestData {
     TestData() : refDate(Date(22, Aug, 2016)) {
         Settings::instance().evaluationDate() = refDate;
         baseDiscount = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02))), Actual365Fixed()));
         baseForward = Handle<YieldTermStructure>(QuantLib::ext::make_shared<FlatForward>(
-            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.03)), Actual365Fixed()));
+            refDate, Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.03))), Actual365Fixed()));
         pillarDates.push_back(refDate + 1 * Years);
         pillarDates.push_back(refDate + 2 * Years);
         pillarDates.push_back(refDate + 3 * Years);
@@ -59,8 +59,8 @@ struct TestData {
         pillarDates.push_back(refDate + 20 * Years);
         std::vector<Handle<Quote>> tmpDiscSpr, tmpFwdSpr;
         for (Size i = 0; i < pillarDates.size(); ++i) {
-            QuantLib::ext::shared_ptr<SimpleQuote> qd = QuantLib::ext::make_shared<SimpleQuote>(0.0);
-            QuantLib::ext::shared_ptr<SimpleQuote> qf = QuantLib::ext::make_shared<SimpleQuote>(0.0);
+            QuantLib::ext::shared_ptr<SimpleQuote> qd = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
+            QuantLib::ext::shared_ptr<SimpleQuote> qf = QuantLib::ext::make_shared<SimpleQuote>(Real(0.0));
             discountSpreads.push_back(qd);
             forwardSpreads.push_back(qf);
             tmpDiscSpr.push_back(Handle<Quote>(qd));
@@ -77,11 +77,11 @@ struct TestData {
         forwardCurve->enableExtrapolation();
         forwardIndex = QuantLib::ext::make_shared<Euribor>(6 * Months, forwardCurve);
         lnVol = Handle<SwaptionVolatilityStructure>(QuantLib::ext::make_shared<ConstantSwaptionVolatility>(
-            0, NullCalendar(), Unadjusted, 0.20, Actual365Fixed(), ShiftedLognormal, 0.0));
+            0, NullCalendar(), Unadjusted, Real(0.20), Actual365Fixed(), ShiftedLognormal, Real(0.0)));
         slnVol = Handle<SwaptionVolatilityStructure>(QuantLib::ext::make_shared<ConstantSwaptionVolatility>(
-            0, NullCalendar(), Unadjusted, 0.10, Actual365Fixed(), ShiftedLognormal, 0.03));
+            0, NullCalendar(), Unadjusted, Real(0.10), Actual365Fixed(), ShiftedLognormal, Real(0.03)));
         nVol = Handle<SwaptionVolatilityStructure>(QuantLib::ext::make_shared<ConstantSwaptionVolatility>(
-            0, NullCalendar(), Unadjusted, 0.0075, Actual365Fixed(), Normal, 0.0));
+            0, NullCalendar(), Unadjusted, Real(0.0075), Actual365Fixed(), Normal, Real(0.0)));
     }
     Date refDate;
     Handle<YieldTermStructure> baseDiscount, baseForward, discountCurve, forwardCurve;
@@ -93,21 +93,21 @@ struct TestData {
 }; // TestData
 
 bool check(const Real reference, const Real value) {
-    if (std::fabs(reference) >= 1E-4) {
-        return std::fabs((reference - value) / reference) < 5E-2;
+    if (AAD_BRANCH(std::fabs(reference) >= 1E-4)) {
+        return AAD_BRANCH(std::fabs((reference - value) / reference) < 5E-2);
     } else {
-        return std::fabs(reference - value) < 5E-5;
+        return AAD_BRANCH(std::fabs(reference - value) < 5E-5);
     }
 }
 
 class Timer {
     boost::timer::cpu_timer timer_;
-    double elapsed_;
+    Real elapsed_;
 
 public:
     void start() { timer_ = boost::timer::cpu_timer(); }
     void stop() { elapsed_ = timer_.elapsed().wall * 1e-9; }
-    double elapsed() const { return elapsed_; }
+    Real elapsed() const { return elapsed_; }
 };
 
 void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngine>& engine0,
@@ -153,11 +153,11 @@ void performTest(const TestData& d, const QuantLib::ext::shared_ptr<PricingEngin
 
     // check atm, npv, vega (sum, bucketing was inspected manually, it reuses the logic from gamma rebucketing)
     Real tol = 1E-8;
-    if (std::fabs(atm0 - atm) > tol)
+    if (AAD_BRANCH(std::fabs(atm0 - atm) > tol))
         BOOST_ERROR("atm (" << atm << ") can not be verified, expected " << atm0);
-    if (std::fabs(npv0 - npv) > tol)
+    if (AAD_BRANCH(std::fabs(npv0 - npv) > tol))
         BOOST_ERROR("npv (" << npv << ") can not be verified, expected " << npv0);
-    if (std::fabs(vega0 - sumVega) > tol)
+    if (AAD_BRANCH(std::fabs(vega0 - sumVega) > tol))
         BOOST_ERROR("vega (" << sumVega << ") can not be verified, expected " << vega0);
 
     BOOST_TEST_MESSAGE("Testing delta calculation in BlackSwaptionEngineDeltaGamma against bump and revalue results ("

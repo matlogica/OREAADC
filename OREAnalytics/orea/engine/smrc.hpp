@@ -36,6 +36,7 @@
 #include <ored/report/report.hpp>
 #include <ored/portfolio/counterpartymanager.hpp>
 #include <ored/portfolio/collateralbalance.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
     namespace analytics {
@@ -59,8 +60,8 @@ namespace ore {
                 Real riskWeight;
 
                 TradeData()
-                    : id(""), type(""), nettingSet(""), asset(""), id2(""), npv(0), signedNotional(0),
-                      maturityDate(Date::minDate()), riskWeight(0){};
+                    : id(""), type(""), nettingSet(""), asset(""), id2(""), npv(0.0), signedNotional(0.0),
+                      maturityDate(Date::minDate()), riskWeight(0.0){};
 
                 //! Full ctor to allow braced initialisation
                 TradeData(const std::string& id, const std::string& type, const std::string& nettingSet,

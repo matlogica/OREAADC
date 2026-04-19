@@ -24,6 +24,7 @@
 #pragma once
 
 #include <orea/cube/inmemorycubeopt.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -36,8 +37,8 @@ template <typename T> using InMemoryCube1 = InMemoryCubeOpt<T>;
 
 using SinglePrecisionInMemoryCube = InMemoryCubeOpt<float>;
 using SinglePrecisionInMemoryCubeN = InMemoryCubeOpt<float>;
-using DoublePrecisionInMemoryCube = InMemoryCubeOpt<double>;
-using DoublePrecisionInMemoryCubeN = InMemoryCubeOpt<double>;
+using DoublePrecisionInMemoryCube = InMemoryCubeOpt<Real>;
+using DoublePrecisionInMemoryCubeN = InMemoryCubeOpt<Real>;
 
 } // namespace analytics
 } // namespace ore

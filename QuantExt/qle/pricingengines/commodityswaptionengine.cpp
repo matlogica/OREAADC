@@ -153,7 +153,7 @@ Real CommoditySwaptionBaseEngine::strike(Size fixedLegIndex) const {
 
 Real CommoditySwaptionBaseEngine::rho(const Date& ed_1, const Date& ed_2) const {
 
-    if (beta_ == 0.0 || ed_1 == ed_2) {
+    if (AAD_BRANCH(beta_ == 0.0) || ed_1 == ed_2) {
         return 1.0;
     } else {
         Time t_1 = volStructure_->timeFromReference(ed_1);
@@ -208,7 +208,7 @@ void CommoditySwaptionEngine::calculate() const {
 
     // If fixed leg payer flag value is -1 => payer swaption. In this case, we want \omega = 1 in black formula
     // so we need type = Call.
-    Option::Type type = arguments_.payer[idxFixed] < 0 ? Option::Call : Option::Put;
+    Option::Type type = AAD_BRANCH(arguments_.payer[idxFixed] < 0.0) ? Option::Call : Option::Put;
 
     // Populate the value using Black-76 formula as documented in ORE+ Product Catalogue
     results_.value = blackFormula(type, kStar, EA, sigmaX * sqrt(t_e), discountExercise);

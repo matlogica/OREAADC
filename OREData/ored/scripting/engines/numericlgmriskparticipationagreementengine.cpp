@@ -54,19 +54,19 @@ RandomVariable computeIborRate(const RandomVariable& fixing, const Real spread, 
     if (nakedOption) {
         // compute value of embedded cap / floor
         RandomVariable floorletRate(n, 0.0), capletRate(n, 0.0);
-        if (floor != -QL_MAX_REAL) {
+        if (AAD_BRANCH(floor != -QL_MAX_REAL)) {
             Real effStrike = (floor - spread) / gearing;
             floorletRate =
                 RandomVariable(n, gearing) * max(RandomVariable(n, effStrike) - fixing, RandomVariable(n, 0.0));
         }
-        if (cap != QL_MAX_REAL) {
+        if (AAD_BRANCH(cap != QL_MAX_REAL)) {
             Real effStrike = (cap - spread) / gearing;
             capletRate =
                 RandomVariable(n, gearing) * max(fixing - RandomVariable(n, effStrike), RandomVariable(n, 0.0));
         }
         // same logic as in StrippedCapFlooredCoupon, i.e. embedded caps / floors are considered long
         // if the leg is receiving, otherwise short, and a long collar is a long floor + short cap
-        if (floor != -QL_MAX_REAL && cap != QL_MAX_REAL)
+        if (AAD_BRANCH(floor != -QL_MAX_REAL) && AAD_BRANCH(cap != QL_MAX_REAL))
             rate = floorletRate - capletRate;
         else
             rate = floorletRate + capletRate;
@@ -397,7 +397,7 @@ Real NumericLgmRiskParticipationAgreementEngine::protectionLegNpv() const {
                     callRebates.push_back(r->rebate(idx));
                     callRebatePayDates.push_back(r->rebatePaymentDate(idx));
                 } else {
-                    callRebates.push_back(0);
+                    callRebates.push_back(0.0);
                     callRebatePayDates.push_back(d);
                 }
             }
@@ -711,7 +711,7 @@ Real NumericLgmRiskParticipationAgreementEngine::protectionLegNpv() const {
 
             for (auto const& t : trappedCouponIndex[i]) {
                 for (Size k = 0; k < floatingIndices[t].size(); ++k) {
-                    if (payTimes[t][k] > eventTimes[i] && !QuantLib::close_enough(eventTimes[i], payTimes[t][k])) {
+                    if (AAD_BRANCH(payTimes[t][k] > eventTimes[i]) && !QuantLib::close_enough(eventTimes[i], payTimes[t][k])) {
                         RandomVariable rate;
                         if (auto on = QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(floatingIndices[t][k])) {
                             if (onIsAveraging[t][k]) {
@@ -747,7 +747,7 @@ Real NumericLgmRiskParticipationAgreementEngine::protectionLegNpv() const {
 
             for (auto const& t : trappedCouponIndexCall[i]) {
                 for (Size k = 0; k < floatingIndices[t].size(); ++k) {
-                    if (payTimes[t][k] > eventTimes[i] && !QuantLib::close_enough(eventTimes[i], payTimes[t][k])) {
+                    if (AAD_BRANCH(payTimes[t][k] > eventTimes[i]) && !QuantLib::close_enough(eventTimes[i], payTimes[t][k])) {
                         RandomVariable rate;
                         if (auto on = QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(floatingIndices[t][k])) {
                             if (onIsAveraging[t][k]) {
@@ -795,7 +795,7 @@ Real NumericLgmRiskParticipationAgreementEngine::protectionLegNpv() const {
         // If PremiumDate > EventDate we  include them in swaptionPv
 
         for (int j = 0; j < arguments_.premium.size(); j++) {
-            Real premiumAmount = 0;
+            Real premiumAmount = 0.0;
             if (arguments_.exerciseIsLong) {
                 premiumAmount = - arguments_.premium[j]->amount();
             } else {

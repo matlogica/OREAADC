@@ -33,6 +33,7 @@
 #include <ql/pricingengines/vanilla/analyticeuropeanengine.hpp>
 
 #include <qle/instruments/varianceswap.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

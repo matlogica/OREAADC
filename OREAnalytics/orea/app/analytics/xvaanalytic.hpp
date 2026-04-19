@@ -26,6 +26,7 @@
 #include <orea/engine/valuationcalculator.hpp>
 #include <orea/engine/sensitivitystoragemanager.hpp>
 #include <orea/app/analytics/analyticfactory.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

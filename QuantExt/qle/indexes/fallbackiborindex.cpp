@@ -69,8 +69,8 @@ QuantLib::ext::shared_ptr<OvernightIndexedCoupon> FallbackIborIndex::onCoupon(co
     Date valueDate = originalIndex_->valueDate(iborFixingDate);
     Date maturityDate = originalIndex_->maturityDate(valueDate);
 
-    return QuantLib::ext::make_shared<OvernightIndexedCoupon>(maturityDate, 1.0, valueDate, maturityDate, rfrIndex_,
-                                                              1.0, 0.0, Date(), Date(), DayCounter(),
+    return QuantLib::ext::make_shared<OvernightIndexedCoupon>(maturityDate, Real(1.0), valueDate, maturityDate, rfrIndex_,
+                                                              Real(1.0), Real(0.0), Date(), Date(), DayCounter(),
                                                               telescopicValueDates, false, 2 * Days, 0, Null<Size>());
 }
 

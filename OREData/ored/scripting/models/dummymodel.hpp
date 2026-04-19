@@ -24,6 +24,7 @@
 #pragma once
 
 #include <ored/scripting/models/model.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

@@ -32,6 +32,7 @@
 #include <qle/indexes/commodityindex.hpp>
 #include <qle/indexes/fxindex.hpp>
 #include <qle/time/futureexpirycalculator.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

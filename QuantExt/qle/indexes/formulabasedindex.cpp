@@ -57,7 +57,7 @@ Rate FormulaBasedIndex::pastFixing(const Date& fixingDate) const {
         Real f = i->pastFixing(fixingDate);
         // if one of the fixings is missing, the fixing of the composed
         // index is also missing, this is indicated by a null value
-        if (f == Null<Real>())
+        if (AAD_BRANCH(f == Null<Real>()))
             return Null<Real>();
         values.push_back(f);
     }

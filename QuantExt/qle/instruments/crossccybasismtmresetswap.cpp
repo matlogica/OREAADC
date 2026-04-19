@@ -201,11 +201,11 @@ void CrossCcyBasisMtMResetSwap::fetchResults(const PricingEngine::results* r) co
 
     /* Calculate the fair pay and receive spreads if they are null */
     static Spread basisPoint = 1.0e-4;
-    if (fairForeignSpread_ == Null<Spread>()) {
+    if (AAD_BRANCH(fairForeignSpread_ == Null<Spread>())) {
         if (legBPS_[0] != Null<Real>())
             fairForeignSpread_ = foreignSpread_ - NPV_ / (legBPS_[0] / basisPoint);
     }
-    if (fairDomesticSpread_ == Null<Spread>()) {
+    if (AAD_BRANCH(fairDomesticSpread_ == Null<Spread>())) {
         if (legBPS_[1] != Null<Real>())
             fairDomesticSpread_ = domesticSpread_ - NPV_ / (legBPS_[1] / basisPoint);
     }

@@ -37,7 +37,7 @@ LegData premiumLegData() {
 
     auto fixedLegData = QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, 0.01));
 
-    return LegData(fixedLegData, true, "EUR", scheduleData, "A360", vector<Real>(1, 1000000), vector<string>(),
+    return LegData(fixedLegData, true, "EUR", scheduleData, "A360", vector<Real>(1, 1000000.0), vector<string>(),
                    "Following");
 }
 

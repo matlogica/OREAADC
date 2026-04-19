@@ -10,6 +10,7 @@
 #include <ored/configuration/curveconfigurations.hpp>
 #include <ored/portfolio/referencedata.hpp>
 #include <ql/time/date.hpp>
+#include <ql/types.hpp>
 
 #pragma once
 
@@ -25,7 +26,7 @@ public:
         const QuantLib::ext::shared_ptr<ore::data::CurrencyHedgedEquityIndexReferenceDatum>& indexRefData,
         const QuantLib::ext::shared_ptr<ore::data::EquityIndexReferenceDatum> underlyingRefData,
         const std::string& indexCurrency, const std::string& underlyingIndexCurrency, const std::string& fxIndexName,
-        const std::map<std::string, std::pair<double, std::string>>& currencyWeightsAndFxIndexNames)
+        const std::map<std::string, std::pair<Real, std::string>>& currencyWeightsAndFxIndexNames)
         : name_(indexName), indexRefData_(indexRefData), underlyingRefData_(underlyingRefData),
           indexCurrency_(indexCurrency), underlyingIndexCurrency_(underlyingIndexCurrency), fxIndexName_(fxIndexName),
           currencyWeightsAndFxIndexNames_(currencyWeightsAndFxIndexNames) {
@@ -59,15 +60,15 @@ public:
     static QuantLib::Date rebalancingDate(const QuantLib::ext::shared_ptr<CurrencyHedgedEquityIndexReferenceDatum>& refData,
                                           const QuantLib::Date& asof);
 
-    const std::map<std::string, std::pair<double, std::string>>& currencyWeightsAndFxIndexNames() const {
+    const std::map<std::string, std::pair<Real, std::string>>& currencyWeightsAndFxIndexNames() const {
         return currencyWeightsAndFxIndexNames_;
     }
 
-    std::map<std::string, double> fxSpotRiskFromForwards(
-        const double quantity, const QuantLib::Date& asof,
-        const QuantLib::ext::shared_ptr<ore::data::Market>& todaysMarket, const double shiftsize) const;
+    std::map<std::string, Real> fxSpotRiskFromForwards(
+        const Real quantity, const QuantLib::Date& asof,
+        const QuantLib::ext::shared_ptr<ore::data::Market>& todaysMarket, const Real shiftsize) const;
 
-    double unhedgedSpotExposure(double hedgedExposure, const double quantity, const QuantLib::Date& asof,
+    Real unhedgedSpotExposure(Real hedgedExposure, const Real quantity, const QuantLib::Date& asof,
                          const QuantLib::ext::shared_ptr<ore::data::Market>& todaysMarket) const;
 
     QuantLib::ext::shared_ptr<ore::data::EquityIndexReferenceDatum> underlyingRefData() const { return underlyingRefData_; }
@@ -85,7 +86,7 @@ private:
     std::string indexCurrency_;
     std::string underlyingIndexCurrency_;
     std::string fxIndexName_;
-    std::map<std::string, std::pair<double, std::string>> currencyWeightsAndFxIndexNames_;
+    std::map<std::string, std::pair<Real, std::string>> currencyWeightsAndFxIndexNames_;
 };
 
 QuantLib::ext::shared_ptr<CurrencyHedgedEquityIndexDecomposition>

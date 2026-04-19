@@ -150,12 +150,12 @@ OredTestMarket::OredTestMarket(Date asof, bool swapVolCube) : MarketImpl(false) 
 
     // add fx rates
     std::map<std::string, QuantLib::Handle<QuantLib::Quote>> quotes;
-    quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.2));
-    quotes["EURGBP"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.8));
-    quotes["EURCHF"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
-    quotes["EURCAD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
-    quotes["EURSEK"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(1.0));
-    quotes["EURJPY"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(128.0));
+    quotes["EURUSD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.2)));
+    quotes["EURGBP"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.8)));
+    quotes["EURCHF"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
+    quotes["EURCAD"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
+    quotes["EURSEK"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(1.0)));
+    quotes["EURJPY"] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(128.0)));
     fx_ = QuantLib::ext::make_shared<FXTriangulation>(quotes);
 
     // build fx vols
@@ -166,9 +166,9 @@ OredTestMarket::OredTestMarket(Date asof, bool swapVolCube) : MarketImpl(false) 
     fxVols_[make_pair(Market::defaultConfiguration, "GBPCHF")] = flatRateFxv(0.15);
     // Add Equity Spots
     equitySpots_[make_pair(Market::defaultConfiguration, "SP5")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(2147.56));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(2147.56)));
     equitySpots_[make_pair(Market::defaultConfiguration, "Lufthansa")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(12.75));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(12.75)));
 
     equityVols_[make_pair(Market::defaultConfiguration, "SP5")] = flatRateFxv(0.2514);
     equityVols_[make_pair(Market::defaultConfiguration, "Lufthansa")] = flatRateFxv(0.30);
@@ -204,7 +204,7 @@ OredTestMarket::OredTestMarket(Date asof, bool swapVolCube) : MarketImpl(false) 
         BusinessDayConvention bdc = Following;
         vector<vector<Handle<Quote>>> parQuotes(
             optionTenors.size(),
-            vector<Handle<Quote>>(swapTenors.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02))));
+            vector<Handle<Quote>>(swapTenors.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)))));
 
         vector<vector<Real>> shift(optionTenors.size(), vector<Real>(swapTenors.size(), 0.0));
         vector<string> ccys = {"USD", "JPY"};
@@ -214,7 +214,7 @@ OredTestMarket::OredTestMarket(Date asof, bool swapVolCube) : MarketImpl(false) 
         Handle<SwaptionVolatilityStructure> hATM(atm);
         vector<vector<Handle<Quote>>> cubeQuotes(
             optionTenors.size() * swapTenors.size(),
-            vector<Handle<Quote>>(shiftStrikes.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.02))));
+            vector<Handle<Quote>>(shiftStrikes.size(), Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.02)))));
 
         for (auto name : ccys) {
             Handle<SwapIndex> si = swapIndex(swapIndexBase(name));
@@ -249,16 +249,16 @@ OredTestMarket::OredTestMarket(Date asof, bool swapVolCube) : MarketImpl(false) 
     defaultCurves_[make_pair(Market::defaultConfiguration, "dc2")] = flatRateDcs(0.2);
     defaultCurves_[make_pair(Market::defaultConfiguration, "BondIssuer1")] = flatRateDcs(0.0);
 
-    recoveryRates_[make_pair(Market::defaultConfiguration, "dc")] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+    recoveryRates_[make_pair(Market::defaultConfiguration, "dc")] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
     recoveryRates_[make_pair(Market::defaultConfiguration, "dc2")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
     recoveryRates_[make_pair(Market::defaultConfiguration, "BondIssuer1")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.4));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.4)));
 
     yieldCurves_[make_tuple(Market::defaultConfiguration, YieldCurveType::Yield, "BondCurve1")] = flatRateYts(0.05);
 
     securitySpreads_[make_pair(Market::defaultConfiguration, "Bond1")] =
-        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+        Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
 
     cdsVols_[make_pair(Market::defaultConfiguration, "dc")] =
         Handle<QuantExt::CreditVolCurve>(QuantLib::ext::make_shared<QuantExt::CreditVolCurveWrapper>(flatRateFxv(0.12)));

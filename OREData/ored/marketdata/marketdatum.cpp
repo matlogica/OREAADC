@@ -166,7 +166,7 @@ std::ostream& operator<<(std::ostream& out, const MarketDatum::InstrumentType& t
     }
 }
 
-void MarketDatum::setValue(const double v) {
+void MarketDatum::setValue(const Real v) {
     quote_ = QuantLib::Handle< QuantLib::Quote>(QuantLib::ext::make_shared<SimpleQuote>(v));
 }
 

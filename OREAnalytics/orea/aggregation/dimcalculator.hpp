@@ -36,6 +36,7 @@
 #include <ql/time/date.hpp>
 
 #include <ql/shared_ptr.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

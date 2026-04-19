@@ -31,6 +31,7 @@
 
 #include <map>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {
@@ -86,7 +87,7 @@ public:
 
     void setT0(Real value, Size i, Size d) override {
         this->check(i, 0, 0, d);
-        this->t0data_[d * idIdx_.size() + i] = static_cast<T>(value);
+        this->t0data_[d * idIdx_.size() + i] = static_cast<T>(AAD_PASSIVE(value));
     }
 
     Real get(Size i, Size j, Size k, Size d) const override {
@@ -99,13 +100,13 @@ public:
 
     void set(Real value, Size i, Size j, Size k, Size d) override {
         this->check(i, j, k, d);
-        if (value == 0.0)
+        if (AAD_BRANCH(value == 0.0))
             return;
         if (data_[j][i] == nullptr) {
             data_[j][i] = new T[depth_ * samples_];
             std::fill(data_[j][i], data_[j][i] + depth_ * samples_, 0.0);
         }
-        data_[j][i][d * samples_ + k] = static_cast<T>(value);
+        data_[j][i][d * samples_ + k] = static_cast<T>(AAD_PASSIVE(value));
     }
 
     bool usesDoublePrecision() const override;

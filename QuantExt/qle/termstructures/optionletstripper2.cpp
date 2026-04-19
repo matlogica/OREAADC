@@ -86,7 +86,7 @@ void OptionletStripper2::performCalculations() const {
         // Using Null<Rate>() as strike => strike will be set to ATM rate. However, to calculate ATM rate, QL requires
         // a BlackCapFloorEngine to be set (not a BachelierCapFloorEngine)! So, need a temp BlackCapFloorEngine with a
         // dummy vol to calculate ATM rate. Needs to be fixed in QL.
-        QuantLib::ext::shared_ptr<PricingEngine> tempEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(discountCurve, 0.01);
+        QuantLib::ext::shared_ptr<PricingEngine> tempEngine = QuantLib::ext::make_shared<BlackCapFloorEngine>(discountCurve, Real(0.01));
         caps_[j] = MakeCapFloor(CapFloor::Cap, optionExpiriesTenors[j], index_, Null<Rate>(), 0 * Days)
                        .withPricingEngine(tempEngine);
 
@@ -181,7 +181,7 @@ OptionletStripper2::ObjectiveFunction::ObjectiveFunction(
 }
 
 Real OptionletStripper2::ObjectiveFunction::operator()(Volatility s) const {
-    if (s != spreadQuote_->value())
+    if (AAD_BRANCH(s != spreadQuote_->value()))
         spreadQuote_->setValue(s);
     return cap_->NPV() - targetValue_;
 }

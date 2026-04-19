@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE(testAgainstSwaptionEngines) {
                            DateGeneration::Forward, false);
 
     // Floating leg
-    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(evalDate, 0.02, Actual365Fixed()));
+    Handle<YieldTermStructure> yts(QuantLib::ext::make_shared<FlatForward>(evalDate, Real(0.02), Actual365Fixed()));
     QuantLib::ext::shared_ptr<IborIndex> euribor6m(QuantLib::ext::make_shared<Euribor>(6 * Months, yts));
     Spread spread = 0.0;
     DayCounter floatingDayCount = Actual360();
@@ -103,11 +103,11 @@ BOOST_AUTO_TEST_CASE(testAgainstSwaptionEngines) {
 
     std::vector<Real> sigmas(stepDates.size() + 1);
     for (Size i = 0; i < sigmas.size(); ++i) {
-        sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<double>(i));
+        sigmas[i] = 0.0050 + (0.0080 - 0.0050) * std::exp(-0.2 * static_cast<Real>(i));
     }
 
     Real reversion = 0.03;
-    QuantLib::ext::shared_ptr<Gsr> gsr = QuantLib::ext::make_shared<Gsr>(yts, stepDates, sigmas, reversion, 50.0);
+    QuantLib::ext::shared_ptr<Gsr> gsr = QuantLib::ext::make_shared<Gsr>(yts, stepDates, sigmas, reversion, Real(50.0));
 
     // The Hull White adaptor for the LGM parametrization should lead to equal Bermudan swaption prices
     QuantLib::ext::shared_ptr<IrLgm1fParametrization> lgmParam = QuantLib::ext::make_shared<IrLgm1fPiecewiseConstantHullWhiteAdaptor>(
@@ -119,13 +119,13 @@ BOOST_AUTO_TEST_CASE(testAgainstSwaptionEngines) {
 
     // Setup the different pricing engines
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineGsr =
-        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 64, 7.0, true, false);
+        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(gsr, 64, Real(7.0), true, false);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineLgm =
-        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(lgmGaussian1d, 64, 7.0, true, false);
+        QuantLib::ext::make_shared<Gaussian1dSwaptionEngine>(lgmGaussian1d, 64, Real(7.0), true, false);
 
     QuantLib::ext::shared_ptr<PricingEngine> swaptionEngineLgm2 =
-        QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, 7.0, 16, 7.0, 32);
+        QuantLib::ext::make_shared<NumericLgmSwaptionEngine>(lgm, Real(7.0), 16, Real(7.0), 32);
 
     Size polynomOrder = 4;
     LsmBasisSystem::PolynomialType polynomType = LsmBasisSystem::Monomial;

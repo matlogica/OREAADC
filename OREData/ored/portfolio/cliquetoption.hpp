@@ -25,6 +25,7 @@
 
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/underlying.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

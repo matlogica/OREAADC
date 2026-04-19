@@ -255,8 +255,8 @@ void TradeGenerator::buildCapFloor(string indexName, Real capFloorRate, Real not
                                    bool isCap, string tradeId, std::map<string, string> mapPairs) {
     QuantLib::ext::shared_ptr<Convention> conv = conventions_.at(indexName);
     LegData floatingLeg = buildLeg(conv, notional, maturity, "0D", isLong);
-    vector<double> capRates(0, 0);
-    vector<double> floorRates(0, 0);
+    vector<Real> capRates(0, 0.0);
+    vector<Real> floorRates(0, 0.0);
     string longShort = isLong ? "Long" : "Short";
     if (isCap) {
         capRates.push_back(capFloorRate);
@@ -373,7 +373,7 @@ void TradeGenerator::buildEquitySwap(string equityCurveId, string returnType, Re
     string indexName;
     LegData floatingLeg = buildLeg(convention, notional, maturity, "0D", !firstLegPays);
     QuantLib::ext::shared_ptr<IborIndex> iborIndex;
-    Real dividendFactor = 1;
+    Real dividendFactor = 1.0;
     tryParseIborIndex(indexName, iborIndex);
     auto config = curveConfigs_->equityCurveConfig(equityCurveId);
     string ccy = floatingLeg.currency();
@@ -384,7 +384,7 @@ void TradeGenerator::buildEquitySwap(string equityCurveId, string returnType, Re
     string conv = floatingLeg.schedule().rules().front().convention();
     string cal = floatingLeg.schedule().rules().front().calendar();
     Natural spotDays = 2;
-    vector<double> notionals = floatingLeg.notionals();
+    vector<Real> notionals = floatingLeg.notionals();
     
     ScheduleData equitySchedule(ScheduleRules(startDate, endDate, floatFreq, cal, conv, conv, ""));
     LegData equityLeg(QuantLib::ext::make_shared<EquityLegData>(QuantExt::parseEquityReturnType(returnType),
@@ -439,11 +439,11 @@ void TradeGenerator::buildEquitySwap(string equityCurveId, string returnType, Re
     }
     }
     QuantLib::ext::shared_ptr<IborIndex> iborIndex;
-    Real dividendFactor = 1;
+    Real dividendFactor = 1.0;
     tryParseIborIndex(indexName, iborIndex);
     
     
-    vector<double> notionals(1, notional);
+    vector<Real> notionals(1, notional);
     vector<Real> rates(1, rate);
     ScheduleData fixedSchedule(ScheduleRules(startDate, endDate, fixedFreq, cal, conv, conv, ""));
     ScheduleData equitySchedule(ScheduleRules(startDate, endDate, fixedFreq, cal, conv, conv, ""));
@@ -535,7 +535,7 @@ LegData TradeGenerator::buildOisLeg(QuantLib::ext::shared_ptr<Convention> conv, 
     string ccy = to_string(oisIndex->currency());
     ScheduleData floatSchedule(ScheduleRules(startDate, endDate, floatFreq, cal, convention, convention, rule));
     vector<Real> notionals(1, notional);
-    vector<Real> spreads(0, 0);
+    vector<Real> spreads(0, 0.0);
     LegData floatingLeg(QuantLib::ext::make_shared<FloatingLegData>(indexName, spotDays, false, spreads), !isPayer, ccy,
                         floatSchedule, floatDC, notionals);
     return floatingLeg;
@@ -569,7 +569,7 @@ LegData TradeGenerator::buildIborLeg(QuantLib::ext::shared_ptr<Convention> conv,
     string ccy = to_string(iborIndex->currency());
     ScheduleData floatSchedule(ScheduleRules(startDate, endDate, floatFreq, cal, convention, convention, rule));
     vector<Real> notionals(1, notional);
-    vector<Real> spreads(0, 0);
+    vector<Real> spreads(0, 0.0);
     LegData floatingLeg(QuantLib::ext::make_shared<FloatingLegData>(indexName, spotDays, false, spreads), !isPayer, ccy,
                         floatSchedule, floatDC, notionals);
     return floatingLeg;

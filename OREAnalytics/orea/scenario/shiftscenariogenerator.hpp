@@ -30,6 +30,7 @@
 #include <ored/marketdata/market.hpp>
 
 #include <tuple>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

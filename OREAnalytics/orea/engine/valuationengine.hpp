@@ -29,6 +29,7 @@
 
 #include <map>
 #include <set>
+#include <ql/types.hpp>
 
 namespace ore::data {
 class DateGrid;
@@ -114,7 +115,7 @@ public:
         
 private:
     void recalibrateModels();
-    std::tuple<double, double, double>
+    std::tuple<Real, Real, Real>
     populateCube(const QuantLib::Date& d, size_t cubeDateIndex, size_t sample, bool isValueDate, bool isStickyDate,
                  bool scenarioUpdated, const std::map<std::string, QuantLib::ext::shared_ptr<ore::data::Trade>>& trades,
                  const ErrorPolicy errorPolicy, std::vector<bool>& tradeHasT0Error,

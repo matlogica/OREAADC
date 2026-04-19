@@ -154,7 +154,7 @@ bool EuropeanOptionWrapper::exercise() const {
     // for European Exercise, we only require that underlying has positive PV
     Real value = getTimedNPV(activeUnderlyingInstrument_) * undMultiplier_;
     cachedExerciseValue_ = value;
-    return value > 0.0;
+    return AAD_BRANCH(value > 0.0);
 }
 
 bool AmericanOptionWrapper::exercise() const {
@@ -164,11 +164,11 @@ bool AmericanOptionWrapper::exercise() const {
     if (Settings::instance().evaluationDate() == effectiveExerciseDates_.back()) {
         Real value = getTimedNPV(activeUnderlyingInstrument_) * undMultiplier_;
 	cachedExerciseValue_ = value;
-        return value > 0.0;
+        return AAD_BRANCH(value > 0.0);
     } else {
         Real value = getTimedNPV(activeUnderlyingInstrument_) * undMultiplier_ - getTimedNPV(instrument_) * multiplier_;
 	cachedExerciseValue_ = value;
-        return value > 0.0;
+        return AAD_BRANCH(value > 0.0);
     }
 }
 
@@ -188,7 +188,7 @@ bool BermudanOptionWrapper::exercise() const {
     Real value = getTimedNPV(activeUnderlyingInstrument_) * undMultiplier_ - getTimedNPV(instrument_) * multiplier_;
     cachedExerciseValue_ = value;
     
-    return value > 0.0;
+    return AAD_BRANCH(value > 0.0);
 }
 } // namespace data
 } // namespace ore

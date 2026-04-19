@@ -319,7 +319,7 @@ void ScenarioSimMarket::addYieldCurve(const QuantLib::ext::shared_ptr<Market>& i
     for (Size i = 0; i < yieldCurveTimes.size() - 1; i++) {
         Real val = wrapper->discount(yieldCurveDates[i + 1]);
         DLOG("ScenarioSimMarket yield curve " << rf << " " << key << " discount[" << i << "]=" << val);
-        QuantLib::ext::shared_ptr<SimpleQuote> q(new SimpleQuote(spreaded ? 1.0 : val));
+        QuantLib::ext::shared_ptr<SimpleQuote> q(new SimpleQuote(spreaded ? Real(1.0) : val));
         Handle<Quote> qh(q);
         quotes.push_back(qh);
 
@@ -409,7 +409,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                         // constructing fxSpots_
                         DLOG("adding " << name << " FX rates");
                         Real v = initMarket->fxSpot(name, configuration)->value();
-                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 1.0 : v);
+                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(1.0) : v);
                         if(useSpreadedTermStructures_) {
                             auto m = [v](Real x) { return x * v; };
                             fxQuotes[name] = Handle<Quote>(
@@ -511,7 +511,7 @@ ScenarioSimMarket::ScenarioSimMarket(
 
                         for (Size i = 0; i < yieldCurveTimes.size() - 1; i++) {
                             Real val = wrapperIndex->discount(yieldCurveDates[i + 1]);
-                            QuantLib::ext::shared_ptr<SimpleQuote> q(new SimpleQuote(useSpreadedTermStructures_ ? 1.0 : val));
+                            QuantLib::ext::shared_ptr<SimpleQuote> q(new SimpleQuote(useSpreadedTermStructures_ ? Real(1.0) : val));
                             Handle<Quote> qh(q);
                             quotes.push_back(qh);
 
@@ -584,7 +584,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                         // building equity spots
                         DLOG("adding " << name << " equity spot...");
                         Real spotVal = initMarket->equitySpot(name, configuration)->value();
-                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 1.0 : spotVal);
+                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(1.0) : spotVal);
                         if(useSpreadedTermStructures_) {
                             auto m = [spotVal](Real x) { return x * spotVal; };
                             equitySpots_.insert(
@@ -667,7 +667,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                     try {
                         DLOG("Adding security spread " << name << " from configuration " << configuration);
                         Real v = initMarket->securitySpread(name, configuration)->value();
-                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : v);
+                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : v);
                         if(useSpreadedTermStructures_) {
                             auto m = [v](Real x) { return x + v; };
                             securitySpreads_.insert(
@@ -696,7 +696,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                     try {
                         DLOG("Adding security recovery rate " << name << " from configuration " << configuration);
                         Real v = initMarket->recoveryRate(name, configuration)->value();
-                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 1.0 : v);
+                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(1.0) : v);
                         if(useSpreadedTermStructures_) {
                             auto m = [v](Real x) { return x * v; };
                             recoveryRates_.insert(
@@ -728,7 +728,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                     try {
                         DLOG("Adding security conversion factor " << name << " from configuration " << configuration);
                         Real v = initMarket->conversionFactor(name, configuration)->value();
-                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 1.0 : v);
+                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(1.0) : v);
                         if(useSpreadedTermStructures_) {
                             auto m = [v](Real x) { return x * v; };
                             conversionFactors_.insert(
@@ -746,7 +746,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                     try {
                         DLOG("Adding security price " << name << " from configuration " << configuration);
                         Real v = initMarket->securityPrice(name, configuration)->value();
-                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 1.0 : v);
+                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(1.0) : v);
                         if(useSpreadedTermStructures_) {
                             auto m = [v](Real x) { return x * v; };
                             securityPrices_.insert(
@@ -820,7 +820,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                             bool stickyStrike = smileDynamics == "StickyStrike";
                             
                             if (simulateAtmOnly) {
-                                QL_REQUIRE(strikeSpreads.size() == 1 && close_enough(strikeSpreads[0], 0),
+                                QL_REQUIRE(strikeSpreads.size() == 1 && close_enough(strikeSpreads[0], 0.0),
                                            "for atmOnly strikeSpreads must be {0.0}");
                             }
                             QuantLib::ext::shared_ptr<QuantLib::SwaptionVolatilityCube> cube;
@@ -899,7 +899,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                                 wrapper->volatility(optionTenors[i], underlyingTenors[j], strike, true);
                                         }
                                         QuantLib::ext::shared_ptr<SimpleQuote> q(
-                                            new SimpleQuote(useSpreadedTermStructures_ ? 0.0 : vol));
+                                            new SimpleQuote(useSpreadedTermStructures_ ? Real(0.0) : vol));
 
                                         Size index = i * underlyingTenors.size() * strikeSpreads.size() +
                                                      j * strikeSpreads.size() + k;
@@ -919,7 +919,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                             shift[i][j] =
                                                 !convertToNormal && wrapper->volatilityType() == ShiftedLognormal
                                                     ? wrapper->shift(optionTenors[i], underlyingTenors[j])
-                                                    : 0.0;
+                                                    : Real(0.0);
                                             DLOG("AtmVol at " << optionTenors.at(i) << "/" << underlyingTenors.at(j)
                                                               << " is " << vol << ", shift is " << shift[i][j]
                                                               << ", (name,index) = (" << name << "," << index << ")");
@@ -1397,7 +1397,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                                                         << std::setprecision(4) << strike << "] is "
                                                                         << std::setprecision(12) << vol);
                                     QuantLib::ext::shared_ptr<SimpleQuote> q =
-                                        QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : vol);
+                                        QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : vol);
                                     
                                     simDataTmp.emplace(std::piecewise_construct,
                                                        std::forward_as_tuple(param.first, name, index),
@@ -1472,7 +1472,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     for (Size i = 0; i < optionDates.size(); ++i) {
                                         strikeVec[i].push_back(atmStrikesProxyAdjusted[i]);
                                         optionletQuotes[i] = vector<Handle<Quote>>(1);
-                                        optionletQuotes[i][0] = Handle<Quote>(ext::make_shared<SimpleQuote>(0.0));
+                                        optionletQuotes[i][0] = Handle<Quote>(ext::make_shared<SimpleQuote>(Real(0.0)));
                                     }
                                     iborIndex = *initMarket->iborIndex(
                                         IndexNameTranslator::instance().oreName(iborIndex->name()), configuration);
@@ -1581,7 +1581,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                         for (Size i = 0; i < dates.size() - 1; i++) {
                             Probability prob = wrapper->curve()->survivalProbability(dates[i + 1], true);
                             QuantLib::ext::shared_ptr<SimpleQuote> q =
-                                QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 1.0 : prob);
+                                QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(1.0) : prob);
                             // Check if the risk factor is simulated before adding it
                             if (param.second.first) {
                                 simDataTmp.emplace(std::piecewise_construct,
@@ -1637,7 +1637,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                     try {
                         DLOG("Adding recovery rate " << name << " from configuration " << configuration);
                         Real v = initMarket->recoveryRate(name, configuration)->value();
-                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 1.0 : v);
+                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(1.0) : v);
                         if(useSpreadedTermStructures_) {
                             auto m = [v](Real x) { return x * v; };
                             recoveryRates_.insert(
@@ -1692,7 +1692,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                 vols.push_back(vol);
                                 times.push_back(dc.yearFraction(asof_, date));
                                 QuantLib::ext::shared_ptr<SimpleQuote> q =
-                                    QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : vol);
+                                    QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : vol);
                                 if (parameters->simulateCdsVols()) {
                                     simDataTmp.emplace(std::piecewise_construct,
                                                        std::forward_as_tuple(param.first, name, i),
@@ -1714,8 +1714,8 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     for (size_t i = 0; i < quotes.size(); i++) {
                                         Handle<Quote> atmVol(QuantLib::ext::make_shared<SimpleQuote>(quotes[i]->value()));
                                         Handle<Quote> quote(QuantLib::ext::make_shared <
-                                                            CompositeQuote<std::minus<double>>>(quotes[i], atmVol,
-                                                                                               std::minus<double>()));
+                                                            CompositeQuote<std::minus<Real>>>(quotes[i], atmVol,
+                                                                                               std::minus<Real>()));
                                         spreads.push_back(quote);
                                     }
                                 } else {
@@ -1755,7 +1755,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                 QuantLib::ext::make_shared<CreditVolCurveWrapper>(Handle<BlackVolTermStructure>(
                                     QuantLib::ext::make_shared<QuantExt::DynamicBlackVolTermStructure<tag::curve>>(
                                         Handle<BlackVolTermStructure>(
-                                            QuantLib::ext::make_shared<BlackVolFromCreditVolWrapper>(wrapper, 5.0)),
+                                            QuantLib::ext::make_shared<BlackVolFromCreditVolWrapper>(wrapper, Real(5.0))),
                                         0, NullCalendar(), decayMode,
                                         stickyStrike ? StickyStrike : StickyLogMoneyness))));
                         }
@@ -1874,7 +1874,7 @@ ScenarioSimMarket::ScenarioSimMarket(
 
                                             Volatility vol = wrapper->blackVol(dates[j], k, true);
                                             QuantLib::ext::shared_ptr<SimpleQuote> q(
-                                                new SimpleQuote(useSpreadedTermStructures_ ? 0.0 : vol));
+                                                new SimpleQuote(useSpreadedTermStructures_ ? Real(0.0) : vol));
                                             simDataTmp.emplace(std::piecewise_construct,
                                                                std::forward_as_tuple(param.first, name, idx),
                                                                std::forward_as_tuple(q));
@@ -1928,7 +1928,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     if (useSpreadedTermStructures_) {
                                         for (Size i = 0; i < n; ++i)
                                             for (Size j = 0; j < m; ++j)
-                                                quotes[i][j] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+                                                quotes[i][j] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
                                     } else {
                                         quotes = absQuotes;
                                     }
@@ -1982,7 +1982,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                         spot->value() * initForTS->discount(dates[j]) / initDomTS->discount(dates[j]);
                                     Volatility vol = wrapper->blackVol(dates[j], f);
                                     QuantLib::ext::shared_ptr<SimpleQuote> q(
-                                        new SimpleQuote(useSpreadedTermStructures_ ? 0.0 : vol));
+                                        new SimpleQuote(useSpreadedTermStructures_ ? Real(0.0) : vol));
                                     simDataTmp.emplace(std::piecewise_construct,
                                                        std::forward_as_tuple(param.first, name, idx),
                                                        std::forward_as_tuple(q));
@@ -2109,7 +2109,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                             Size idx = i * m + j;
                                             Volatility vol = wrapper->blackVol(dates[j], k);
                                             QuantLib::ext::shared_ptr<SimpleQuote> q(
-                                                new SimpleQuote(useSpreadedTermStructures_ ? 0.0 : vol));
+                                                new SimpleQuote(useSpreadedTermStructures_ ? Real(0.0) : vol));
                                             simDataTmp.emplace(std::piecewise_construct,
                                                                std::forward_as_tuple(param.first, name, idx),
                                                                std::forward_as_tuple(q));
@@ -2169,7 +2169,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     if (useSpreadedTermStructures_) {
                                         for (Size i = 0; i < n; ++i)
                                             for (Size j = 0; j < m; ++j)
-                                                quotes[i][j] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.0));
+                                                quotes[i][j] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.0)));
                                     } else {
                                         quotes = absQuotes;
                                     }
@@ -2220,7 +2220,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     auto eqForward = eqCurve->fixing(dates[j]);
                                     Volatility vol = wrapper->blackVol(dates[j], eqForward);
                                     QuantLib::ext::shared_ptr<SimpleQuote> q(
-                                        new SimpleQuote(useSpreadedTermStructures_ ? 0.0 : vol));
+                                        new SimpleQuote(useSpreadedTermStructures_ ? Real(0.0) : vol));
                                     simDataTmp.emplace(std::piecewise_construct,
                                                        std::forward_as_tuple(param.first, name, idx),
                                                        std::forward_as_tuple(q));
@@ -2301,7 +2301,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                             Size nt = parameters->baseCorrelationTerms().size();
                             vector<vector<Handle<Quote>>> quotes(nd, vector<Handle<Quote>>(nt));
                             vector<Period> terms(nt);
-                            vector<double> detachmentPoints(nd);
+                            vector<Real> detachmentPoints(nd);
                             for (Size i = 0; i < nd; ++i) {
                                 Real lossLevel = parameters->baseCorrelationDetachmentPoints()[i];
                                 detachmentPoints[i] = lossLevel;
@@ -2312,7 +2312,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     times.push_back(wrapper->timeFromReference(asof_ + term));
                                     Real bc = wrapper->correlation(asof_ + term, lossLevel, true); // extrapolate
                                     QuantLib::ext::shared_ptr<SimpleQuote> q =
-                                        QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : bc);
+                                        QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : bc);
                                     simDataTmp.emplace(std::piecewise_construct,
                                                        std::forward_as_tuple(param.first, name, i * nt + j),
                                                        std::forward_as_tuple(q));
@@ -2342,10 +2342,10 @@ ScenarioSimMarket::ScenarioSimMarket(
                                 for (Size j = 0; j < terms.size(); ++j)
                                     quotes[1][j] = quotes[0][j];
 
-                                if (detachmentPoints[0] < 1.0 && !QuantLib::close_enough(detachmentPoints[0], 1.0)) {
+                                if (AAD_BRANCH(detachmentPoints[0] < 1.0) && !QuantLib::close_enough(detachmentPoints[0], 1.0)) {
                                     detachmentPoints.push_back(1.0);
                                 } else {
-                                    detachmentPoints.insert(detachmentPoints.begin(), 0.01); // arbitrary, but larger than then 0 and less than 1.0
+                                    detachmentPoints.insert(detachmentPoints.begin(), Real(0.01)); // arbitrary, but larger than then 0 and less than 1.0
                                 }
                             }
                             
@@ -2454,7 +2454,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                 rate = inflationTs->seasonality()->deseasonalisedZeroRate(fixingDate,                                 
                                     rate, *inflationTs.currentLink());
                             }
-                            auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : rate);
+                            auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : rate);
                             if (i == 1) {
                                 // add the zero rate at first tenor to the T0 time, to ensure flat interpolation of T1
                                 // rate for time t T0 < t < T1
@@ -2534,7 +2534,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     Real vol =
                                         wrapper->volatility(optionTenors[i], strikes[j], wrapper->observationLag(),
                                                             wrapper->allowsExtrapolation());
-                                    auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : vol);
+                                    auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : vol);
                                     Size index = i * strikes.size() + j;
                                     simDataTmp.emplace(std::piecewise_construct,
                                                        std::forward_as_tuple(param.first, name, index),
@@ -2637,7 +2637,7 @@ ScenarioSimMarket::ScenarioSimMarket(
 
                         for (Size i = 1; i < yoyCurveTimes.size(); i++) {
                             Real rate = yoyInflationTs->yoyRate(quoteDates[i - 1] - yoyInflationTs->observationLag());
-                            auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : rate);
+                            auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : rate);
                             if (i == 1) {
                                 // add the zero rate at first tenor to the T0 time, to ensure flat interpolation of T1
                                 // rate for time t T0 < t < T1
@@ -2709,7 +2709,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                         wrapper->volatility(optionTenors[i], strikes[j], wrapper->observationLag(),
                                                             wrapper->allowsExtrapolation());
                                     QuantLib::ext::shared_ptr<SimpleQuote> q(
-                                        new SimpleQuote(useSpreadedTermStructures_ ? 0.0 : vol));
+                                        new SimpleQuote(useSpreadedTermStructures_ ? Real(0.0) : vol));
                                     Size index = i * strikes.size() + j;
                                     simDataTmp.emplace(std::piecewise_construct,
                                                        std::forward_as_tuple(param.first, name, index),
@@ -2839,7 +2839,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                             TLOG("Commodity curve: price at " << io::iso_date(d) << " is " << price);
                             // if we simulate the factors and use spreaded ts, the quote should be zero
                             QuantLib::ext::shared_ptr<SimpleQuote> quote = QuantLib::ext::make_shared<SimpleQuote>(
-                                param.second.first && useSpreadedTermStructures_ ? 0.0 : price);
+                                param.second.first && useSpreadedTermStructures_ ? Real(0.0) : price);
                             quotes[i] = Handle<Quote>(quote);
 
                             // If we are simulating commodities, add the quote to simData_
@@ -2862,8 +2862,8 @@ ScenarioSimMarket::ScenarioSimMarket(
                             for (auto const& t : simulationTenors) {
                                 simulationTimes.push_back(commodityCurveDayCounter.yearFraction(asof_, asof_ + t));
                             }
-                            if (simulationTimes.front() != 0.0) {
-                                simulationTimes.insert(simulationTimes.begin(), 0.0);
+                            if (AAD_BRANCH(simulationTimes.front() != 0.0)) {
+                                simulationTimes.insert(simulationTimes.begin(), Real(0.0));
                                 quotes.insert(quotes.begin(), quotes.front());
                             }
                             // Created spreaded commodity price curve if we simulate commodities and spreads should be
@@ -2999,7 +2999,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     Real strike = moneyness[i] * forwards[j];
                                     auto vol = baseVol->blackVol(expiryDates[j], strike);
                                     auto quote =
-                                        QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : vol);
+                                        QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : vol);
                                     simDataTmp.emplace(piecewise_construct, forward_as_tuple(param.first, name, index),
                                                        forward_as_tuple(quote));
                                     if (useSpreadedTermStructures_) {
@@ -3033,7 +3033,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                 DLOG("Ssm comm vol for " << name << " uses BlackVarianceSurfaceMoneynessSpot.");
 
                                 bool flatExtrapMoneyness = true;
-                                Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(priceCurve->price(0)));
+                                Handle<Quote> spot(QuantLib::ext::make_shared<SimpleQuote>(priceCurve->price(Real(0.0))));
                                 if (useSpreadedTermStructures_) {
                                     // get init market curves to populate sticky ts in vol surface ctor
                                     Handle<YieldTermStructure> initMarketYts =
@@ -3118,7 +3118,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                                     Real correlation =
                                         baseCorr->correlation(asof_ + parameters->correlationExpiries()[j], strike);
                                     QuantLib::ext::shared_ptr<SimpleQuote> q(
-                                        new SimpleQuote(useSpreadedTermStructures_ ? 0.0 : correlation));
+                                        new SimpleQuote(useSpreadedTermStructures_ ? Real(0.0) : correlation));
                                     simDataTmp.emplace(
                                         std::piecewise_construct,
                                         std::forward_as_tuple(RiskFactorKey::KeyType::Correlation, name, idx),
@@ -3180,7 +3180,7 @@ ScenarioSimMarket::ScenarioSimMarket(
                     try {
                         DLOG("Adding cpr " << name << " from configuration " << configuration);
                         Real v = initMarket->cpr(name, configuration)->value();
-                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? 0.0 : v);
+                        auto q = QuantLib::ext::make_shared<SimpleQuote>(useSpreadedTermStructures_ ? Real(0.0) : v);
                                                 if(useSpreadedTermStructures_) {
                             auto m = [v](Real x) { return x + v; };
                             cprs_.insert(make_pair(make_pair(Market::defaultConfiguration, name),
@@ -3224,7 +3224,7 @@ ScenarioSimMarket::ScenarioSimMarket(
             if (!param.second.second.empty()) {
                 DLOG("built " << std::left << std::setw(25) << param.first << std::right << std::setw(10)
                              << param.second.second.size() << std::setprecision(3) << std::setw(15)
-                             << static_cast<double>(timer.elapsed().wall) / 1E6 << " ms");
+                             << static_cast<Real>(timer.elapsed().wall) / 1E6 << " ms");
             }
 
         } catch (const std::exception& e) {
@@ -3310,7 +3310,7 @@ ScenarioSimMarket::ScenarioSimMarket(
     }
 
     LOG("building base scenario");
-    auto tmp = QuantLib::ext::make_shared<SimpleScenario>(initMarket->asofDate(), "BASE", 1.0);
+    auto tmp = QuantLib::ext::make_shared<SimpleScenario>(initMarket->asofDate(), "BASE", Real(1.0));
     if (!useSpreadedTermStructures_) {
         for (auto const& data : simData_) {
             tmp->add(data.first, data.second->value());
@@ -3321,7 +3321,7 @@ ScenarioSimMarket::ScenarioSimMarket(
         }
         baseScenarioAbsolute_ = baseScenario_ = tmp;
     } else {
-        auto tmpAbs = QuantLib::ext::make_shared<SimpleScenario>(initMarket->asofDate(), "BASE", 1.0);
+        auto tmpAbs = QuantLib::ext::make_shared<SimpleScenario>(initMarket->asofDate(), "BASE", Real(1.0));
         for (auto const& data : simData_) {
             tmp->add(data.first, data.second->value());
         }
@@ -3711,11 +3711,11 @@ void ScenarioSimMarket::applyCurveAlgebra() {
 void ScenarioSimMarket::applyCurveAlgebraSpreadedYieldCurve(
     const ScenarioSimMarketParameters::CurveAlgebraData::Curve& a) {
     std::vector<Handle<YieldTermStructure>> bases;
-    std::vector<double> multiplier;
+    std::vector<Real> multiplier;
     for (auto const& arg : a.arguments()) {
         auto v = parseListOfValues(arg);
         bases.push_back(getYieldCurve(v[0]));
-        multiplier.push_back(v.size() <= 1 ? 1.0 : parseReal(v[1]));
+        multiplier.push_back(v.size() <= 1 ? Real(1.0) : parseReal(v[1]));
         DLOG("curve " << a.key() << " is set as spreaded over " << v[0] << ", multiplier " << multiplier.back());
     }
     auto target = getYieldCurve(a.key());
@@ -3733,12 +3733,12 @@ void ScenarioSimMarket::applyCurveAlgebraSpreadedYieldCurve(
 void ScenarioSimMarket::applyCurveAlgebraCommodityPriceCurve(
     const ScenarioSimMarketParameters::CurveAlgebraData::Curve& a) {
     std::vector<Handle<PriceTermStructure>> bases;
-    std::vector<double> multiplier;
+    std::vector<Real> multiplier;
     for (auto const& arg : a.arguments()) {
         auto v = parseListOfValues(arg);
         auto rf = parseRiskFactorKey(v[0] + "/0");
         bases.push_back(commodityIndex(rf.name)->priceCurve());
-        multiplier.push_back(v.size() <= 1 ? 1.0 : parseReal(v[1]));
+        multiplier.push_back(v.size() <= 1 ? Real(1.0) : parseReal(v[1]));
         DLOG("curve " << a.key() << " is set as spreaded over " << v[0] << ", multiplier " << multiplier.back());
     }
     auto rf = parseRiskFactorKey(a.key() + "/0");

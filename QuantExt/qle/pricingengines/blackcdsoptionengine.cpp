@@ -101,7 +101,7 @@ void BlackCdsOptionEngine::calculate() const {
         Probability sp = probability_->survivalProbability(exerciseDate);
         results_.additionalResults["survivalProbabilityToExercise"] = sp;
 
-        Real nonKoPv = disc * sp * (1 - recovery_);
+        Real nonKoPv = disc * sp * (1.0 - recovery_);
         results_.additionalResults["nonKnockoutPv"] = nonKoPv;
 
         results_.value += nonKoPv;

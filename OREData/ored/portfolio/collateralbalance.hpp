@@ -27,6 +27,7 @@
 #include <ored/portfolio/nettingsetdetails.hpp>
 #include <ql/utilities/null.hpp>
 #include <ql/shared_ptr.hpp>
+#include <ql/types.hpp>
 
 using ore::data::NettingSetDetails;
 

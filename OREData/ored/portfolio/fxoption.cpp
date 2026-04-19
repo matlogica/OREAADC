@@ -45,7 +45,7 @@ void FxOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
     const QuantLib::ext::shared_ptr<Market>& market = engineFactory->market();
 
     auto it = engineFactory->engineData()->globalParameters().find("RunType");
-    if (it != engineFactory->engineData()->globalParameters().end() && it->second != "PortfolioAnalyser" && delta_!=0.0) {
+    if (it != engineFactory->engineData()->globalParameters().end() && it->second != "PortfolioAnalyser" && AAD_BRANCH(delta_!=0.0)) {
 
         std::string conventionName = assetName_ + "-" + currency_ + "-FXOPTION";
         QuantLib::ext::shared_ptr<Conventions> conventions = InstrumentConventions::instance().conventions();
@@ -77,12 +77,12 @@ void FxOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
 
         Date settl = spotCalendar_.advance(Settings::instance().evaluationDate(), spotDays_ * Days);
         Date settlFwd = spotCalendar_.advance(maturity, spotDays_ * Days);
-        double domDisc = domYts->discount(settlFwd) / domYts->discount(settl);
-        double forDisc = forYts->discount(settlFwd) / forYts->discount(settl);
+        Real domDisc = domYts->discount(settlFwd) / domYts->discount(settl);
+        Real forDisc = forYts->discount(settlFwd) / forYts->discount(settl);
 
         if (option_.callPut() == "Call"){
             // If delta is negative but it is a call option, we switch sign.
-            if (delta_ < 0) {
+            if (AAD_BRANCH(delta_ < 0.0)) {
                 delta_ = -delta_;
             }
             Real strikeFromDelta = QuantExt::getStrikeFromDelta(Option::Call, delta_, dt, pairSpot->value(), domDisc,
@@ -91,7 +91,7 @@ void FxOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
 
         } else {
             // If delta is positive but it is a put option, we switch sign. 
-            if (delta_ > 0) {
+            if (AAD_BRANCH(delta_ > 0.0)) {
                 delta_ = -delta_;
             }    
             Real strikeFromDelta = QuantExt::getStrikeFromDelta(Option::Put, delta_, dt, pairSpot->value(), domDisc,
@@ -172,7 +172,7 @@ void FxOption::build(const QuantLib::ext::shared_ptr<EngineFactory>& engineFacto
             } else {
                 // option not exercised
                 legs_ = {};
-                qlinstr = ext::make_shared<QuantExt::FxForward>(0.0, boughtCcy, 0.0, soldCcy, paymentDate, false, true);
+                qlinstr = ext::make_shared<QuantExt::FxForward>(Real(0.0), boughtCcy, Real(0.0), soldCcy, paymentDate, false, true);
             }
 
             QuantLib::ext::shared_ptr<EngineBuilder> builder = engineFactory->builder("FxForward");
@@ -214,10 +214,10 @@ void FxOption::fromXML(XMLNode* node) {
     option_.fromXML(XMLUtils::getChildNode(fxNode, "OptionData"));
     assetName_ = XMLUtils::getChildValue(fxNode, "BoughtCurrency", true);
     currency_ = XMLUtils::getChildValue(fxNode, "SoldCurrency", true);
-    double boughtAmount = XMLUtils::getChildValueAsDouble(fxNode, "BoughtAmount", true);
-    double soldAmount = XMLUtils::getChildValueAsDouble(fxNode, "SoldAmount", false);
+    Real boughtAmount = XMLUtils::getChildValueAsDouble(fxNode, "BoughtAmount", true);
+    Real soldAmount = XMLUtils::getChildValueAsDouble(fxNode, "SoldAmount", false);
     delta_ = XMLUtils::getChildValueAsDouble(fxNode, "Delta", false);
-    QL_REQUIRE(delta_ != 0.0 || soldAmount != 0.0, "Either a non zero delta or soldAmount must be given.");
+    QL_REQUIRE(AAD_BRANCH(delta_ != 0.0) || AAD_BRANCH(soldAmount != 0.0), "Either a non zero delta or soldAmount must be given.");
     strike_ = TradeStrike(soldAmount / boughtAmount, currency_);
     quantity_ = boughtAmount;
     fxIndex_ = XMLUtils::getChildValue(fxNode, "FXIndex", false);
@@ -234,7 +234,7 @@ XMLNode* FxOption::toXML(XMLDocument& doc) const {
     XMLUtils::addChild(doc, fxNode, "BoughtCurrency", boughtCurrency());
     XMLUtils::addChild(doc, fxNode, "BoughtAmount", boughtAmount());
     XMLUtils::addChild(doc, fxNode, "SoldCurrency", soldCurrency());
-    if (deltaAmount() != 0) {
+    if (AAD_BRANCH(deltaAmount() != 0.0)) {
         XMLUtils::addChild(doc, fxNode, "Delta", deltaAmount());
     } else {
         XMLUtils::addChild(doc, fxNode, "SoldAmount", soldAmount());

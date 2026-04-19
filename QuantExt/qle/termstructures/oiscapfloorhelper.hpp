@@ -27,6 +27,7 @@
 
 #include <ql/termstructures/bootstraphelper.hpp>
 #include <ql/termstructures/volatility/optionlet/optionletvolatilitystructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

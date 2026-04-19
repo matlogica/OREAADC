@@ -354,7 +354,7 @@ string Log::source(const char* filename, int lineNo) const {
     } else {
         filepath = relative(path(filename), rootPath_).string();
     }
-    int lineNoLen = (int)log10((double)lineNo) + 1;      // Length of the int as a string
+    int lineNoLen = (int)log10((Real)lineNo) + 1;      // Length of the int as a string
     int len = 2 + filepath.length() + 1 + lineNoLen + 1; // " (" + file + ':' + line + ')'
 
     if (maxLen_ == 0) {
@@ -536,6 +536,8 @@ string JSONMessage::jsonify(const QuantLib::ext::any& obj) {
         return to_string(QuantLib::ext::any_cast<bool>(obj));
     } else if (obj.type() == typeid(QuantLib::Size)) {
         return to_string(QuantLib::ext::any_cast<QuantLib::Size>(obj));
+    } else if (obj.type() == typeid(double)) {
+        return to_string(QuantLib::ext::any_cast<double>(obj));
     } else if (obj.type() == typeid(QuantLib::Real)) {
         return to_string(QuantLib::ext::any_cast<QuantLib::Real>(obj));
     } else if (obj.type() == typeid(unsigned int)) {

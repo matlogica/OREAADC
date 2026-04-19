@@ -25,6 +25,7 @@
 
 #include <ored/portfolio/trade.hpp>
 #include <ored/portfolio/tradefactory.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {
@@ -38,8 +39,8 @@ public:
     //! Default constructor
     FxForward() : Trade("FxForward"), boughtAmount_(0.0), soldAmount_(0.0) {}
     //! Constructor
-    FxForward(const Envelope& env, const string& maturityDate, const string& boughtCurrency, double boughtAmount,
-              const string& soldCurrency, double soldAmount, const string& settlement = "Physical",
+    FxForward(const Envelope& env, const string& maturityDate, const string& boughtCurrency, Real boughtAmount,
+              const string& soldCurrency, Real soldAmount, const string& settlement = "Physical",
               const string& fxIndex = "", const string& payDate = "")
         : Trade("FxForward", env), maturityDate_(maturityDate), boughtCurrency_(boughtCurrency),
           boughtAmount_(boughtAmount), soldCurrency_(soldCurrency), soldAmount_(soldAmount), settlement_(settlement),
@@ -54,9 +55,9 @@ public:
     //@{
     const string& maturityDate() const { return maturityDate_; }
     const string& boughtCurrency() const { return boughtCurrency_; }
-    double boughtAmount() const { return boughtAmount_; }
+    Real boughtAmount() const { return boughtAmount_; }
     const string& soldCurrency() const { return soldCurrency_; }
-    double soldAmount() const { return soldAmount_; }
+    Real soldAmount() const { return soldAmount_; }
     //! Settlement Type can be set to "Cash" for NDF. Default value is "Physical"
     const string& settlement() const { return settlement_; }
     const string& fxIndex() const { return fxIndex_; }
@@ -72,9 +73,9 @@ public:
 private:
     string maturityDate_;
     string boughtCurrency_;
-    double boughtAmount_;
+    Real boughtAmount_;
     string soldCurrency_;
-    double soldAmount_;
+    Real soldAmount_;
     string settlement_;
     string payCurrency_;
     string fxIndex_;

@@ -237,7 +237,7 @@ QuantLib::Size getKeyIndex(const std::vector<std::vector<QuantLib::Real>>& oldCo
     return resultIndex;
 }
 
-double interpolatedValue(const std::vector<std::vector<QuantLib::Real>>& oldCoordinates,
+Real interpolatedValue(const std::vector<std::vector<QuantLib::Real>>& oldCoordinates,
                          const std::vector<std::vector<QuantLib::Real>>& newCoordinates,
                          const std::vector<QuantLib::Size>& newIndex,
                          const std::pair<RiskFactorKey::KeyType, std::string>& key,

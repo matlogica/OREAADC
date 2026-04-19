@@ -129,8 +129,8 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
     string fixDC = "30/360";
     string floatDC = "ACT/365";
 
-    vector<double> notional(1, 1000000);
-    vector<double> spread(1, 0);
+    vector<Real> notional(1, 1000000.0);
+    vector<Real> spread(1, 0.0);
 
     for (Size i = 0; i < portfolioSize; i++) {
         Size term = portfolioSize == 1 ? 20 : randInt(rng, minTerm, maxTerm);
@@ -159,7 +159,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         fixedTenor = fixedTenor + "_";
 
         // fixed details
-        Real fixedRate = portfolioSize == 1 ? 0.02 : randInt(rng, minFixedBps, maxFixedBps) / 100.0;
+        Real fixedRate = portfolioSize == 1 ? Real(0.02) : Real(randInt(rng, minFixedBps, maxFixedBps) / 100.0);
         string fixFreq = portfolioSize == 1 ? "1Y" : randString(rng, fixedTenors);
 
         // envelope
@@ -172,11 +172,11 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         bool isPayer = randBoolean(rng);
 
         // fixed Leg - with dummy rate
-        LegData fixedLeg(QuantLib::ext::make_shared<FixedLegData>(vector<double>(1, fixedRate)), isPayer, ccy, fixedSchedule,
+        LegData fixedLeg(QuantLib::ext::make_shared<FixedLegData>(vector<Real>(1, fixedRate)), isPayer, ccy, fixedSchedule,
                          fixDC, notional);
 
         // float Leg
-        vector<double> spreads(1, 0);
+        vector<Real> spreads(1, 0.0);
         LegData floatingLeg(QuantLib::ext::make_shared<FloatingLegData>(index, days, false, spread), !isPayer, ccy,
                             floatSchedule, floatDC, notional);
 
@@ -198,7 +198,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
         BOOST_ERROR("Failed to build portfolio (got " << portfolio->size() << " expected " << portfolioSize << ")");
 
     // Dump stats about portfolio
-    Time maturity = 0;
+    Time maturity = 0.0;
     DayCounter dc = ActualActual(ActualActual::ISDA);
     map<string, Size> fixedFreqs;
     map<string, Size> floatFreqs;
@@ -242,7 +242,7 @@ QuantLib::ext::shared_ptr<Portfolio> buildPortfolio(Size portfolioSize, QuantLib
     return portfolio;
 }
 
-void test_performance(Size portfolioSize, ObservationMode::Mode om, double nonZeroPVRatio, vector<Real>& epe_archived,
+void test_performance(Size portfolioSize, ObservationMode::Mode om, Real nonZeroPVRatio, vector<Real>& epe_archived,
                       vector<Real>& ene_archived) {
     BOOST_TEST_MESSAGE("Testing Swap Exposure Performance size=" << portfolioSize << "...");
 
@@ -324,31 +324,31 @@ void test_performance(Size portfolioSize, ObservationMode::Mode om, double nonZe
     vector<Real> aValues = {0.008};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "EUR", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.03};
     aValues = {0.009};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "USD", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.04};
     aValues = {0.01};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "GBP", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.04};
     aValues = {0.01};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "CHF", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     hValues = {0.04};
     aValues = {0.01};
     irConfigs.push_back(QuantLib::ext::make_shared<IrLgmData>(
         "JPY", calibrationType, revType, volType, false, ParamType::Constant, hTimes, hValues, true,
-        ParamType::Piecewise, aTimes, aValues, 0.0, 1.0, swaptionExpiries, swaptionTerms, swaptionStrikes));
+        ParamType::Piecewise, aTimes, aValues, Real(0.0), Real(1.0), swaptionExpiries, swaptionTerms, swaptionStrikes));
 
     // Compile FX configurations
     vector<string> optionExpiries = {"1Y", "2Y", "3Y", "5Y", "7Y", "10Y"};
@@ -376,7 +376,7 @@ void test_performance(Size portfolioSize, ObservationMode::Mode om, double nonZe
     map<CorrelationKey, Handle<Quote>> corr;
     CorrelationFactor f_1{ CrossAssetModel::AssetType::IR, "EUR", 0 };
     CorrelationFactor f_2{ CrossAssetModel::AssetType::IR, "USD", 0 };
-    corr[make_pair(f_1, f_2)] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(0.6));
+    corr[make_pair(f_1, f_2)] = Handle<Quote>(QuantLib::ext::make_shared<SimpleQuote>(Real(0.6)));
 
     QuantLib::ext::shared_ptr<CrossAssetModelData> config(QuantLib::ext::make_shared<CrossAssetModelData>(irConfigs, fxConfigs, corr));
 
@@ -426,7 +426,7 @@ void test_performance(Size portfolioSize, ObservationMode::Mode om, double nonZe
     calculators.push_back(QuantLib::ext::make_shared<NPVCalculator>(baseCcy));
     valEngine.buildCube(portfolio, cube, calculators);
     t.stop();
-    double elapsed = t.elapsed().wall * 1e-9;
+    Real elapsed = t.elapsed().wall * 1e-9;
 
     BOOST_TEST_MESSAGE("Cube generated in " << elapsed << " seconds");
 
@@ -434,7 +434,7 @@ void test_performance(Size portfolioSize, ObservationMode::Mode om, double nonZe
     Size numNPVs = dates * samples * portfolioSize;
     BOOST_TEST_MESSAGE("Cube size = " << numNPVs << " elements");
     BOOST_TEST_MESSAGE("Cube elements theoretical storage " << numNPVs * sizeof(Real) / (1024 * 1024) << " MB");
-    Real pricingTimeMicroSeconds = elapsed * 1000000 / numNPVs;
+    Real pricingTimeMicroSeconds = elapsed * 1000000.0 / numNPVs;
     BOOST_TEST_MESSAGE("Avg Pricing time = " << pricingTimeMicroSeconds << " microseconds");
 
     // Count the number of times we have an empty line, ie. swap expired.
@@ -442,13 +442,13 @@ void test_performance(Size portfolioSize, ObservationMode::Mode om, double nonZe
     Size count = 0;
     for (Size i = 0; i < portfolioSize; ++i) {
         for (Size j = 0; j < dates; ++j) {
-            if (cube->get(i, j, 0) == 0 && cube->get(i, j, 1) == 0 && cube->get(i, j, 2) == 0)
+            if (AAD_BRANCH(cube->get(i, j, 0) == 0.0) && AAD_BRANCH(cube->get(i, j, 1) == 0.0) && AAD_BRANCH(cube->get(i, j, 2) == 0.0))
                 ++count;
         }
     }
-    Real nonZeroPerc = 100 * (1 - (count / ((Real)portfolioSize * dates)));
+    Real nonZeroPerc = 100.0 * (1.0 - (count / ((Real)portfolioSize * dates)));
     BOOST_TEST_MESSAGE("Percentage of cube that is non-expired : " << nonZeroPerc << " %");
-    BOOST_TEST_MESSAGE("Avg Pricing time (for non-expired trades) = " << pricingTimeMicroSeconds * 100 / nonZeroPerc
+    BOOST_TEST_MESSAGE("Avg Pricing time (for non-expired trades) = " << pricingTimeMicroSeconds * 100.0 / nonZeroPerc
                                                                       << " microseconds");
 
     // BOOST_TEST_MESSAGE(os::getSystemDetails());
@@ -475,27 +475,27 @@ void test_performance(Size portfolioSize, ObservationMode::Mode om, double nonZe
     IndexManager::instance().clearHistories();
 
     // check results
-    BOOST_CHECK_CLOSE(nonZeroPVRatio, nonZeroPerc, 0.005);
+    BOOST_CHECK_CLOSE(nonZeroPVRatio, nonZeroPerc, Real(0.005));
 
     for (Size i = 0; i < epe_archived.size(); ++i) {
-        BOOST_CHECK_CLOSE(eeVec[i], epe_archived[i], 0.01);
+        BOOST_CHECK_CLOSE(eeVec[i], epe_archived[i], Real(0.01));
     }
 
     for (Size i = 0; i < ene_archived.size(); ++i) {
-        BOOST_CHECK_CLOSE(eneVec[i], ene_archived[i], 0.01);
+        BOOST_CHECK_CLOSE(eneVec[i], ene_archived[i], Real(0.01));
     }
 }
 
 namespace {
 vector<Real> swap_epe_archived = {
-    0,           0,           0,           0,           0,           0,           0,           0,          0,
-    0,           0,           0,           0,           0,           0,           0,           0,          0,
-    0,           0,           0,           0,           0,           0,           0,           0,          0,
-    0,           0,           0,           0,           0,           0,           0,           0,          0,
-    0,           0,           0,           0,           0,           0,           0,           0,          0,
-    0,           0,           212.058,     0,           7323.56,     31533.6,     53382.9,     36210.1,    46908.3,
-    104101,      135755,      125789,      140937,      182967,      194282,      189492,      243649,     322158,
-    399840,      369531,      439146,      551159,      675010,      635516,      683456,      965534,     1.08921e+06,
+    0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,          0.0,
+    0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,          0.0,
+    0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,          0.0,
+    0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,          0.0,
+    0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,           0.0,          0.0,
+    0.0,           0.0,           212.058,     0.0,           7323.56,     31533.6,     53382.9,     36210.1,    46908.3,
+    104101.0,      135755.0,      125789.0,      140937.0,      182967.0,      194282.0,      189492.0,      243649.0,     322158.0,
+    399840.0,      369531.0,      439146.0,      551159.0,      675010.0,      635516.0,      683456.0,      965534.0,     1.08921e+06,
     1.12077e+06, 1.21563e+06, 1.74652e+06, 1.91117e+06, 1.93755e+06, 2.01838e+06, 2.74905e+06, 2.98333e+06};
 vector<Real> swap_ene_archived = {
     3.68479e+08, 3.66947e+08, 3.59697e+08, 3.67679e+08, 3.60306e+08, 3.60215e+08, 3.3379e+08,  3.33075e+08, 3.26284e+08,
@@ -508,21 +508,21 @@ vector<Real> swap_ene_archived = {
     6.35091e+07, 5.59015e+07, 5.9265e+07,  5.24219e+07, 5.57625e+07, 4.78619e+07, 5.11772e+07, 4.44675e+07, 4.7471e+07,
     3.98948e+07, 4.31879e+07, 3.70144e+07, 4.01379e+07, 3.26652e+07, 3.64379e+07, 3.0582e+07,  3.35157e+07};
 vector<Real> single_swap_epe_archived = {
-    8422.98, 11198.9, 15557.4, 22182,   24516.4, 22732.1, 24476.9, 30633,   32463.9, 28580.7, 29797.8, 34821.8,
-    35793,   31445.1, 31422.2, 35379.4, 36714.7, 32177,   33110.1, 36914.5, 38422.1, 33316.3, 33986.7, 37881,
-    39304,   34202.6, 34476.6, 37839.7, 38556.6, 33053.6, 34179,   37797.4, 38292.6, 33090.8, 33802.5, 37408.1,
+    8422.98, 11198.9, 15557.4, 22182.0,   24516.4, 22732.1, 24476.9, 30633.0,   32463.9, 28580.7, 29797.8, 34821.8,
+    35793.0,   31445.1, 31422.2, 35379.4, 36714.7, 32177.0,   33110.1, 36914.5, 38422.1, 33316.3, 33986.7, 37881.0,
+    39304.0,   34202.6, 34476.6, 37839.7, 38556.6, 33053.6, 34179.0,   37797.4, 38292.6, 33090.8, 33802.5, 37408.1,
     37883.6, 32242.8, 32895.4, 35663.4, 36200.2, 30599.5, 31125.9, 33598.7, 33774.8, 27908.2, 28321.2, 30594.3,
     30704.6, 24996.5, 25220.1, 27476.1, 27992.3, 22261.9, 22504.1, 24273.5, 24606.4, 19184.2, 19377.9, 21040.2,
     21286.6, 15787.3, 15905.9, 17288.6, 17438.9, 11921.9, 12042.2, 13379.9, 13566.2, 8143.05, 8244.83, 9312.29,
-    9336.46, 4025.82, 4011.94, 4742.76, 4713.78, 387.137, 386.445, 0};
+    9336.46, 4025.82, 4011.94, 4742.76, 4713.78, 387.137, 386.445, 0.0};
 vector<Real> single_swap_ene_archived = {
-    15211,   23792.4, 25714.7, 21833.1, 24449.6, 30276.1, 31685.9, 28404.2, 30148.2, 35386.3, 36348.7, 31486.9,
-    32452.8, 37586.7, 39033.4, 34616.2, 35485,   40388.1, 40796.5, 35500.3, 37113.1, 40726.3, 41758,   36558.1,
+    15211.0,   23792.4, 25714.7, 21833.1, 24449.6, 30276.1, 31685.9, 28404.2, 30148.2, 35386.3, 36348.7, 31486.9,
+    32452.8, 37586.7, 39033.4, 34616.2, 35485.0,   40388.1, 40796.5, 35500.3, 37113.1, 40726.3, 41758.0,   36558.1,
     37032.1, 40501.5, 41314.7, 36470.8, 37160.9, 39548.5, 39862.6, 33665.1, 34444.8, 37206.8, 37686.3, 32158.8,
     32323.1, 34521.5, 35197.2, 30809.5, 31219.3, 33447.7, 34164.7, 28843.5, 29113.5, 32074.7, 32535.9, 28093.2,
-    27974.4, 30230.9, 30332.1, 25129.8, 25444.3, 27196.1, 27727.5, 22541,   22624.1, 24869.2, 25036.5, 19195.8,
-    19036.7, 21082.3, 21592.8, 15735.4, 15809.9, 17752.2, 17959.4, 12408.9, 12507,   13937.8, 14004.1, 8403.95,
-    8375.73, 10190.9, 10229.5, 4311.76, 4277.57, 6773.51, 6779.33, 0};
+    27974.4, 30230.9, 30332.1, 25129.8, 25444.3, 27196.1, 27727.5, 22541.0,   22624.1, 24869.2, 25036.5, 19195.8,
+    19036.7, 21082.3, 21592.8, 15735.4, 15809.9, 17752.2, 17959.4, 12408.9, 12507.0,   13937.8, 14004.1, 8403.95,
+    8375.73, 10190.9, 10229.5, 4311.76, 4277.57, 6773.51, 6779.33, 0.0};
 } // namespace
 
 BOOST_AUTO_TEST_CASE(testSwapPerformanceNoneObs) {

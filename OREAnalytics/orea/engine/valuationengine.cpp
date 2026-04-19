@@ -199,9 +199,9 @@ void ValuationEngine::buildCube(const QuantLib::ext::shared_ptr<data::Portfolio>
             // loop over dates and always do value date and close out date in one run
             const bool scenarioUpdated = false;
             for (size_t i = 0; i < dg_->valuationDates().size(); ++i) {
-                double priceTime = 0;
-                double upTime = 0;
-                double calTime = 0;
+                Real priceTime = 0.0;
+                Real upTime = 0.0;
+                Real calTime = 0.0;
                 ++cubeDateIndex;
                 Date valueDate = dg_->valuationDates()[i];
                 Date closeOutDate = dg_->closeOutDateFromValuationDate(valueDate);
@@ -232,9 +232,9 @@ void ValuationEngine::buildCube(const QuantLib::ext::shared_ptr<data::Portfolio>
                 // exercisable depending on stickiness
                 bool scenarioUpdated = false;
                 if (dg_->isCloseOutDate()[i]) {
-                    double priceTime = 0;
-                    double upTime = 0;
-                    double calTime = 0;
+                    Real priceTime = 0.0;
+                    Real upTime = 0.0;
+                    Real calTime = 0.0;
                     QL_REQUIRE(closeOutDateToValueDateIndex.count(d) == 1 && !closeOutDateToValueDateIndex[d].empty(),
                                "Need to calculate valuation date before close out date");
                     for (size_t& valueDateIndex : closeOutDateToValueDateIndex[d]) {
@@ -249,9 +249,9 @@ void ValuationEngine::buildCube(const QuantLib::ext::shared_ptr<data::Portfolio>
                     }
                 }
                 if (dg_->isValuationDate()[i]) {
-                    double priceTime = 0;
-                    double upTime = 0;
-                    double calTime = 0;
+                    Real priceTime = 0.0;
+                    Real upTime = 0.0;
+                    Real calTime = 0.0;
                     ++cubeDateIndex;
                     Date closeOutDate = dg_->closeOutDateFromValuationDate(d);
                     if (closeOutDate != Date())
@@ -286,7 +286,7 @@ void ValuationEngine::buildCube(const QuantLib::ext::shared_ptr<data::Portfolio>
                     for (Size d = 0; d < outputCube->depth(); ++d) {
                         // add some noise, but only for the first few samples, so that e.g.
                         // a sensi run is not polluted with too many sensis for each trade
-                        Real noise = sample < 10 ? static_cast<Real>(i + j + d + sample) : 0.0;
+                        Real noise = sample < 10 ? static_cast<Real>(i + j + d + sample) : Real(0.0);
                         outputCube->set(outputCube->getT0(j, d) + noise, j, i, sample, d);
                     }
                 }
@@ -308,10 +308,10 @@ void ValuationEngine::buildCube(const QuantLib::ext::shared_ptr<data::Portfolio>
     // for trades with errors set output cube values to zero depending on chosen error policy
     i = 0;
     for (auto& [tradeId, trade] : trades) {
-        if (tradeHasT0Error[i] || (tradeHasSampleError[i] && errorPolicy == ErrorPolicy::RemoveAll)) {
+        if (bool(bool(tradeHasT0Error[i])) || (bool(bool(tradeHasSampleError[i])) && errorPolicy == ErrorPolicy::RemoveAll)) {
             LOG("Setting all results in output cube to zero for trade '"
-                << tradeId << "'. Trade has t0 valuation error: " << std::boolalpha << tradeHasT0Error[i]
-                << ". Trade has sample valuation error: " << tradeHasSampleError[i]
+                << tradeId << "'. Trade has t0 valuation error: " << std::boolalpha << bool(bool(tradeHasT0Error[i]))
+                << ". Trade has sample valuation error: " << bool(bool(tradeHasSampleError[i]))
                 << ". Error Policy is RemoveAll: " << (errorPolicy == ErrorPolicy::RemoveAll) << ".");
             outputCube->removeT0(i);
             outputCube->remove(i, Null<Size>(), false);
@@ -385,7 +385,7 @@ void ValuationEngine::tradeExercisable(bool enable,
     }
 }
 
-std::tuple<double, double, double> ValuationEngine::populateCube(
+std::tuple<Real, Real, Real> ValuationEngine::populateCube(
     const QuantLib::Date& d, size_t cubeDateIndex, size_t sample, bool isValueDate, bool isStickyDate,
     bool scenarioUpdated, const std::map<std::string, QuantLib::ext::shared_ptr<Trade>>& trades,
     const ErrorPolicy errorPolicy, std::vector<bool>& tradeHasT0Error, std::vector<bool>& tradeHasSampleError,
@@ -394,9 +394,9 @@ std::tuple<double, double, double> ValuationEngine::populateCube(
     QuantLib::ext::shared_ptr<analytics::NPVCube>& outputCubeNettingSet, const std::map<string, Size>& counterparties,
     const vector<QuantLib::ext::shared_ptr<CounterpartyCalculator>>& cptyCalculators,
     QuantLib::ext::shared_ptr<analytics::NPVCube>& outputCptyCube, Errors* errors) {
-    double pricingTime = 0;
-    double updateTime = 0;
-    double calibrationTime = 0;
+    Real pricingTime = 0.0;
+    Real updateTime = 0.0;
+    Real calibrationTime = 0.0;
     QL_REQUIRE(cubeDateIndex >= 0, "first date should be a valuation date");
     cpu_timer timer;
     timer.start();

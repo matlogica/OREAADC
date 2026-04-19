@@ -58,7 +58,7 @@ void CommodityDigitalOption::build(const QuantLib::ext::shared_ptr<EngineFactory
     additionalData_["isdaTransaction"] = std::string("");
 
     // Checks
-    QL_REQUIRE((strike_ > 0 || close_enough(strike_, 0.0)), "Commodity digital option requires a positive strike");
+    QL_REQUIRE((AAD_BRANCH(strike_ > 0.0) || close_enough(strike_, 0.0)), "Commodity digital option requires a positive strike");
     QL_REQUIRE(optionData_.exerciseDates().size() == 1, "Invalid number of exercise dates");
 
     expiryDate_ = parseDate(optionData_.exerciseDates().front());
@@ -103,8 +103,8 @@ void CommodityDigitalOption::build(const QuantLib::ext::shared_ptr<EngineFactory
     }
     // Build digital as call or put spread 
     Real strikeSpread = strike_ * spread; 
-    Real strike1 = strike_ - strikeSpread/2;
-    Real strike2 = strike_ + strikeSpread/2;
+    Real strike1 = strike_ - strikeSpread/2.0;
+    Real strike2 = strike_ + strikeSpread/2.0;
     CommodityOption opt1(envelope(), optionData_, name_, currency_, 1.0, TradeStrike(strike1, currency_), isFuturePrice_, futureExpiryDate_);
     CommodityOption opt2(envelope(), optionData_, name_, currency_, 1.0, TradeStrike(strike2, currency_),
                          isFuturePrice_, futureExpiryDate_);

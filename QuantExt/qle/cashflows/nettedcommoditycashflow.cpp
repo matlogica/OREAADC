@@ -69,7 +69,7 @@ Real NettedCommodityCashFlow::fixing() const {
     Real nettedFixing = 0.0;
     for (size_t i = 0; i < underlyingCashflows_.size(); ++i) {
         const auto& cf = underlyingCashflows_[i];
-        double multiplier = isPayer_[i] ? -1.0 : 1.0;
+        Real multiplier = isPayer_[i] ? -1.0 : 1.0;
         Real fixing = multiplier * cf->gearing() * cf->fixing() + cf->spread();
         nettedFixing += fixing;
     }

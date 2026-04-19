@@ -33,6 +33,7 @@
 #include <ql/termstructures/volatility/optionlet/strippedoptionletbase.hpp>
 #include <ql/utilities/dataformatters.hpp>
 #include <vector>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 
@@ -159,7 +160,7 @@ inline QuantLib::Rate StrippedOptionletAdapter<TimeInterpolator, SmileInterpolat
     // If only one strike
     if (oneStrike_) {
         if (volatilityType() == QuantLib::ShiftedLognormal) {
-            return displacement() > 0.0 ? -displacement() : 0.0;
+            return AAD_BRANCH(displacement() > 0.0) ? -displacement() : Real(0.0);
         } else {
             return QL_MIN_REAL;
         }

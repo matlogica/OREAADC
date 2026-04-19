@@ -29,6 +29,7 @@ extrapolation) \ingroup termstructures
 #include <ql/termstructures/volatility/inflation/yoyinflationoptionletvolatilitystructure.hpp>
 #include <ql/termstructures/volatility/optionlet/optionletstripper.hpp>
 #include <ql/termstructures/volatility/optionlet/strippedoptionletbase.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

@@ -128,7 +128,7 @@ void HwHistoricalCalibrationDataLoader::loadIr(const std::string& curveId, const
     std::map<Date, std::vector<Real>>& dateMap = irCurves_[curveId];
     std::vector<Real>& discountFactors = dateMap[d];
     if (discountFactors.empty()) {
-        discountFactors.resize(tenors_.size(), 0.0);
+        discountFactors.resize(tenors_.size(), Real(0.0));
     }
     QL_REQUIRE(index < tenors_.size(), "Tenor index " << index << " out of range for curve " << curveId << " on date "
                                                       << d << " (max: " << tenors_.size() << ")");

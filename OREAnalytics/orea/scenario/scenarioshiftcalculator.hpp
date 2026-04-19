@@ -26,6 +26,7 @@
 #include <orea/scenario/scenariosimmarketparameters.hpp>
 #include <orea/scenario/scenariosimmarket.hpp>
 #include <orea/scenario/sensitivityscenariodata.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace analytics {

@@ -39,15 +39,15 @@ namespace QuantExt {
         Currency ccy = arguments_.ccy;
 
         Real tiny = 1e-9;
-        if (balance[ccy][j][i] < tiny) {
+        if (AAD_BRANCH(balance[ccy][j][i] < tiny)) {
             tranche[ccy].flow_ = 0.0;
             tranche[ccy].discountedFlow_ = 0.0;
             return;
         }
 
-        Real ccyDis = (iFlows[ccy][j].flow_ > 0 ?
+        Real ccyDis = (AAD_BRANCH(iFlows[ccy][j].flow_ > 0.0) ?
                        iFlows[ccy][j].discountedFlow_ / iFlows[ccy][j].flow_:
-                       0.0);
+                       Real(0.0));
 
         // Accrued Interest
 
@@ -79,9 +79,9 @@ namespace QuantExt {
                                                     Real cureAmount) const {
         Currency ccy = arguments_.ccy;
 
-        Real ccyDis = (iFlows[ccy][j].flow_ > 0 ?
+        Real ccyDis = (AAD_BRANCH(iFlows[ccy][j].flow_ > 0.0) ?
                        iFlows[ccy][j].discountedFlow_ / iFlows[ccy][j].flow_:
-                       0.0);
+                       Real(0.0));
 
         //IC and OC
 
@@ -119,9 +119,9 @@ namespace QuantExt {
                                                 map<Currency,Real>& interest) const {
         Currency ccy = arguments_.ccy;
 
-        Real ccyDis = (pFlows[ccy][j].flow_ > 0 ?
+        Real ccyDis = (AAD_BRANCH(pFlows[ccy][j].flow_ > 0.0) ?
                        pFlows[ccy][j].discountedFlow_ / pFlows[ccy][j].flow_:
-                       0.0);
+                       Real(0.0));
 
         //Principal Waterfall
 
@@ -158,7 +158,7 @@ namespace QuantExt {
 
         Real cureAmount;
 
-        if((icRatio < 0.) && (ocRatio < 0.)){
+        if(AAD_BRANCH((icRatio < 0.)) && AAD_BRANCH((ocRatio < 0.))){
             cureAmount = 0.;
         }
         else{
@@ -171,7 +171,7 @@ namespace QuantExt {
             }
 
             poC+= basketNotional/ocRatio;
-            if(trancheInterestRates[k] <= 0.){
+            if(AAD_BRANCH(trancheInterestRates[k] <= 0.)){
                 piC=poC;
             }
             else {
@@ -352,14 +352,14 @@ namespace QuantExt {
 
                 for(size_t d = 0; d < dates.size(); d++){
 
-                    double cf1 = 0.0;
-                    double cf2 = 0.0;
-                    double if1 = 0.0;
-                    double if2 = 0.0;
-                    double pf1 = 0.0;
-                    double pf2 = 0.0;
+                    Real cf1 = 0.0;
+                    Real cf2 = 0.0;
+                    Real if1 = 0.0;
+                    Real if2 = 0.0;
+                    Real pf1 = 0.0;
+                    Real pf2 = 0.0;
                     //Cash pf(0.0, 0.0);
-                    double bn = 0.0;
+                    Real bn = 0.0;
 
                     for(auto& basketCcy : basketCurrency){
                         cf1 += arguments_.basket->convert(cf_full[basketCcy][d].flow_, basketCcy, dates[d]);
@@ -395,9 +395,9 @@ namespace QuantExt {
 
                 //Back out discountfactors 
 
-                Real intCcyDis = (iFlows[ccy][j].flow_ > 0 ?
+                Real intCcyDis = (AAD_BRANCH(iFlows[ccy][j].flow_ > 0.0) ?
                                iFlows[ccy][j].discountedFlow_ / iFlows[ccy][j].flow_ :
-                               0.0);
+                               Real(0.0));
 
                 /**************************************************************
                  * check flows add up
@@ -539,8 +539,8 @@ namespace QuantExt {
                 residual.discountedFlow_ = pFlows[ccy][j].discountedFlow_ + iFlows[ccy][j].discountedFlow_;
                 residual.flow_ = pFlows[ccy][j].flow_ + iFlows[ccy][j].flow_;
 
-                tranche.back()[ccy].flow_ += residual.flow_ * (1 - x);
-                tranche.back()[ccy].discountedFlow_ +=  residual.discountedFlow_ * (1 - x);
+                tranche.back()[ccy].flow_ += residual.flow_ * (1.0 - x);
+                tranche.back()[ccy].discountedFlow_ +=  residual.discountedFlow_ * (1.0 - x);
 
                 feeValue[i] += residual.discountedFlow_ * x;
 
@@ -572,9 +572,9 @@ namespace QuantExt {
                    tranchenpvError +=trancheValue[k][i];
                 }
                 Real  npvError(0.);
-                if(basketValue[i] > 0.){
+                if(AAD_BRANCH(basketValue[i] > 0.)){
                    npvError = (feeValue[i] + subfeeValue[i] + tranchenpvError) / basketValue[i] - 1.0;
-                   if(fabs(npvError) > errorTolerance_)
+                   if(AAD_BRANCH(fabs(npvError) > errorTolerance_))
                         //ALOG("NPVs do not add up, rel. error " << npvError);
                         QL_FAIL("NPVs do not add up, rel. error " << npvError);
                 }

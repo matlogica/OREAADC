@@ -67,7 +67,7 @@ void GeneralisedReplicatingVarianceSwapEngine::calculate() const {
     Calendar jointCal = JointCalendar(arguments_.calendar, index_->fixingCalendar());
 
     // Variance is defined here as the annualised volatility squared.
-    Real variance = 0;
+    Real variance = 0.0;
     if (arguments_.startDate > today) {
         // This calculation uses the (time-weighted) additivity of variance to calculate the result.
         Real tsTime = jointCal.businessDaysBetween(today, arguments_.startDate, true, true);
@@ -117,7 +117,7 @@ void GeneralisedReplicatingVarianceSwapEngine::calculate() const {
         results_.additionalResults["VarianceNotional"] = arguments_.notional;
         results_.additionalResults["VarianceStrike"] = arguments_.strike;
         results_.additionalResults["VolatilityStrike"] = volStrike;
-        results_.additionalResults["VegaNotional"] = arguments_.notional * 2 * 100 * volStrike;
+        results_.additionalResults["VegaNotional"] = arguments_.notional * 2.0 * 100.0 * volStrike;
     }
 }
 
@@ -149,7 +149,7 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateAccruedVariance(const Ca
         QL_REQUIRE(price != Null<Real>(), "No fixing for " << index_->name() << " on date " << d);
         QL_REQUIRE(price > 0.0, "Fixing for " << index_->name() << " on date " << d << " must be greater than zero.");
         // Add historical dividend payment back to price
-        Real dividend = dividends[d] != Null<Real>() ? dividends[d] : 0;
+        Real dividend = dividends[d] != Null<Real>() ? dividends[d] : Real(0.0);
         Real move = log((price + dividend) / last);
         variance += move * move;
         counter++;
@@ -157,7 +157,7 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateAccruedVariance(const Ca
     }
 
     // Now do final move. Yesterday is a fixing, todays price is in equityPrice_
-    Real dividend = dividends[today] != Null<Real>() ? dividends[today] : 0;
+    Real dividend = dividends[today] != Null<Real>() ? dividends[today] : Real(0.0);
     Real x0 = staticTodaysSpot_ && cachedTodaysSpot_ != Null<Real>() ? cachedTodaysSpot_ : process_->x0();
     Real lastMove = log((x0 + dividend) / last);
     variance += lastMove * lastMove;
@@ -187,7 +187,7 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateFutureVariance(const Dat
 
     QuantLib::ext::shared_ptr<Integrator> integrator;
     if (settings_.scheme == VarSwapSettings::Scheme::GaussLobatto) {
-        integrator = QuantLib::ext::make_shared<GaussLobattoIntegral>(settings_.maxIterations, QL_MAX_REAL, settings_.accuracy);
+        integrator = QuantLib::ext::make_shared<GaussLobattoIntegral>(settings_.maxIterations, Real(QL_MAX_REAL), settings_.accuracy);
     } else if (settings_.scheme == VarSwapSettings::Scheme::Segment) {
         integrator = QuantLib::ext::make_shared<SegmentIntegral>(settings_.steps);
     } else {
@@ -196,11 +196,11 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateFutureVariance(const Dat
 
     // set up replication integrand
 
-    auto replication = [F, T, this](Real K) {
-        if (K < 1E-10)
-            return 0.0;
-        return blackFormula(K < F ? Option::Put : Option::Call, K, F,
-                            std::sqrt(std::max(0.0, process_->blackVolatility()->blackVariance(T, K, true)))) /
+    auto replication = [F, T, this](Real K) -> Real {
+        if (AAD_BRANCH(K < 1E-10))
+            return Real(0.0);
+        return blackFormula(AAD_BRANCH(K < F) ? Option::Put : Option::Call, K, F,
+                            std::sqrt(std::max(0.0, process_->blackVolatility()->blackVariance(AAD_PASSIVE(AAD_PASSIVE(T)), K, true)))) /
                (K * K);
     };
 
@@ -215,9 +215,9 @@ Real GeneralisedReplicatingVarianceSwapEngine::calculateFutureVariance(const Dat
         upper = F * std::exp(settings_.fixedMaxStdDevs * stdDev);
     } else if (settings_.bounds == VarSwapSettings::Bounds::PriceThreshold) {
         Size i = 0, j = 0;
-        for (; i < settings_.maxPriceThresholdSteps && replication(lower) > settings_.priceThreshold; ++i)
+        for (; i < settings_.maxPriceThresholdSteps && AAD_BRANCH(replication(lower) > settings_.priceThreshold); ++i)
             lower *= (1.0 - settings_.priceThresholdStep);
-        for (; j < settings_.maxPriceThresholdSteps && replication(upper) > settings_.priceThreshold; ++j)
+        for (; j < settings_.maxPriceThresholdSteps && AAD_BRANCH(replication(upper) > settings_.priceThreshold); ++j)
             upper *= (1.0 + settings_.priceThresholdStep);
         QL_REQUIRE(i < settings_.maxPriceThresholdSteps && j < settings_.maxPriceThresholdSteps,
                    "GeneralisedReplicatingVarianceSwapEngine(): far otm call / put prices do not go to zero, put("

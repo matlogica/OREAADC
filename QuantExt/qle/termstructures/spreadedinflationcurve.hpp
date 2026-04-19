@@ -28,6 +28,7 @@
 #include <ql/termstructures/inflationtermstructure.hpp>
 
 #include <boost/make_shared.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using namespace QuantLib;

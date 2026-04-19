@@ -113,7 +113,7 @@ public:
     void visit(FunctionDateIndexNode& n) override { print("FunctionDateIndex(" + n.name + "," + n.op + ")", n); }
     void visit(SortNode& n) override { print("Sort", n); }
     void visit(PermuteNode& n) override { print("Permute", n); }
-    void visit(ConstantNumberNode& n) override { print("ConstantNumber(" + std::to_string(n.value) + ")", n); }
+    void visit(ConstantNumberNode& n) override { print("ConstantNumber(" + std::to_string(AAD_PASSIVE(n.value)) + ")", n); }
     void visit(VariableNode& n) override { print("Variable(" + n.name + ")", n); }
     void visit(SizeOpNode& n) override { print("Size(" + n.name + ")", n); }
     void visit(VarEvaluationNode& n) override { print("VarEvaluation", n); }

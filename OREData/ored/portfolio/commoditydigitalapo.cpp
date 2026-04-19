@@ -74,8 +74,8 @@ void CommodityDigitalAveragePriceOption::build(const QuantLib::ext::shared_ptr<E
     }
 
     Real strikeSpread = strike_ * spread; // FIXME, what is a usual spread here, and where should we put it?
-    Real strike1 = strike_ - strikeSpread / 2;
-    Real strike2 = strike_ + strikeSpread / 2;
+    Real strike1 = strike_ - strikeSpread / 2.0;
+    Real strike2 = strike_ + strikeSpread / 2.0;
     CommodityAveragePriceOption opt1(
         envelope(), optionData_, 1.0, strike1, currency_, name_, priceType_, startDate_, endDate_, paymentCalendar_,
         paymentLag_, paymentConvention_, pricingCalendar_, paymentDate_, gearing_, spread_, commodityQuantityFrequency_,

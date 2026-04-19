@@ -30,6 +30,7 @@
 #include <ored/marketdata/loader.hpp>
 #include <ored/marketdata/todaysmarketcalibrationinfo.hpp>
 #include <ql/termstructures/volatility/swaption/swaptionvolstructure.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

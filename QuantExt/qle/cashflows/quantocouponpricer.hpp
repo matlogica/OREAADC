@@ -43,6 +43,7 @@
 #include <ql/cashflows/couponpricer.hpp>
 #include <ql/quote.hpp>
 #include <ql/termstructures/volatility/equityfx/blackvoltermstructure.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 using QuantLib::Handle;

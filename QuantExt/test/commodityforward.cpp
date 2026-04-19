@@ -45,7 +45,7 @@ public:
 
     // Default constructor
     CommonData() : index(QuantLib::ext::make_shared<CommoditySpotIndex>("GOLD_USD", NullCalendar())),
-        currency(USDCurrency()), position(Position::Long), quantity(100), maturity(19, Feb, 2019), strike(50.0) {}
+        currency(USDCurrency()), position(Position::Long), quantity(100.0), maturity(19, Feb, 2019), strike(50.0) {}
 };
 } // namespace
 

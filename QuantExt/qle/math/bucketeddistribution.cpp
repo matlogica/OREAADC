@@ -86,7 +86,7 @@ void BucketedDistribution::add(const DiscreteDistribution& distribution) {
 
     for (Size i = 0; i < buckets_.size() - 1; i++) {
         // Skip buckets that have no probability of being occupied
-        if (previousProbabilities_[i] >= minProbability_) {
+        if (AAD_BRANCH(previousProbabilities_[i] >= minProbability_)) {
             // Update buckets reachable from ith bucket
             for (Size j = 0; j < distribution.size(); j++) {
                 Distributionpair pair = distribution.get(j);
@@ -94,12 +94,12 @@ void BucketedDistribution::add(const DiscreteDistribution& distribution) {
                 Real transitionProbability = previousProbabilities_[i] * pair.y_;
 
                 // Find in which bucket transitionPoint lies
-                QL_REQUIRE(buckets_[0] <= transitionPoint && transitionPoint <= buckets_.back(),
+                QL_REQUIRE(AAD_BRANCH(buckets_[0] <= transitionPoint) && AAD_BRANCH(transitionPoint <= buckets_.back()),
                            "Value, " << transitionPoint << ", is out of range of buckets: (" << buckets_[0] << ", "
                                      << buckets_.back() << ")");
 
                 // Either transition to a higher bucket or stay in the same bucket
-                if (transitionPoint >= buckets_[i + 1]) {
+                if (AAD_BRANCH(transitionPoint >= buckets_[i + 1])) {
                     Size bucketIndex = 0;
                     vector<Real>::const_iterator it =
                         upper_bound(buckets_.begin() + i + 1, buckets_.end(), transitionPoint);
@@ -129,7 +129,7 @@ void BucketedDistribution::add(const DiscreteDistribution& distribution) {
     // If the probability of being in bucket is non-zero and the bucket has been hit by
     // the addition of the distribution above, update the conditional expectation (i.e. points_)
     for (Size i = 0; i < buckets_.size() - 1; i++) {
-        if (tempProbabilities[i] > minProbability_ && bucketsChanged[i]) {
+        if (AAD_BRANCH(tempProbabilities[i] > minProbability_) && bucketsChanged[i]) {
             points_[i] = (previousProbabilities_[i] * points_[i] + tempPoints[i]) / tempProbabilities[i];
         }
     }
@@ -137,7 +137,7 @@ void BucketedDistribution::add(const DiscreteDistribution& distribution) {
 
 Size BucketedDistribution::bucket(Real value) const {
 
-    QL_REQUIRE(buckets_[0] <= value && value <= buckets_.back(), "Value, " << value << ", is out of range of buckets: ("
+    QL_REQUIRE(AAD_BRANCH(buckets_[0] <= value) && AAD_BRANCH(value <= buckets_.back()), "Value, " << value << ", is out of range of buckets: ("
                                                                            << buckets_[0] << ", " << buckets_.back()
                                                                            << ")");
 
@@ -194,7 +194,7 @@ void BucketedDistribution::applyShift(Real shift) {
 
 void BucketedDistribution::applyFactor(Real factor) {
     // If factor is negative, reverse everything before scaling so buckets are still ascending
-    if (factor < 0.0) {
+    if (AAD_BRANCH(factor < 0.0)) {
         reverse(buckets_.begin(), buckets_.end());
         reverse(points_.begin(), points_.end());
         reverse(previousPoints_.begin(), previousPoints_.end());
@@ -227,7 +227,7 @@ Real BucketedDistribution::cumulativeProbability(Real x) const {
 }
 
 Real BucketedDistribution::inverseCumulativeProbability(Real p) const {
-    QL_REQUIRE(0 <= p && p <= 1.0, "Probability must be between 0 and 1");
+    QL_REQUIRE(AAD_BRANCH(0.0 <= p) && AAD_BRANCH(p <= 1.0), "Probability must be between 0 and 1");
     vector<Real> probabilities = cumulativeProbabilities();
     vector<Real>::const_iterator it = lower_bound(probabilities.begin(), probabilities.end(), p);
     // If p > last cumulative probability (shouldn't happen since p <= 1.0)

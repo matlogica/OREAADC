@@ -254,21 +254,21 @@ MarketRiskBacktest::SummaryResults MarketRiskBacktest::calculateSummary(
         const auto& start = pnlScenDates[i].first;
         const auto& end = pnlScenDates[i].second;
 
-        if (callScenPnls[i] > std::max(sr.callValue, btArgs_->exceptionThreshold_))
+        if (AAD_BRANCH(callScenPnls[i] > std::max(sr.callValue, btArgs_->exceptionThreshold_)))
             sr.callExceptions++;
-        if (-postScenPnls[i] > std::max(sr.postValue, btArgs_->exceptionThreshold_))
+        if (AAD_BRANCH(-postScenPnls[i] > std::max(sr.postValue, btArgs_->exceptionThreshold_)))
             sr.postExceptions++;
-        if (callScenPnlsDecorrelated[i] > std::max(sr.callValue, btArgs_->exceptionThreshold_))
+        if (AAD_BRANCH(callScenPnlsDecorrelated[i] > std::max(sr.callValue, btArgs_->exceptionThreshold_)))
             sr.callExceptionsDecorrelated++;
-        if (-postScenPnlsDecorrelated[i] > std::max(sr.postValue, btArgs_->exceptionThreshold_))
+        if (AAD_BRANCH(-postScenPnlsDecorrelated[i] > std::max(sr.postValue, btArgs_->exceptionThreshold_)))
             sr.postExceptionsDecorrelated++;
 
-        string cPassFail = callScenPnls[i] > std::max(sr.callValue, btArgs_->exceptionThreshold_) ? "fail" : "pass";
-        string pPassFail = -postScenPnls[i] > std::max(sr.postValue, btArgs_->exceptionThreshold_) ? "fail" : "pass";
+        string cPassFail = AAD_BRANCH(callScenPnls[i] > std::max(sr.callValue, btArgs_->exceptionThreshold_)) ? "fail" : "pass";
+        string pPassFail = AAD_BRANCH(-postScenPnls[i] > std::max(sr.postValue, btArgs_->exceptionThreshold_)) ? "fail" : "pass";
         string cPassFailDecorrelated =
-            callScenPnlsDecorrelated[i] > std::max(sr.callValue, btArgs_->exceptionThreshold_) ? "fail" : "pass";
+            AAD_BRANCH(callScenPnlsDecorrelated[i] > std::max(sr.callValue, btArgs_->exceptionThreshold_)) ? "fail" : "pass";
         string pPassFailDecorrelated =
-            -postScenPnlsDecorrelated[i] > std::max(sr.postValue, btArgs_->exceptionThreshold_) ? "fail" : "pass";
+            AAD_BRANCH(-postScenPnlsDecorrelated[i] > std::max(sr.postValue, btArgs_->exceptionThreshold_)) ? "fail" : "pass";
 
         addDetailRow(reports, data, true, sr.callValue, start, end, isFull, callScenPnls[i], cPassFail,
                      callScenPnlsDecorrelated[i], cPassFailDecorrelated);
@@ -439,7 +439,7 @@ void MarketRiskBacktest::addPnlRow(const QuantLib::ext::shared_ptr<BacktestRepor
 
     // If we have no report or below threshold, do nothing.
     if (!rpt ||
-        (std::abs(deltaPnl) < sensiArgs_->pnlWriteThreshold_ && std::abs(gammaPnl) < sensiArgs_->pnlWriteThreshold_))
+        (AAD_BRANCH(std::abs(deltaPnl) < sensiArgs_->pnlWriteThreshold_) && AAD_BRANCH(std::abs(gammaPnl) < sensiArgs_->pnlWriteThreshold_)))
         return;
 
     // Add the trade ID if we are writing trade level entries.

@@ -17,6 +17,7 @@
 */
 #pragma once
 #include <ql/termstructures/inflationtermstructure.hpp>
+#include <ql/types.hpp>
 namespace QuantExt {
 class CPICurve : public QuantLib::ZeroInflationTermStructure {
 public:

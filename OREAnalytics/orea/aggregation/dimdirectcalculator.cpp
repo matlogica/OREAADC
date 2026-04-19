@@ -61,7 +61,7 @@ void DirectDynamicInitialMarginCalculator::build() {
                 for (Size d = 0; d < imCube_->depth(); ++d)
                     dimCube_->set(imCube_->get(ns->second, j, k, d), ns->second, j, k, d);
             }
-            nettingSetExpectedDIM_[n][j] /= static_cast<double>(cube_->samples());
+            nettingSetExpectedDIM_[n][j] /= static_cast<Real>(cube_->samples());
         }
     }
 }
@@ -74,12 +74,12 @@ void DirectDynamicInitialMarginCalculator::exportDimEvolution(ore::data::Report&
     dimEvolutionReport.addColumn("TimeStep", Size())
         .addColumn("Date", Date())
         .addColumn("DaysInPeriod", Size())
-        .addColumn("ZeroOrderDIM", Real(), 6)
-        .addColumn("AverageDIM", Real(), 6)
-        .addColumn("AverageFLOW", Real(), 6)
-        .addColumn("SimpleDIM", Real(), 6)
+        .addColumn("ZeroOrderDIM", Real(Real()), 6)
+        .addColumn("AverageDIM", Real(Real()), 6)
+        .addColumn("AverageFLOW", Real(Real()), 6)
+        .addColumn("SimpleDIM", Real(Real()), 6)
         .addColumn("NettingSet", string())
-        .addColumn("Time", Real(), 6);
+        .addColumn("Time", Real(Real()), 6);
 
     for (const auto& [nettingSet, _] : dimCube_->idsAndIndexes()) {
         DLOG("Export DIM evolution for netting set " << nettingSet);

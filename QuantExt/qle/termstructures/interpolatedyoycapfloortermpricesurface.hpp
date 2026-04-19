@@ -30,6 +30,7 @@
 #include <ql/experimental/inflation/yoycapfloortermpricesurface.hpp>
 #include <qle/indexes/inflationindexwrapper.hpp>
 #include <qle/utilities/inflation.hpp>
+#include <ql/types.hpp>
 namespace QuantExt {
 using namespace QuantLib;
 
@@ -157,7 +158,7 @@ template <class I2D, class I1D> void InterpolatedYoYCapFloorTermPriceSurface<I2D
         std::vector<Real> overlappingStrikes;
         for (Size i = 0; i < fStrikes_.size(); i++) {
             for (Size j = 0; j < cStrikes_.size(); j++) {
-                if (fStrikes_[i] == cStrikes_[j]) {
+                if (AAD_BRANCH(fStrikes_[i] == cStrikes_[j])) {
                     overlappingStrikes.push_back(fStrikes_[i]);
                 }
             }
@@ -177,9 +178,9 @@ template <class I2D, class I1D> void InterpolatedYoYCapFloorTermPriceSurface<I2D
         Real fairSwap1Y = zeroTs->zeroRate(yoyOptionDateFromTenor(Period(1, Years)), zeroTs->observationLag());
 
         Real k = Null<Real>();
-        if (fairSwap1Y < overlappingStrikes.back()) {
+        if (AAD_BRANCH(fairSwap1Y < overlappingStrikes.back())) {
             for (Size i = 0; i < overlappingStrikes.size(); i++) {
-                if (overlappingStrikes[i] > fairSwap1Y) {
+                if (AAD_BRANCH(overlappingStrikes[i] > fairSwap1Y)) {
                     k = overlappingStrikes[i];
                     break;
                 }
@@ -203,7 +204,7 @@ template <class I2D, class I1D> void InterpolatedYoYCapFloorTermPriceSurface<I2D
                 Real capPrice = capPriceTemp(t, k);
                 Real floorPrice = floorPriceTemp(t, k);
 
-                fairSwap = ((capPrice - floorPrice) / 10000 + k * sumDiscount) / sumDiscount;
+                fairSwap = ((capPrice - floorPrice) / 10000.0 + k * sumDiscount) / sumDiscount;
             }
 
             atmYoYSwapDateRates_.first.push_back(referenceDate() + cfMaturities_[i]);
@@ -247,13 +248,13 @@ template <class I2D, class I1D> void InterpolatedYoYCapFloorTermPriceSurface<I2D
             if (isFloorStrike) {
                 fPriceB_[i][j] = fPrice_[indF][j];
                 if (!isCapStrike) {
-                    cPriceB_[i][j] = fPrice_[indF][j] + (S - K) * 10000 * sumDiscount;
+                    cPriceB_[i][j] = fPrice_[indF][j] + (S - K) * 10000.0 * sumDiscount;
                 }
             }
             if (isCapStrike) {
                 cPriceB_[i][j] = cPrice_[indC][j];
                 if (!isFloorStrike) {
-                    fPriceB_[i][j] = cPrice_[indC][j] - (S - K) * 10000 * sumDiscount;
+                    fPriceB_[i][j] = cPrice_[indC][j] - (S - K) * 10000.0 * sumDiscount;
                 }
             }
         }
@@ -283,7 +284,7 @@ template <class I2D, class I1D> void InterpolatedYoYCapFloorTermPriceSurface<I2D
 template <class I2D, class I1D>
 Rate InterpolatedYoYCapFloorTermPriceSurface<I2D, I1D>::price(const Date& d, const Rate k) const {
     Rate atm = atmYoYSwapRate(d);
-    return k > atm ? capPrice(d, k) : floorPrice(d, k);
+    return AAD_BRANCH(k > atm) ? capPrice(d, k) : floorPrice(d, k);
 }
 
 template <class I2D, class I1D>
@@ -303,7 +304,7 @@ void InterpolatedYoYCapFloorTermPriceSurface<I2D, I1D>::calculateYoYTermStructur
 
     // which yoy-swap points to use in building the yoy-fwd curve?
     // for now pick every year
-    Size nYears = (Size)(0.5 + timeFromReference(referenceDate() + cfMaturities_.back()));
+    Size nYears = (Size)(Real(0.5) + timeFromReference(referenceDate() + cfMaturities_.back()));
 
     Handle<YieldTermStructure> nominalH(nominalTS_);
     std::vector<QuantLib::ext::shared_ptr<BootstrapHelper<YoYInflationTermStructure> > > YYhelpers;

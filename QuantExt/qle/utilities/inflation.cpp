@@ -81,7 +81,7 @@ Real inflationGrowth(const Handle<ZeroInflationTermStructure>& ts, Time t, bool 
 }
 
 Real inflationLinkedBondQuoteFactor(const QuantLib::ext::shared_ptr<QuantLib::Bond>& bond) {
-    QuantLib::Real inflFactor = 1;
+    QuantLib::Real inflFactor = 1.0;
     for (auto& cf : bond->cashflows()) {
         if (auto inflCpn = QuantLib::ext::dynamic_pointer_cast<QuantLib::CPICoupon>(cf)) {
             const auto& inflationIndex = QuantLib::ext::dynamic_pointer_cast<QuantLib::ZeroInflationIndex>(inflCpn->index());
@@ -103,7 +103,7 @@ Real inflationLinkedBondQuoteFactor(const QuantLib::ext::shared_ptr<QuantLib::Bo
                                              (Real)(currentInflationPeriod.second - currentInflationPeriod.first);
             }
             QuantLib::Rate baseCPI = inflCpn->baseCPI();
-            if (baseCPI == QuantLib::Null<QuantLib::Rate>()) {
+            if (AAD_BRANCH(baseCPI == QuantLib::Null<QuantLib::Rate>())) {
                 baseCPI =
                     QuantLib::CPI::laggedFixing(inflCpn->cpiIndex(), inflCpn->baseDate() + inflCpn->observationLag(),
                                                 inflCpn->observationLag(),
@@ -227,20 +227,20 @@ QuantLib::Rate guessCurveBaseRate(const bool baseDateLastKnownFixing, const Quan
     Time timeFromSwapBase =
         inflationYearFraction(index->frequency(), interpolated, swapZCLegDayCounter, swapBaseDate, swapObservationDate);
 
-    auto fwdCPI = instrumentBaseCPI * std::pow(1 + zeroCouponRate, timeFromSwapBase);
+    auto fwdCPI = instrumentBaseCPI * std::pow(1.0 + zeroCouponRate, timeFromSwapBase);
 
-    double curveBaseFixing = index->fixing(curveBaseDate);
+    Real curveBaseFixing = index->fixing(curveBaseDate);
 
     if (!interpolated) {
         Time timeFromCurveBase = inflationYearFraction(index->frequency(), interpolated, curveDayCounter, curveBaseDate,
                                                        swapObservationDate);
-        double rateWithSeasonality = std::pow(fwdCPI / curveBaseFixing, 1.0 / timeFromCurveBase) - 1.0;
+        Real rateWithSeasonality = std::pow(fwdCPI / curveBaseFixing, 1.0 / timeFromCurveBase) - 1.0;
         
         if (multiplicativeSeasonality) {
-            double factorAt = multiplicativeSeasonality->seasonalityFactor(swapObservationDate);
-            double factorBase = multiplicativeSeasonality->seasonalityFactor(curveBaseDate);
-            double seasonalityFactor = std::pow(factorAt / factorBase, 1.0 / timeFromCurveBase);
-            return (rateWithSeasonality + 1) / seasonalityFactor - 1;
+            Real factorAt = multiplicativeSeasonality->seasonalityFactor(swapObservationDate);
+            Real factorBase = multiplicativeSeasonality->seasonalityFactor(curveBaseDate);
+            Real seasonalityFactor = std::pow(factorAt / factorBase, 1.0 / timeFromCurveBase);
+            return (rateWithSeasonality + 1.0) / seasonalityFactor - 1.0;
         } else {
             return rateWithSeasonality;
         }
@@ -271,19 +271,19 @@ QuantLib::Rate guessCurveBaseRate(const bool baseDateLastKnownFixing, const Quan
         Real seasonalityFactor2 = 1.0;
 
         if (multiplicativeSeasonality) {
-            double factorAt1 = multiplicativeSeasonality->seasonalityFactor(fixingPeriod.first);
-            double factorAt2 = multiplicativeSeasonality->seasonalityFactor(fixingPeriod.second + 1 * Days);
-            double factorBase = multiplicativeSeasonality->seasonalityFactor(curveBaseDate);
+            Real factorAt1 = multiplicativeSeasonality->seasonalityFactor(fixingPeriod.first);
+            Real factorAt2 = multiplicativeSeasonality->seasonalityFactor(fixingPeriod.second + 1 * Days);
+            Real factorBase = multiplicativeSeasonality->seasonalityFactor(curveBaseDate);
             seasonalityFactor1 = factorAt1 / factorBase;
             seasonalityFactor2 = factorAt2 / factorBase;
         }
 
 
-        std::function<double(double)> objectiveFunction = [&timeToFixing1, &timeToFixing2, &interpolationFactor,
+        std::function<Real(Real)> objectiveFunction = [&timeToFixing1, &timeToFixing2, &interpolationFactor,
                                                            &target, &seasonalityFactor1, &seasonalityFactor2](Rate r) {
-            return target - (std::pow(1 + r, timeToFixing1) * seasonalityFactor1  +
-                             (std::pow(1 + r, timeToFixing2) * seasonalityFactor2 -
-                              std::pow(1 + r, timeToFixing1) * seasonalityFactor1) *
+            return target - (std::pow(1.0 + r, timeToFixing1) * seasonalityFactor1  +
+                             (std::pow(1.0 + r, timeToFixing2) * seasonalityFactor2 -
+                              std::pow(1.0 + r, timeToFixing1) * seasonalityFactor1) *
                                  interpolationFactor);
         };
 

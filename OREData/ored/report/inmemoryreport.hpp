@@ -29,6 +29,7 @@
 #include <tuple>
 #include <vector>
 #include <map>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

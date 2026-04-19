@@ -50,7 +50,7 @@ public:
 
 protected:
     // step size used for finite difference derivatives
-    double h_ = 1E-6;
+    Real h_ = 1E-6;
 };
 
 /*! base class for annuity mapping builders for use in actual pricers */

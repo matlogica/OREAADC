@@ -26,6 +26,7 @@
 #include <ored/portfolio/legdata.hpp>
 #include <qle/cashflows/commoditycashflow.hpp>
 #include <qle/indexes/commodityindex.hpp>
+#include <ql/types.hpp>
 
 namespace ore {
 namespace data {

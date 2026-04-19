@@ -139,7 +139,7 @@ BOOST_DATA_TEST_CASE(testAuCpiZcInflationCurve, bdata::make(auCpiTestDates) * bd
 
     BOOST_CHECK_EQUAL(portfolio->size(), 2);
     for (const auto& [tradeId, trade] : portfolio->trades()) {
-        BOOST_CHECK_SMALL(trade->instrument()->NPV(), 0.01);
+        BOOST_CHECK_SMALL(AAD_PASSIVE(trade->instrument()->NPV()), 0.01);
     }
 }
 
@@ -172,7 +172,7 @@ BOOST_AUTO_TEST_CASE(testCPIInterpolatedZcInflationCurve) {
 
     BOOST_CHECK_EQUAL(portfolio->size(), 3);
     for (const auto& [tradeId, trade] : portfolio->trades()) {
-        BOOST_CHECK_SMALL(trade->instrument()->NPV(), 0.01);
+        BOOST_CHECK_SMALL(trade->instrument()->NPV(), Real(0.01));
     }
 
     auto index = market->zeroInflationIndex("UKRPI");

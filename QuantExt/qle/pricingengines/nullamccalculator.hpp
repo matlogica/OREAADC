@@ -23,6 +23,7 @@
 #pragma once
 
 #include <qle/pricingengines/amccalculator.hpp>
+#include <ql/types.hpp>
 
 namespace QuantExt {
 

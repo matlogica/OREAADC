@@ -98,7 +98,7 @@ XvaEngineCG::XvaEngineCG(const Mode mode, const Size nThreads, const Date& asof,
                          const QuantLib::ext::shared_ptr<IborFallbackConfig>& iborFallbackConfig,
                          const bool bumpCvaSensis, const bool enableDynamicIM, const Size dynamicIMStepSize,
                          const Size regressionOrder, const Real regressionVarianceCutoff,
-                         const Size regressionOrderDynamicIm, const double regressionVarianceCutoffDynamicIm,
+                         const Size regressionOrderDynamicIm, const Real regressionVarianceCutoffDynamicIm,
                          const bool tradeLevelBreakDown, const std::vector<Size>& regressionReportTimeStepsDynamicIM,
                          const bool useRedBlocks, const bool useExternalComputeDevice,
                          const bool externalDeviceCompatibilityMode,
@@ -273,7 +273,7 @@ void XvaEngineCG::buildCgPartB() {
 
     for (auto const& [id, trade] : portfolio_->trades()) {
 
-        double multiplier = trade->instrument()->multiplier() * trade->instrument()->multiplier2();
+        Real multiplier = trade->instrument()->multiplier() * trade->instrument()->multiplier2();
 
         auto engine = QuantLib::ext::dynamic_pointer_cast<AmcCgPricingEngine>(
             trade->instrument()->qlInstrument()->pricingEngine());
@@ -599,10 +599,10 @@ void XvaEngineCG::setupValueContainers() {
 }
 
 void XvaEngineCG::finalizeExternalCalculation() {
-    std::vector<std::vector<double>> externalOutput(externalOutputNodes_.size(), std::vector<double>(model_->size()));
-    std::vector<double*> externalOutputPtr(externalOutputNodes_.size());
+    std::vector<std::vector<Real>> externalOutput(externalOutputNodes_.size(), std::vector<Real>(model_->size()));
+    std::vector<Real*> externalOutputPtr(externalOutputNodes_.size());
     std::transform(externalOutput.begin(), externalOutput.end(), externalOutputPtr.begin(),
-                   [](std::vector<double>& v) { return &v[0]; });
+                   [](std::vector<Real>& v) { return &v[0]; });
     ComputeEnvironment::instance().context().finalizeCalculation(externalOutputPtr);
     std::size_t i = 0;
     for (auto const& n : externalOutputNodes_) {
@@ -650,7 +650,7 @@ void XvaEngineCG::doForwardEvaluation() {
         gradsExternal_ = getExternalRandomVariableGradients();
     } else {
         ops_ = getRandomVariableOps(model_->size(), regressionOrder_, QuantLib::LsmBasisSystem::Monomial,
-                                    (sensitivityData_ && bumpCvaSensis_) ? eps : 0.0, regressionVarianceCutoff_,
+                                    (sensitivityData_ && bumpCvaSensis_) ? eps : Real(0.0), regressionVarianceCutoff_,
                                     pfRegressorPosGroups_, usePythonIntegration_);
         grads_ = getRandomVariableGradients(model_->size(), regressionOrder_, QuantLib::LsmBasisSystem::Monomial, eps);
     }
@@ -869,7 +869,7 @@ void XvaEngineCG::populateNpvOutputCube() {
     // if we don't generate the exposure on trade level, but are forced to populate the npv cube on trade
     // level, we assign the same fraction of the portfolio amount to each trade
 
-    Real multiplier = tradeLevelBreakDown_ ? 1.0 : 1.0 / static_cast<Real>(portfolio_->trades().size());
+    Real multiplier = tradeLevelBreakDown_ ? Real(1.0) : 1.0 / static_cast<Real>(portfolio_->trades().size());
 
     std::size_t tradePos = 0;
     for (const auto& [id, index] : portfolio_->trades()) {
@@ -947,12 +947,12 @@ void XvaEngineCG::populateDynamicIMOutputCube() {
 void XvaEngineCG::generateXvaReports() {
     DLOG("XvaEngineCG: Write epe report.");
     epeReport_ = QuantLib::ext::make_shared<InMemoryReport>();
-    epeReport_->addColumn("Date", Date()).addColumn("EPE", double(), 4).addColumn("ENE", double(), 4);
+    epeReport_->addColumn("Date", Date()).addColumn("EPE", Real(Real()), 4).addColumn("ENE", Real(Real()), 4);
     constexpr double tol = 4E-5;
     for (Size i = 0; i < valuationDates_.size() + 1; ++i) {
-        double epe = expectation(max(values_[pfExposureValuation_[i]], RandomVariable(model_->size(), 0.0))).at(0);
-        double ene = expectation(max(-values_[pfExposureValuation_[i]], RandomVariable(model_->size(), 0.0))).at(0);
-        if (std::abs(epe) > tol || std::abs(ene) > tol) {
+        Real epe = expectation(max(values_[pfExposureValuation_[i]], RandomVariable(model_->size(), 0.0))).at(0);
+        Real ene = expectation(max(-values_[pfExposureValuation_[i]], RandomVariable(model_->size(), 0.0))).at(0);
+        if (AAD_BRANCH(std::abs(epe) > tol) || AAD_BRANCH(std::abs(ene) > tol)) {
             epeReport_->next();
             epeReport_->add(i == 0 ? model_->referenceDate() : *std::next(valuationDates_.begin(), i - 1))
                 .add(epe)
@@ -963,7 +963,7 @@ void XvaEngineCG::generateXvaReports() {
 }
 
 void XvaEngineCG::dynamicImAddToPathSensis(const std::set<ModelCG::ModelParameter>& parameterGroup, const Date& valDate,
-                                           const double t, const std::map<std::string, std::size_t>& currencyLookup,
+                                           const Real t, const std::map<std::string, std::size_t>& currencyLookup,
                                            const std::vector<IrDeltaParConverter>& irDeltaConverter,
                                            const std::vector<LgmSwaptionVegaParConverter>& irVegaConverter,
                                            const std::vector<CcLgmFxOptionVegaParConverter>& fxVegaConverter,
@@ -981,7 +981,7 @@ void XvaEngineCG::dynamicImAddToPathSensis(const std::set<ModelCG::ModelParamete
 
         // zero rate sensi for T - t as seen from val date t is - ( T - t ) *  P(0,T) * d NPV / d P(0,T)
 
-        if (p.type() == ModelCG::ModelParameter::Type::dsc && p.time() > t &&
+        if (p.type() == ModelCG::ModelParameter::Type::dsc && AAD_BRANCH(p.time() > t) &&
             (p.date2() > valDate || p.date2() == Date())) {
             std::size_t ccyIndex = currencyLookup.at(p.qualifier());
             std::size_t bucket = std::min<std::size_t>(
@@ -993,7 +993,7 @@ void XvaEngineCG::dynamicImAddToPathSensis(const std::set<ModelCG::ModelParamete
             if (bucket > 0) {
                 w1 = (irDeltaConverter[ccyIndex].times()[bucket] - (p.time() - t)) /
                      (irDeltaConverter[ccyIndex].times()[bucket] -
-                      (bucket == 0 ? 0.0 : irDeltaConverter[ccyIndex].times()[bucket - 1]));
+                      (bucket == 0 ? Real(0.0) : irDeltaConverter[ccyIndex].times()[bucket - 1]));
                 w2 = 1.0 - w1;
                 pathIrDelta[ccyIndex][bucket - 1] += RandomVariable(model_->size(), -(p.time() - t) * 1E-4 * w1) *
                                                      values_[p.node()] * dynamicIMDerivatives_[p.node()];
@@ -1014,7 +1014,7 @@ void XvaEngineCG::dynamicImAddToPathSensis(const std::set<ModelCG::ModelParamete
 
         // ir vega, we collect the sensi w.r.t. zeta, unit shift per unit time
 
-        if (p.type() == ModelCG::ModelParameter::Type::lgm_zeta && p.time() > t) {
+        if (p.type() == ModelCG::ModelParameter::Type::lgm_zeta && AAD_BRANCH(p.time() > t)) {
             std::size_t ccyIndex = currencyLookup.at(p.qualifier());
             Real tte = p.time() - model_->actualTimeFromReference(valDate);
             std::size_t bucket = std::min<std::size_t>(
@@ -1026,7 +1026,7 @@ void XvaEngineCG::dynamicImAddToPathSensis(const std::set<ModelCG::ModelParamete
             if (bucket > 0) {
                 w1 = (irVegaConverter[ccyIndex].optionTimes()[bucket] - tte) /
                      (irVegaConverter[ccyIndex].optionTimes()[bucket] -
-                      (bucket == 0 ? 0.0 : irVegaConverter[ccyIndex].optionTimes()[bucket - 1]));
+                      (bucket == 0 ? Real(0.0) : irVegaConverter[ccyIndex].optionTimes()[bucket - 1]));
                 w2 = 1.0 - w1;
                 pathIrVega[ccyIndex][bucket - 1] += RandomVariable(model_->size(), w1) *
                                                     dynamicIMDerivatives_[p.node()] *
@@ -1038,7 +1038,7 @@ void XvaEngineCG::dynamicImAddToPathSensis(const std::set<ModelCG::ModelParamete
 
         // fx vega, we want the sensi w.r.t. an absolute shift of 0.01
 
-        if (p.type() == ModelCG::ModelParameter::Type::fxbs_sigma && p.time() >= t) {
+        if (p.type() == ModelCG::ModelParameter::Type::fxbs_sigma && AAD_BRANCH(p.time() >= t)) {
             std::size_t ccyIndex = currencyLookup.at(p.qualifier());
             QL_REQUIRE(ccyIndex > 0,
                        "XvaEngineCG::calculateDynamicIM(): internal error, fxbs_sigma qualifier is equal to base ccy");
@@ -1100,7 +1100,7 @@ void XvaEngineCG::dynamicImAddToConvertedSensis(
 
 RandomVariable XvaEngineCG::dynamicImCombineComponents(const std::vector<const RandomVariable*>& componentDerivatives,
                                                        const std::size_t tradeId, const std::size_t timeStep,
-                                                       const std::string& label, const double multiplier) {
+                                                       const std::string& label, const Real multiplier) {
 
     std::size_t nComponents = tradeExposureValuation_[tradeId][timeStep].componentPathValues.size();
 
@@ -1533,7 +1533,7 @@ void XvaEngineCG::calculateSensitivities() {
 
         // Do backward derivatives run
 
-        std::vector<double> modelParamDerivatives(baseModelParams_.size());
+        std::vector<Real> modelParamDerivatives(baseModelParams_.size());
 
         if (!bumpCvaSensis_) {
 
@@ -1619,14 +1619,14 @@ void XvaEngineCG::calculateSensitivities() {
 
                     // calcuate CVA sensi using ad derivatives
 
-                    std::vector<std::pair<std::size_t, double>> modelParameters;
+                    std::vector<std::pair<std::size_t, Real>> modelParameters;
                     for (auto const& p : model_->modelParameters()) {
                         modelParameters.push_back(std::make_pair(p.node(), p.eval()));
                     }
 
                     Size i = 0;
                     boost::accumulators::accumulator_set<
-                        double, boost::accumulators::stats<boost::accumulators::tag::weighted_sum>, double>
+                        Real, boost::accumulators::stats<boost::accumulators::tag::weighted_sum>, Real>
                         acc;
                     for (auto const& [n, v0] : baseModelParams_) {
                         Real v1 = modelParameters[i].second;
@@ -1639,7 +1639,7 @@ void XvaEngineCG::calculateSensitivities() {
 
                     // calcuate CVA sensi doing full recalc of CVA
 
-                    std::vector<std::pair<std::size_t, double>> modelParameters;
+                    std::vector<std::pair<std::size_t, Real>> modelParameters;
                     for (auto const& p : model_->modelParameters()) {
                         modelParameters.push_back(std::make_pair(p.node(), p.eval()));
                     }
@@ -1700,10 +1700,10 @@ void XvaEngineCG::generateDynamicImRegressionReport() {
         .addColumn("Sensitivity", string())
         .addColumn("Path", Size());
     for (Size i = 0; i < maxNumRegressors; ++i) {
-        dynamicImRegressionReport_->addColumn("regressor_" + std::to_string(i), double(), 10, true);
+        dynamicImRegressionReport_->addColumn("regressor_" + std::to_string(i), Real(Real()), 10, true);
     }
-    dynamicImRegressionReport_->addColumn("regressand", double(), 10, true);
-    dynamicImRegressionReport_->addColumn("model", double(), 10, true);
+    dynamicImRegressionReport_->addColumn("regressand", Real(Real()), 10, true);
+    dynamicImRegressionReport_->addColumn("model", Real(Real()), 10, true);
 
     for (auto const& [timeStep, trade, sensi, v] : dynamicImRegressionReportData_) {
         if (v.size() >= 2) {
@@ -1748,7 +1748,7 @@ void XvaEngineCG::outputTimings() {
     LOG("XvaEngineCG: red nodes                : " << numberOfRedNodes_);
     LOG("XvaEngineCG: red node dependendices   : " << model_->computationGraph()->redBlockDependencies().size());
     LOG("XvaEngineCG: Peak mem usage           : " << ore::data::os::getPeakMemoryUsageBytes() / 1024 / 1024 << " MB");
-    LOG("XvaEngineCG: Peak theoretical rv mem  : " << static_cast<double>(rvMemMax_) / 1024 / 1024 * 8 * model_->size()
+    LOG("XvaEngineCG: Peak theoretical rv mem  : " << static_cast<Real>(rvMemMax_) / 1024.0 / 1024.0 * 8.0 * model_->size()
                                                    << " MB");
     LOG("XvaEngineCG: T0 market build          : " << std::fixed << std::setprecision(1) << timing_t0_ / 1E6 << " ms");
     LOG("XvaEngineCG: Sim market build         : " << std::fixed << std::setprecision(1) << timing_ssm_ / 1E6 << " ms");
@@ -1948,7 +1948,7 @@ void XvaEngineCG::populateConstants(std::vector<RandomVariable>& values,
     DLOG("XvaEngineCG: set " << g->constants().size() << " constants");
 }
 
-void XvaEngineCG::populateModelParameters(const std::vector<std::pair<std::size_t, double>>& modelParameters,
+void XvaEngineCG::populateModelParameters(const std::vector<std::pair<std::size_t, Real>>& modelParameters,
                                           std::vector<RandomVariable>& values,
                                           std::vector<ExternalRandomVariable>& valuesExternal) const {
 
