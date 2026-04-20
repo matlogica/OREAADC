@@ -1,3 +1,27 @@
+> # AADC-enabled ORE
+>
+> This is an **AADC-converted version** of [ORE (Open Source Risk Engine)](https://github.com/OpenSourceRisk/Engine),
+> patched to compile with `Real = idouble` from
+> [Matlogica AADC](https://matlogica.com) across the full stack
+> (QuantLib + QuantExt + OREData + OREAnalytics).
+>
+> When `AADC_QL` is defined, market-data inputs are tracked on an AADC tape
+> during recording. A single forward replay then computes prices for any
+> bumped market state, and a single reverse sweep delivers all
+> sensitivities — no finite-difference bumping over the portfolio.
+>
+> Branch convention: `<release>-aadc-level1` (Real=idouble compilation only)
+> and `<release>-aadc-level2` (T0 infrastructure, branchless ops, probes,
+> AADC tests). The QuantLib submodule points to the matching branch in
+> the [QLOREAADC](https://github.com/matlogica/QLOREAADC) fork.
+>
+> See [matlogica/aadc-valuation-worker-ore](https://github.com/matlogica/aadc-valuation-worker-ore)
+> for the AADC pricing worker that consumes this library.
+>
+> The original upstream README follows.
+>
+> ---
+
 # ORE
 
 The [Open Source Risk](http://opensourcerisk.org) project aims at
