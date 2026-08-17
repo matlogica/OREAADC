@@ -364,7 +364,7 @@ void CommodityAveragePriceOptionAnalyticalEngine::calculate() const {
     }
     std::vector<QuantExt::CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = AAD_PASSIVE(results_.value / discount);
+    cfResults.back().amount = results_.value / discount;
     cfResults.back().payDate = arguments_.flow->date();
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";
@@ -494,7 +494,7 @@ void CommodityAveragePriceOptionMonteCarloEngine::calculateSpot() const {
 
     std::vector<QuantExt::CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = AAD_PASSIVE(results_.value / discount);
+    cfResults.back().amount = results_.value / discount;
     cfResults.back().payDate = arguments_.flow->date();
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";
@@ -609,7 +609,7 @@ void CommodityAveragePriceOptionMonteCarloEngine::calculateFuture() const {
 
     std::vector<QuantExt::CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = AAD_PASSIVE(results_.value / discount);
+    cfResults.back().amount = results_.value / discount;
     cfResults.back().payDate = arguments_.flow->date();
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";
