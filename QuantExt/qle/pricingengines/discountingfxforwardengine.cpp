@@ -122,15 +122,35 @@ void DiscountingFxForwardEngine::calculate() const {
                 cf1.fixingDate = arguments_.fixingDate;
                 cf2.fixingDate = arguments_.fixingDate;
             }
-            cf1.fixingValue = AAD_PASSIVE(1.0 / fx1);
-            cf2.fixingValue = AAD_PASSIVE(1.0 / fx2);
-            cf1.amount = AAD_PASSIVE((tmpPayCurrency1 ? -1.0 : 1.0) * tmpNominal1 / fx1);
-            cf2.amount = AAD_PASSIVE((tmpPayCurrency1 ? -1.0 : 1.0) * (-tmpNominal2 / fx2));
+            // NO AAD_PASSIVE on these four.
+            //
+            // fx1/fx2 derive from fxfwd, which is
+            //   disc1near/disc1far * disc2far/disc2near * spotFX_->value()
+            // i.e. a live function of both discount curves and FX spot (or, on
+            // the fxIndex path above, of a fixing). Wrapping these in
+            // AAD_PASSIVE froze a genuinely live value: every CashFlowResults
+            // field is a QuantLib::Real (= idouble under AADC_QL), so the
+            // wrapper was never needed to compile -- it silently pinned the
+            // cash-settled amount and fixing to their record-time values, and
+            // any market tick afterwards reported a stale amount while the NPV
+            // moved. AADC_ASSERT/AAD_PASSIVE_SAFE are not substitutes here:
+            // these values are report OUTPUTS, not control flow or I/O.
+            cf1.fixingValue = 1.0 / fx1;
+            cf2.fixingValue = 1.0 / fx2;
+            cf1.amount = (tmpPayCurrency1 ? -1.0 : 1.0) * tmpNominal1 / fx1;
+            cf2.amount = (tmpPayCurrency1 ? -1.0 : 1.0) * (-tmpNominal2 / fx2);
             cf1.currency = settleCcy.code();
             cf2.currency = settleCcy.code();
         } else {
-            cf1.amount = AAD_PASSIVE((tmpPayCurrency1 ? -1.0 : 1.0) * tmpNominal1);
-            cf2.amount = AAD_PASSIVE((tmpPayCurrency1 ? -1.0 : 1.0) * (-tmpNominal2));
+            // Physically settled: these two ARE the contractual notionals, so
+            // they are constants and stay constants. AAD_PASSIVE was redundant
+            // rather than harmful -- but it is not free, because it registers a
+            // passive-extraction site with a source location, so a book of FX
+            // forwards filled the passive report with entries that look like
+            // findings and are not. Dropping it leaves the values constant and
+            // the report honest.
+            cf1.amount = (tmpPayCurrency1 ? -1.0 : 1.0) * tmpNominal1;
+            cf2.amount = (tmpPayCurrency1 ? -1.0 : 1.0) * (-tmpNominal2);
             cf1.currency = ccy1_.code();
             cf2.currency = ccy2_.code();
         }
@@ -170,6 +190,35 @@ void DiscountingFxForwardEngine::calculate() const {
         // set notional
         if (arguments_.isPhysicallySettled) {
             // Align notional with ISDA AANA/GRID guidance as of November 2020 for deliverable forwards
+            //
+            // KNOWN LIMITATION -- deliberately left visible, do not "fix" by swapping
+            // the macro. This comparison is ACTIVE: the notionals are contractual
+            // constants but fxfwd is live (both discount curves x FX spot). AAD_BRANCH
+            // therefore FREEZES the direction at record time, and it is the only
+            // active-to-passive conversion this engine still reports (IBOOL2BOOL, once
+            // per trade).
+            //
+            // It is not theoretical. These are typically near-at-market forwards, so
+            // tmpNominal1/tmpNominal2 sits within a percent or two of fxfwd and an
+            // ordinary FX move flips the comparison, after which a replayed tape keeps
+            // reporting the recorded side.
+            //
+            // It is also not cosmetic: FxForward::notional() / notionalCurrency() read
+            // these two keys back out of additionalResults (fxforward.cpp), and
+            // BaCvaCalculator branches on tt == "FxForward" to use them for effective
+            // maturity, with SmrcCalculator, SimmTradeData and the NPV report consuming
+            // them too. A stale pair feeds regulatory capital, not a display column.
+            //
+            // AAD_PASSIVE_SAFE is NOT the answer and was tried and reverted: it expands
+            // to extractPassiveSafe(), which returns the same .val and freezes the same
+            // branch, differing only in NOT recording the warning. That deletes the
+            // audit trail while leaving the defect, on a field feeding capital.
+            //
+            // The real fix changes what is reported: iIf(cond, tmpNominal1,
+            // tmpNominal2 * fxfwd) with notionalCurrency fixed to ccy1_ is branch-free,
+            // live and self-consistent -- but it stops being "leg 2's own notional in
+            // ccy2", so it alters an ISDA-reported, capital-feeding field and needs an
+            // explicit decision rather than a drive-by change.
             if (AAD_BRANCH(tmpNominal1 > tmpNominal2 * fxfwd)) {
                 results_.additionalResults["currentNotional"] = tmpNominal1;
                 results_.additionalResults["notionalCurrency"] = ccy1_.code();

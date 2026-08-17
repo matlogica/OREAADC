@@ -2,7 +2,6 @@
 	path = QuantLib
 	url = https://github.com/matlogica/QLOREAADC.git
 	branch = main
-	ignore = dirty
 [submodule "ORE-SWIG/QuantLib-SWIG"]
 	path = ORE-SWIG/QuantLib-SWIG
 	url = https://github.com/OpenSourceRisk/QuantLib-SWIG

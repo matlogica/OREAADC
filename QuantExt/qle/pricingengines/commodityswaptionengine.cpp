@@ -501,7 +501,7 @@ void CommoditySwaptionMonteCarloEngine::calculateSpot(Size idxFixed, Size idxFlo
 
     std::vector<QuantExt::CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = AAD_PASSIVE(optionValue);
+    cfResults.back().amount = optionValue;
     cfResults.back().payDate = exercise;
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";

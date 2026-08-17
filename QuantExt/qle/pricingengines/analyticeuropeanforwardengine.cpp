@@ -167,7 +167,7 @@ namespace QuantExt {
 
         std::vector<QuantExt::CashFlowResults> cfResults;
         cfResults.emplace_back();
-        cfResults.back().amount = AAD_PASSIVE(results_.value / df);
+        cfResults.back().amount = results_.value / df;
         cfResults.back().payDate = arguments_.exercise->lastDate();
         cfResults.back().legNumber = 0;
         cfResults.back().type = "ExpectedFlow";

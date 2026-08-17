@@ -230,7 +230,13 @@ void FdConvertibleBondEvents::processMakeWholeData() {
         for (Size i = 0; i < grid_.size(); ++i) {
             if (hasCall_[i]) {
                 Real t = grid_[i];
-                callData_[i].mwCr = [interpolation, t, cap](const Real S, const Real cr) {
+                // NG port: explicit `-> Real`. aadc-ng issue #249 made the
+                // arithmetic/std::max operators return idoubleNGG, so `cr`
+                // deduces idoubleNG on one return path while
+                // `std::max(cr, ...)` deduces idoubleNGG on the other and the
+                // lambda's return type can no longer be deduced. Naming Real
+                // converts both.
+                callData_[i].mwCr = [interpolation, t, cap](const Real S, const Real cr) -> Real {
                     if ((AAD_BRANCH(S < interpolation->xMin()) && !close_enough(S, interpolation->xMin())) ||
                         (AAD_BRANCH(S > interpolation->xMax()) && !close_enough(S, interpolation->xMax())) ||
                         (AAD_BRANCH(t < interpolation->yMin()) && !close_enough(t, interpolation->yMin())) ||

@@ -242,7 +242,10 @@ void FdDefaultableEquityJumpDiffusionConvertibleBondEngine::calculate() const {
         return notionals[std::max<Size>(std::distance(notionalTimes.begin(), cn), 1) - 1];
     };
 
-    auto recovery = [this, &notional, N0](const Real t, const Real S, const Real conversionRatio) {
+    // NG port: explicit `-> Real` so the lambda's two return paths agree —
+    // aadc-ng issue #249 makes `std::max(...)` deduce idoubleNGG while
+    // `currentBondNotional` is idoubleNG.
+    auto recovery = [this, &notional, N0](const Real t, const Real S, const Real conversionRatio) -> Real {
         Real currentBondNotional = notional(t);
         Real rr = this->recoveryRate_.empty() ? Real(0.0) : this->recoveryRate_->value();
         Real conversionValue = 0.0;

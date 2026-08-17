@@ -195,13 +195,13 @@ void AnalyticCashSettledEuropeanEngine::calculate() const {
         results_.additionalResults = underlyingResults->additionalResults;
         std::vector<QuantExt::CashFlowResults> cfResults;
         cfResults.emplace_back();
-        cfResults.back().amount = AAD_PASSIVE(results_.value / (df_te_tp * df_te));
+        cfResults.back().amount = results_.value / (df_te_tp * df_te);
         cfResults.back().payDate = arguments_.paymentDate;
         cfResults.back().legNumber = 0;
         cfResults.back().type = "ExpectedFlow";
         if (fixingDate != Date()){
             cfResults.back().fixingDate = fixingDate;
-            cfResults.back().fixingValue = AAD_PASSIVE(fxRate);
+            cfResults.back().fixingValue = fxRate;
         }
         results_.additionalResults["cashFlowResults"] = cfResults;
         results_.additionalResults["discountFactorTeTp"] = df_te_tp;

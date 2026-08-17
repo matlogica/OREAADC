@@ -82,20 +82,20 @@ void DiscountingCommodityForwardEngine::calculate() const {
         cf1.payDate = cf2.payDate = arguments_.paymentDate;
         cf1.type = "Notional (units)";
         cf2.type = "Notional";
-        cf1.discountFactor = AAD_PASSIVE(cf2.discountFactor = paymentDateDiscountFactor / discountCurve_->discount(npvDate));
+        cf1.discountFactor = cf2.discountFactor = paymentDateDiscountFactor / discountCurve_->discount(npvDate);
         cf1.legNumber = 0;
         cf2.legNumber = 1;
         cf1.fixingDate = cf2.fixingDate = maturity;
-        cf1.fixingValue = AAD_PASSIVE(forwardPrice);
-        cf2.fixingValue = AAD_PASSIVE(arguments_.strike);
+        cf1.fixingValue = forwardPrice;
+        cf2.fixingValue = arguments_.strike;
         if (!arguments_.physicallySettled) {
-            cf1.amount = AAD_PASSIVE(arguments_.quantity * buySell * forwardPrice * fxRate);
-            cf2.amount = AAD_PASSIVE(arguments_.quantity * buySell * -arguments_.strike * fxRate);
+            cf1.amount = arguments_.quantity * buySell * forwardPrice * fxRate;
+            cf2.amount = arguments_.quantity * buySell * -arguments_.strike * fxRate;
             cf1.currency = cf2.currency =
                 arguments_.payCcy.empty() ? arguments_.currency.code() : arguments_.payCcy.code();
         } else {
-            cf1.amount = AAD_PASSIVE(arguments_.quantity * buySell * forwardPrice);
-            cf2.amount = AAD_PASSIVE(arguments_.quantity * buySell * -arguments_.strike);
+            cf1.amount = arguments_.quantity * buySell * forwardPrice;
+            cf2.amount = arguments_.quantity * buySell * -arguments_.strike;
             cf1.currency = cf2.currency = arguments_.currency.code();
         }
         cashFlowResults.push_back(cf1);

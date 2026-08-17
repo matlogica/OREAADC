@@ -93,10 +93,14 @@ RandomVariable LgmConvolutionSolver2::aadcRollback(
         // t0 = 0: rollback produces a single scalar value replicated to all grid points.
         // For this case, kp = y[i] * sigma / dx + mx = y[i] * nx + mx, which is constant
         // w.r.t. sigma. So the ext func only needs v[j] inputs.
-        aadc::addConstStateExtFunction(
-            std::make_shared<LgmRollbackExtFunc>(
-                result, v, sigma, dx,
-                mx_, my_, nx_, w_, y_));
+        // NG port: aadc-ng issue #408 deleted `aadc::ConstStateExtFunc` and
+        // `addConstStateExtFunction`. The block now owns the whole recording
+        // sequence (bind operands -> checkpoint+attach -> bind results), which
+        // has to happen in that ORDER and so cannot live in a constructor —
+        // hence the static factory. The tape keeps the returned block alive.
+        (void)LgmRollbackExtFunc::attach(
+            result, v, sigma, dx,
+            mx_, my_, nx_, w_, y_);
     } else {
         // t0 > 0: kp = (dx2*(k-mx) + y[i]*std_dev) / dx + mx
         // The result depends on dx, std_dev, dx2 through kp.
@@ -113,12 +117,13 @@ RandomVariable LgmConvolutionSolver2::aadcRollback(
         double std_dev_const = AAD_PASSIVE(std_dev);
         double dx2_const = AAD_PASSIVE(dx2);
 
-        // Step 1: Ext func with CONSTANT params (v[j]-only inputs)
-        aadc::addConstStateExtFunction(
-            std::make_shared<LgmRollbackExtFunc>(
-                result, v, sigma, dx,   // sigma/dx passed but stored as constants now
-                std_dev, dx2,
-                mx_, my_, nx_, w_, y_));
+        // Step 1: Ext func with CONSTANT params (v[j]-only inputs).
+        // NG port: see the t0 == 0 branch above — static factory replaces
+        // `aadc::addConstStateExtFunction(make_shared<...>)` (issue #408).
+        (void)LgmRollbackExtFunc::attach(
+            result, v, sigma, dx,   // sigma/dx passed but stored as constants now
+            std_dev, dx2,
+            mx_, my_, nx_, w_, y_);
 
         // Step 2: Compute FD partial derivatives at constant values
         const double h = 1e-7;

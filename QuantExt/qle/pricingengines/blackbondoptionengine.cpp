@@ -141,9 +141,9 @@ void BlackBondOptionEngine::calculate() const {
     optionFlow.payDate = exerciseDate;
     optionFlow.legNumber = 1;
     optionFlow.type = "ExpectedOptionPayoff";
-    optionFlow.amount = AAD_PASSIVE(optionValue / discountCurve_->discount(exerciseDate));
-    optionFlow.discountFactor = AAD_PASSIVE(discountCurve_->discount(exerciseDate));
-    optionFlow.presentValue = AAD_PASSIVE(optionValue);
+    optionFlow.amount = optionValue / discountCurve_->discount(exerciseDate);
+    optionFlow.discountFactor = discountCurve_->discount(exerciseDate);
+    optionFlow.presentValue = optionValue;
 
     cfResults.push_back(optionFlow);
 

@@ -2002,7 +2002,12 @@ void SimmCalculator::cleanDuplicateRegulations() {
 QuantLib::Real SimmCalculator::lambda(QuantLib::Real theta) const {
     // Use boost inverse normal here as opposed to QL. Using QL inverse normal
     // will cause the ISDA SIMM unit tests to fail
-    static QuantLib::Real q = aadcboost::math::quantile(boost::math::normal(), Real(0.995));
+    // NG port: pass the 0.995 confidence level as a plain double. It is a fixed
+    // SIMM constant with no tape dependence, and `boost::math::normal` is
+    // `normal_distribution<double>`, whose quantile() static_casts its argument
+    // to double — not a legal conversion from idoubleNG (and an active-to-
+    // passive extraction if it were). Same fix as simmconfigurationbase.cpp.
+    static QuantLib::Real q = aadcboost::math::quantile(boost::math::normal(), 0.995);
 
     return (q * q - 1.0) * (1.0 + theta) - theta;
 }

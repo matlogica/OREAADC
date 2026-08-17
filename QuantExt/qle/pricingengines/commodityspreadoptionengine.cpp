@@ -193,7 +193,7 @@ void CommoditySpreadOptionAnalyticalEngine::calculate() const {
 
     vector<CashFlowResults> cfResults;
     cfResults.emplace_back();
-    cfResults.back().amount = AAD_PASSIVE(results_.value / df);
+    cfResults.back().amount = results_.value / df;
     cfResults.back().payDate = paymentDate;
     cfResults.back().legNumber = 0;
     cfResults.back().type = "ExpectedFlow";
