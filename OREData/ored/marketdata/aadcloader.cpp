@@ -75,10 +75,17 @@ void AADCLoader::markQuoteIfRecording(const QuantLib::ext::shared_ptr<MarketDatu
     // This avoids AADC address collision: local variables share stack addresses
     // across calls, causing all inputs to map to the same workspace position.
     // Following the pattern of aadcRegisterMarketInput().
-    // Reserve to prevent reallocation (which would move existing idoubles).
+    //
+    // NG PORT: the chunked `reserve(idx + 1024)` that used to sit here did NOT
+    // prevent the problem it names — it merely made it periodic. Reserving on a
+    // std::vector still REALLOCATES at each growth step, and every reallocation
+    // moves the already-marked idoubles, orphaning the addresses aadc-ng
+    // registered for them in its ptr-identity map (markAsInput passes `&val`).
+    // Those inputs then drop off the tape and report zero adjoints.
+    // `input_idoubles` is now a std::deque, whose push_back is specified not to
+    // invalidate pointers to existing elements, so no reservation is needed or
+    // wanted. See the container's declaration in ql/AADCTask.hpp.
     size_t idx = registry.input_idoubles.size();
-    if (idx >= registry.input_idoubles.capacity())
-        registry.input_idoubles.reserve(idx + 1024);
     registry.input_idoubles.push_back(simpleQuote->value());
     auto aadcArg = registry.input_idoubles.back().markAsInput();
     simpleQuote->setValue(registry.input_idoubles.back());
